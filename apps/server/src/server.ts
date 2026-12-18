@@ -605,7 +605,7 @@ const layerPreview = Layer.empty.pipe(
 const layerWindowPreview = Layer.empty.pipe(
   Layer.provideMerge(WindowPreviewService.layer),
   Layer.provideMerge(WindowPreviewTargets.layer),
-  Layer.provideMerge(WindowPreviewHostChannel.layerUnavailable),
+  Layer.provideMerge(WindowPreviewHostChannel.layer),
 );
 
 const layerDevice = DeviceService.layer.pipe(

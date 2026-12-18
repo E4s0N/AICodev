@@ -355,6 +355,48 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
     }),
   );
 
+  it.effect("carries desktop window preview fds from the bootstrap envelope", () =>
+    Effect.gen(function* () {
+      const baseDir = yield* FileSystem.FileSystem.pipe(
+        Effect.flatMap((fs) =>
+          fs.makeTempDirectoryScoped({ prefix: "t3-cli-window-preview-fds-" }),
+        ),
+      );
+      const fd = yield* openBootstrapFd(
+        makeDesktopBootstrap({
+          desktopWindowPreviewFd: 8,
+          desktopWindowPreviewControlFd: 9,
+        }),
+      );
+
+      const resolved = yield* resolveServerConfig(
+        {
+          mode: Option.some("desktop"),
+          port: Option.some(4888),
+          host: Option.none(),
+          baseDir: Option.some(baseDir),
+          cwd: Option.none(),
+          devUrl: Option.none(),
+          noBrowser: Option.none(),
+          bootstrapFd: Option.some(fd),
+          autoBootstrapProjectFromCwd: Option.none(),
+          logWebSocketEvents: Option.none(),
+          tailscaleServeEnabled: Option.none(),
+          tailscaleServePort: Option.none(),
+          lan: Option.none(),
+        },
+        Option.none(),
+      ).pipe(
+        Effect.provide(
+          Layer.merge(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })), NetService.layer),
+        ),
+      );
+
+      expect(resolved.desktopWindowPreviewFd).toBe(8);
+      expect(resolved.desktopWindowPreviewControlFd).toBe(9);
+    }),
+  );
+
   it.effect("keeps trailing whitespace in the startup directory", () =>
     Effect.gen(function* () {
       const startupDir = NodePath.join(NodeOS.tmpdir(), "t3-cli-config-trailing-space ");

@@ -13,6 +13,7 @@ import * as Electron from "electron";
 
 import type { CustomFrontendSource } from "../app/DesktopCustomFrontend.ts";
 import { unavailableHtml } from "../window/DesktopFrontendPages.ts";
+import { WINDOW_PREVIEW_SCHEME } from "../windowPreview/WindowPreviewHostScheme.ts";
 import { proxyRequest } from "./FrontendServer.ts";
 
 export const DESKTOP_HOST = "app";
@@ -134,6 +135,15 @@ function registerDesktopSchemePrivilegesSync(): void {
         supportFetchAPI: true,
         corsEnabled: true,
         stream: true,
+      },
+    },
+    {
+      scheme: WINDOW_PREVIEW_SCHEME,
+      privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true,
+        corsEnabled: true,
       },
     },
   ]);

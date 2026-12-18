@@ -37,6 +37,7 @@ import { resolveTailscaleAdvertisedEndpoints } from "./tailscaleEndpointProvider
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopTelemetryPublisher from "../telemetry/DesktopTelemetryPublisher.ts";
 import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
+import * as WindowPreviewHost from "../windowPreview/WindowPreviewHost.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 
 const decodeDesktopBackendBootstrap = Schema.decodeEffect(
@@ -63,6 +64,10 @@ const baseConfig: DesktopBackendManager.DesktopBackendStartConfig = {
     tailscaleServePort: 443,
     desktopTelemetryFd: 4,
     desktopTelemetryControlFd: 5,
+    desktopBrowserFd: 6,
+    desktopBrowserControlFd: 7,
+    desktopWindowPreviewFd: 8,
+    desktopWindowPreviewControlFd: 9,
   },
   bootstrapDelivery: "fd3",
   extendEnv: true,
@@ -82,8 +87,15 @@ const readyLine = encodeDesktopTelemetryControl({ version: 1, type: "serverReady
 const readyControlChannel: ChildProcessSpawner.ChildProcessHandle["getOutputFd"] = (fd) =>
   fd === 5 ? Stream.encodeText(Stream.make(`${readyLine}\n`)) : Stream.empty;
 
-// WSL backends get their bootstrap on stdin and have no control channel, so readiness is polled.
-const { desktopTelemetryControlFd: _controlFd, ...pollingBootstrap } = baseConfig.bootstrap;
+// WSL backends get their bootstrap on stdin and have no inherited fds, so readiness is polled.
+const {
+  desktopTelemetryControlFd: _controlFd,
+  desktopBrowserFd: _browserFd,
+  desktopBrowserControlFd: _browserControlFd,
+  desktopWindowPreviewFd: _previewFd,
+  desktopWindowPreviewControlFd: _previewControlFd,
+  ...pollingBootstrap
+} = baseConfig.bootstrap;
 const pollingConfig: DesktopBackendManager.DesktopBackendStartConfig = {
   ...baseConfig,
   bootstrap: pollingBootstrap,
@@ -165,6 +177,7 @@ interface MakeInstanceInput {
   readonly desktopTelemetryPublisher?: Partial<
     DesktopTelemetryPublisher.DesktopTelemetryPublisher["Service"]
   >;
+  readonly windowPreviewHost?: Partial<WindowPreviewHost.WindowPreviewHost["Service"]>;
   readonly pruneRuntimes?: (distro: string | null, runtimeId: string) => Effect.Effect<void>;
 }
 
@@ -200,6 +213,13 @@ function makeTestInstance(input: MakeInstanceInput) {
       ...input.desktopTelemetryPublisher,
     }),
     DesktopBrowserHost.layer,
+    Layer.succeed(
+      WindowPreviewHost.WindowPreviewHost,
+      WindowPreviewHost.WindowPreviewHost.of({
+        events: input.windowPreviewHost?.events ?? Stream.empty,
+        handleCommandLine: input.windowPreviewHost?.handleCommandLine ?? (() => Effect.void),
+      }),
+    ),
     DesktopWslEnvironment.layerTest(
       input.pruneRuntimes === undefined ? {} : { pruneRuntimes: input.pruneRuntimes },
     ),
@@ -385,6 +405,10 @@ describe("DesktopBackendManager", () => {
       assert.isDefined(spawnedCommand.options.forceKillAfter);
       assert.include(spawnedCommand.options.additionalFds?.fd4, { type: "input" });
       assert.include(spawnedCommand.options.additionalFds?.fd5, { type: "output" });
+      assert.include(spawnedCommand.options.additionalFds?.fd6, { type: "input" });
+      assert.include(spawnedCommand.options.additionalFds?.fd7, { type: "output" });
+      assert.include(spawnedCommand.options.additionalFds?.fd8, { type: "input" });
+      assert.include(spawnedCommand.options.additionalFds?.fd9, { type: "output" });
       assert.equal(
         Duration.toMillis(Duration.fromInputUnsafe(spawnedCommand.options.forceKillAfter)),
         5_000,
@@ -395,6 +419,65 @@ describe("DesktopBackendManager", () => {
         telemetryJson,
         '{"version":1,"type":"desktopTelemetryHello","electronPid":123}\n',
       );
+    }),
+  );
+
+  it.effect("routes window preview host events and commands over fds 8 and 9", () =>
+    Effect.gen(function* () {
+      const commands = yield* Queue.unbounded<string>();
+      const exit = yield* Deferred.make<ChildProcessSpawner.ExitCode>();
+      const previewEvent = '{"type":"bye"}\n';
+      const previewCommand = '{"type":"welcome","version":1}';
+      let previewEvents = "";
+      let spawnedCommand: ChildProcess.Command | undefined;
+      const instance = yield* makeTestInstance({
+        windowPreviewHost: {
+          events: Stream.make(new TextEncoder().encode(previewEvent)),
+          handleCommandLine: (line) => Queue.offer(commands, line).pipe(Effect.asVoid),
+        },
+        spawnerLayer: Layer.succeed(
+          ChildProcessSpawner.ChildProcessSpawner,
+          ChildProcessSpawner.make((command) =>
+            Effect.gen(function* () {
+              const scope = yield* Scope.Scope;
+              yield* Scope.addFinalizer(
+                scope,
+                Deferred.succeed(exit, ChildProcessSpawner.ExitCode(0)).pipe(Effect.asVoid),
+              );
+              spawnedCommand = command;
+              if (command._tag === "StandardCommand") {
+                const fd8 = command.options.additionalFds?.fd8;
+                if (typeof fd8 === "object" && fd8.type === "input" && fd8.stream) {
+                  previewEvents = yield* fd8.stream.pipe(Stream.decodeText(), Stream.mkString);
+                }
+              }
+              return makeProcess({
+                exitCode: Deferred.await(exit),
+                kill: () =>
+                  Deferred.succeed(exit, ChildProcessSpawner.ExitCode(0)).pipe(Effect.asVoid),
+                getOutputFd: (fd) =>
+                  fd === 5
+                    ? readyControlChannel(fd)
+                    : fd === 9
+                      ? Stream.encodeText(Stream.make(`${previewCommand}\n`))
+                      : Stream.empty,
+              });
+            }),
+          ),
+        ),
+      });
+
+      yield* instance.start;
+      assert.isTrue(yield* instance.waitForReady(Duration.seconds(5)));
+      assert.equal(yield* Queue.take(commands).pipe(Effect.timeout("5 seconds")), previewCommand);
+      assert.equal(previewEvents, previewEvent);
+      assert.isDefined(spawnedCommand);
+      if (spawnedCommand._tag !== "StandardCommand") {
+        throw new Error("Expected backend to spawn a standard command.");
+      }
+      assert.include(spawnedCommand.options.additionalFds?.fd8, { type: "input" });
+      assert.include(spawnedCommand.options.additionalFds?.fd9, { type: "output" });
+      yield* instance.stop();
     }),
   );
 

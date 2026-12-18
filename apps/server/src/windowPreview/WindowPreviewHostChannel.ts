@@ -1,3 +1,4 @@
+import * as NodeStream from "@effect/platform-node/NodeStream";
 import { WindowPreviewHostCommand, WindowPreviewHostEvent } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -6,6 +7,10 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
+import * as NodeNet from "node:net";
+
+import * as ServerConfig from "../config.ts";
+import { writeAllToFileDescriptor } from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 
 export class WindowPreviewHostChannelError extends Schema.TaggedError<WindowPreviewHostChannelError>()(
   "WindowPreviewHostChannelError",
@@ -77,3 +82,29 @@ const unavailableChannel = WindowPreviewHostChannel.of({
 });
 
 export const layerUnavailable = Layer.succeed(WindowPreviewHostChannel, unavailableChannel);
+
+const make = Effect.gen(function* () {
+  const config = yield* ServerConfig.ServerConfig;
+  const inputFd = config.desktopWindowPreviewFd;
+  const controlFd = config.desktopWindowPreviewControlFd;
+
+  if (inputFd === undefined || controlFd === undefined) {
+    return unavailableChannel;
+  }
+
+  // Use cancellable socket reads; filesystem pipe reads keep Node alive after scope shutdown.
+  const readable = yield* Effect.acquireRelease(
+    Effect.sync(() => new NodeNet.Socket({ fd: inputFd, readable: true, writable: false })),
+    (stream) => Effect.sync(() => stream.destroy()),
+  );
+  return yield* makeFromInput(
+    NodeStream.fromReadable<Uint8Array, Error>({
+      evaluate: () => readable,
+      closeOnDone: true,
+      onError: (cause) => (cause instanceof Error ? cause : new Error(String(cause))),
+    }),
+    (line) => writeAllToFileDescriptor(controlFd, Buffer.from(line)),
+  );
+});
+
+export const layer = Layer.effect(WindowPreviewHostChannel, make);

@@ -41,6 +41,7 @@ import { m } from "../i18n/messages.ts";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopTelemetryPublisher from "../telemetry/DesktopTelemetryPublisher.ts";
 import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
+import * as WindowPreviewHost from "../windowPreview/WindowPreviewHost.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 
 const INITIAL_RESTART_DELAY = Duration.millis(500);
@@ -226,6 +227,8 @@ interface RunBackendProcessOptions extends DesktopBackendStartConfig {
   readonly desktopTelemetryStream: Stream.Stream<Uint8Array>;
   readonly desktopBrowserStream?: Stream.Stream<Uint8Array>;
   readonly onDesktopBrowserCommand?: (line: string) => Effect.Effect<void>;
+  readonly desktopWindowPreviewStream?: Stream.Stream<Uint8Array>;
+  readonly onDesktopWindowPreviewCommand?: (line: string) => Effect.Effect<void>;
   readonly onDesktopTelemetryControl?: (
     message: DesktopTelemetryControlMessageValue,
   ) => Effect.Effect<void>;
@@ -518,6 +521,18 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
     if (options.bootstrap.desktopBrowserControlFd !== undefined) {
       additionalFds[`fd${options.bootstrap.desktopBrowserControlFd}`] = { type: "output" };
     }
+    if (
+      options.bootstrap.desktopWindowPreviewFd !== undefined &&
+      options.desktopWindowPreviewStream !== undefined
+    ) {
+      additionalFds[`fd${options.bootstrap.desktopWindowPreviewFd}`] = {
+        type: "input",
+        stream: options.desktopWindowPreviewStream,
+      };
+    }
+    if (options.bootstrap.desktopWindowPreviewControlFd !== undefined) {
+      additionalFds[`fd${options.bootstrap.desktopWindowPreviewControlFd}`] = { type: "output" };
+    }
   }
   const command = ChildProcess.make(options.executablePath, options.args, {
     cwd: options.cwd,
@@ -604,6 +619,26 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
       Effect.catchCause((cause) =>
         logBackendProcessWarning("desktop browser command stream stopped", {
           fd: browserFd,
+          cause: Cause.pretty(cause),
+        }),
+      ),
+      Effect.forkScoped,
+    );
+  }
+  if (
+    options.bootstrap.desktopWindowPreviewControlFd !== undefined &&
+    options.onDesktopWindowPreviewCommand !== undefined
+  ) {
+    const previewFd = options.bootstrap.desktopWindowPreviewControlFd;
+    const handleCommand = options.onDesktopWindowPreviewCommand;
+    yield* handle.getOutputFd(previewFd).pipe(
+      Stream.decodeText(),
+      Stream.splitLines,
+      Stream.filter((line) => line.length > 0),
+      Stream.runForEach(handleCommand),
+      Effect.catchCause((cause) =>
+        logBackendProcessWarning("desktop window preview command stream stopped", {
+          fd: previewFd,
           cause: Cause.pretty(cause),
         }),
       ),
@@ -791,6 +826,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
   | DesktopObservability.DesktopBackendOutputLogFactory
   | DesktopTelemetryPublisher.DesktopTelemetryPublisher
   | DesktopBrowserHost.DesktopBrowserHost
+  | WindowPreviewHost.WindowPreviewHost
   | DesktopWslEnvironment.DesktopWslEnvironment
   | Scope.Scope
 > {
@@ -800,6 +836,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
   const backendOutputLog = yield* backendOutputLogFactory.forInstance(spec.id);
   const desktopTelemetryPublisher = yield* DesktopTelemetryPublisher.DesktopTelemetryPublisher;
   const desktopBrowserHost = yield* DesktopBrowserHost.DesktopBrowserHost;
+  const windowPreviewHost = yield* WindowPreviewHost.WindowPreviewHost;
   const wslEnvironment = yield* DesktopWslEnvironment.DesktopWslEnvironment;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const httpClient = yield* HttpClient.HttpClient;
@@ -1092,6 +1129,8 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
             desktopTelemetryStream: desktopTelemetryPublisher.encoded,
             desktopBrowserStream: desktopBrowserHost.events,
             onDesktopBrowserCommand: desktopBrowserHost.handleCommandLine,
+            desktopWindowPreviewStream: windowPreviewHost.events,
+            onDesktopWindowPreviewCommand: windowPreviewHost.handleCommandLine,
             onDesktopTelemetryControl: (message) =>
               desktopTelemetryPublisher.handleControlForSource(spec.id, message),
             onStarted: Effect.fn("desktop.backendInstance.onStarted")(function* (pid) {

@@ -1,4 +1,6 @@
 import "vite-plus/test/config";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Pack's raw text loader reads page source from disk.
+import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 
 import type { DesktopBridge } from "@t3tools/contracts";
@@ -9,7 +11,7 @@ import { isDesktopRuntimeExternalDependency } from "../../scripts/lib/desktop-ex
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 
 const repoEnv = loadRepoEnv();
-const domTests = ["src/preview/PickPreload.test.ts"];
+const domTests = ["src/preview/PickPreload.test.ts", "src/windowPreview/windowPreviewPage.test.ts"];
 
 // Install only bundle externals; the server bundle already carries its dependency tree.
 const isMainProcessExternal = (id: string) =>
@@ -35,6 +37,17 @@ const publicConfigDefine = {
 };
 
 const PAGE_WORLD_MODULE = /[\\/]src[\\/]preview[\\/]PageWorld\.ts$/;
+const RAW_SUFFIX = "?raw";
+
+// Pack runs Rolldown without Vite's asset pipeline, so `?raw` imports need a text loader.
+const rawText = (): Rolldown.Plugin => ({
+  name: "t3code:raw-text",
+  async load(id) {
+    if (!id.endsWith(RAW_SUFFIX)) return null;
+    const source = await NodeFSP.readFile(id.slice(0, -RAW_SUFFIX.length), "utf8");
+    return `export default ${JSON.stringify(source)};`;
+  },
+});
 
 /**
  * The preview preload passes `installPageWorld` to `contextBridge.executeInMainWorld`, which runs
@@ -110,6 +123,7 @@ export default defineConfig({
         },
       },
       outputOptions: { codeSplitting: false },
+      plugins: [rawText()],
       entry: ["src/main.ts"],
       clean: true,
       deps: {
@@ -185,6 +199,15 @@ export default defineConfig({
       sourcemap: true,
       outExtensions: () => ({ js: ".cjs" }),
       entry: ["src/preview-pip-preload.ts"],
+    },
+    {
+      // Sandboxed preloads must be self-contained, without shared runtime chunks.
+      format: "cjs",
+      outDir: "dist-electron",
+      dts: false,
+      sourcemap: true,
+      outExtensions: () => ({ js: ".cjs" }),
+      entry: ["src/window-preview-preload.ts"],
     },
     {
       // Sandboxed preloads must be self-contained, without shared runtime chunks.

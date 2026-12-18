@@ -11,10 +11,11 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
+import * as Scope from "effect/Scope";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import { HttpClient, HttpClientResponse } from "effect/http";
-import { ChildProcessSpawner } from "effect/process";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { vi } from "vite-plus/test";
 
 import * as DesktopConfig from "../app/DesktopConfig.ts";
@@ -24,6 +25,7 @@ import * as DesktopState from "../app/DesktopState.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopTelemetryPublisher from "../telemetry/DesktopTelemetryPublisher.ts";
 import * as DesktopBrowserHost from "../preview/DesktopBrowserHost.ts";
+import * as WindowPreviewHost from "../windowPreview/WindowPreviewHost.ts";
 import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
@@ -132,6 +134,7 @@ function layerPool(
     readonly onReady?: Effect.Effect<void>;
     readonly backend?: Effect.Success<ReturnType<typeof makeFakeBackendProcess>>;
     readonly onErrorBox?: (title: string, content: string) => Effect.Effect<void>;
+    readonly windowPreviewHost?: Partial<WindowPreviewHost.WindowPreviewHost["Service"]>;
   } = {},
 ): Layer.Layer<DesktopBackendPool.DesktopBackendPool> {
   return DesktopBackendPool.layer.pipe(
@@ -194,6 +197,13 @@ function layerPool(
           updateCancellations: Stream.empty,
         }),
         DesktopBrowserHost.layer,
+        Layer.succeed(
+          WindowPreviewHost.WindowPreviewHost,
+          WindowPreviewHost.WindowPreviewHost.of({
+            events: options.windowPreviewHost?.events ?? Stream.empty,
+            handleCommandLine: options.windowPreviewHost?.handleCommandLine ?? (() => Effect.void),
+          }),
+        ),
         Layer.mock(NetService.NetService, {}),
         Layer.succeed(DesktopBackendConfiguration.DesktopBackendConfiguration, {
           resolvePrimary:
@@ -456,5 +466,90 @@ describe("DesktopBackendPool", () => {
       assert.equal(stopped.restartScheduled, false);
       assert.equal(Option.isNone(yield* pool.get(id)), true);
     }).pipe(Effect.provide(layerPool(Ref.makeUnsafe("Windows")))),
+  );
+
+  it.effect("wires window preview host events and commands into registered backends", () =>
+    Effect.gen(function* () {
+      const id = DesktopBackendPool.BackendInstanceId("preview:Windows");
+      const commands = yield* Queue.unbounded<string>();
+      const previewEvent = '{"type":"bye"}\n';
+      const previewCommand = '{"type":"welcome","version":1}';
+      let previewEvents = "";
+      let spawnedCommand: ChildProcess.Command | undefined;
+      const config: DesktopBackendStartConfig = {
+        ...runningConfig,
+        bootstrap: {
+          ...runningConfig.bootstrap,
+          desktopWindowPreviewFd: 8,
+          desktopWindowPreviewControlFd: 9,
+        },
+      };
+      const spawner = ChildProcessSpawner.make((command) =>
+        Effect.gen(function* () {
+          const scope = yield* Scope.Scope;
+          const exited = yield* Deferred.make<ChildProcessSpawner.ExitCode>();
+          yield* Scope.addFinalizer(
+            scope,
+            Deferred.succeed(exited, ChildProcessSpawner.ExitCode(0)).pipe(Effect.asVoid),
+          );
+          spawnedCommand = command;
+          if (command._tag === "StandardCommand") {
+            const fd8 = command.options.additionalFds?.fd8;
+            if (typeof fd8 === "object" && fd8.type === "input" && fd8.stream) {
+              previewEvents = yield* fd8.stream.pipe(Stream.decodeText(), Stream.mkString);
+            }
+          }
+          return ChildProcessSpawner.makeHandle({
+            pid: ChildProcessSpawner.ProcessId(321),
+            stdout: Stream.empty,
+            stderr: Stream.empty,
+            all: Stream.empty,
+            exitCode: Deferred.await(exited),
+            exitStatus: Effect.map(Deferred.await(exited), (code) => ({ _tag: "Exited", code })),
+            isRunning: Effect.succeed(true),
+            kill: () =>
+              Deferred.succeed(exited, ChildProcessSpawner.ExitCode(0)).pipe(Effect.asVoid),
+            stdin: Sink.drain,
+            getInputFd: () => Sink.drain,
+            getOutputFd: (fd) => {
+              return fd === 9
+                ? Stream.encodeText(Stream.make(`${previewCommand}\n`))
+                : Stream.empty;
+            },
+            unref: Effect.succeed(Effect.void),
+          });
+        }),
+      );
+      const layer = layerPool(Ref.makeUnsafe("Windows"), {
+        windowPreviewHost: {
+          events: Stream.make(new TextEncoder().encode(previewEvent)),
+          handleCommandLine: (line) => Queue.offer(commands, line).pipe(Effect.asVoid),
+        },
+        spawner,
+        httpClient: HttpClient.make((request) =>
+          Effect.succeed(HttpClientResponse.fromWeb(request, new Response(null, { status: 200 }))),
+        ),
+      });
+
+      yield* Effect.gen(function* () {
+        const pool = yield* DesktopBackendPool.DesktopBackendPool;
+        const instance = yield* pool.register({
+          id,
+          label: Effect.succeed("Preview"),
+          configResolve: Effect.succeed(config),
+        });
+        yield* instance.start;
+        assert.isTrue(yield* instance.waitForReady(Duration.seconds(5)));
+        assert.equal(yield* Queue.take(commands).pipe(Effect.timeout("5 seconds")), previewCommand);
+        assert.equal(previewEvents, previewEvent);
+        assert.isDefined(spawnedCommand);
+        if (spawnedCommand._tag !== "StandardCommand") {
+          throw new Error("Expected backend to spawn a standard command.");
+        }
+        assert.include(spawnedCommand.options.additionalFds?.fd8, { type: "input" });
+        assert.include(spawnedCommand.options.additionalFds?.fd9, { type: "output" });
+        yield* pool.unregister(id);
+      }).pipe(Effect.provide(layer));
+    }),
   );
 });
