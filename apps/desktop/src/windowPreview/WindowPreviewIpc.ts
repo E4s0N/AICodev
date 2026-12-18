@@ -16,6 +16,7 @@ export const WINDOW_PREVIEW_IPC = {
   reject: "window-preview:reject",
   state: "window-preview:state",
   stop: "window-preview:stop",
+  forget: "window-preview:forget",
   captureEnded: "window-preview:capture-ended",
   offer: "window-preview:offer",
   viewerIce: "window-preview:viewer-ice",
@@ -61,6 +62,7 @@ export interface WindowPreviewPageStrings {
   readonly connectionFailed: string;
   readonly windowEnded: string;
   readonly stopSharing: string;
+  readonly forgetWindow: string;
   readonly thumbnailImageAlt: string;
   readonly viewerFallback: string;
   readonly unknownProject: string;
@@ -69,6 +71,8 @@ export interface WindowPreviewPageStrings {
 export interface WindowPreviewInit {
   readonly request: WindowPreviewApprovalRequest;
   readonly candidates: ReadonlyArray<WindowPreviewWindowCandidate>;
+  readonly selectedToken?: string;
+  readonly autoApprove?: boolean;
   readonly strings: WindowPreviewPageStrings;
 }
 
@@ -122,6 +126,7 @@ export interface WindowPreviewHostBridge {
   readonly reject: (input: WindowPreviewRejectInput) => void;
   readonly state: (input: WindowPreviewHostStateInput) => void;
   readonly stop: () => void;
+  readonly forget: () => void;
   readonly captureEnded: () => void;
   readonly onOffer: (listener: (offer: WindowPreviewOffer) => void) => () => void;
   readonly onIce: (listener: (ice: WindowPreviewViewerIce) => void) => () => void;

@@ -476,6 +476,11 @@ export function buildWindowPreviewPageHtml(): string {
       .sharing-alert {
         flex: 0 0 auto;
       }
+      .sharing-footer {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: flex-end;
+      }
       .size-probe {
         position: fixed;
         top: -10px;
@@ -569,6 +574,9 @@ export function buildWindowPreviewPageHtml(): string {
           aria-live="polite"
         ></p>
         <p id="sharing-alert" class="alert sharing-alert" role="alert" hidden></p>
+        <footer class="sharing-footer">
+          <button id="forget-button" type="button" class="button button-small" disabled></button>
+        </footer>
       </section>
       <video
         id="size-probe"

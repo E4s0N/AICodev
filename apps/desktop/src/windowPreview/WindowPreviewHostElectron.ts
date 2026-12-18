@@ -1,7 +1,9 @@
+// oxlint-disable effecttsgo/global-date, effecttsgo/global-timers -- The browser-window probe is an Electron main-process boundary outside an Effect fiber.
 import {
   BrowserWindow,
   desktopCapturer,
   nativeTheme,
+  shell,
   session as ElectronSession,
   type DesktopCapturerSource,
   type IpcMainEvent,
@@ -11,6 +13,10 @@ import {
   type WebContents,
 } from "electron";
 
+import {
+  loadWindowsForegroundApi,
+  type WindowsForegroundApi,
+} from "../electron/WindowsForeground.ts";
 import type {
   OpenWindowPreviewOptions,
   WindowPreviewHostPort,
@@ -18,11 +24,17 @@ import type {
   WindowPreviewWindowPort,
 } from "./WindowPreviewHostPort.ts";
 import { WINDOW_PREVIEW_PAGE_URL, WINDOW_PREVIEW_SCHEME } from "./WindowPreviewHostScheme.ts";
+import { chooseBrowserWindowSource } from "./WindowPreviewTargeting.ts";
 
 const APPROVAL_WINDOW_SIZE = { width: 880, height: 700 } as const;
 const SHARING_WINDOW_SIZE = { width: 420, height: 340 } as const;
 const THUMBNAIL_SIZE = { width: 256, height: 144 } as const;
 const MAX_IMAGE_DATA_URL_LENGTH = 512 * 1024;
+const WEB_PREVIEW_WINDOW_WAIT_MS = 12_000;
+const WEB_PREVIEW_WINDOW_POLL_MS = 250;
+
+const delay = (milliseconds: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 const imageDataUrl = (image: NativeImage | null | undefined): string | undefined => {
   // desktopCapturer can hand back null images when thumbnails or icons were not requested.
@@ -40,6 +52,44 @@ const toPreviewSource = (source: DesktopCapturerSource): WindowPreviewSource => 
     ...(thumbnailDataUrl === undefined ? {} : { thumbnailDataUrl }),
     ...(iconDataUrl === undefined ? {} : { iconDataUrl }),
   };
+};
+
+const windowHandleForSource = (sourceId: string): bigint | null => {
+  const match = /^window:(\d+):/.exec(sourceId);
+  const digits = match?.[1];
+  return digits === undefined ? null : BigInt(digits);
+};
+
+const sourceWithProcess = (
+  source: DesktopCapturerSource,
+  windowsApi: WindowsForegroundApi | null,
+): WindowPreviewSource => {
+  const preview = toPreviewSource(source);
+  if (windowsApi === null) return preview;
+  try {
+    const handle = windowHandleForSource(source.id);
+    if (handle === null) return preview;
+    const { processId } = windowsApi.getWindowThreadAndProcessId(handle);
+    if (processId <= 0) return preview;
+    const processPath = windowsApi.getProcessImagePath(processId);
+    return {
+      ...preview,
+      processId,
+      ...(processPath.length === 0 ? {} : { processPath }),
+    };
+  } catch {
+    return preview;
+  }
+};
+
+const foregroundSourceId = (windowsApi: WindowsForegroundApi | null): string | null => {
+  if (windowsApi === null) return null;
+  try {
+    const handle = windowsApi.getForegroundWindow();
+    return handle === 0n ? null : `window:${handle.toString()}:0`;
+  } catch {
+    return null;
+  }
 };
 
 const isMainFrameEvent = (
@@ -106,7 +156,7 @@ const openPreviewWindow = (
       try {
         if (
           request.frame !== contents.mainFrame ||
-          !request.userGesture ||
+          (!request.userGesture && options.allowCaptureWithoutUserGesture?.() !== true) ||
           !request.videoRequested ||
           request.audioRequested
         ) {
@@ -191,7 +241,9 @@ const openPreviewWindow = (
   };
 };
 
-export const makeElectronWindowPreviewHostPort = (): WindowPreviewHostPort => {
+export const makeElectronWindowPreviewHostPort = (
+  platform: NodeJS.Platform,
+): WindowPreviewHostPort => {
   const rawSources = new Map<string, DesktopCapturerSource>();
   const pageState = { html: "" };
   let protocolSession: Session | null = null;
@@ -212,33 +264,86 @@ export const makeElectronWindowPreviewHostPort = (): WindowPreviewHostPort => {
     });
     protocolSession = session;
   };
-  return {
-    listSources: async ({ thumbnails }) => {
+  const ownMediaSourceIds = (): ReadonlySet<string> => {
+    const ids = new Set<string>();
+    for (const window of BrowserWindow.getAllWindows()) {
       try {
-        const sources = await desktopCapturer.getSources(
-          thumbnails
-            ? { types: ["window"], thumbnailSize: THUMBNAIL_SIZE, fetchWindowIcons: true }
-            : { types: ["window"], thumbnailSize: { width: 0, height: 0 } },
-        );
-        rawSources.clear();
-        for (const source of sources) rawSources.set(source.id, source);
-        return sources.map(toPreviewSource);
+        const id = window.getMediaSourceId();
+        if (id) ids.add(id);
       } catch {
-        return null;
+        // A window that is going away has no media source.
       }
-    },
-    ownMediaSourceIds: () => {
-      const ids = new Set<string>();
-      for (const window of BrowserWindow.getAllWindows()) {
+    }
+    return ids;
+  };
+
+  const listSources = async (thumbnails: boolean): Promise<WindowPreviewSource[] | null> => {
+    try {
+      const sources = await desktopCapturer.getSources(
+        thumbnails
+          ? { types: ["window"], thumbnailSize: THUMBNAIL_SIZE, fetchWindowIcons: true }
+          : { types: ["window"], thumbnailSize: { width: 0, height: 0 } },
+      );
+      rawSources.clear();
+      for (const source of sources) rawSources.set(source.id, source);
+      let windowsApi: WindowsForegroundApi | null = null;
+      if (platform === "win32") {
         try {
-          const id = window.getMediaSourceId();
-          if (id) ids.add(id);
+          windowsApi = await loadWindowsForegroundApi();
         } catch {
-          // A window that is going away has no media source.
+          windowsApi = null;
         }
       }
-      return ids;
-    },
+      return sources.map((source) => sourceWithProcess(source, windowsApi));
+    } catch {
+      return null;
+    }
+  };
+
+  const readForegroundSourceId = async (): Promise<string | null> => {
+    if (platform !== "win32") return null;
+    try {
+      return foregroundSourceId(await loadWindowsForegroundApi());
+    } catch {
+      return null;
+    }
+  };
+
+  const openWebPreviewWindow = async (url: string): Promise<string | null> => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    } catch {
+      return null;
+    }
+    const before = (await listSources(false)) ?? [];
+    const previousForegroundSourceId = await readForegroundSourceId();
+    try {
+      await shell.openExternal(url);
+    } catch {
+      return null;
+    }
+    const deadline = Date.now() + WEB_PREVIEW_WINDOW_WAIT_MS;
+    while (Date.now() < deadline) {
+      await delay(WEB_PREVIEW_WINDOW_POLL_MS);
+      const after = await listSources(false);
+      if (after === null) continue;
+      const chosen = chooseBrowserWindowSource({
+        before,
+        after,
+        foregroundSourceId: await readForegroundSourceId(),
+        previousForegroundSourceId,
+        ownSourceIds: ownMediaSourceIds(),
+      });
+      if (chosen !== undefined) return chosen.id;
+    }
+    return null;
+  };
+
+  return {
+    listSources: async ({ thumbnails }) => listSources(thumbnails),
+    ownMediaSourceIds,
+    openWebPreviewWindow,
     openWindow: (options) =>
       openPreviewWindow(options, rawSources, pageState, ensurePreviewProtocol),
   };

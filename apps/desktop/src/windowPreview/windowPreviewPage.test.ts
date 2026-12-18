@@ -42,6 +42,7 @@ const STRINGS = {
   connectionFailed: "s.connectionFailed",
   windowEnded: "s.windowEnded",
   stopSharing: "s.stopSharing",
+  forgetWindow: "s.forgetWindow",
   thumbnailImageAlt: "s.thumbnailImageAlt",
   viewerFallback: "s.viewerFallback",
   unknownProject: "s.unknownProject",
@@ -122,6 +123,7 @@ const createBridge = (init: WindowPreviewInit) => {
     reject: vi.fn((_input: WindowPreviewRejectInput) => {}),
     state: vi.fn((_input: WindowPreviewHostStateInput) => {}),
     stop: vi.fn(() => {}),
+    forget: vi.fn(() => {}),
     captureEnded: vi.fn(() => {}),
     onOffer: vi.fn((listener: (offer: WindowPreviewOffer) => void) => {
       listeners.offer = listener;
@@ -168,6 +170,8 @@ const createInit = (
     readonly omitThread?: boolean;
     readonly candidates?: ReadonlyArray<WindowPreviewWindowCandidate>;
     readonly strings?: WindowPreviewPageStrings;
+    readonly selectedToken?: string;
+    readonly autoApprove?: boolean;
   } = {},
 ): WindowPreviewInit => {
   const request = { ...baseRequest(), ...options.request };
@@ -175,6 +179,8 @@ const createInit = (
   return {
     request,
     candidates: options.candidates ?? baseCandidates,
+    ...(options.selectedToken === undefined ? {} : { selectedToken: options.selectedToken }),
+    ...(options.autoApprove === true ? { autoApprove: true } : {}),
     strings: options.strings ?? STRINGS,
   };
 };
@@ -508,6 +514,47 @@ describe("window preview page", () => {
     expect(byId<HTMLButtonElement>("allow-button").disabled).toBe(true);
   });
 
+  it("preselects the automatic target and enables approval without another click", async () => {
+    const { bridge, mocks } = createBridge(createInit({ selectedToken: "token-2" }));
+    const capture = createCapture();
+    const getDisplayMedia = vi.fn(async () => capture.stream);
+    setDisplayMedia(getDisplayMedia);
+    installPeerConnection();
+    mountPage(bridge);
+    await flushPromises();
+
+    expect(candidateRadios().map((radio) => radio.checked)).toEqual([false, true]);
+    expect(byId<HTMLButtonElement>("allow-button").disabled).toBe(false);
+    expect(mocks.select).not.toHaveBeenCalled();
+    expect(getDisplayMedia).not.toHaveBeenCalled();
+
+    clickAllow();
+    await flushPromises();
+    expect(getDisplayMedia).toHaveBeenCalledTimes(1);
+    expect(mocks.captureReady).toHaveBeenCalledTimes(1);
+    expect(byId("sharing-view").hidden).toBe(false);
+    expect(byId("sharing-target").textContent).toBe("Capture label");
+  });
+
+  it("starts capture immediately for a window that was approved earlier", async () => {
+    const { bridge, mocks } = createBridge(
+      createInit({ selectedToken: "token-1", autoApprove: true }),
+    );
+    const capture = createCapture();
+    const getDisplayMedia = vi.fn(async () => capture.stream);
+    setDisplayMedia(getDisplayMedia);
+    installPeerConnection();
+    mountPage(bridge);
+    await flushPromises();
+
+    expect(getDisplayMedia).toHaveBeenCalledTimes(1);
+    expect(mocks.captureReady).toHaveBeenCalledTimes(1);
+    expect(mocks.select).not.toHaveBeenCalled();
+    expect(byId("approval-view").hidden).toBe(true);
+    expect(byId("sharing-view").hidden).toBe(false);
+    expect(byId("sharing-target").textContent).toBe("Capture label");
+  });
+
   it("renders fallbacks and ignores unsafe thumbnails, duplicate tokens, and markup titles", async () => {
     const title = '<img src=x onerror="alert(1)">';
     const { bridge } = createBridge(
@@ -640,6 +687,18 @@ describe("window preview page", () => {
     expect(mocks.stop).toHaveBeenCalledTimes(1);
     expect(mocks.captureEnded).not.toHaveBeenCalled();
     expect(mocks.deny).not.toHaveBeenCalled();
+  });
+
+  it("stops sharing and forgets the remembered approval when requested", async () => {
+    const { mocks, capture } = await setupSharing();
+    const forgetButton = byId<HTMLButtonElement>("forget-button");
+    expect(forgetButton.textContent).toBe(STRINGS.forgetWindow);
+    expect(forgetButton.disabled).toBe(false);
+    forgetButton.click();
+    expect(mocks.forget).toHaveBeenCalledTimes(1);
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(capture.track.stop).toHaveBeenCalledTimes(1);
+    expect(forgetButton.disabled).toBe(true);
   });
 
   it("shows captureFailed, stops tracks, refreshes windows, and stays open for retry", async () => {

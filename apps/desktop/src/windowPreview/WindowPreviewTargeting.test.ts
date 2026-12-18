@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  chooseBrowserWindowSource,
+  findBinaryArtifactWindow,
+  findRememberedSource,
+  isProjectArtifactProcessPath,
+  matchesRememberedGrant,
+} from "./WindowPreviewTargeting.ts";
+import type { WindowPreviewSource } from "./WindowPreviewHostPort.ts";
+
+const ROOT = "D:\\Code\\demo\\hello-world-go";
+
+const source = (id: string, name: string, processPath?: string): WindowPreviewSource => ({
+  id,
+  name,
+  ...(processPath === undefined ? {} : { processPath }),
+});
+
+describe("window preview auto targeting", () => {
+  it("treats a running project-local executable as the project's binary artifact window", () => {
+    expect(
+      isProjectArtifactProcessPath(`${ROOT}\\bin\\go-wails3-shadcn-template-dev.exe`, [ROOT]),
+    ).toBe(true);
+    expect(
+      isProjectArtifactProcessPath(
+        "d:/code/DEMO/hello-world-go/bin/go-wails3-shadcn-template.exe",
+        [ROOT + "\\"],
+      ),
+    ).toBe(true);
+    expect(
+      isProjectArtifactProcessPath(`${ROOT}\\node_modules\\electron\\dist\\electron.exe`, [ROOT]),
+    ).toBe(false);
+    expect(isProjectArtifactProcessPath(`${ROOT}\\..\\other\\app.exe`, [ROOT])).toBe(false);
+    expect(isProjectArtifactProcessPath("C:\\Windows\\System32\\notepad.exe", [ROOT])).toBe(false);
+    expect(isProjectArtifactProcessPath(undefined, [ROOT])).toBe(false);
+  });
+
+  it("prefers the artifact window over other windows and supports a thread worktree", () => {
+    const sources = [
+      source("window:1", "Notepad", "C:\\Windows\\System32\\notepad.exe"),
+      source("window:2", "Desktop Template", `${ROOT}\\bin\\go-wails3-shadcn-template-dev.exe`),
+      source("window:3", "Quarterly report - Notepad", "C:\\Windows\\System32\\notepad.exe"),
+    ];
+    expect(findBinaryArtifactWindow(sources, [ROOT])?.id).toBe("window:2");
+    expect(
+      findBinaryArtifactWindow(
+        [
+          source(
+            "window:4",
+            "Worktree app",
+            "D:\\Code\\demo\\hello-world-go-worktree\\bin\\go-wails3-shadcn-template-dev.exe",
+          ),
+        ],
+        [ROOT, "D:\\Code\\demo\\hello-world-go-worktree"],
+      )?.id,
+    ).toBe("window:4");
+    expect(findBinaryArtifactWindow(sources, [])).toBeUndefined();
+  });
+
+  it("reuses the approved window and ignores title changes once a grant matches", () => {
+    const grant = {
+      projectId: "project:1",
+      sourceId: "window:2",
+      processPath: `${ROOT}\\bin\\go-wails3-shadcn-template-dev.exe`,
+      windowTitle: "Desktop Template",
+    };
+    expect(
+      matchesRememberedGrant(
+        grant,
+        "project:1",
+        source(
+          "window:2",
+          "Desktop Template - v2",
+          `${ROOT.toUpperCase()}\\bin\\go-wails3-shadcn-template-dev.exe`,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      matchesRememberedGrant(
+        grant,
+        "project:2",
+        source("window:2", "Desktop Template", grant.processPath),
+      ),
+    ).toBe(false);
+    expect(
+      findRememberedSource(
+        [source("window:9", "Another window", "C:\\app.exe")],
+        [grant],
+        "project:1",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("falls back to the window title only when no process path is available", () => {
+    expect(
+      matchesRememberedGrant(
+        { projectId: "p", sourceId: "window:2", windowTitle: "Old title" },
+        "p",
+        source("window:2", "New title"),
+      ),
+    ).toBe(false);
+    expect(
+      matchesRememberedGrant(
+        { projectId: "p", sourceId: "window:2", windowTitle: "Same title" },
+        "p",
+        source("window:2", "Same title"),
+      ),
+    ).toBe(true);
+  });
+
+  it("selects the browser window that came to the foreground after opening a preview URL", () => {
+    const before = [
+      source("window:t3", "T3 Code (Dev)", "D:\\T3\\electron.exe"),
+      source("window:edge", "New tab - Microsoft Edge", "C:\\Program Files\\Edge\\msedge.exe"),
+    ];
+    const after = [
+      source("window:t3", "T3 Code (Dev)", "D:\\T3\\electron.exe"),
+      source("window:edge", "Vite + React - Microsoft Edge", "C:\\Program Files\\Edge\\msedge.exe"),
+    ];
+    expect(
+      chooseBrowserWindowSource({
+        before,
+        after,
+        foregroundSourceId: "window:edge",
+        previousForegroundSourceId: "window:t3",
+        ownSourceIds: new Set(["window:t3"]),
+      })?.id,
+    ).toBe("window:edge");
+  });
+
+  it("finds a new browser window when the foreground does not change", () => {
+    const before = [source("window:old", "Editor", "C:\\Program Files\\Code\\Code.exe")];
+    const after = [
+      ...before,
+      source("window:new", "Preview page - Google Chrome", "C:\\Chrome\\chrome.exe"),
+    ];
+    expect(
+      chooseBrowserWindowSource({
+        before,
+        after,
+        foregroundSourceId: "window:old",
+        previousForegroundSourceId: "window:old",
+        ownSourceIds: new Set(),
+      })?.id,
+    ).toBe("window:new");
+  });
+
+  it("prefers a new or changed browser window over other unrelated new windows", () => {
+    const before = [source("window:chrome", "Start - Google Chrome", "C:\\Chrome\\chrome.exe")];
+    const after = [
+      source("window:chrome", "Project preview - Google Chrome", "C:\\Chrome\\chrome.exe"),
+      source("window:other", "Update notice", "C:\\Updater\\updater.exe"),
+    ];
+    expect(
+      chooseBrowserWindowSource({
+        before,
+        after,
+        foregroundSourceId: null,
+        previousForegroundSourceId: null,
+        ownSourceIds: new Set(),
+      })?.id,
+    ).toBe("window:chrome");
+  });
+
+  it("never selects T3's own windows", () => {
+    const own = new Set(["window:t3"]);
+    expect(
+      chooseBrowserWindowSource({
+        before: [],
+        after: [source("window:t3", "T3 Code (Dev)", "D:\\T3\\electron.exe")],
+        foregroundSourceId: "window:t3",
+        previousForegroundSourceId: null,
+        ownSourceIds: own,
+      }),
+    ).toBeUndefined();
+  });
+});

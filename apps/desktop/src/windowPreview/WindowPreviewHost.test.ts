@@ -16,6 +16,10 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as WindowPreviewHost from "./WindowPreviewHost.ts";
+import {
+  makeMemoryWindowPreviewGrantStore,
+  type WindowPreviewGrantStore,
+} from "./WindowPreviewGrants.ts";
 import type {
   OpenWindowPreviewOptions,
   WindowPreviewCaptureAuthorization,
@@ -41,6 +45,7 @@ interface FakeHostState {
   readonly windows: Array<FakeWindow>;
   sources: Array<WindowPreviewSource>;
   readonly ownIds: Set<string>;
+  openWebPreviewHandler: ((url: string) => Promise<string | null>) | null;
 }
 
 const makeFakePort = (): {
@@ -54,6 +59,7 @@ const makeFakePort = (): {
       { id: "window:target-2", name: "Quarterly report - Notepad" },
     ],
     ownIds: new Set(),
+    openWebPreviewHandler: null,
   };
   const makeWindow = (options: OpenWindowPreviewOptions): FakeWindow => {
     const ipcHandlers = new Map<string, (raw: unknown) => Promise<unknown>>();
@@ -120,6 +126,7 @@ const makeFakePort = (): {
     port: {
       listSources: async () => state.sources,
       ownMediaSourceIds: () => state.ownIds,
+      openWebPreviewWindow: async (url) => state.openWebPreviewHandler?.(url) ?? null,
       openWindow: (options) => {
         const window = makeWindow(options);
         state.windows.push(window);
@@ -151,10 +158,35 @@ const requestCommand = (
   },
 });
 
-const makeHost = (port: WindowPreviewHostPort) =>
+const automaticRequestCommand = (
+  overrides: {
+    readonly id?: WindowPreviewSessionId;
+    readonly workspaceRoot?: string;
+    readonly previewUrls?: ReadonlyArray<string>;
+    readonly worktreePath?: string;
+  } = {},
+): WindowPreviewHostCommand => ({
+  type: "request",
+  sessionId: overrides.id ?? sessionId,
+  project: {
+    id: projectId,
+    title: "hello-world-go",
+    workspaceRoot: overrides.workspaceRoot ?? "D:\\Code\\demo\\hello-world-go",
+    ...(overrides.previewUrls === undefined ? {} : { previewUrls: overrides.previewUrls }),
+  },
+  thread: {
+    id: threadId,
+    title: "Fix layout",
+    ...(overrides.worktreePath === undefined ? {} : { worktreePath: overrides.worktreePath }),
+  },
+  viewer: { sessionId: viewerSessionId },
+});
+
+const makeHost = (port: WindowPreviewHostPort, grants?: WindowPreviewGrantStore) =>
   WindowPreviewHost.makeWithPort(port, {
     preloadPath: "/desktop/window-preview-preload.cjs",
     pageHtml: () => "<!doctype html><title>window preview test</title>",
+    ...(grants === undefined ? {} : { grants }),
   }).pipe(Effect.provide(NodeCrypto.layerSecureRandom));
 
 const collectEvents = (host: WindowPreviewHost.WindowPreviewHost["Service"]) =>
@@ -233,6 +265,7 @@ it.effect("shows only local windows and approves one exact source for capture", 
         WINDOW_PREVIEW_IPC.answer,
         WINDOW_PREVIEW_IPC.captureEnded,
         WINDOW_PREVIEW_IPC.deny,
+        WINDOW_PREVIEW_IPC.forget,
         WINDOW_PREVIEW_IPC.ice,
         WINDOW_PREVIEW_IPC.reject,
         WINDOW_PREVIEW_IPC.select,
@@ -463,6 +496,233 @@ it.effect("reopens selection after an unused grant and ends on a malformed answe
       reason: "protocol_error",
     });
     expect(window.destroyed).toBe(true);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect(
+  "auto-selects the project's binary window and remembers its approval until forgotten",
+  () =>
+    Effect.gen(function* () {
+      const { port, state } = makeFakePort();
+      state.sources = [
+        {
+          id: "window:notepad",
+          name: "Quarterly report - Notepad",
+          processPath: "C:\\Windows\\System32\\notepad.exe",
+        },
+        {
+          id: "window:artifact",
+          name: "Desktop Template",
+          processPath: "D:\\Code\\demo\\hello-world-go\\bin\\go-wails3-shadcn-template-dev.exe",
+        },
+        {
+          id: "window:node-modules",
+          name: "T3 Code (Dev)",
+          processPath: "D:\\Code\\demo\\hello-world-go\\node_modules\\electron\\electron.exe",
+        },
+      ];
+      const grants = makeMemoryWindowPreviewGrantStore();
+      const host = yield* makeHost(port, grants);
+      const collector = yield* collectEvents(host);
+      yield* nextEvent(collector.events);
+
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+      const firstWindow = state.windows[0]!;
+      const firstInit = yield* invokeIpc<WindowPreviewInit>(firstWindow, WINDOW_PREVIEW_IPC.ready);
+      const artifactToken = firstInit.candidates.find(
+        (candidate) => candidate.title === "Desktop Template",
+      )!.token;
+      expect(firstInit.selectedToken).toBe(artifactToken);
+      expect(firstInit.autoApprove).toBeUndefined();
+      expect(yield* Effect.promise(() => firstWindow.options.authorizeCapture())).toEqual({
+        sourceId: "window:artifact",
+        sourceName: "Desktop Template",
+      });
+      yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+        widthPx: 1024,
+        heightPx: 768,
+      });
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "decision",
+        sessionId,
+        approved: true,
+      });
+      expect((yield* Effect.promise(() => grants.list())).map((grant) => grant.sourceId)).toEqual([
+        "window:artifact",
+      ]);
+
+      yield* sendIpc(firstWindow, WINDOW_PREVIEW_IPC.stop);
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "ended",
+        sessionId,
+        reason: "host_stopped",
+      });
+
+      const secondSession = WindowPreviewSessionId.make("preview-session-2");
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand({ id: secondSession })));
+      const secondWindow = state.windows[1]!;
+      const secondInit = yield* invokeIpc<WindowPreviewInit>(
+        secondWindow,
+        WINDOW_PREVIEW_IPC.ready,
+      );
+      expect(secondInit.autoApprove).toBe(true);
+      expect(
+        secondInit.candidates.find((candidate) => candidate.token === secondInit.selectedToken)
+          ?.title,
+      ).toBe("Desktop Template");
+      expect(secondWindow.options.allowCaptureWithoutUserGesture?.()).toBe(true);
+      expect(yield* Effect.promise(() => secondWindow.options.authorizeCapture())).toMatchObject({
+        sourceId: "window:artifact",
+      });
+      yield* invokeIpc(secondWindow, WINDOW_PREVIEW_IPC.captureReady, {
+        widthPx: 1024,
+        heightPx: 768,
+      });
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "decision",
+        sessionId: secondSession,
+        approved: true,
+      });
+
+      yield* sendIpc(secondWindow, WINDOW_PREVIEW_IPC.forget);
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "ended",
+        sessionId: secondSession,
+        reason: "host_stopped",
+      });
+      expect(yield* Effect.promise(() => grants.list())).toEqual([]);
+
+      const thirdSession = WindowPreviewSessionId.make("preview-session-3");
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand({ id: thirdSession })));
+      const thirdWindow = state.windows[2]!;
+      const thirdInit = yield* invokeIpc<WindowPreviewInit>(thirdWindow, WINDOW_PREVIEW_IPC.ready);
+      expect(thirdInit.autoApprove).toBeUndefined();
+      expect(
+        thirdInit.candidates.find((candidate) => candidate.token === thirdInit.selectedToken)
+          ?.title,
+      ).toBe("Desktop Template");
+      yield* sendIpc(thirdWindow, WINDOW_PREVIEW_IPC.stop);
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "decision",
+        sessionId: thirdSession,
+        approved: false,
+      });
+      yield* Fiber.interrupt(collector.fiber);
+    }),
+);
+
+it.effect(
+  "ends with no_preview_surface when the project has no artifact window or web preview",
+  () =>
+    Effect.gen(function* () {
+      const { port, state } = makeFakePort();
+      state.sources = [
+        {
+          id: "window:notepad",
+          name: "Quarterly report - Notepad",
+          processPath: "C:\\Windows\\System32\\notepad.exe",
+        },
+      ];
+      const host = yield* makeHost(port);
+      const collector = yield* collectEvents(host);
+      yield* nextEvent(collector.events);
+
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "ended",
+        sessionId,
+        reason: "no_preview_surface",
+      });
+      expect(state.windows).toHaveLength(0);
+      yield* Fiber.interrupt(collector.fiber);
+    }),
+);
+
+it.effect("opens a web preview in the default browser, then reuses the approved window", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.sources = [
+      {
+        id: "window:editor",
+        name: "Editor",
+        processPath: "C:\\Program Files\\Code\\Code.exe",
+      },
+    ];
+    let openCount = 0;
+    state.openWebPreviewHandler = async () => {
+      openCount += 1;
+      state.sources.push({
+        id: "window:browser",
+        name: "Preview page - Google Chrome",
+        processPath: "C:\\Program Files\\Chrome\\chrome.exe",
+      });
+      return "window:browser";
+    };
+    const host = yield* makeHost(port, makeMemoryWindowPreviewGrantStore());
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+
+    const webRequest = automaticRequestCommand({ previewUrls: ["http://127.0.0.1:5173/"] });
+    yield* host.handleCommandLine(JSON.stringify(webRequest));
+    expect(openCount).toBe(1);
+    const firstWindow = state.windows[0]!;
+    const firstInit = yield* invokeIpc<WindowPreviewInit>(firstWindow, WINDOW_PREVIEW_IPC.ready);
+    const browserToken = firstInit.candidates.find(
+      (candidate) => candidate.title === "Preview page - Google Chrome",
+    )!.token;
+    expect(firstInit.selectedToken).toBe(browserToken);
+    expect(firstInit.autoApprove).toBeUndefined();
+    expect(yield* Effect.promise(() => firstWindow.options.authorizeCapture())).toMatchObject({
+      sourceId: "window:browser",
+    });
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({ type: "decision", approved: true });
+    yield* sendIpc(firstWindow, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "host_stopped",
+    });
+
+    const secondSession = WindowPreviewSessionId.make("preview-session-2");
+    yield* host.handleCommandLine(
+      JSON.stringify(
+        automaticRequestCommand({
+          id: secondSession,
+          previewUrls: ["http://127.0.0.1:5173/"],
+        }),
+      ),
+    );
+    expect(openCount).toBe(1);
+    const secondWindow = state.windows[1]!;
+    const secondInit = yield* invokeIpc<WindowPreviewInit>(secondWindow, WINDOW_PREVIEW_IPC.ready);
+    expect(secondInit.autoApprove).toBe(true);
+    expect(
+      secondInit.candidates.find((candidate) => candidate.token === secondInit.selectedToken)
+        ?.title,
+    ).toBe("Preview page - Google Chrome");
+    expect(secondWindow.options.allowCaptureWithoutUserGesture?.()).toBe(true);
+    expect(yield* Effect.promise(() => secondWindow.options.authorizeCapture())).toMatchObject({
+      sourceId: "window:browser",
+    });
+    yield* invokeIpc(secondWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "decision",
+      sessionId: secondSession,
+      approved: true,
+    });
+    yield* sendIpc(secondWindow, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      sessionId: secondSession,
+      reason: "host_stopped",
+    });
     yield* Fiber.interrupt(collector.fiber);
   }),
 );

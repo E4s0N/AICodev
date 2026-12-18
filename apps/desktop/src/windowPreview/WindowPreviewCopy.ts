@@ -37,6 +37,7 @@ export const windowPreviewPageStrings = (): WindowPreviewPageStrings => ({
   connectionFailed: m(msg("The viewer connection was lost. Sharing has stopped.")),
   windowEnded: m(msg("This window is no longer available. Sharing has stopped.")),
   stopSharing: m(msg("Stop sharing")),
+  forgetWindow: m(msg("Forget window")),
   thumbnailImageAlt: m(msg("Window preview")),
   viewerFallback: m(msg("Paired device")),
   unknownProject: m(msg("Unknown project")),

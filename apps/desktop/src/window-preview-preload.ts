@@ -88,6 +88,9 @@ const hostBridge: WindowPreviewHostBridge = {
   stop: () => {
     send(WINDOW_PREVIEW_IPC.stop);
   },
+  forget: () => {
+    send(WINDOW_PREVIEW_IPC.forget);
+  },
   captureEnded: () => {
     send(WINDOW_PREVIEW_IPC.captureEnded);
   },

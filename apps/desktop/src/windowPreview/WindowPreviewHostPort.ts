@@ -4,6 +4,9 @@ export interface WindowPreviewSource {
   readonly name: string;
   readonly thumbnailDataUrl?: string;
   readonly iconDataUrl?: string;
+  /** Desktop-only process identity used to associate a window with a project artifact. */
+  readonly processId?: number;
+  readonly processPath?: string;
 }
 
 export interface WindowPreviewCaptureAuthorization {
@@ -39,6 +42,8 @@ export interface OpenWindowPreviewOptions {
    * Returning the exact selected window lets the adapter pass that source to the capture page.
    */
   readonly authorizeCapture: () => Promise<WindowPreviewCaptureAuthorization | null>;
+  /** Set only for a window approved earlier, so the page may capture without a fresh click. */
+  readonly allowCaptureWithoutUserGesture?: () => boolean;
 }
 
 export interface WindowPreviewHostPort {
@@ -46,5 +51,7 @@ export interface WindowPreviewHostPort {
     readonly thumbnails: boolean;
   }) => Promise<ReadonlyArray<WindowPreviewSource> | null>;
   readonly ownMediaSourceIds: () => ReadonlySet<string>;
+  /** Opens a web preview in the computer's default browser and returns its window source id. */
+  readonly openWebPreviewWindow?: (url: string) => Promise<string | null>;
   readonly openWindow: (options: OpenWindowPreviewOptions) => WindowPreviewWindowPort;
 }

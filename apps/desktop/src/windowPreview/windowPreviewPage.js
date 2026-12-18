@@ -36,6 +36,7 @@
     "connectionFailed",
     "windowEnded",
     "stopSharing",
+    "forgetWindow",
     "thumbnailImageAlt",
     "viewerFallback",
     "unknownProject",
@@ -69,6 +70,7 @@
     sharingBrand: document.getElementById("sharing-brand"),
     readOnlyBadge: document.getElementById("readonly-badge"),
     stopButton: document.getElementById("stop-button"),
+    forgetButton: document.getElementById("forget-button"),
     sharingHeading: document.getElementById("sharing-heading"),
     sharingHeadingText: document.getElementById("sharing-heading-text"),
     sharingTarget: document.getElementById("sharing-target"),
@@ -319,6 +321,7 @@
     dom.sharingHeadingText.textContent = strings.sharingHeading;
     dom.sharingDescription.textContent = strings.sharingDescription;
     dom.stopButton.textContent = strings.stopSharing;
+    dom.forgetButton.textContent = strings.forgetWindow;
     document.title = strings.brand;
   };
 
@@ -345,6 +348,7 @@
 
   const updateSharingControls = () => {
     dom.stopButton.disabled = terminal || disposed;
+    dom.forgetButton.disabled = terminal || disposed;
   };
 
   const createImage = (className, source, alt, decorative) => {
@@ -424,9 +428,11 @@
     }
     updateApprovalControls();
     if (!focusFirst || terminal || disposed) return;
-    const firstRadio = dom.candidateList.querySelector('input[type="radio"]');
-    if (firstRadio) {
-      focusElement(firstRadio);
+    const preferredRadio =
+      dom.candidateList.querySelector('input[type="radio"]:checked') ??
+      dom.candidateList.querySelector('input[type="radio"]');
+    if (preferredRadio) {
+      focusElement(preferredRadio);
     } else if (!dom.refreshButton.disabled) {
       focusElement(dom.refreshButton);
     } else if (!dom.denyButton.disabled) {
@@ -911,6 +917,14 @@
     host.stop();
   };
 
+  const requestForget = () => {
+    if (disposed || terminal || !sharingActive) return;
+    terminal = true;
+    teardownMedia();
+    updateSharingControls();
+    host.forget();
+  };
+
   const requestDeny = () => {
     if (!initialized || disposed || terminal || denySent) return;
     denySent = true;
@@ -977,7 +991,15 @@
     clearSharingAlert();
     setSharingStatus("");
     initialized = true;
+    selectedToken =
+      typeof source.selectedToken === "string" &&
+      candidates.some((candidate) => candidate.token === source.selectedToken)
+        ? source.selectedToken
+        : null;
     renderCandidates(true);
+    if (source.autoApprove === true && selectedToken !== null) {
+      beginCapture();
+    }
   };
 
   if (!host || typeof host !== "object" || typeof host.ready !== "function") return;
@@ -989,6 +1011,7 @@
     void refreshCandidates({ userInitiated: true, focus: true });
   });
   dom.stopButton.addEventListener("click", requestStop);
+  dom.forgetButton.addEventListener("click", requestForget);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("pagehide", onPageHide);
   window.addEventListener("unload", onUnload);

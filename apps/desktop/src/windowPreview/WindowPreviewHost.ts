@@ -12,6 +12,7 @@ import {
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -28,6 +29,13 @@ import {
   windowPreviewRequestTitle,
   windowPreviewSharingTitle,
 } from "./WindowPreviewCopy.ts";
+import {
+  makeFileWindowPreviewGrantStore,
+  makeMemoryWindowPreviewGrantStore,
+  type WindowPreviewGrant,
+  type WindowPreviewGrantKind,
+  type WindowPreviewGrantStore,
+} from "./WindowPreviewGrants.ts";
 import { makeElectronWindowPreviewHostPort } from "./WindowPreviewHostElectron.ts";
 import type {
   WindowPreviewCaptureAuthorization,
@@ -47,6 +55,12 @@ import {
   type WindowPreviewWindowCandidate,
 } from "./WindowPreviewIpc.ts";
 import { buildWindowPreviewPageHtml } from "./WindowPreviewPage.ts";
+import {
+  findBinaryArtifactWindow,
+  findRememberedSource,
+  isBrowserWindowSource,
+  matchesRememberedGrant,
+} from "./WindowPreviewTargeting.ts";
 
 /** Desktop owner of local window approval, capture and host-channel events. */
 export class WindowPreviewHost extends Context.Service<
@@ -98,6 +112,7 @@ interface CandidateBinding {
   readonly sourceId: string;
   readonly title: string;
   readonly label: string;
+  readonly processPath?: string;
   readonly thumbnailDataUrl?: string;
   readonly iconDataUrl?: string;
 }
@@ -113,8 +128,11 @@ interface CaptureState {
 
 interface HostSession {
   readonly sessionId: WindowPreviewSessionId;
+  readonly projectId: string;
   readonly projectTitle: string;
   readonly threadTitle: string | undefined;
+  readonly workspaceRoots: ReadonlyArray<string>;
+  readonly previewUrls: ReadonlyArray<string>;
   readonly mode: WindowPreviewMode;
   readonly viewerLabel: string;
   readonly candidates: Map<string, CandidateBinding>;
@@ -125,6 +143,9 @@ interface HostSession {
   captureGranted: boolean;
   grantedSource: WindowPreviewCaptureAuthorization | null;
   capture: CaptureState | null;
+  autoApproved: boolean;
+  targetKind: WindowPreviewGrantKind | undefined;
+  targetPreviewUrl: string | undefined;
   closingByHost: boolean;
 }
 
@@ -187,6 +208,7 @@ const toPublicCandidate = (binding: CandidateBinding): WindowPreviewWindowCandid
 export interface WindowPreviewHostOptions {
   readonly preloadPath: string;
   readonly pageHtml: () => string;
+  readonly grants?: WindowPreviewGrantStore;
 }
 
 export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function* (
@@ -200,6 +222,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
   const runPromise = Effect.runPromiseWith(context);
   const mutex = yield* Semaphore.make(1);
   const outbox = yield* PubSub.unbounded<WindowPreviewHostEvent>();
+  const grants = options.grants ?? makeMemoryWindowPreviewGrantStore();
   const hostInstanceId = WindowPreviewHostInstanceId.make(yield* secureRandom.uuidV4());
   let active: HostSession | null = null;
   let protocolRejected = false;
@@ -230,8 +253,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 
   const buildCandidates = Effect.fn("WindowPreviewHost.buildCandidates")(function* (
     session: HostSession,
+    providedSources?: ReadonlyArray<WindowPreviewSource>,
   ) {
-    const sources = yield* listSources(true);
+    const sources = providedSources ?? (yield* listSources(true));
     if (sources === null) return [];
     const ownIds = port.ownMediaSourceIds();
     session.candidates.clear();
@@ -251,6 +275,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         sourceId: source.id,
         title: source.name,
         label: friendlyWindowLabel(source.name, session.projectTitle),
+        ...(source.processPath === undefined ? {} : { processPath: source.processPath }),
         ...(source.thumbnailDataUrl === undefined
           ? {}
           : { thumbnailDataUrl: source.thumbnailDataUrl }),
@@ -265,6 +290,58 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 
   const currentCandidates = (session: HostSession): ReadonlyArray<WindowPreviewWindowCandidate> =>
     [...session.candidates.values()].map(toPublicCandidate);
+
+  const bindingForSourceId = (
+    session: HostSession,
+    sourceId: string,
+  ): CandidateBinding | undefined =>
+    [...session.candidates.values()].find((binding) => binding.sourceId === sourceId);
+
+  const loadGrants = (): Effect.Effect<ReadonlyArray<WindowPreviewGrant>> =>
+    Effect.promise(() => grants.list()).pipe(
+      Effect.catchCause((cause) =>
+        Effect.logWarning("Remembered window preview grants could not be read.", cause).pipe(
+          Effect.as([]),
+        ),
+      ),
+    );
+
+  const rememberSelectedGrant = Effect.fn("WindowPreviewHost.rememberSelectedGrant")(function* (
+    session: HostSession,
+  ) {
+    if (session.selectedToken === undefined) return;
+    const binding = session.candidates.get(session.selectedToken);
+    if (binding === undefined) return;
+    const now = yield* DateTime.now;
+    yield* Effect.promise(() =>
+      grants.remember({
+        version: 1,
+        projectId: session.projectId,
+        sourceId: binding.sourceId,
+        windowTitle: binding.title,
+        ...(binding.processPath === undefined ? {} : { processPath: binding.processPath }),
+        kind: session.targetKind ?? "manual",
+        ...(session.targetPreviewUrl === undefined ? {} : { previewUrl: session.targetPreviewUrl }),
+        approvedAt: DateTime.formatIso(now),
+      }),
+    ).pipe(
+      Effect.catchCause((cause) =>
+        Effect.logWarning("Remembered window preview grant could not be saved.", cause),
+      ),
+    );
+  });
+
+  const forgetSourceGrant = (
+    session: HostSession,
+    sourceId: string | undefined,
+  ): Effect.Effect<void> =>
+    sourceId === undefined
+      ? Effect.void
+      : Effect.promise(() => grants.forget({ projectId: session.projectId, sourceId })).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Remembered window preview grant could not be removed.", cause),
+          ),
+        );
 
   const pageStrings = (): WindowPreviewPageStrings => windowPreviewPageStrings();
 
@@ -456,6 +533,8 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             mode: session.mode,
           },
           candidates,
+          ...(session.selectedToken === undefined ? {} : { selectedToken: session.selectedToken }),
+          ...(session.autoApproved ? { autoApprove: true } : {}),
           strings,
         } satisfies WindowPreviewInit;
       }),
@@ -497,7 +576,12 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         ) {
           return;
         }
-        session.selectedToken = session.candidates.has(raw) ? raw : undefined;
+        const next = session.candidates.has(raw) ? raw : undefined;
+        if (next !== session.selectedToken) {
+          session.targetKind = "manual";
+          session.targetPreviewUrl = undefined;
+        }
+        session.selectedToken = next;
       }),
     );
 
@@ -519,6 +603,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           return yield* Effect.die("The captured window reported an invalid size.");
         }
         const label = friendlyWindowLabel(session.grantedSource.sourceName, session.projectTitle);
+        yield* rememberSelectedGrant(session);
         const capture: CaptureState = {
           sourceId: session.grantedSource.sourceId,
           sourceName: session.grantedSource.sourceName,
@@ -672,6 +757,31 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       }),
     );
 
+  const handleForget = (
+    session: HostSession,
+    window: WindowPreviewWindowPort,
+  ): Effect.Effect<void> =>
+    mutex.withPermits(1)(
+      Effect.gen(function* () {
+        if (active !== session || session.window !== window) return;
+        const selected =
+          session.selectedToken === undefined
+            ? undefined
+            : session.candidates.get(session.selectedToken);
+        yield* forgetSourceGrant(session, session.grantedSource?.sourceId ?? selected?.sourceId);
+        if (session.capture !== null) {
+          return yield* finishSessionLocked(session, {
+            event: { type: "ended", sessionId: session.sessionId, reason: "host_stopped" },
+            closeWindow: true,
+          });
+        }
+        return yield* finishSessionLocked(session, {
+          event: { type: "decision", sessionId: session.sessionId, approved: false },
+          closeWindow: true,
+        });
+      }),
+    );
+
   const handleCaptureEnded = (
     session: HostSession,
     window: WindowPreviewWindowPort,
@@ -743,6 +853,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     listen(WINDOW_PREVIEW_IPC.stop, () => {
       runSafe(handleStop(session, window));
     });
+    listen(WINDOW_PREVIEW_IPC.forget, () => {
+      runSafe(handleForget(session, window));
+    });
     listen(WINDOW_PREVIEW_IPC.captureEnded, () => {
       runSafe(handleCaptureEnded(session, window));
     });
@@ -758,6 +871,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         window === undefined
           ? Promise.resolve(null)
           : runPromise(authorizeCapture(session, window)),
+      allowCaptureWithoutUserGesture: () => session.autoApproved,
     });
     session.window = window;
     window.onRenderGone(() => {
@@ -799,10 +913,19 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         }
         const strings = pageStrings();
         const viewerLabel = command.viewer.label?.trim().slice(0, MAX_LABEL_LENGTH) ?? "";
+        const workspaceRoots = [command.project.workspaceRoot, command.thread?.worktreePath].filter(
+          (root): root is string => root !== undefined && root.trim().length > 0,
+        );
+        const previewUrls = [
+          ...new Set((command.project.previewUrls ?? []).filter((url) => url.trim().length > 0)),
+        ];
         const session: HostSession = {
           sessionId: command.sessionId,
+          projectId: command.project.id,
           projectTitle: command.project.title,
           threadTitle: command.thread?.title,
+          workspaceRoots,
+          previewUrls,
           mode: "view",
           viewerLabel: viewerLabel.length > 0 ? viewerLabel : strings.viewerFallback,
           candidates: new Map(),
@@ -813,17 +936,142 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           captureGranted: false,
           grantedSource: null,
           capture: null,
+          autoApproved: false,
+          targetKind: undefined,
+          targetPreviewUrl: undefined,
           closingByHost: false,
         };
         active = session;
-        yield* Effect.sync(() => openApprovalWindow(session)).pipe(
-          Effect.catchCause(() =>
-            finishSessionLocked(session, {
-              event: { type: "ended", sessionId: session.sessionId, reason: "host_stopped" },
-              closeWindow: true,
-            }).pipe(Effect.ignoreCause),
-          ),
-        );
+        const failNoSurface = Effect.gen(function* () {
+          yield* Effect.logInfo("Window preview found no project window or web preview surface.", {
+            projectId: session.projectId,
+            workspaceRoots: session.workspaceRoots,
+            previewUrlCount: session.previewUrls.length,
+          });
+          yield* finishSessionLocked(session, {
+            event: {
+              type: "ended",
+              sessionId: session.sessionId,
+              reason: "no_preview_surface",
+            },
+            closeWindow: true,
+          });
+        });
+        const launch = () =>
+          Effect.sync(() => openApprovalWindow(session)).pipe(
+            Effect.catchCause(() =>
+              finishSessionLocked(session, {
+                event: { type: "ended", sessionId: session.sessionId, reason: "host_stopped" },
+                closeWindow: true,
+              }).pipe(Effect.ignoreCause),
+            ),
+          );
+        const sources = yield* listSources(true);
+        if (sources === null) {
+          yield* failNoSurface;
+          return;
+        }
+        yield* buildCandidates(session, sources);
+        const ownIds = port.ownMediaSourceIds();
+        const shareableSources = (items: ReadonlyArray<WindowPreviewSource>) =>
+          items.filter(
+            (source) =>
+              source.id.startsWith("window:") &&
+              !ownIds.has(source.id) &&
+              source.name.trim().length > 0,
+          );
+        const choose = (
+          source: WindowPreviewSource,
+          kind: WindowPreviewGrantKind,
+          previewUrl: string | undefined,
+          remembered: boolean,
+        ): boolean => {
+          const binding = bindingForSourceId(session, source.id);
+          if (binding === undefined) return false;
+          session.selectedToken = binding.token;
+          session.targetKind = kind;
+          session.targetPreviewUrl = previewUrl;
+          session.autoApproved = remembered;
+          return true;
+        };
+        const rememberedGrants = yield* loadGrants();
+        const rememberMatches = (source: WindowPreviewSource): boolean =>
+          rememberedGrants.some((grant) =>
+            matchesRememberedGrant(grant, session.projectId, source),
+          );
+
+        if (session.workspaceRoots.length > 0) {
+          const binaryWindow = findBinaryArtifactWindow(
+            shareableSources(sources),
+            session.workspaceRoots,
+          );
+          if (binaryWindow !== undefined) {
+            if (!choose(binaryWindow, "binary", undefined, rememberMatches(binaryWindow))) {
+              yield* failNoSurface;
+              return;
+            }
+          } else if (session.previewUrls.length > 0) {
+            const browserSources = shareableSources(sources);
+            const rememberedWebSource =
+              browserSources.find(
+                (source) => isBrowserWindowSource(source) && rememberMatches(source),
+              ) ??
+              findRememberedSource(
+                browserSources,
+                rememberedGrants.filter((grant) => grant.kind === "web"),
+                session.projectId,
+              );
+            if (
+              rememberedWebSource !== undefined &&
+              choose(rememberedWebSource, "web", undefined, true)
+            ) {
+              // Reuse the browser window the user already approved instead of opening another tab.
+            } else {
+              const openWebPreview = port.openWebPreviewWindow;
+              let openedTarget = false;
+              if (openWebPreview !== undefined) {
+                for (const url of session.previewUrls) {
+                  const openedSourceId = yield* Effect.promise(() => openWebPreview(url)).pipe(
+                    Effect.catchCause((cause) =>
+                      Effect.logWarning(
+                        "Opening the default browser for window preview failed.",
+                        cause,
+                      ).pipe(Effect.as(null)),
+                    ),
+                  );
+                  if (openedSourceId === null) continue;
+                  const afterSources = yield* listSources(true);
+                  if (afterSources === null) continue;
+                  yield* buildCandidates(session, afterSources);
+                  const openedSource = afterSources.find((source) => source.id === openedSourceId);
+                  if (openedSource !== undefined && choose(openedSource, "web", url, false)) {
+                    openedTarget = true;
+                    break;
+                  }
+                }
+              }
+              if (!openedTarget) {
+                yield* failNoSurface;
+                return;
+              }
+            }
+          } else {
+            yield* failNoSurface;
+            return;
+          }
+        } else {
+          // Older servers do not send target hints; keep the manual picker. A previously
+          // approved window in this project still connects without another prompt.
+          const rememberedSource = findRememberedSource(
+            shareableSources(sources),
+            rememberedGrants,
+            session.projectId,
+          );
+          if (rememberedSource !== undefined) {
+            choose(rememberedSource, "manual", undefined, true);
+          }
+        }
+        yield* launch();
       }),
     );
 
@@ -912,9 +1160,13 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 
 const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
-  return yield* makeWithPort(makeElectronWindowPreviewHostPort(), {
+  const platform = yield* HostProcess.Platform;
+  return yield* makeWithPort(makeElectronWindowPreviewHostPort(platform), {
     preloadPath: environment.windowPreviewPreloadPath,
     pageHtml: buildWindowPreviewPageHtml,
+    grants: makeFileWindowPreviewGrantStore(
+      environment.path.join(environment.stateDir, "window-preview-grants.json"),
+    ),
   });
 });
 
