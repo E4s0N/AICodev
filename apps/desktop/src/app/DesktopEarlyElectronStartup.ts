@@ -148,6 +148,21 @@ export function resolveLinuxDisableFeaturesSwitch(input: {
   );
 }
 
+const WEBRTC_HIDE_LOCAL_IPS_WITH_MDNS_FEATURE = "WebRtcHideLocalIpsWithMdns";
+
+// Mobile viewers cannot resolve the randomized .local mDNS names Chromium uses for host
+// candidates by default, so the window preview host must advertise its real host candidates.
+export function resolveWindowPreviewDisableFeaturesSwitch(
+  disableFeatures: string | null,
+): string | null {
+  const disabled = featureListNames(disableFeatures);
+  if (disabled.includes(WEBRTC_HIDE_LOCAL_IPS_WITH_MDNS_FEATURE)) return null;
+  return [
+    ...(disableFeatures === null ? [] : [disableFeatures]),
+    WEBRTC_HIDE_LOCAL_IPS_WITH_MDNS_FEATURE,
+  ].join(",");
+}
+
 export function resolveEarlyLinuxElectronOptions(
   input: EarlyLinuxElectronOptionsInput,
 ): EarlyLinuxElectronOptions {

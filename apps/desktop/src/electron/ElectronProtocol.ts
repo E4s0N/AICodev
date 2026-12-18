@@ -112,8 +112,11 @@ function withContentSecurityPolicy(response: Response, policy: string): Response
   });
 }
 
-// Must run synchronously before Electron emits ready.
-function registerDesktopSchemePrivilegesSync(): void {
+// Must run synchronously before Electron emits ready. Electron replaces the secure-scheme list
+// when a later caller registers schemes (Clerk registers the renderer scheme during startup), so
+// this is also re-run after Clerk initializes to keep the window preview page a secure context.
+export function registerDesktopSchemePrivileges(): void {
+  if (typeof Electron.protocol?.registerSchemesAsPrivileged !== "function") return;
   Electron.protocol.registerSchemesAsPrivileged([
     {
       scheme: DESKTOP_PRODUCTION_SCHEME,
@@ -149,11 +152,11 @@ function registerDesktopSchemePrivilegesSync(): void {
   ]);
 }
 
-const registerDesktopSchemePrivileges = Effect.sync(registerDesktopSchemePrivilegesSync).pipe(
+const registerSchemePrivilegesEffect = Effect.sync(registerDesktopSchemePrivileges).pipe(
   Effect.withSpan("desktop.electron.protocol.registerSchemePrivileges"),
 );
 
-export const layerSchemePrivileges = Layer.effectDiscard(registerDesktopSchemePrivileges);
+export const layerSchemePrivileges = Layer.effectDiscard(registerSchemePrivilegesEffect);
 
 const serveDesktopAsset = Effect.fn("desktop.protocol.serveAsset")(function* (
   request: Request,

@@ -105,7 +105,7 @@ const decodeLaunchInstanceMetadata = Schema.decodeUnknownOption(
 );
 
 function createDesktopClerkBridge(tokenDirectory: string, isDevelopment: boolean) {
-  return createClerkBridge({
+  const bridge = createClerkBridge({
     storage: storage({ path: tokenDirectory }),
     manageSingleInstanceLock: false,
     passkeys: true,
@@ -114,6 +114,11 @@ function createDesktopClerkBridge(tokenDirectory: string, isDevelopment: boolean
       host: ElectronProtocol.DESKTOP_HOST,
     },
   });
+  // Clerk registers the renderer scheme as privileged, which drops the secure flag from our
+  // earlier registrations; re-registering keeps t3code-window-preview a secure context for
+  // navigator.mediaDevices.
+  ElectronProtocol.registerDesktopSchemePrivileges();
+  return bridge;
 }
 
 // Matches devSupervisedLaunchFlag in apps/desktop/scripts/dev-electron.mjs.

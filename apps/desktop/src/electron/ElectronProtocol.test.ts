@@ -15,15 +15,20 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import { beforeEach, vi } from "vite-plus/test";
 
-const { handleMock, netFetchMock, unhandleMock } = vi.hoisted(() => ({
+const { handleMock, netFetchMock, registerSchemesMock, unhandleMock } = vi.hoisted(() => ({
   handleMock: vi.fn(),
   netFetchMock: vi.fn(),
+  registerSchemesMock: vi.fn(),
   unhandleMock: vi.fn(),
 }));
 
 vi.mock("electron", () => ({
   net: { fetch: netFetchMock },
-  protocol: { handle: handleMock, unhandle: unhandleMock },
+  protocol: {
+    handle: handleMock,
+    registerSchemesAsPrivileged: registerSchemesMock,
+    unhandle: unhandleMock,
+  },
 }));
 
 import * as ElectronProtocol from "./ElectronProtocol.ts";
@@ -53,7 +58,20 @@ describe("ElectronProtocol", () => {
   beforeEach(() => {
     handleMock.mockReset();
     netFetchMock.mockReset();
+    registerSchemesMock.mockReset();
     unhandleMock.mockReset();
+  });
+
+  it("registers the window preview page origin as a secure standard scheme", () => {
+    ElectronProtocol.registerDesktopSchemePrivileges();
+    const schemes = registerSchemesMock.mock.calls[0]?.[0] as
+      | ReadonlyArray<{
+          readonly scheme: string;
+          readonly privileges: { readonly secure?: boolean };
+        }>
+      | undefined;
+    const windowPreview = schemes?.find((entry) => entry.scheme === "t3code-window-preview");
+    assert.isTrue(windowPreview?.privileges.secure);
   });
 
   it.effect("serves the bundled client from disk without a backend", () =>

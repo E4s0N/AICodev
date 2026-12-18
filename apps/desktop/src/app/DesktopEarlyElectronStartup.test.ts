@@ -6,6 +6,7 @@ import {
   restoreEarlyLinuxDeviceScaleFactor,
   resolveEarlyLinuxPasswordStorePreference,
   resolveLinuxDisableFeaturesSwitch,
+  resolveWindowPreviewDisableFeaturesSwitch,
 } from "./DesktopEarlyElectronStartup.ts";
 
 describe("DesktopEarlyElectronStartup", () => {
@@ -85,6 +86,17 @@ describe("DesktopEarlyElectronStartup", () => {
         resolveLinuxDisableFeaturesSwitch({ ...session, enableFeatures: "FontDataServiceLinux" }),
         null,
       );
+    });
+  });
+
+  describe("resolveWindowPreviewDisableFeaturesSwitch", () => {
+    it("keeps the user's disabled features while turning off mDNS host candidates", () => {
+      assert.equal(resolveWindowPreviewDisableFeaturesSwitch(null), "WebRtcHideLocalIpsWithMdns");
+      assert.equal(
+        resolveWindowPreviewDisableFeaturesSwitch("Foo"),
+        "Foo,WebRtcHideLocalIpsWithMdns",
+      );
+      assert.equal(resolveWindowPreviewDisableFeaturesSwitch("WebRtcHideLocalIpsWithMdns"), null);
     });
   });
 });
