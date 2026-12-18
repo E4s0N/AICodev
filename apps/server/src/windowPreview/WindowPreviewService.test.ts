@@ -1013,6 +1013,47 @@ it.effect("stops an active preview when its viewer connection closes", () =>
   }),
 );
 
+it.effect("stops a controlling viewer on disconnect so the host can release held input", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const { sessionId, events, fiber } = yield* startControlView(harness, service);
+      const controlLeaseId = WindowPreviewControlLeaseId.make("lease-disconnect");
+      yield* grantControl(harness, service, sessionId, controlLeaseId);
+      expect(yield* takeEvent(events)).toMatchObject({
+        type: "state",
+        session: { control: { controlLeaseId } },
+      });
+
+      const down = {
+        sessionId,
+        epoch: 1,
+        controlLeaseId,
+        geometryVersion: 1,
+        seq: 0,
+        event: { kind: "pointer.down", x: 0.25, y: 0.25 },
+      } satisfies WindowPreviewInput;
+      expect(yield* service.input(viewer, down)).toEqual({ accepted: true });
+      expect(yield* takeCommand(harness.commands)).toEqual({ type: "input", input: down });
+
+      yield* service.disconnectViewer(viewer);
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "stop",
+        sessionId,
+        reason: "viewer_disconnected",
+      });
+      const ended = yield* takeEvent(events);
+      expect(ended).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "viewer_disconnected" },
+      });
+      if (ended.type === "state") expect(ended.session.control).toBeUndefined();
+      expect(yield* Fiber.join(fiber)).toBeUndefined();
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
 it.effect("treats a failed host write as host loss and ends the session", () =>
   Effect.gen(function* () {
     const harness = yield* makeHarness();

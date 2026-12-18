@@ -1165,7 +1165,7 @@ it.effect("denies control locally and revokes it when the target loses foregroun
           controlLeaseId: second.controlLeaseId,
           geometryVersion: 1,
           seq: 0,
-          event: { kind: "pointer.tap", x: 0.5, y: 0.5, button: "primary" },
+          event: { kind: "pointer.down", x: 0.5, y: 0.5 },
         },
       }),
     );
@@ -1175,6 +1175,103 @@ it.effect("denies control locally and revokes it when the target loses foregroun
       type: "ended",
       sessionId,
       reason: "host_stopped",
+    });
+    expect(state.cancelControlInputCount).toBe(2);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("expires a control lease locally and rejects later input", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.controlPromptAnswer = true;
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    yield* startControlTarget(host, state, collector);
+    yield* host.handleCommandLine(
+      JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+    );
+    const granted = yield* nextEvent(collector.events);
+    if (granted.type !== "control") return yield* Effect.die("expected control");
+
+    yield* TestClock.adjust("5 minutes");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: granted.controlLeaseId,
+      reason: "control_expired",
+    });
+    expect(state.cancelControlInputCount).toBe(1);
+    yield* host.handleCommandLine(
+      JSON.stringify({
+        type: "input",
+        input: {
+          sessionId,
+          epoch: 1,
+          controlLeaseId: granted.controlLeaseId,
+          geometryVersion: 1,
+          seq: 0,
+          event: { kind: "pointer.tap", x: 0.5, y: 0.5, button: "primary" },
+        },
+      }),
+    );
+    expect(state.controlInputs).toEqual([]);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("revokes control when the target hides or the capture geometry changes", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.controlPromptAnswer = true;
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    const window = yield* startControlTarget(host, state, collector);
+    const requestControl = () =>
+      host.handleCommandLine(
+        JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+      );
+
+    yield* requestControl();
+    const first = yield* nextEvent(collector.events);
+    if (first.type !== "control") return yield* Effect.die("expected control");
+    state.sources = [];
+    state.windowVisibility = "hidden";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: first.controlLeaseId,
+      reason: "target_hidden",
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      state: "paused",
+      reason: "window_hidden",
+    });
+    expect(state.cancelControlInputCount).toBe(1);
+
+    state.sources = [{ id: "window:target-1", name: "Desktop Template" }];
+    state.windowVisibility = "visible";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({ type: "state", state: "viewing" });
+    yield* requestControl();
+    const second = yield* nextEvent(collector.events);
+    if (second.type !== "control") return yield* Effect.die("expected control");
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.state, {
+      epoch: 1,
+      state: "viewing",
+      geometry: { widthPx: 800, heightPx: 600 },
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: second.controlLeaseId,
+      reason: "geometry_changed",
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      state: "viewing",
+      geometry: { widthPx: 800, heightPx: 600 },
     });
     expect(state.cancelControlInputCount).toBe(2);
     yield* Fiber.interrupt(collector.fiber);
