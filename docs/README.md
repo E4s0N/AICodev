@@ -41,6 +41,12 @@ traps that the source alone does not explain. Most code changes do not need an i
 documentation update. Follow the [documentation rules](../AGENTS.md#documentation) before adding
 anything.
 
+### Fork development
+
+See the [fork documentation conventions](../AGENTS.md#plans-and-work-artifacts) for plans, designs, research, and decisions.
+
+- [移动端桌面应用预览与交互调试](./plans/T3-Code-Desktop-Preview.md) — A2 模拟器 WebRTC 接收已验收，B1 只读协议/服务端与 B2 桌面宿主/本地选窗已实现（真机与 B3 待补）
+
 ### Internals (in reading order)
 
 - [00 · Glossary](./internals/00_glossary.md)

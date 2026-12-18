@@ -109,8 +109,16 @@ Most code changes do not need an internal documentation change. Agents can read 
 
 ## Plans and work artifacts
 
-- Do not commit implementation plans, research notes, or agent scratch files (keep temporary material outside the worktree).
-- Track active maintainer work in its GitHub issue or project item; external proposals belong in Ideas discussions. A merged PR is the implementation record.
+This fork keeps durable development documents in version control. Use the directory that matches the document's main purpose, creating it when needed.
+
+- `docs/plans/` holds implementation plans, milestones, and acceptance criteria. A feature's design and plan can live together here.
+- `docs/designs/` holds standalone design proposals and alternatives under consideration.
+- `docs/research/` holds reusable findings, sources, and reproducible experiments.
+- `docs/decisions/` records accepted fork-specific decisions, their rationale, and trade-offs. Link to existing `docs/internals/` guidance instead of duplicating it.
+
+Mark proposals with their status so readers can distinguish planned behavior from shipped features. Update the existing document as work progresses and link related issues or PRs when available. A local plan can stand on its own without a GitHub issue.
+
+Keep disposable agent notes, raw logs, and temporary captures outside the worktree. Omit credentials, pairing links, and private data from committed documents.
 
 ## Where code lives
 
