@@ -41,6 +41,7 @@ import {
   type WindowPreviewProcessIdentity,
 } from "./WindowPreviewReplacement.ts";
 import { chooseBrowserWindowSource } from "./WindowPreviewTargeting.ts";
+import { findUnoccludedWheelScreenPoint } from "./WindowPreviewWheelTargeting.ts";
 
 const APPROVAL_WINDOW_SIZE = { width: 880, height: 700 } as const;
 const SHARING_WINDOW_SIZE = { width: 420, height: 340 } as const;
@@ -251,6 +252,7 @@ const deliverControlInput = async (
   sourceId: string,
   event: WindowPreviewInputEvent,
   held: HeldPointerState,
+  isScreenPointOccluded?: (x: number, y: number) => boolean,
 ): Promise<WindowPreviewControlInputResult> => {
   const gate = readControlGate(sourceId, windowsApi);
   if (!gate.supported || !gate.ready) {
@@ -332,8 +334,24 @@ const deliverControlInput = async (
       if (position === null) return { accepted: false, reason: "invalid_event" };
       const screen = windowsApi.clientToScreen(child, position.x, position.y);
       if (screen === undefined) return { accepted: false, reason: "injection_failed" };
+      let wheelScreen = screen;
+      if (isScreenPointOccluded !== undefined) {
+        const origin = windowsApi.clientToScreen(child, 0, 0);
+        if (origin !== undefined) {
+          wheelScreen = findUnoccludedWheelScreenPoint({
+            anchor: screen,
+            bounds: {
+              left: origin.x,
+              top: origin.y,
+              right: origin.x + size.width - 1,
+              bottom: origin.y + size.height - 1,
+            },
+            isOccluded: isScreenPointOccluded,
+          });
+        }
+      }
       const wParam = BigInt(event.deltaY & 0xffff) << 16n;
-      post(WM_MOUSEWHEEL, wParam, pointLParam(screen.x, screen.y));
+      post(WM_MOUSEWHEEL, wParam, pointLParam(wheelScreen.x, wheelScreen.y));
       return { accepted: true };
     }
     case "text": {
@@ -570,6 +588,48 @@ export const makeElectronWindowPreviewHostPort = (
     return ids;
   };
 
+  const ownVisibleWindowRects = (
+    windowsApi: WindowsForegroundApi,
+    excludeMediaSourceId: string,
+  ): ReadonlyArray<{
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  }> => {
+    const rects: Array<{
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+    }> = [];
+    for (const window of BrowserWindow.getAllWindows()) {
+      // Only always-on-top own windows can cover the foreground target. The main T3 Code window
+      // is normally behind the shared Wails window and must not be treated as an occluder.
+      if (window.isDestroyed() || !window.isVisible() || !window.isAlwaysOnTop()) continue;
+      try {
+        if (window.getMediaSourceId() === excludeMediaSourceId) continue;
+      } catch {
+        // A window that is going away has no media source; still treat its native rect as opaque.
+      }
+      try {
+        const buffer = window.getNativeWindowHandle();
+        const handle =
+          buffer.length === 8
+            ? buffer.readBigUInt64LE()
+            : buffer.length === 4
+              ? BigInt(buffer.readUInt32LE())
+              : null;
+        if (handle === null) continue;
+        const rect = windowsApi.getWindowRect(handle);
+        if (rect !== undefined) rects.push(rect);
+      } catch {
+        // The window vanished while inspecting it.
+      }
+    }
+    return rects;
+  };
+
   const listSources = async (thumbnails: boolean): Promise<WindowPreviewSource[] | null> => {
     try {
       const sources = await desktopCapturer.getSources(
@@ -668,7 +728,13 @@ export const makeElectronWindowPreviewHostPort = (
     injectControlInput: async (sourceId, event) => {
       const windowsApi = await getControlWindowsApi();
       if (windowsApi === null) return { accepted: false, reason: "unsupported_target" };
-      return deliverControlInput(windowsApi, sourceId, event, heldPointer);
+      const ownRects = ownVisibleWindowRects(windowsApi, sourceId);
+      return deliverControlInput(windowsApi, sourceId, event, heldPointer, (x, y) =>
+        ownRects.some(
+          (rect) =>
+            x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
+        ),
+      );
     },
     cancelControlInput: async (sourceId) => {
       const windowsApi = await getControlWindowsApi();
