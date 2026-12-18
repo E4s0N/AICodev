@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   chooseBrowserWindowSource,
-  findBinaryArtifactWindow,
+  findBinaryArtifactWindows,
   findRememberedSource,
   isProjectArtifactProcessPath,
   matchesRememberedGrant,
@@ -12,10 +12,16 @@ import type { WindowPreviewSource } from "./WindowPreviewHostPort.ts";
 
 const ROOT = "D:\\Code\\demo\\hello-world-go";
 
-const source = (id: string, name: string, processPath?: string): WindowPreviewSource => ({
+const source = (
+  id: string,
+  name: string,
+  processPath?: string,
+  processStartTimeMs?: number,
+): WindowPreviewSource => ({
   id,
   name,
   ...(processPath === undefined ? {} : { processPath }),
+  ...(processStartTimeMs === undefined ? {} : { processStartTimeMs }),
 });
 
 describe("window preview auto targeting", () => {
@@ -37,15 +43,17 @@ describe("window preview auto targeting", () => {
     expect(isProjectArtifactProcessPath(undefined, [ROOT])).toBe(false);
   });
 
-  it("prefers the artifact window over other windows and supports a thread worktree", () => {
+  it("returns project artifact windows for auto-selection and ambiguity handling, including worktrees", () => {
     const sources = [
       source("window:1", "Notepad", "C:\\Windows\\System32\\notepad.exe"),
       source("window:2", "Desktop Template", `${ROOT}\\bin\\go-wails3-shadcn-template-dev.exe`),
       source("window:3", "Quarterly report - Notepad", "C:\\Windows\\System32\\notepad.exe"),
     ];
-    expect(findBinaryArtifactWindow(sources, [ROOT])?.id).toBe("window:2");
+    expect(findBinaryArtifactWindows(sources, [ROOT]).map((entry) => entry.id)).toEqual([
+      "window:2",
+    ]);
     expect(
-      findBinaryArtifactWindow(
+      findBinaryArtifactWindows(
         [
           source(
             "window:4",
@@ -54,9 +62,18 @@ describe("window preview auto targeting", () => {
           ),
         ],
         [ROOT, "D:\\Code\\demo\\hello-world-go-worktree"],
-      )?.id,
-    ).toBe("window:4");
-    expect(findBinaryArtifactWindow(sources, [])).toBeUndefined();
+      ).map((entry) => entry.id),
+    ).toEqual(["window:4"]);
+    expect(findBinaryArtifactWindows(sources, [])).toEqual([]);
+    expect(
+      findBinaryArtifactWindows(
+        [
+          ...sources,
+          source("window:5", "Desktop Template", `${ROOT}\\bin\\go-wails3-shadcn-template-dev.exe`),
+        ],
+        [ROOT],
+      ).map((entry) => entry.id),
+    ).toEqual(["window:2", "window:5"]);
   });
 
   it("reuses the approved window and ignores title changes once a grant matches", () => {
@@ -64,6 +81,7 @@ describe("window preview auto targeting", () => {
       projectId: "project:1",
       sourceId: "window:2",
       processPath: `${ROOT}\\bin\\go-wails3-shadcn-template-dev.exe`,
+      processStartTimeMs: 1_700_000_000_000,
       windowTitle: "Desktop Template",
     };
     expect(
@@ -74,6 +92,7 @@ describe("window preview auto targeting", () => {
           "window:2",
           "Desktop Template - v2",
           `${ROOT.toUpperCase()}\\bin\\go-wails3-shadcn-template-dev.exe`,
+          1_700_000_000_000,
         ),
       ),
     ).toBe(true);
@@ -81,33 +100,54 @@ describe("window preview auto targeting", () => {
       matchesRememberedGrant(
         grant,
         "project:2",
-        source("window:2", "Desktop Template", grant.processPath),
+        source("window:2", "Desktop Template", grant.processPath, grant.processStartTimeMs),
       ),
     ).toBe(false);
     expect(
       findRememberedSource(
-        [source("window:9", "Another window", "C:\\app.exe")],
+        [source("window:9", "Another window", "C:\\app.exe", 1_700_000_000_000)],
         [grant],
         "project:1",
       ),
     ).toBeUndefined();
   });
 
-  it("falls back to the window title only when no process path is available", () => {
+  it("requires the same process start time and never falls back to the window title", () => {
+    const grant = {
+      projectId: "project:1",
+      sourceId: "window:2",
+      processPath: "C:\\app.exe",
+      processStartTimeMs: 100,
+      windowTitle: "Desktop Template",
+    };
     expect(
       matchesRememberedGrant(
-        { projectId: "p", sourceId: "window:2", windowTitle: "Old title" },
-        "p",
-        source("window:2", "New title"),
+        grant,
+        "project:1",
+        source("window:2", "Desktop Template", "C:\\app.exe", 101),
       ),
     ).toBe(false);
     expect(
       matchesRememberedGrant(
-        { projectId: "p", sourceId: "window:2", windowTitle: "Same title" },
-        "p",
-        source("window:2", "Same title"),
+        { projectId: "project:1", sourceId: "window:2", processPath: "C:\\app.exe" },
+        "project:1",
+        source("window:2", "Desktop Template", "C:\\app.exe", 100),
       ),
-    ).toBe(true);
+    ).toBe(false);
+    expect(
+      matchesRememberedGrant(
+        grant,
+        "project:1",
+        source("window:2", "Desktop Template", "C:\\app.exe"),
+      ),
+    ).toBe(false);
+    expect(
+      matchesRememberedGrant(
+        { projectId: "project:1", sourceId: "window:2", windowTitle: "Desktop Template" },
+        "project:1",
+        source("window:2", "Desktop Template"),
+      ),
+    ).toBe(false);
   });
 
   it("selects the browser window that came to the foreground after opening a preview URL", () => {

@@ -7,6 +7,8 @@ export interface WindowPreviewSource {
   /** Desktop-only process identity used to associate a window with a project artifact. */
   readonly processId?: number;
   readonly processPath?: string;
+  /** OS process creation time in epoch milliseconds; distinguishes reused handles/PIDs. */
+  readonly processStartTimeMs?: number;
 }
 
 export type WindowPreviewWindowVisibility = "visible" | "hidden" | "gone" | "unknown";

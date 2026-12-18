@@ -56,7 +56,7 @@ import {
 } from "./WindowPreviewIpc.ts";
 import { buildWindowPreviewPageHtml } from "./WindowPreviewPage.ts";
 import {
-  findBinaryArtifactWindow,
+  findBinaryArtifactWindows,
   findRememberedSource,
   isBrowserWindowSource,
   matchesRememberedGrant,
@@ -114,6 +114,7 @@ interface CandidateBinding {
   readonly title: string;
   readonly label: string;
   readonly processPath?: string;
+  readonly processStartTimeMs?: number;
   readonly thumbnailDataUrl?: string;
   readonly iconDataUrl?: string;
 }
@@ -278,6 +279,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         title: source.name,
         label: friendlyWindowLabel(source.name, session.projectTitle),
         ...(source.processPath === undefined ? {} : { processPath: source.processPath }),
+        ...(source.processStartTimeMs === undefined
+          ? {}
+          : { processStartTimeMs: source.processStartTimeMs }),
         ...(source.thumbnailDataUrl === undefined
           ? {}
           : { thumbnailDataUrl: source.thumbnailDataUrl }),
@@ -322,6 +326,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         sourceId: binding.sourceId,
         windowTitle: binding.title,
         ...(binding.processPath === undefined ? {} : { processPath: binding.processPath }),
+        ...(binding.processStartTimeMs === undefined
+          ? {}
+          : { processStartTimeMs: binding.processStartTimeMs }),
         kind: session.targetKind ?? "manual",
         ...(session.targetPreviewUrl === undefined ? {} : { previewUrl: session.targetPreviewUrl }),
         approvedAt: DateTime.formatIso(now),
@@ -1047,16 +1054,40 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           );
 
         if (session.workspaceRoots.length > 0) {
-          const binaryWindow = findBinaryArtifactWindow(
+          const artifactWindows = findBinaryArtifactWindows(
             shareableSources(sources),
             session.workspaceRoots,
           );
-          if (binaryWindow !== undefined) {
-            if (!choose(binaryWindow, "binary", undefined, rememberMatches(binaryWindow))) {
+          const rememberedArtifact =
+            artifactWindows.length > 1
+              ? artifactWindows.find((source) => rememberMatches(source))
+              : undefined;
+          if (artifactWindows.length > 1 && rememberedArtifact === undefined) {
+            // More than one project artifact window: never guess between them. Fall through to
+            // the local picker unless the user already approved one exact window instance.
+            yield* Effect.logInfo(
+              "Window preview found multiple project windows; asking locally.",
+              {
+                projectId: session.projectId,
+                artifactWindowCount: artifactWindows.length,
+              },
+            );
+          }
+          if (rememberedArtifact !== undefined) {
+            if (!choose(rememberedArtifact, "binary", undefined, true)) {
               yield* failNoSurface;
               return;
             }
-          } else if (session.previewUrls.length > 0) {
+          } else if (artifactWindows.length === 1) {
+            const binaryWindow = artifactWindows[0];
+            if (
+              binaryWindow === undefined ||
+              !choose(binaryWindow, "binary", undefined, rememberMatches(binaryWindow))
+            ) {
+              yield* failNoSurface;
+              return;
+            }
+          } else if (artifactWindows.length === 0 && session.previewUrls.length > 0) {
             const browserSources = shareableSources(sources);
             const rememberedWebSource =
               browserSources.find(
@@ -1101,7 +1132,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
                 return;
               }
             }
-          } else {
+          } else if (artifactWindows.length === 0) {
             yield* failNoSurface;
             return;
           }

@@ -73,10 +73,12 @@ const sourceWithProcess = (
     const { processId } = windowsApi.getWindowThreadAndProcessId(handle);
     if (processId <= 0) return preview;
     const processPath = windowsApi.getProcessImagePath(processId);
+    const processStartTimeMs = windowsApi.getProcessCreationTimeMs(processId);
     return {
       ...preview,
       processId,
       ...(processPath.length === 0 ? {} : { processPath }),
+      ...(processStartTimeMs === undefined ? {} : { processStartTimeMs }),
     };
   } catch {
     return preview;

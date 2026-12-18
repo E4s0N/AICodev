@@ -596,6 +596,7 @@ it.effect(
           id: "window:artifact",
           name: "Desktop Template",
           processPath: "D:\\Code\\demo\\hello-world-go\\bin\\go-wails3-shadcn-template-dev.exe",
+          processStartTimeMs: 1_700_000_000_001,
         },
         {
           id: "window:node-modules",
@@ -629,9 +630,12 @@ it.effect(
         sessionId,
         approved: true,
       });
-      expect((yield* Effect.promise(() => grants.list())).map((grant) => grant.sourceId)).toEqual([
-        "window:artifact",
-      ]);
+      expect(
+        (yield* Effect.promise(() => grants.list())).map((grant) => ({
+          sourceId: grant.sourceId,
+          processStartTimeMs: grant.processStartTimeMs,
+        })),
+      ).toEqual([{ sourceId: "window:artifact", processStartTimeMs: 1_700_000_000_001 }]);
 
       yield* sendIpc(firstWindow, WINDOW_PREVIEW_IPC.stop);
       expect(yield* nextEvent(collector.events)).toMatchObject({
@@ -720,6 +724,125 @@ it.effect(
     }),
 );
 
+it.effect(
+  "asks locally for ambiguous project windows and only reconnects the remembered process instance",
+  () =>
+    Effect.gen(function* () {
+      const { port, state } = makeFakePort();
+      const artifactPath = "D:\\Code\\demo\\hello-world-go\\bin\\go-wails3-shadcn-template-dev.exe";
+      state.sources = [
+        {
+          id: "window:artifact-a",
+          name: "Desktop Template",
+          processPath: artifactPath,
+          processStartTimeMs: 1111,
+        },
+        {
+          id: "window:artifact-b",
+          name: "Desktop Template",
+          processPath: artifactPath,
+          processStartTimeMs: 2222,
+        },
+        {
+          id: "window:notepad",
+          name: "Quarterly report - Notepad",
+          processPath: "C:\\Windows\\System32\\notepad.exe",
+        },
+      ];
+      const grants = makeMemoryWindowPreviewGrantStore();
+      const host = yield* makeHost(port, grants);
+      const collector = yield* collectEvents(host);
+      yield* nextEvent(collector.events);
+
+      // Two windows from the same project artifact are ambiguous: open the picker with no guess.
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+      const firstWindow = state.windows[0]!;
+      const firstInit = yield* invokeIpc<WindowPreviewInit>(firstWindow, WINDOW_PREVIEW_IPC.ready);
+      expect(firstInit.selectedToken).toBeUndefined();
+      expect(firstInit.autoApprove).toBeUndefined();
+      expect(firstInit.candidates).toHaveLength(3);
+      expect(yield* Effect.promise(() => firstWindow.options.authorizeCapture())).toBeNull();
+
+      yield* sendIpc(firstWindow, WINDOW_PREVIEW_IPC.select, firstInit.candidates[1]!.token);
+      expect(yield* Effect.promise(() => firstWindow.options.authorizeCapture())).toMatchObject({
+        sourceId: "window:artifact-b",
+      });
+      yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+        widthPx: 800,
+        heightPx: 600,
+      });
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "decision",
+        approved: true,
+      });
+      expect(
+        (yield* Effect.promise(() => grants.list())).map((grant) => ({
+          sourceId: grant.sourceId,
+          processStartTimeMs: grant.processStartTimeMs,
+          kind: grant.kind,
+        })),
+      ).toEqual([{ sourceId: "window:artifact-b", processStartTimeMs: 2222, kind: "manual" }]);
+      yield* sendIpc(firstWindow, WINDOW_PREVIEW_IPC.stop);
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "ended",
+        reason: "host_stopped",
+      });
+
+      // The exact remembered instance reconnects without asking again.
+      const secondSession = WindowPreviewSessionId.make("preview-session-2");
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand({ id: secondSession })));
+      const secondWindow = state.windows[1]!;
+      const secondInit = yield* invokeIpc<WindowPreviewInit>(
+        secondWindow,
+        WINDOW_PREVIEW_IPC.ready,
+      );
+      expect(secondInit.autoApprove).toBe(true);
+      expect(secondInit.selectedToken).toBe(secondInit.candidates[1]!.token);
+      expect(yield* Effect.promise(() => secondWindow.options.authorizeCapture())).toMatchObject({
+        sourceId: "window:artifact-b",
+      });
+      yield* invokeIpc(secondWindow, WINDOW_PREVIEW_IPC.captureReady, {
+        widthPx: 800,
+        heightPx: 600,
+      });
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "decision",
+        sessionId: secondSession,
+        approved: true,
+      });
+      yield* sendIpc(secondWindow, WINDOW_PREVIEW_IPC.stop);
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "ended",
+        reason: "host_stopped",
+      });
+
+      // A new process reusing the same window handle/executable path is not the remembered instance.
+      state.sources = [
+        state.sources[0]!,
+        {
+          id: "window:artifact-b",
+          name: "Desktop Template",
+          processPath: artifactPath,
+          processStartTimeMs: 3333,
+        },
+        state.sources[2]!,
+      ];
+      const thirdSession = WindowPreviewSessionId.make("preview-session-3");
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand({ id: thirdSession })));
+      const thirdWindow = state.windows[2]!;
+      const thirdInit = yield* invokeIpc<WindowPreviewInit>(thirdWindow, WINDOW_PREVIEW_IPC.ready);
+      expect(thirdInit.autoApprove).toBeUndefined();
+      expect(thirdInit.selectedToken).toBeUndefined();
+      yield* sendIpc(thirdWindow, WINDOW_PREVIEW_IPC.stop);
+      expect(yield* nextEvent(collector.events)).toMatchObject({
+        type: "decision",
+        sessionId: thirdSession,
+        approved: false,
+      });
+      yield* Fiber.interrupt(collector.fiber);
+    }),
+);
+
 it.effect("opens a web preview in the default browser, then reuses the approved window", () =>
   Effect.gen(function* () {
     const { port, state } = makeFakePort();
@@ -737,6 +860,7 @@ it.effect("opens a web preview in the default browser, then reuses the approved 
         id: "window:browser",
         name: "Preview page - Google Chrome",
         processPath: "C:\\Program Files\\Chrome\\chrome.exe",
+        processStartTimeMs: 1_700_000_000_002,
       });
       return "window:browser";
     };

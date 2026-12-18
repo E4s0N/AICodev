@@ -11,6 +11,7 @@ export interface WindowPreviewGrant {
   readonly sourceId: string;
   readonly windowTitle: string;
   readonly processPath?: string;
+  readonly processStartTimeMs?: number;
   readonly kind: WindowPreviewGrantKind;
   readonly previewUrl?: string;
   readonly approvedAt: string;
@@ -41,6 +42,10 @@ const isGrant = (value: unknown): value is WindowPreviewGrant => {
     record["sourceId"].length > 0 &&
     typeof record["windowTitle"] === "string" &&
     (record["processPath"] === undefined || typeof record["processPath"] === "string") &&
+    (record["processStartTimeMs"] === undefined ||
+      (typeof record["processStartTimeMs"] === "number" &&
+        Number.isSafeInteger(record["processStartTimeMs"]) &&
+        record["processStartTimeMs"] > 0)) &&
     (record["kind"] === "binary" || record["kind"] === "web" || record["kind"] === "manual") &&
     (record["previewUrl"] === undefined || typeof record["previewUrl"] === "string") &&
     typeof record["approvedAt"] === "string"

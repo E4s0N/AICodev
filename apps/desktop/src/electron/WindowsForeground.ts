@@ -17,6 +17,7 @@ export interface WindowsForegroundApi {
   readonly isWindowVisible: (windowHandle: bigint) => boolean;
   readonly isWindowMinimized: (windowHandle: bigint) => boolean;
   readonly getProcessImagePath: (processId: number) => string;
+  readonly getProcessCreationTimeMs: (processId: number) => number | undefined;
   readonly isKeyDown: (virtualKey: number) => boolean;
   readonly attachThreadInput: (
     sourceThreadId: number,
@@ -70,7 +71,9 @@ let windowsForegroundApiPromise: Promise<WindowsForegroundApi> | undefined;
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 
 export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
-  windowsForegroundApiPromise ??= import("ffi-rs").then(({ DataType, load, open }) => {
+  windowsForegroundApiPromise ??= import("ffi-rs").then((ffi) => {
+    const { DataType, arrayConstructor, createPointer, load, open, restorePointer, unwrapPointer } =
+      ffi;
     const kernel32 = "t3-kernel32";
     const user32 = "t3-user32";
     open({ library: kernel32, path: "kernel32.dll" });
@@ -198,6 +201,50 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
             paramsValue: [handle, 0, buffer, size],
           });
           return ok ? buffer.subarray(0, size.readUInt32LE(0) * 2).toString("utf16le") : "";
+        } finally {
+          load({
+            library: kernel32,
+            funcName: "CloseHandle",
+            retType: DataType.Boolean,
+            paramsType: [DataType.BigInt],
+            paramsValue: [handle],
+          });
+        }
+      },
+      getProcessCreationTimeMs: (processId) => {
+        const handle = load({
+          library: kernel32,
+          funcName: "OpenProcess",
+          retType: DataType.BigInt,
+          paramsType: [DataType.U32, DataType.Boolean, DataType.U32],
+          paramsValue: [PROCESS_QUERY_LIMITED_INFORMATION, false, processId],
+        }) as bigint;
+        if (handle === 0n) return undefined;
+        try {
+          const buffers = [0, 1, 2, 3].map(() => Buffer.alloc(8));
+          const types = buffers.map((buffer) =>
+            arrayConstructor({ type: DataType.U8Array, length: buffer.length }),
+          );
+          const pointers = createPointer({ paramsType: types, paramsValue: [...buffers] });
+          const ok = load({
+            library: kernel32,
+            funcName: "GetProcessTimes",
+            retType: DataType.Boolean,
+            paramsType: [DataType.BigInt, ...types.map(() => DataType.External)],
+            paramsValue: [handle, ...unwrapPointer(pointers)],
+          });
+          if (!ok) return undefined;
+          const written = restorePointer({ retType: types, paramsValue: pointers }) as unknown as
+            | Array<Array<number>>
+            | undefined;
+          const creation = Buffer.from(written?.[0] ?? []);
+          if (creation.length < 8) return undefined;
+          const fileTime =
+            (BigInt(creation.readUInt32LE(4)) << 32n) + BigInt(creation.readUInt32LE(0));
+          const epochMs = Number((fileTime - 116444736000000000n) / 10000n);
+          return Number.isSafeInteger(epochMs) && epochMs > 0 ? epochMs : undefined;
+        } catch {
+          return undefined;
         } finally {
           load({
             library: kernel32,

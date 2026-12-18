@@ -100,11 +100,13 @@ export function isProjectArtifactProcessPath(
   return false;
 }
 
-export function findBinaryArtifactWindow(
+export function findBinaryArtifactWindows(
   sources: ReadonlyArray<WindowPreviewSource>,
   workspaceRoots: ReadonlyArray<string>,
-): WindowPreviewSource | undefined {
-  return sources.find((source) => isProjectArtifactProcessPath(source.processPath, workspaceRoots));
+): ReadonlyArray<WindowPreviewSource> {
+  return sources.filter((source) =>
+    isProjectArtifactProcessPath(source.processPath, workspaceRoots),
+  );
 }
 
 /**
@@ -187,22 +189,25 @@ export function matchesRememberedGrant(
     readonly projectId: string;
     readonly sourceId: string;
     readonly processPath?: string;
+    readonly processStartTimeMs?: number;
     readonly windowTitle?: string;
   },
   projectId: string,
   source: WindowPreviewSource,
 ): boolean {
   if (grant.projectId !== projectId || grant.sourceId !== source.id) return false;
-  if (grant.processPath !== undefined && source.processPath !== undefined) {
-    return (
-      normalizePathForComparison(grant.processPath) ===
-      normalizePathForComparison(source.processPath)
-    );
+  // A window handle can be reused after a process restart, and a title can change at any time.
+  // Only the same project handle + executable + process creation time is safe to auto-approve;
+  // legacy grants or adapters without native process identity fall back to manual confirmation.
+  if (grant.processPath === undefined || source.processPath === undefined) return false;
+  if (grant.processStartTimeMs === undefined || source.processStartTimeMs === undefined) {
+    return false;
   }
-  // Without a process path (non-Windows adapters), the title is the only identity available.
-  return grant.processPath === undefined && source.processPath === undefined
-    ? grant.windowTitle === undefined || grant.windowTitle === source.name
-    : false;
+  return (
+    normalizePathForComparison(grant.processPath) ===
+      normalizePathForComparison(source.processPath) &&
+    grant.processStartTimeMs === source.processStartTimeMs
+  );
 }
 
 export function findRememberedSource(
@@ -211,6 +216,7 @@ export function findRememberedSource(
     readonly projectId: string;
     readonly sourceId: string;
     readonly processPath?: string;
+    readonly processStartTimeMs?: number;
     readonly windowTitle?: string;
   }>,
   projectId: string,

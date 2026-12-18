@@ -20,6 +20,7 @@ const grant = (
   sourceId,
   windowTitle: "Desktop Template",
   processPath: "D:\\Code\\demo\\bin\\app.exe",
+  processStartTimeMs: 1_700_000_000_000,
   kind: "binary",
   approvedAt: "2026-12-18T12:00:00.000Z",
   ...overrides,
@@ -81,7 +82,16 @@ describe("window preview grants", () => {
     const filePath = NodePath.join(directory, "window-preview-grants.json");
     await NodeFSP.writeFile(
       filePath,
-      JSON.stringify({ version: 1, grants: [grant("window:1"), { version: 1 }, null] }),
+      JSON.stringify({
+        version: 1,
+        grants: [
+          grant("window:1"),
+          { version: 1 },
+          null,
+          grant("window:2", { processStartTimeMs: -1 }),
+          grant("window:3", { processStartTimeMs: Number.NaN }),
+        ],
+      }),
       "utf8",
     );
     expect(await makeFileWindowPreviewGrantStore(filePath).list()).toEqual([grant("window:1")]);
