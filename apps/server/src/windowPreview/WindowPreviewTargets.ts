@@ -36,7 +36,7 @@ export class WindowPreviewTargets extends Context.Service<
 
 const titleForHost = (value: string) => value.slice(0, 200);
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const projects = yield* ProjectStore.ProjectStoreV2;
   const threads = yield* ProjectionStore.ProjectionStoreV2;
 

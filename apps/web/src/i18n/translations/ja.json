@@ -22607,5 +22607,7 @@
   ],
   "1d39176684bf17b3": "スキルの指示を挿入できませんでした。読み取り可能な完全なローカルスキルファイルを選択してください。",
   "215ec8bfe5df602c": "スキルの指示をまだこのメッセージに挿入しています。",
-  "3f03e263cdc77407": "下書きに表示されたら、もう一度送信してください。"
+  "3f03e263cdc77407": "下書きに表示されたら、もう一度送信してください。",
+  "8d90f35cd4d32a59": "View desktop windows",
+  "9a15d17fb6060462": "View a desktop window only after someone approves it on that computer."
 }

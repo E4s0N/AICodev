@@ -137,12 +137,18 @@ const threadId = ThreadId.make("thread:hello-world-go");
 const sessionId = WindowPreviewSessionId.make("preview-session-1");
 const viewerSessionId = AuthSessionId.make("viewer-session-1");
 
-const requestCommand = (id: WindowPreviewSessionId = sessionId): WindowPreviewHostCommand => ({
+const requestCommand = (
+  id: WindowPreviewSessionId = sessionId,
+  viewerLabel?: string,
+): WindowPreviewHostCommand => ({
   type: "request",
   sessionId: id,
   project: { id: projectId, title: "hello-world-go" },
   thread: { id: threadId, title: "Fix layout" },
-  viewer: { sessionId: viewerSessionId },
+  viewer: {
+    sessionId: viewerSessionId,
+    ...(viewerLabel === undefined ? {} : { label: viewerLabel }),
+  },
 });
 
 const makeHost = (port: WindowPreviewHostPort) =>
@@ -314,6 +320,31 @@ it.effect("shows only local windows and approves one exact source for capture", 
     expect(window.destroyed).toBe(true);
     yield* Fiber.interrupt(collector.fiber);
   }),
+);
+
+it.effect(
+  "passes the requester's client label to the approval page and falls back for old requests",
+  () =>
+    Effect.gen(function* () {
+      const { port, state } = makeFakePort();
+      const host = yield* makeHost(port);
+      const collector = yield* collectEvents(host);
+      yield* nextEvent(collector.events);
+
+      yield* host.handleCommandLine(JSON.stringify(requestCommand(sessionId, "  Pixel 9  ")));
+      const labeledWindow = state.windows[0]!;
+      const labeled = yield* invokeIpc<WindowPreviewInit>(labeledWindow, WINDOW_PREVIEW_IPC.ready);
+      expect(labeled.request.viewerLabel).toBe("Pixel 9");
+      yield* sendIpc(labeledWindow, WINDOW_PREVIEW_IPC.deny);
+      yield* nextEvent(collector.events);
+
+      const secondSession = WindowPreviewSessionId.make("preview-session-legacy");
+      yield* host.handleCommandLine(JSON.stringify(requestCommand(secondSession)));
+      const legacyWindow = state.windows[1]!;
+      const legacy = yield* invokeIpc<WindowPreviewInit>(legacyWindow, WINDOW_PREVIEW_IPC.ready);
+      expect(legacy.request.viewerLabel).toBe("Paired device");
+      yield* Fiber.interrupt(collector.fiber);
+    }),
 );
 
 it.effect("denies, cancels, and closes the local prompt without approving capture", () =>

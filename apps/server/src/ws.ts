@@ -3455,6 +3455,12 @@ const layerWsRpc = (
           yield* LayoutCommandApprovalWrites.LayoutCommandApprovalWrites;
         const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;
         const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const currentClientSessionLabel = serverAuth.listClientSessions(currentSessionId).pipe(
+          Effect.map((sessions) =>
+            EnvironmentAuth.clientSessionLabel(sessions.find((session) => session.current)?.client),
+          ),
+          Effect.orElseSucceed(() => EnvironmentAuth.clientSessionLabel(undefined)),
+        );
         const usageLimitSources = yield* UsageLimitSources.UsageLimitSources;
         const sourceControlDiscovery = yield* SourceControlDiscovery.SourceControlDiscovery;
         const secretCheck = yield* SecretCheck.SecretCheck;
@@ -3933,13 +3939,7 @@ const layerWsRpc = (
           [WS_METHODS.workflowsAbout]: (input) =>
             workflows.about(input).pipe(Effect.mapError(toWorkflowRequestError)),
           [WS_METHODS.workflowsAnswer]: (input) =>
-            serverAuth.listClientSessions(currentSessionId).pipe(
-              Effect.map((sessions) =>
-                EnvironmentAuth.clientSessionLabel(
-                  sessions.find((session) => session.current)?.client,
-                ),
-              ),
-              Effect.orElseSucceed(() => EnvironmentAuth.clientSessionLabel(undefined)),
+            currentClientSessionLabel.pipe(
               // The label names it to others; the session tells its own client the answer is its own.
               Effect.map((label) => ({ label, sessionId: currentSessionId })),
               Effect.flatMap((answeredBy) =>
@@ -4937,7 +4937,11 @@ const layerWsRpc = (
           [WS_METHODS.windowPreviewCapabilities]: (input) =>
             windowPreviewService.capabilities(input),
           [WS_METHODS.windowPreviewRequest]: (input) =>
-            windowPreviewService.request(currentSessionId, input),
+            currentClientSessionLabel.pipe(
+              Effect.flatMap((viewerLabel) =>
+                windowPreviewService.request(currentSessionId, input, { viewerLabel }),
+              ),
+            ),
           [WS_METHODS.windowPreviewSubscribe]: (input) =>
             Stream.unwrap(windowPreviewService.subscribe(currentSessionId, input)),
           [WS_METHODS.windowPreviewSignal]: (input) =>

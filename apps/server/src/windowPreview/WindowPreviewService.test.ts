@@ -176,6 +176,71 @@ it.effect("reports capability reasons without leaking host or window details", (
   }),
 );
 
+it.effect(
+  "forwards a bounded viewer label to the host request and omits absent or blank labels",
+  () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness();
+      yield* Effect.gen(function* () {
+        const service = yield* WindowPreviewService.WindowPreviewService;
+        yield* emitHost(harness.input, hello());
+        yield* takeCommand(harness.commands);
+
+        const labeled = yield* service.request(
+          viewer,
+          { projectId },
+          { viewerLabel: "  Pixel 9  " },
+        );
+        expect(yield* takeCommand(harness.commands)).toEqual({
+          type: "request",
+          sessionId: labeled.sessionId,
+          project: { id: projectId, title: "Desktop Template" },
+          viewer: { sessionId: viewer, label: "Pixel 9" },
+        });
+        yield* service.stop(viewer, { sessionId: labeled.sessionId });
+        expect(yield* takeCommand(harness.commands)).toEqual({
+          type: "cancelRequest",
+          sessionId: labeled.sessionId,
+          reason: "viewer_stopped",
+        });
+
+        const blank = yield* service.request(viewer, { projectId }, { viewerLabel: "   " });
+        expect(yield* takeCommand(harness.commands)).toEqual({
+          type: "request",
+          sessionId: blank.sessionId,
+          project: { id: projectId, title: "Desktop Template" },
+          viewer: { sessionId: viewer },
+        });
+        yield* service.stop(viewer, { sessionId: blank.sessionId });
+        expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "cancelRequest" });
+
+        const unlabelled = yield* service.request(viewer, { projectId });
+        expect(yield* takeCommand(harness.commands)).toEqual({
+          type: "request",
+          sessionId: unlabelled.sessionId,
+          project: { id: projectId, title: "Desktop Template" },
+          viewer: { sessionId: viewer },
+        });
+        yield* service.stop(viewer, { sessionId: unlabelled.sessionId });
+        expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "cancelRequest" });
+
+        const long = yield* service.request(
+          viewer,
+          { projectId },
+          { viewerLabel: "x".repeat(130) },
+        );
+        expect(yield* takeCommand(harness.commands)).toEqual({
+          type: "request",
+          sessionId: long.sessionId,
+          project: { id: projectId, title: "Desktop Template" },
+          viewer: { sessionId: viewer, label: "x".repeat(120) },
+        });
+        yield* service.stop(viewer, { sessionId: long.sessionId });
+        expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "cancelRequest" });
+      }).pipe(Effect.provide(harness.layer));
+    }),
+);
+
 it.effect("runs the read-only approval, viewing, signaling and stop flow", () =>
   Effect.gen(function* () {
     const harness = yield* makeHarness();

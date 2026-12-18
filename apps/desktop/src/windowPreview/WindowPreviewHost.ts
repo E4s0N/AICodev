@@ -798,12 +798,13 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           return;
         }
         const strings = pageStrings();
+        const viewerLabel = command.viewer.label?.trim().slice(0, MAX_LABEL_LENGTH) ?? "";
         const session: HostSession = {
           sessionId: command.sessionId,
           projectTitle: command.project.title,
           threadTitle: command.thread?.title,
           mode: "view",
-          viewerLabel: strings.viewerFallback,
+          viewerLabel: viewerLabel.length > 0 ? viewerLabel : strings.viewerFallback,
           candidates: new Map(),
           phase: "approval",
           window: null,
@@ -909,7 +910,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
   return WindowPreviewHost.of({ events, handleCommandLine });
 });
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   return yield* makeWithPort(makeElectronWindowPreviewHostPort(), {
     preloadPath: environment.windowPreviewPreloadPath,

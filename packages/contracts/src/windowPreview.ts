@@ -336,7 +336,10 @@ export const WindowPreviewHostRequestCommand = Schema.Struct({
       title: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
     }),
   ),
-  viewer: Schema.Struct({ sessionId: AuthSessionId }),
+  viewer: Schema.Struct({
+    sessionId: AuthSessionId,
+    label: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(120))),
+  }),
 });
 export type WindowPreviewHostRequestCommand = typeof WindowPreviewHostRequestCommand.Type;
 

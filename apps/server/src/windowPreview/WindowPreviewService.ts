@@ -49,6 +49,7 @@ import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
 
 /** At most one viewable window per environment; ended sessions are kept briefly for late reads. */
 const MAX_ENDED_SESSIONS = WINDOW_PREVIEW_MAX_RETAINED_ENDED_SESSIONS;
+const MAX_VIEWER_LABEL_LENGTH = 120;
 const PAUSE_REASONS = new Set<WindowPreviewReason>([
   "window_hidden",
   "window_closed",
@@ -100,6 +101,10 @@ interface ServiceState {
   readonly activeSessionId: WindowPreviewSessionId | null;
 }
 
+export interface WindowPreviewRequestOptions {
+  readonly viewerLabel?: string;
+}
+
 export class WindowPreviewService extends Context.Service<
   WindowPreviewService,
   {
@@ -109,6 +114,7 @@ export class WindowPreviewService extends Context.Service<
     readonly request: (
       viewerSessionId: AuthSessionId,
       input: WindowPreviewRequestInput,
+      options?: WindowPreviewRequestOptions,
     ) => Effect.Effect<WindowPreviewSession, WindowPreviewError>;
     readonly subscribe: (
       viewerSessionId: AuthSessionId,
@@ -136,6 +142,12 @@ const fail = (reason: WindowPreviewErrorReason, sessionId?: WindowPreviewSession
   );
 
 const byteLength = (value: string) => new TextEncoder().encode(value).byteLength;
+
+const normalizeViewerLabel = (label: string | undefined): string | undefined => {
+  const trimmed = label?.trim();
+  if (trimmed === undefined || trimmed.length === 0) return undefined;
+  return trimmed.slice(0, MAX_VIEWER_LABEL_LENGTH).trimEnd();
+};
 
 const snapshotOf = (session: SessionRecord): WindowPreviewSession => ({
   version: WINDOW_PREVIEW_PROTOCOL_VERSION,
@@ -166,7 +178,7 @@ const targetError = (
   resolution: Exclude<WindowPreviewTargets.WindowPreviewTargetResolution, { _tag: "found" }>,
 ) => fail(resolution._tag);
 
-export const make = Effect.gen(function* () {
+const make = Effect.gen(function* () {
   const channel = yield* WindowPreviewHostChannel.WindowPreviewHostChannel;
   const targets = yield* WindowPreviewTargets.WindowPreviewTargets;
   const random = yield* SecureRandom.SecureRandom;
@@ -541,8 +553,9 @@ export const make = Effect.gen(function* () {
 
   const request: WindowPreviewService["Service"]["request"] = Effect.fn(
     "WindowPreviewService.request",
-  )(function* (viewerSessionId, input) {
+  )(function* (viewerSessionId, input, options) {
     const mode = input.mode ?? "view";
+    const viewerLabel = normalizeViewerLabel(options?.viewerLabel);
     if (mode !== "view") return yield* fail("unsupported_mode");
     const resolution = yield* resolveTargets(input.projectId, input.threadId);
     if (resolution._tag !== "found") return yield* targetError(resolution);
@@ -637,7 +650,10 @@ export const make = Effect.gen(function* () {
                     : { title: resolution.threadTitle }),
                 },
               }),
-          viewer: { sessionId: viewerSessionId },
+          viewer: {
+            sessionId: viewerSessionId,
+            ...(viewerLabel === undefined ? {} : { label: viewerLabel }),
+          },
         };
         return { kind: "created" as const, session, command };
       }),

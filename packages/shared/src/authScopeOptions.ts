@@ -1,6 +1,7 @@
 import {
   AuthAccessReadScope,
   AuthAccessWriteScope,
+  AuthDesktopPreviewViewScope,
   AuthDiagnosticsReadScope,
   AuthEnvironmentMaintainScope,
   AuthFilesystemReadScope,
@@ -55,6 +56,11 @@ export const AUTH_SCOPE_OPTIONS: ReadonlyArray<{
     scope: AuthPreviewOperateScope,
     title: msg("Control previews"),
     description: msg("Open browser previews and host browser automation."),
+  },
+  {
+    scope: AuthDesktopPreviewViewScope,
+    title: msg("View desktop windows"),
+    description: msg("View a desktop window only after someone approves it on that computer."),
   },
   {
     scope: AuthDiagnosticsReadScope,

@@ -81,8 +81,6 @@ const unavailableChannel = WindowPreviewHostChannel.of({
   }),
 });
 
-export const layerUnavailable = Layer.succeed(WindowPreviewHostChannel, unavailableChannel);
-
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const inputFd = config.desktopWindowPreviewFd;
