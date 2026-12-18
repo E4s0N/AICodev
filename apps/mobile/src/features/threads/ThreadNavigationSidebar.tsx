@@ -23,6 +23,7 @@ import type { LegendListRef } from "@legendapp/list/react-native";
 import { AnimatedLegendList } from "@legendapp/list/reanimated";
 import { THREAD_LIST_ROW_LAYOUT } from "./threadListAnimations";
 import { useAtomValue } from "@effect/atom-react";
+import { useNavigation } from "@react-navigation/native";
 import { use, useMemo, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { GestureDetector, useNativeGesture } from "react-native-gesture-handler";
@@ -35,7 +36,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
 import { useBarInset } from "../../components/ui/useBarInset";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
-import { useProjects } from "../../state/entities";
+import { useProjects, useServerConfigs } from "../../state/entities";
 import {
   searchThreadShellsAtom,
   steadyNavigationThreadShellsAtom,
@@ -172,8 +173,10 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const barInset = useBarInset();
   const { fabSize } = useAndroidControlSizing();
   const workspace = useWorkspaceTabControls();
+  const navigation = useNavigation();
   const listRef = useRef<LegendListRef>(null);
   const projects = useProjects();
+  const serverConfigs = useServerConfigs();
   const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
   const searching = props.searchQuery.trim().length > 0;
   // The workspace keeps a hidden sidebar mounted. Search results read live rows, so the held
@@ -277,6 +280,19 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     [projectScopes],
   );
   const selectedProjectScope = resolveHomeProjectFilterScope(projectScopes, projects, options);
+  const windowPreviewProject =
+    selectedProjectScope?.projects.find(
+      (project) =>
+        serverConfigs.get(project.environmentId)?.environment.capabilities.windowPreview === true,
+    ) ?? null;
+  const openWindowPreview = () => {
+    if (selectedProjectScope === null || windowPreviewProject === null) return;
+    navigation.navigate("ThreadWindowPreview", {
+      environmentId: String(windowPreviewProject.environmentId),
+      projectId: String(windowPreviewProject.id),
+      projectTitle: selectedProjectScope.title,
+    });
+  };
   // This map reaches LegendList's extraData, which re-renders every row whenever it changes
   // identity; the hook keeps it stable.
   const {
@@ -775,6 +791,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             selectedProjectKey,
             onEnvironmentChange: setSelectedEnvironmentId,
             onProjectChange: setSelectedProjectKey,
+            windowPreview: windowPreviewProject === null ? null : { onPress: openWindowPreview },
             ...(visibleThreads.length > 0 && !selectionMode
               ? { onSelectThreads: () => startSelection() }
               : {}),

@@ -396,6 +396,14 @@
       "types": "./src/state/preview.ts",
       "default": "./src/state/preview.ts"
     },
+    "./state/windowPreview": {
+      "types": "./src/state/windowPreview.ts",
+      "default": "./src/state/windowPreview.ts"
+    },
+    "./windowPreview/viewer": {
+      "types": "./src/windowPreview/viewer.ts",
+      "default": "./src/windowPreview/viewer.ts"
+    },
     "./state/projects": {
       "types": "./src/state/projects.ts",
       "default": "./src/state/projects.ts"

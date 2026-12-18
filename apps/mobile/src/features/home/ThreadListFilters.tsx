@@ -17,6 +17,7 @@ export function ThreadListFilters(props: {
   readonly selectedProjectKey: string | null;
   readonly onEnvironmentChange: (environmentId: EnvironmentId | null) => void;
   readonly onProjectChange: (projectKey: string | null) => void;
+  readonly windowPreview?: { readonly onPress: () => void } | null;
   readonly selectionActive?: boolean;
   readonly onToggleSelectionMode?: () => void;
   /** List padding the scroller bleeds through so pills start where row content does. */
@@ -94,6 +95,14 @@ export function ThreadListFilters(props: {
           }
         }}
       />
+      {props.windowPreview !== undefined && props.windowPreview !== null ? (
+        <Chip
+          label={gt`Window preview`}
+          icon="desktopcomputer"
+          accessibilityLabel={gt`Open window preview`}
+          onPress={props.windowPreview.onPress}
+        />
+      ) : null}
       {props.selectedEnvironmentId !== null || props.selectedProjectKey !== null ? (
         <Pressable
           accessibilityRole="button"

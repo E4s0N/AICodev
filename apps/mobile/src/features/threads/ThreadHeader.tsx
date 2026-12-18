@@ -53,6 +53,7 @@ export function ThreadHeader(props: {
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
   readonly onOpenFilesInspector: () => void;
+  readonly windowPreview?: { readonly onPress: () => void } | null;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -135,6 +136,13 @@ export function ThreadHeader(props: {
       disabled: !props.gitControls.canOpenFiles,
       separateBackground: false,
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
+    });
+  }
+  if (props.windowPreview !== undefined && props.windowPreview !== null) {
+    actions.push({
+      accessibilityLabel: gt`Open window preview`,
+      icon: "desktopcomputer",
+      onPress: props.windowPreview.onPress,
     });
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {

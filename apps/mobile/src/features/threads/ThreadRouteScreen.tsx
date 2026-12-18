@@ -126,7 +126,7 @@ import { resolveLatestMergeBackRun } from "@t3tools/client-runtime/state/thread-
 import { threadEnvironment, unconfirmedEnvironmentAtom } from "../../state/threads";
 import { threadErrorText, type ThreadSyncError } from "@t3tools/client-runtime/state/threads";
 import { workspacePreparationRetryRunIds } from "@t3tools/client-runtime/state/turn-item-presentation";
-import { useProjects, useSideChats } from "../../state/entities";
+import { useProjects, useServerConfigs, useSideChats } from "../../state/entities";
 import { useMobileProjectGroupingSettings } from "../../state/project-grouping";
 import {
   projectThreadContentPresentation,
@@ -844,6 +844,22 @@ function ThreadRouteContent(
     };
   })();
   const navigation = useNavigation();
+  const serverConfigs = useServerConfigs();
+  const windowPreviewEnabled =
+    selectedThread !== null &&
+    selectedThreadProject !== null &&
+    serverConfigs.get(selectedThread.environmentId)?.environment.capabilities.windowPreview ===
+      true;
+  const openWindowPreview = () => {
+    if (selectedThread === null || selectedThreadProject === null) return;
+    navigation.navigate("ThreadWindowPreview", {
+      environmentId: String(selectedThread.environmentId),
+      projectId: String(selectedThread.projectId),
+      threadId: String(selectedThread.id),
+      threadTitle: selectedThread.title,
+      projectTitle: selectedThreadProject.title,
+    });
+  };
   const selectDetail = useSelectWorkspaceDetail();
   const openPullRequest = useOpenPullRequest();
   const mergeBack = useAtomCommand(threadEnvironment.mergeBack, "merge thread back");
@@ -1637,6 +1653,7 @@ function ThreadRouteContent(
               inspectorMode={inspectorMode}
               onOpenFilesInspector={handleOpenFilesInspector}
               onReturnToThread={props.onReturnToThread}
+              windowPreview={windowPreviewEnabled ? { onPress: openWindowPreview } : null}
             />
           )
         }

@@ -52,6 +52,7 @@ export function buildHomeListFilterMenuItems(
     readonly selectedProjectKey: string | null;
     readonly onEnvironmentChange: (environmentId: EnvironmentId | null) => void;
     readonly onProjectChange: (projectKey: string | null) => void;
+    readonly windowPreview?: { readonly onPress: () => void } | null;
     readonly onSelectThreads?: () => void;
   },
   resolve: MessageResolver = mSource,
@@ -106,6 +107,15 @@ export function buildHomeListFilterMenuItems(
           onPress: () => props.onProjectChange(project.key),
         })),
       ],
+    });
+  }
+
+  if (props.windowPreview !== undefined && props.windowPreview !== null) {
+    items.push({
+      id: "window-preview",
+      title: resolve(msg("Window preview")),
+      icon: "desktopcomputer",
+      onPress: props.windowPreview.onPress,
     });
   }
 
