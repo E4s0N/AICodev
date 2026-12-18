@@ -1,6 +1,6 @@
 # T3 Code 移动端桌面应用预览与交互调试
 
-**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · B4 已修复目标窗口隐藏/恢复暂停并通过模拟器验证（其余回归项待补） · C3 已补窗口进程身份与多实例歧义处理（受管任务重建待补） · 首个验证项目为 hello-world-go**
+**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · B4 已修复目标窗口隐藏/恢复暂停并通过模拟器验证（其余回归项待补） · C3 已补窗口进程身份与多实例歧义处理（受管任务重建待补） · C1 已完成 Wails WebView2 输入隔离首轮实验（窗口定向可行，系统输入不可用） · 首个验证项目为 hello-world-go**
 
 | 决策项     | 推荐方案                                                                                |
 | ---------- | --------------------------------------------------------------------------------------- |
@@ -103,7 +103,7 @@ B2/B3 的采集页已有基于静音轨的 `window_hidden` 上报与移动端暂
 - **改动。** [WindowsForeground.ts](../../apps/desktop/src/electron/WindowsForeground.ts) 增加 `IsWindow`、`IsWindowVisible`、`IsIconic` 的只读绑定；[WindowPreviewHostElectron.ts](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts) 通过新的端口方法 `windowVisibility` 返回 `visible`/`hidden`/`gone`/`unknown`。宿主 [WindowPreviewHost.ts](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 的存活循环把枚举结果与原生可见性合并（纯函数 [resolveCaptureVisibility](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.ts)）：窗口最小化或隐藏（含关闭到托盘）→ 只发一次 `state: paused, reason: window_hidden`，保留会话、审批与共享窗，不清除 `Live since`；恢复 → 发 `state: viewing`，同一 PeerConnection 继续，无需重新审批或打开新会话；`IsWindow` 为假（真正销毁/退出）→ 仍以 `ended window_closed` 清理。窗口仍存在但临时从采集枚举消失时也按暂停处理，而不是结束；没有原生可见性能力的适配器保持原有消失即关闭行为。线上契约无需改动，移动端已有的 `Window hidden` 卡片（清屏、Last frame、提示恢复）直接生效。
 - **测试与静态检查。** 新增宿主用例覆盖最小化→暂停、恢复→继续、可见但短暂移出枚举→暂停/恢复、销毁→`window_closed`，以及 `resolveCaptureVisibility` 的组合断言；桌面 `windowPreview` 4 个文件与 `WindowsForeground` 测试共 5 个文件 44 个用例、整个窗口预览回归套件 10 个文件 **102 个用例通过**；改动文件 `vp run check` 通过。
 - **真实 Electron + 服务端 + Android 模拟器验证（2026-12-19，Windows / Electron 44.12.2）。** 对 `Desktop Template` 进入 Live（`Live since 2:15:30 AM`）后最小化：手机在约 2 秒内切到 `Window hidden`，显示“The shared window is hidden or minimized. Restore it on your computer to resume.”与 `Last frame 2:15:47 AM`，未出现审批窗或 `Window closed`，桌面 `Sharing Desktop Template` 保持；恢复窗口后手机在约 2 秒内回到 Live，`Live since` 仍为 `2:15:30 AM`，无需操作。为验证恢复后画面确实继续更新，另用临时 `t3.json` 项目（`previewUrl=http://127.0.0.1:9417/`，页面含实时时钟）走 Web 目标：首次批准 Chrome 后 `Live since 2:21:03 AM`；最小化 Chrome 后手机显示 `Window hidden`、清屏、`Last frame 2:21:23 AM`，共享窗 `Sharing Google Chrome` 保留；恢复后自动回到 Live，手机画面重新出现且时钟走到 `02:21:49`；随后 End preview，并从服务端移除临时项目、删除夹具目录与 Chrome 标签，保留 `Desktop Template` 的记住授权，手机回到 Hello 会话。说明：测试开头 `Desktop Template` 已处于不可见状态（非最小化），经 `ShowWindow` 强制显示后其 Wails WebView2 自身为空白，因此用带实时时钟的 Web 目标核对恢复帧；该空白属于测试应用状态，不是预览暂停逻辑所致。
-- **B4 仍待完成。** 真机同局域网/蜂窝、弱网/丢包、TURN/防火墙；遮挡窗口与多显示器、DPI 缩放；锁屏/会话锁定的暂停；30 分钟与长时资源、连续开关与空闲曲线；跨项目/多设备与回退演练。C1（输入隔离可行性）、C2（控制租约与手势）尚未开始；C3 已开始并完成窗口身份与多实例歧义两项（见下节），受管任务重建等仍待补；本节只完成 B4 中的目标窗口最小化/隐藏生命周期一项。
+- **B4 仍待完成。** 真机同局域网/蜂窝、弱网/丢包、TURN/防火墙；遮挡窗口与多显示器、DPI 缩放；锁屏/会话锁定的暂停；30 分钟与长时资源、连续开关与空闲曲线；跨项目/多设备与回退演练。C1 已完成首轮 Wails 实验（见下节）；C2（控制租约与手势）尚未开始；C3 已开始并完成窗口身份与多实例歧义两项（见下节），受管任务重建等仍待补；本节只完成 B4 中的目标窗口最小化/隐藏生命周期一项。
 
 ### C3 进度记录 · 窗口进程身份与多实例歧义处理（2026-12-19）
 
@@ -113,7 +113,15 @@ B2/B3/增量记录中的记住授权只使用 `projectId + sourceId + processPat
 - **多实例歧义。** `findBinaryArtifactWindows` 返回全部项目产物窗口；宿主在零个时走 Web 预览，恰好一个时自动选它（首次仍需本机 Allow），多个时默认不猜测并回到本地审批选择器（无预选、无自动批准）。例外：若其中一个窗口与已记住授权强身份完全匹配，则同一窗口可直接重连；即使句柄/可执行路径相同但进程启动时间不同，也不会自动重连。项目级入口与无提示字段的旧服务端路径仍保留手动选择；Web 目标在同一浏览器窗口以强身份匹配后复用。
 - **测试与静态检查。** 新增宿主用例覆盖多产物窗口打开选择器（无 `selectedToken`/`autoApprove`）、记住其中一个实例后直接重连、以及同句柄同路径但进程启动时间不同时回到选择器；`WindowPreviewTargeting.test` 更新多产物窗口、强身份匹配、进程重启与标题回退断言；`WindowPreviewGrants.test` 校验新字段拒绝非法值。桌面 `windowPreview` 4 个文件与 `WindowsForeground` 测试共 5 个文件 45 个用例、整个窗口预览回归套件 10 个文件 **103 个用例通过**；改动文件 `vp run check` 通过。
 - **真实 Electron + 服务端 + Android 模拟器验证（2026-12-19，Windows / Electron 44.12.2）。** 重建后的 Dev/服务端加载新宿主后，对仍存活的 `Desktop Template`（PID 10608，FFI `GetProcessTimes` 与 PowerShell `StartTime` 都得到 `1797560547069` ms）验证：旧授权（缺 `processStartTimeMs`）不再自动进入，手机点 Open window preview 弹出审批窗，手机为等待审批；点 Deny 后手机显示 `Request denied`。随后仅把该真实进程创建时间补入同一授权，再点 Apply again：不再出现审批窗，直接 `Live`（`Hello · Desktop Template · 916 × 536`，`Live since 2:36:34 AM`），说明真实 FFI 字段与记住匹配一致；End preview 后手机回到 Hello 会话。当前保留的 `Desktop Template` 授权已带 `processStartTimeMs`。多实例歧义的选择器/重连行为由宿主测试覆盖，未额外启动第二个 Wails 实例做真机验证。
-- **仍待做。** C3 的受管任务识别（任务/进程关系、Go 重编译后等待新窗口提示、返回项目、释放旧轨道与控制租约）；C1（输入隔离可行性）、C2（控制租约与手势）；B4 其余真机/弱网/长时资源/遮挡/回退演练。
+- **仍待做。** C3 的受管任务识别（任务/进程关系、Go 重编译后等待新窗口提示、返回项目、释放旧轨道与控制租约）；C2（控制租约与手势）；B4 其余真机/弱网/长时资源/遮挡/回退演练。
+
+### C1 进度记录 · Wails WebView2 输入隔离实验（2026-12-19）
+
+按 §6.3 对 Wails 实测控制输入路径。实验对象为 Wails v3.1.0 模板 + WebView2 159.0.4402.55 的新开发实例（PID 11532 / HWND 199110），用临时探针页（计数按钮、受控文本框与提交表单、拖动垫、滚动区、文件输入）与遮挡/前台竞争窗口实测；完整方法、数值与限制见 [window-preview-input-isolation](../research/window-preview-input-isolation.md)。探针页已还原，`hello-world-go` 工作区干净；实验后手机预览新实例显示真实工作区界面并结束。
+
+- **结论（有条件通过）**：向 WebView2 的 `Chrome_WidgetWin_1`（或 `Chrome_RenderWidgetHostHWND`）子窗口定向 `PostMessage` 可在目标被遮挡、非前台时完成点击、拖动、ASCII 字符与 Enter 提交（状态与坐标逐一核对，前台保持其它窗口）；但鼠标滚轮只在目标前台或未被遮挡且指针位于目标上时生效。UIA 只读不抢焦点，但 Invoke/Toggle/SetValue/Scroll 等**动作都会把目标带到前台**，不作为后台方案。真实鼠标/`SendInput` 路径在遮挡时点到前台窗口，且在“先检查前台、后延迟注入”的 700 ms 竞争窗口内实测误投。C1 因此只支持**目标窗口定向路径**，系统输入不得用于 P1。
+- **对 C2 的硬约束**：不使用 `SendInput`/`mouse_event`/`keybd_event`；每次会话/几何变化重新核验 C3 的窗口身份并解析 WebView2 子 HWND，失败或歧义则禁用控制；每次注入前由 C2 自行核对目标前台、无原生弹窗、可见/未最小化、租约有效与几何一致；失焦/弹窗/最小化/几何变化/用户接管时立即停止、清队列并释放按键。原始定向消息在遮挡、失焦和原生“打开”文件对话框存在时仍能到达旧页面（实测计数继续增加），因此不能以“消息只发给目标”替代这些门控。滚轮仅在前台模式发送；被遮挡时不要用会抢前台的 UIA Scroll 代替。
+- **未验证 / 后续**：仅一个 Wails 模板与一个 WebView2 版本、100% 缩放单屏；`Chrome_WidgetWin_1` 等类名/行为可能随版本变化；非 Wails / 非 WebView2 目标未测。右键/双击/悬停、修饰键、退格/Tab、IME 中文、剪贴板、文本选择、拖出窗口外、负坐标多屏与 125%/150% DPI、窗口 resize/子窗口重建均未测；首版 C2 应限定基础键集与已验证的 Wails WebView2 目标，并逐项补测后再扩大范围。
 
 ## 1. 谁会用它，怎样判断做成了
 
@@ -420,6 +428,8 @@ v     = (y - top)  / (H * scale)
 4. 目标失焦、弹窗、缩小到托盘、几何更新、用户本地接管或租约失效时，立即停止注入，释放本次远程按住的按钮和修饰键，清空延迟事件。
 5. 禁止控制管理员提权界面、登录屏幕及安全桌面，不申请提权或绕过 Windows 输入限制。桌面停止按钮和紧急快捷键必须独立于网络和远端控制链路。
 
+2026-12-19 C1 首轮实验结果见 [window-preview-input-isolation](../research/window-preview-input-isolation.md) 与下方 C1 进度记录：窗口定向消息可完成点击/拖动/文本；系统输入在焦点竞争下会误投，因此 P1 只允许定向路径并要求 C2 自行实现前台/弹窗门控。
+
 ## 7. 连接模式、带宽与故障定位
 
 ### 7.1 测试网络矩阵
@@ -480,7 +490,7 @@ TURN 需要独立的服务容量、访问授权和成本预算。凭据只在获
 | C3   | 桌面工程：受管任务重建             | B4          | 2–3 人日 | 新窗口身份确认、歧义处理、返回项目、释放旧轨道。不能只按标题匹配                       |
 | D    | 网络与平台扩展                     | B4 后另评审 | 单独估算 | TURN 运维、iOS、Nitro、浏览器、其他操作系统和模型截图分别评审                          |
 
-2026-12-19 状态：A1 与 A2 模拟器完成，A2 真机待补；B1、B2、B3 已实现并完成模拟器端到端验证，自动预览目标与记住窗口授权增量已实现；B4 进行中，已完成目标窗口最小化/隐藏暂停与恢复的宿主修复及模拟器回归（见 B4 进度记录），真机/弱网/长时资源/遮挡/回退演练等仍待补；C3 进行中，已完成窗口进程强身份与多实例歧义处理（见 C3 进度记录），受管任务识别/重建提示仍待补；C1、C2 尚未开始。
+2026-12-19 状态：A1 与 A2 模拟器完成，A2 真机待补；B1、B2、B3 已实现并完成模拟器端到端验证，自动预览目标与记住窗口授权增量已实现；B4 进行中，已完成目标窗口最小化/隐藏暂停与恢复的宿主修复及模拟器回归（见 B4 进度记录），真机/弱网/长时资源/遮挡/回退演练等仍待补；C3 进行中，已完成窗口进程强身份与多实例歧义处理（见 C3 进度记录），受管任务识别/重建提示仍待补；C1 已完成首轮 Wails WebView2 输入隔离实验（窗口定向路径有条件通过，系统输入路径不通过，见 C1 进度记录）；C2 尚未开始。
 
 按上述范围，**技术验证 3–5 人日，累计只读试用 12–19 人日，再完成 C1–C3 预计共 20–32 人日**。若 A1 需要原生捕获桥、A2 需要更换移动播放器，或 C1 需要隔离 OS 会话，应先输出实验结果并重新估算，不沿用原排期。
 
