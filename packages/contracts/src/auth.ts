@@ -35,6 +35,9 @@ export const AuthSettingsWriteScope = "settings:write" as const;
 export const AuthProvidersManageScope = "providers:manage" as const;
 export const AuthEnvironmentMaintainScope = "environment:maintain" as const;
 export const AuthPreviewOperateScope = "preview:operate" as const;
+/** Viewing a locally approved desktop window is separate from browser previews. */
+export const AuthDesktopPreviewViewScope = "desktop-preview:view" as const;
+export const AuthDesktopPreviewControlScope = "desktop-preview:control" as const;
 export const AuthDiagnosticsReadScope = "diagnostics:read" as const;
 export const AuthTerminalReadScope = "terminal:read" as const;
 export const AuthTerminalOperateScope = "terminal:operate" as const;
@@ -55,6 +58,8 @@ export const AuthEnvironmentScope = Schema.Literals([
   AuthProvidersManageScope,
   AuthEnvironmentMaintainScope,
   AuthPreviewOperateScope,
+  AuthDesktopPreviewViewScope,
+  AuthDesktopPreviewControlScope,
   AuthDiagnosticsReadScope,
   AuthTerminalReadScope,
   AuthTerminalOperateScope,
@@ -112,13 +117,22 @@ const legacyParents: Partial<Record<AuthEnvironmentScope, AuthEnvironmentScope>>
   [AuthTerminalReadScope]: AuthTerminalOperateScope,
 };
 
+// Only permission denials are mapped for older clients; holding the parent must not grant
+// desktop window view or control to a session paired before those scopes existed.
+const legacyDenialParents: Partial<Record<AuthEnvironmentScope, AuthEnvironmentScope>> = {
+  [AuthDesktopPreviewViewScope]: AuthOrchestrationReadScope,
+  [AuthDesktopPreviewControlScope]: AuthOrchestrationOperateScope,
+};
+
 /** Keep permission denials decodable by clients with the original scope enum. */
 export function authScopeRequiredResponse(requiredPermission: AuthEnvironmentScope) {
   return {
     requiredScope:
       requiredPermission === AuthRelayConfigureScope
         ? AuthRelayWriteScope
-        : (legacyParents[requiredPermission] ?? requiredPermission),
+        : (legacyParents[requiredPermission] ??
+          legacyDenialParents[requiredPermission] ??
+          requiredPermission),
     requiredPermission,
   };
 }
@@ -174,6 +188,8 @@ export const AuthStandardClientScopes = [
 
 export const AuthAdministrativeClientScopes = [
   ...AuthStandardClientScopes,
+  AuthDesktopPreviewViewScope,
+  AuthDesktopPreviewControlScope,
   AuthRelayConfigureScope,
 ] as const;
 

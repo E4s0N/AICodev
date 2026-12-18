@@ -1,0 +1,793 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import {
+  AuthSessionId,
+  ProjectId,
+  ThreadId,
+  WINDOW_PREVIEW_APPROVAL_TIMEOUT_MS,
+  WINDOW_PREVIEW_MAX_ICE_BYTES,
+  WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH,
+  WINDOW_PREVIEW_MAX_SDP_BYTES,
+  WINDOW_PREVIEW_VIEW_TIMEOUT_MS,
+  WindowPreviewHostCommand,
+  WindowPreviewHostEvent,
+  WindowPreviewHostInstanceId,
+  WindowPreviewRequestId,
+  type WindowPreviewStreamEvent,
+} from "@t3tools/contracts";
+import { expect, it } from "@effect/vitest";
+import * as Cause from "effect/Cause";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
+import * as Layer from "effect/Layer";
+import * as Queue from "effect/Queue";
+import * as Ref from "effect/Ref";
+import * as Schema from "effect/Schema";
+import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
+
+import * as WindowPreviewHostChannel from "./WindowPreviewHostChannel.ts";
+import * as WindowPreviewService from "./WindowPreviewService.ts";
+import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
+
+const projectId = ProjectId.make("project:window-preview");
+const threadId = ThreadId.make("thread:window-preview");
+const otherThreadId = ThreadId.make("thread:window-preview-other");
+const viewer = AuthSessionId.make("session:window-preview-viewer");
+const otherViewer = AuthSessionId.make("session:window-preview-other");
+const hostInstanceId = WindowPreviewHostInstanceId.make("host-instance-1");
+
+const encodeJson = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value)}\n`);
+const decodeCommand = Schema.decodeUnknownSync(Schema.fromJsonString(WindowPreviewHostCommand));
+
+const makeHarness = Effect.fn("windowPreviewTest.makeHarness")(function* () {
+  const input = yield* Queue.unbounded<Uint8Array, Cause.Done>();
+  const commands = yield* Queue.unbounded<string>();
+  const failWrites = yield* Ref.make(false);
+  const channel = yield* WindowPreviewHostChannel.makeFromInput(Stream.fromQueue(input), (line) =>
+    Ref.get(failWrites).pipe(
+      Effect.flatMap((failed) =>
+        failed
+          ? Effect.fail(
+              new WindowPreviewHostChannel.WindowPreviewHostChannelError({
+                reason: "write_failed",
+              }),
+            )
+          : Queue.offer(commands, line).pipe(Effect.asVoid),
+      ),
+    ),
+  );
+  const targets = WindowPreviewTargets.WindowPreviewTargets.of({
+    resolve: (input): Effect.Effect<WindowPreviewTargets.WindowPreviewTargetResolution> =>
+      Effect.succeed(
+        input.projectId !== projectId
+          ? { _tag: "project_not_found" as const }
+          : input.threadId === undefined
+            ? { _tag: "found" as const, projectTitle: "Desktop Template" }
+            : input.threadId === threadId
+              ? {
+                  _tag: "found" as const,
+                  projectTitle: "Desktop Template",
+                  threadTitle: "Preview task",
+                }
+              : input.threadId === otherThreadId
+                ? { _tag: "thread_not_in_project" as const }
+                : { _tag: "thread_not_found" as const },
+      ),
+  });
+  const layer = WindowPreviewService.layer.pipe(
+    Layer.provide(Layer.succeed(WindowPreviewHostChannel.WindowPreviewHostChannel, channel)),
+    Layer.provide(Layer.succeed(WindowPreviewTargets.WindowPreviewTargets, targets)),
+    Layer.provide(NodeCrypto.layerSecureRandom),
+  );
+  return { input, commands, failWrites, layer };
+});
+
+const hello = (overrides?: {
+  readonly version?: number;
+  readonly hostInstanceId?: WindowPreviewHostInstanceId;
+  readonly modes?: ReadonlyArray<"view" | "control">;
+}): WindowPreviewHostEvent => ({
+  type: "hello",
+  version: overrides?.version ?? 1,
+  hostInstanceId: overrides?.hostInstanceId ?? hostInstanceId,
+  platform: "win32",
+  modes: overrides?.modes ?? ["view"],
+});
+
+const emitHost = (input: Queue.Queue<Uint8Array, Cause.Done>, event: WindowPreviewHostEvent) =>
+  Queue.offer(input, encodeJson(event)).pipe(Effect.asVoid);
+
+const takeCommand = (commands: Queue.Queue<string>) =>
+  Queue.take(commands).pipe(Effect.map(decodeCommand));
+
+const takeEvent = (events: Queue.Queue<WindowPreviewStreamEvent>) => Queue.take(events);
+
+const collectStream = (stream: Stream.Stream<WindowPreviewStreamEvent>) =>
+  Effect.gen(function* () {
+    const events = yield* Queue.unbounded<WindowPreviewStreamEvent>();
+    const fiber = yield* Stream.runForEach(stream, (event) =>
+      Queue.offer(events, event).pipe(Effect.asVoid),
+    ).pipe(Effect.forkChild);
+    return { events, fiber };
+  });
+
+it.effect("reports capability reasons without leaking host or window details", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+
+      expect(yield* service.capabilities({ projectId })).toEqual({
+        version: 1,
+        available: false,
+        modes: ["view"],
+        reason: "host_unavailable",
+      });
+      expect(
+        (yield* Effect.flip(service.capabilities({ projectId: ProjectId.make("project:missing") })))
+          .reason,
+      ).toBe("project_not_found");
+      expect(
+        (yield* Effect.flip(
+          service.request(viewer, { projectId, threadId: ThreadId.make("thread:missing") }),
+        )).reason,
+      ).toBe("thread_not_found");
+      expect(
+        (yield* Effect.flip(service.request(viewer, { projectId, threadId: otherThreadId })))
+          .reason,
+      ).toBe("thread_not_in_project");
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "host_unavailable",
+      );
+
+      yield* emitHost(harness.input, hello({ version: 2 }));
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "unsupported",
+        supportedVersion: 1,
+        reason: "version",
+      });
+      const unsupportedVersion = yield* service.capabilities({ projectId });
+      expect(unsupportedVersion).toMatchObject({
+        available: false,
+        reason: "protocol_unsupported",
+      });
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "protocol_unsupported",
+      );
+
+      yield* emitHost(harness.input, hello({ modes: [] }));
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "unsupported",
+        supportedVersion: 1,
+        reason: "capabilities",
+      });
+
+      yield* emitHost(harness.input, hello());
+      expect(yield* takeCommand(harness.commands)).toEqual({ type: "welcome", version: 1 });
+      const available = yield* service.capabilities({ projectId });
+      expect(available).toEqual({
+        version: 1,
+        available: true,
+        modes: ["view"],
+      });
+      expect(Object.keys(available).sort()).toEqual(["available", "modes", "version"]);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("runs the read-only approval, viewing, signaling and stop flow", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const pending = yield* service.request(viewer, {
+        projectId,
+        threadId,
+        requestId: WindowPreviewRequestId.make("request-1"),
+      });
+      expect(pending).toMatchObject({
+        version: 1,
+        projectId,
+        threadId,
+        mode: "view",
+        state: "waiting_for_approval",
+        epoch: 0,
+        revision: 0,
+        controlAllowed: false,
+      });
+      expect(
+        DateTime.toEpochMillis(pending.expiresAt) - DateTime.toEpochMillis(yield* DateTime.now),
+      ).toBe(WINDOW_PREVIEW_APPROVAL_TIMEOUT_MS);
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "request",
+        sessionId: pending.sessionId,
+        project: { id: projectId, title: "Desktop Template" },
+        thread: { id: threadId, title: "Preview task" },
+        viewer: { sessionId: viewer },
+      });
+
+      const duplicate = yield* service.request(viewer, {
+        projectId,
+        threadId,
+        requestId: WindowPreviewRequestId.make("request-1"),
+      });
+      expect(duplicate.sessionId).toBe(pending.sessionId);
+
+      const stream = yield* service.subscribe(viewer, { sessionId: pending.sessionId });
+      const subscribed = yield* collectStream(stream);
+      expect(yield* takeEvent(subscribed.events)).toMatchObject({
+        type: "state",
+        session: { state: "waiting_for_approval", revision: 0 },
+      });
+
+      yield* emitHost(harness.input, {
+        type: "decision",
+        sessionId: pending.sessionId,
+        approved: true,
+        target: { id: "target-1", label: "Desktop Template" },
+        geometry: { widthPx: 1280, heightPx: 800 },
+      });
+      const approved = yield* takeEvent(subscribed.events);
+      expect(approved).toMatchObject({
+        type: "state",
+        session: {
+          state: "connecting",
+          epoch: 1,
+          revision: 1,
+          source: { label: "Desktop Template" },
+          geometry: { version: 1, widthPx: 1280, heightPx: 800 },
+          controlAllowed: false,
+        },
+      });
+      if (approved.type !== "state") return yield* Effect.die("expected state");
+      expect(
+        DateTime.toEpochMillis(approved.session.expiresAt) -
+          DateTime.toEpochMillis(yield* DateTime.now),
+      ).toBe(WINDOW_PREVIEW_VIEW_TIMEOUT_MS);
+
+      const offer = "v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n";
+      expect(
+        yield* service.signal(viewer, {
+          sessionId: pending.sessionId,
+          epoch: 1,
+          seq: 0,
+          signal: { type: "offer", sdp: offer },
+        }),
+      ).toEqual({ accepted: true });
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "signal",
+        sessionId: pending.sessionId,
+        epoch: 1,
+        seq: 0,
+        signal: { type: "offer", sdp: offer },
+      });
+
+      // Stale host signals are dropped; the valid answer is the first signal event.
+      yield* emitHost(harness.input, {
+        type: "signal",
+        sessionId: pending.sessionId,
+        epoch: 0,
+        seq: 0,
+        signal: { type: "answer", sdp: "stale" },
+      });
+      yield* emitHost(harness.input, {
+        type: "signal",
+        sessionId: pending.sessionId,
+        epoch: 1,
+        seq: 0,
+        signal: { type: "answer", sdp: "v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n" },
+      });
+      expect(yield* takeEvent(subscribed.events)).toMatchObject({
+        type: "signal",
+        sessionId: pending.sessionId,
+        epoch: 1,
+        seq: 0,
+        signal: { type: "answer", sdp: "v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n" },
+      });
+
+      yield* emitHost(harness.input, {
+        type: "state",
+        sessionId: pending.sessionId,
+        epoch: 1,
+        state: "viewing",
+        geometry: { widthPx: 1280, heightPx: 800 },
+      });
+      expect(yield* takeEvent(subscribed.events)).toMatchObject({
+        type: "state",
+        session: { state: "viewing", revision: 2, geometry: { version: 1 } },
+      });
+
+      yield* emitHost(harness.input, {
+        type: "state",
+        sessionId: pending.sessionId,
+        epoch: 1,
+        state: "paused",
+        reason: "window_hidden",
+        geometry: { widthPx: 1280, heightPx: 720 },
+      });
+      expect(yield* takeEvent(subscribed.events)).toMatchObject({
+        type: "state",
+        session: {
+          state: "paused",
+          reason: "window_hidden",
+          revision: 3,
+          geometry: { version: 2, widthPx: 1280, heightPx: 720 },
+        },
+      });
+
+      expect(yield* service.stop(viewer, { sessionId: pending.sessionId })).toEqual({
+        closed: true,
+      });
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "stop",
+        sessionId: pending.sessionId,
+        reason: "viewer_stopped",
+      });
+      expect(yield* takeEvent(subscribed.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "viewer_stopped", revision: 4 },
+      });
+      expect(yield* Fiber.join(subscribed.fiber)).toBeUndefined();
+      expect(yield* service.stop(viewer, { sessionId: pending.sessionId })).toEqual({
+        closed: true,
+      });
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("enforces ownership, single-viewer limits, sequence, size, and candidate limits", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const pending = yield* service.request(viewer, { projectId, threadId });
+      expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "request" });
+
+      expect((yield* Effect.flip(service.request(otherViewer, { projectId }))).reason).toBe("busy");
+      expect(
+        (yield* Effect.flip(service.subscribe(otherViewer, { sessionId: pending.sessionId })))
+          .reason,
+      ).toBe("session_not_found");
+      expect(
+        (yield* Effect.flip(
+          service.signal(otherViewer, {
+            sessionId: pending.sessionId,
+            epoch: 0,
+            seq: 0,
+            signal: { type: "offer", sdp: "v=0" },
+          }),
+        )).reason,
+      ).toBe("session_not_found");
+      expect(
+        (yield* Effect.flip(service.stop(otherViewer, { sessionId: pending.sessionId }))).reason,
+      ).toBe("session_not_found");
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 0,
+            seq: 0,
+            signal: { type: "offer", sdp: "v=0" },
+          }),
+        )).reason,
+      ).toBe("invalid_state");
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "already_active",
+      );
+
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: pending.sessionId }),
+      );
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "waiting_for_approval" },
+      });
+      yield* emitHost(harness.input, {
+        type: "decision",
+        sessionId: pending.sessionId,
+        approved: true,
+        target: { id: "target-1", label: "Desktop Template" },
+        geometry: { widthPx: 1280, heightPx: 800 },
+      });
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "connecting", epoch: 1 },
+      });
+      yield* service.signal(viewer, {
+        sessionId: pending.sessionId,
+        epoch: 1,
+        seq: 0,
+        signal: { type: "offer", sdp: "v=0" },
+      });
+      yield* takeCommand(harness.commands);
+
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 0,
+            seq: 1,
+            signal: { type: "ice", candidate: "candidate" },
+          }),
+        )).reason,
+      ).toBe("stale_epoch");
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 1,
+            seq: 0,
+            signal: { type: "ice", candidate: "candidate" },
+          }),
+        )).reason,
+      ).toBe("stale_signal");
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 1,
+            seq: 1,
+            signal: { type: "offer", sdp: "" },
+          }),
+        )).reason,
+      ).toBe("invalid_signal");
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 1,
+            seq: 1,
+            signal: { type: "offer", sdp: "x".repeat(WINDOW_PREVIEW_MAX_SDP_BYTES + 1) },
+          }),
+        )).reason,
+      ).toBe("signal_too_large");
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 1,
+            seq: 1,
+            signal: { type: "ice", candidate: "x".repeat(WINDOW_PREVIEW_MAX_ICE_BYTES + 1) },
+          }),
+        )).reason,
+      ).toBe("signal_too_large");
+
+      for (let index = 1; index <= WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH; index += 1) {
+        yield* service.signal(viewer, {
+          sessionId: pending.sessionId,
+          epoch: 1,
+          seq: index,
+          signal: { type: "ice", candidate: "candidate" },
+        });
+      }
+      for (let index = 0; index < WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH; index += 1) {
+        yield* takeCommand(harness.commands);
+      }
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: pending.sessionId,
+            epoch: 1,
+            seq: WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH + 1,
+            signal: { type: "ice", candidate: "candidate" },
+          }),
+        )).reason,
+      ).toBe("signal_limit_exceeded");
+
+      yield* emitHost(harness.input, {
+        type: "signal",
+        sessionId: pending.sessionId,
+        epoch: 1,
+        seq: 0,
+        signal: { type: "answer", sdp: "x".repeat(WINDOW_PREVIEW_MAX_SDP_BYTES + 1) },
+      });
+      expect(yield* takeCommand(harness.commands)).toMatchObject({
+        type: "stop",
+        sessionId: pending.sessionId,
+        reason: "protocol_error",
+      });
+      const snapshot = yield* service.subscribe(viewer, { sessionId: pending.sessionId });
+      const events = yield* collectStream(snapshot);
+      expect(yield* takeEvent(events.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "protocol_error" },
+      });
+      expect(yield* Fiber.join(events.fiber)).toBeUndefined();
+      expect(yield* Fiber.join(stream.fiber)).toBeUndefined();
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("ends sessions and rejects new requests when the host disconnects", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const first = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const firstStream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: first.sessionId }),
+      );
+      expect(yield* takeEvent(firstStream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+
+      yield* Queue.end(harness.input);
+      expect(yield* takeEvent(firstStream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "host_unavailable" },
+      });
+      expect(yield* Fiber.join(firstStream.fiber)).toBeUndefined();
+      expect(yield* service.capabilities({ projectId })).toMatchObject({
+        available: false,
+        reason: "host_unavailable",
+      });
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "host_unavailable",
+      );
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("ends sessions and rejects new requests when the host sends an invalid message", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const active = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: active.sessionId }),
+      );
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+
+      yield* Queue.offer(harness.input, new TextEncoder().encode("{not-json\n"));
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "protocol_error" },
+      });
+      expect(yield* Fiber.join(stream.fiber)).toBeUndefined();
+      expect(yield* service.capabilities({ projectId })).toMatchObject({
+        available: false,
+        reason: "protocol_error",
+      });
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "protocol_error",
+      );
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("stops an active preview when its viewer connection closes", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const active = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: active.sessionId }),
+      );
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+
+      yield* service.disconnectViewer(otherViewer);
+      yield* service.disconnectViewer(viewer);
+      expect(yield* takeCommand(harness.commands)).toMatchObject({
+        type: "cancelRequest",
+        sessionId: active.sessionId,
+        reason: "viewer_disconnected",
+      });
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "viewer_disconnected" },
+      });
+      expect(yield* Fiber.join(stream.fiber)).toBeUndefined();
+      expect(yield* service.capabilities({ projectId })).toMatchObject({ available: true });
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("treats a failed host write as host loss and ends the session", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const active = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: active.sessionId }),
+      );
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+      yield* emitHost(harness.input, {
+        type: "decision",
+        sessionId: active.sessionId,
+        approved: true,
+        target: { id: "target-1", label: "Desktop Template" },
+        geometry: { widthPx: 1280, heightPx: 800 },
+      });
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        session: { state: "connecting", epoch: 1 },
+      });
+
+      yield* Ref.set(harness.failWrites, true);
+      expect(
+        (yield* Effect.flip(
+          service.signal(viewer, {
+            sessionId: active.sessionId,
+            epoch: 1,
+            seq: 0,
+            signal: { type: "offer", sdp: "v=0" },
+          }),
+        )).reason,
+      ).toBe("host_unavailable");
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "host_unavailable" },
+      });
+      expect(yield* Fiber.join(stream.fiber)).toBeUndefined();
+      expect(yield* service.capabilities({ projectId })).toMatchObject({
+        available: false,
+        reason: "host_unavailable",
+      });
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "host_unavailable",
+      );
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("expires approval after 60 seconds and viewing after 30 minutes", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const pending = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const pendingStream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: pending.sessionId }),
+      );
+      expect(yield* takeEvent(pendingStream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+      yield* TestClock.adjust(WINDOW_PREVIEW_APPROVAL_TIMEOUT_MS);
+      expect(yield* takeEvent(pendingStream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "approval_timeout" },
+      });
+      expect(yield* takeCommand(harness.commands)).toMatchObject({
+        type: "cancelRequest",
+        sessionId: pending.sessionId,
+        reason: "approval_timeout",
+      });
+      expect(yield* Fiber.join(pendingStream.fiber)).toBeUndefined();
+
+      const next = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const nextStream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: next.sessionId }),
+      );
+      expect(yield* takeEvent(nextStream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+      yield* emitHost(harness.input, {
+        type: "decision",
+        sessionId: next.sessionId,
+        approved: true,
+        target: { id: "target-2", label: "Desktop Template" },
+        geometry: { widthPx: 1280, heightPx: 800 },
+      });
+      expect(yield* takeEvent(nextStream.events)).toMatchObject({
+        type: "state",
+        session: { state: "connecting", epoch: 1 },
+      });
+      yield* TestClock.adjust(WINDOW_PREVIEW_VIEW_TIMEOUT_MS);
+      expect(yield* takeEvent(nextStream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "view_timeout" },
+      });
+      expect(yield* takeCommand(harness.commands)).toMatchObject({
+        type: "stop",
+        sessionId: next.sessionId,
+        reason: "view_timeout",
+      });
+      expect(yield* Fiber.join(nextStream.fiber)).toBeUndefined();
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("ends an active session when a different host instance reattaches", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const active = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: active.sessionId }),
+      );
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        session: { state: "waiting_for_approval" },
+      });
+
+      yield* emitHost(
+        harness.input,
+        hello({ hostInstanceId: WindowPreviewHostInstanceId.make("host-instance-2") }),
+      );
+      expect(yield* takeCommand(harness.commands)).toEqual({ type: "welcome", version: 1 });
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "host_unavailable" },
+      });
+      expect(yield* Fiber.join(stream.fiber)).toBeUndefined();
+      expect(yield* service.capabilities({ projectId })).toMatchObject({ available: true });
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("does not revive an ended session from a late host decision", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+
+      const pending = yield* service.request(viewer, { projectId });
+      yield* takeCommand(harness.commands);
+      yield* service.stop(viewer, { sessionId: pending.sessionId });
+      yield* takeCommand(harness.commands);
+
+      yield* emitHost(harness.input, {
+        type: "decision",
+        sessionId: pending.sessionId,
+        approved: true,
+        target: { id: "late-target", label: "Late" },
+        geometry: { widthPx: 1280, heightPx: 800 },
+      });
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: pending.sessionId }),
+      );
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "viewer_stopped" },
+      });
+      expect(yield* Fiber.join(stream.fiber)).toBeUndefined();
+      // No second state change means the approval never reached the session.
+      const events = yield* Stream.runCollect(
+        yield* service.subscribe(viewer, { sessionId: pending.sessionId }),
+      );
+      expect(Array.from(events)).toHaveLength(1);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);

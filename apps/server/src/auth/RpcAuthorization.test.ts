@@ -5,6 +5,7 @@ import {
   AuthProvidersManageScope,
   AuthSettingsWriteScope,
   AuthAccessWriteScope,
+  AuthDesktopPreviewViewScope,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   ProviderDriverKind,
@@ -25,6 +26,7 @@ import {
   ORCHESTRATION_V2_WS_METHODS,
   RunId,
   WS_METHODS,
+  WindowPreviewSessionId,
   WsRpcGroup,
 } from "@t3tools/contracts";
 import { describe, expect, it } from "@effect/vitest";
@@ -116,6 +118,23 @@ describe("RPC authorization scopes", () => {
     ]) {
       expect(requiredScopeForRpcMethod(method)).toBe(AuthOrchestrationOperateScope);
     }
+  });
+
+  it("keeps desktop window viewing behind its own scope and cleanup behind read", () => {
+    for (const method of [
+      WS_METHODS.windowPreviewRequest,
+      WS_METHODS.windowPreviewSubscribe,
+      WS_METHODS.windowPreviewSignal,
+    ]) {
+      expect(requiredScopeForRpcMethod(method)).toBe(AuthDesktopPreviewViewScope);
+      expect(mcpClientScopes("full-access")).not.toContain(AuthDesktopPreviewViewScope);
+    }
+    expect(requiredScopeForRpcMethod(WS_METHODS.windowPreviewCapabilities)).toBe(
+      AuthOrchestrationReadScope,
+    );
+    expect(requiredScopeForRpcMethod(WS_METHODS.windowPreviewStop)).toBe(
+      AuthOrchestrationReadScope,
+    );
   });
 });
 
@@ -224,6 +243,49 @@ it.effect("allows issue reads but requires a source-control grant before comment
     yield* writer[WS_METHODS.issuesComment](comment);
     expect(comments).toEqual(["Repro attached."]);
   }).pipe(Effect.scoped),
+);
+
+it.effect(
+  "requires desktop-preview:view to request a window and lets a reader stop its own session",
+  () =>
+    Effect.gen(function* () {
+      const tested = [WS_METHODS.windowPreviewRequest, WS_METHODS.windowPreviewStop] as const;
+      const group = WsRpcGroup.omit(
+        ...[...WsRpcGroup.requests.keys()].filter(
+          (tag): tag is Exclude<keyof typeof RPC_REQUIRED_SCOPES, (typeof tested)[number]> =>
+            !(tested as ReadonlyArray<string>).includes(tag),
+        ),
+      );
+      const stopped: Array<string> = [];
+      const handlers = Layer.mergeAll(
+        group.toLayerHandler(WS_METHODS.windowPreviewRequest, () =>
+          Effect.die("window preview request handler ran"),
+        ),
+        group.toLayerHandler(WS_METHODS.windowPreviewStop, ({ sessionId }) =>
+          Effect.sync(() => {
+            stopped.push(sessionId);
+          }).pipe(Effect.as({ closed: true })),
+        ),
+      );
+      const client = yield* RpcTest.makeClient(group).pipe(
+        Effect.provide(Layer.merge(handlers, RpcAuthorization.layer([AuthOrchestrationReadScope]))),
+      );
+
+      expect(
+        yield* client[WS_METHODS.windowPreviewRequest]({
+          projectId: ProjectId.make("project:window-preview"),
+        }).pipe(Effect.flip),
+      ).toMatchObject({
+        _tag: "EnvironmentAuthorizationError",
+        requiredPermission: AuthDesktopPreviewViewScope,
+      });
+
+      const sessionId = WindowPreviewSessionId.make("preview-session-1");
+      expect(yield* client[WS_METHODS.windowPreviewStop]({ sessionId })).toEqual({
+        closed: true,
+      });
+      expect(stopped).toEqual([sessionId]);
+    }).pipe(Effect.scoped),
 );
 
 it.effect("reads a linked environment's thread only for a client that may read threads here", () =>

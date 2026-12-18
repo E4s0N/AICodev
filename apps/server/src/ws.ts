@@ -258,6 +258,7 @@ import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtoco
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as DeviceService from "./device/DeviceService.ts";
+import * as WindowPreviewService from "./windowPreview/WindowPreviewService.ts";
 import { remoteSshDeviceHosts } from "./device/localSshDeviceHost.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import { issueAssetUrl } from "./assets/AssetAccess.ts";
@@ -3388,6 +3389,11 @@ const layerWsRpc = (
         const reviewGuides = yield* PullRequestReviewGuideService.PullRequestReviewGuideService;
         const pullRequestSync = yield* PullRequestSyncReactor.PullRequestSyncReactor;
         const deviceService = yield* DeviceService.DeviceService;
+        const windowPreviewService = yield* WindowPreviewService.WindowPreviewService;
+        // A closed or revoked socket can no longer watch; stop the host without waiting for expiry.
+        yield* Effect.addFinalizer(() =>
+          windowPreviewService.disconnectViewer(currentSessionId).pipe(Effect.ignore),
+        );
         const orchestrationEngine = yield* Orchestrator.OrchestratorV2;
         const random = yield* SecureRandom.SecureRandom;
         const serverCommandId = (tag: string) =>
@@ -4928,6 +4934,16 @@ const layerWsRpc = (
           [WS_METHODS.subscribePreviewEvents]: (_input) => previewManager.events,
           [WS_METHODS.subscribeHtmlPreviewTheme]: ({ threadId, theme }) =>
             threadViewers.watchPreviewTheme(threadId, theme),
+          [WS_METHODS.windowPreviewCapabilities]: (input) =>
+            windowPreviewService.capabilities(input),
+          [WS_METHODS.windowPreviewRequest]: (input) =>
+            windowPreviewService.request(currentSessionId, input),
+          [WS_METHODS.windowPreviewSubscribe]: (input) =>
+            Stream.unwrap(windowPreviewService.subscribe(currentSessionId, input)),
+          [WS_METHODS.windowPreviewSignal]: (input) =>
+            windowPreviewService.signal(currentSessionId, input),
+          [WS_METHODS.windowPreviewStop]: (input) =>
+            windowPreviewService.stop(currentSessionId, input),
           [WS_METHODS.deviceConfigure]: (input) => deviceService.configure(input),
           [WS_METHODS.deviceTestHost]: (input) => deviceService.testHost(input),
           [WS_METHODS.deviceEasAccount]: (input) => deviceService.easAccount(input),

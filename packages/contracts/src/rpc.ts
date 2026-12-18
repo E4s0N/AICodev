@@ -377,6 +377,19 @@ import {
   PreviewSessionSnapshot,
 } from "./preview.ts";
 import {
+  WindowPreviewCapabilities,
+  WindowPreviewCapabilitiesInput,
+  WindowPreviewError,
+  WindowPreviewRequestInput,
+  WindowPreviewSession,
+  WindowPreviewSignalInput,
+  WindowPreviewSignalResult,
+  WindowPreviewStopInput,
+  WindowPreviewStopResult,
+  WindowPreviewStreamEvent,
+  WindowPreviewSubscribeInput,
+} from "./windowPreview.ts";
+import {
   DeviceActionInput,
   DeviceCloseInput,
   DeviceConfigureInput,
@@ -624,6 +637,12 @@ export const WS_METHODS = {
   previewReportProfiles: "preview.reportProfiles",
   previewReportStatus: "preview.reportStatus",
   previewStopLocalServer: "preview.stopLocalServer",
+
+  windowPreviewCapabilities: "windowPreview.capabilities",
+  windowPreviewRequest: "windowPreview.request",
+  windowPreviewSubscribe: "windowPreview.subscribe",
+  windowPreviewSignal: "windowPreview.signal",
+  windowPreviewStop: "windowPreview.stop",
 
   deviceConfigure: "device.configure",
   deviceList: "device.list",
@@ -2338,6 +2357,37 @@ const WsSubscribeDeviceStateRpc = Rpc.make(WS_METHODS.subscribeDeviceState, {
   stream: true,
 });
 
+const WsWindowPreviewCapabilitiesRpc = Rpc.make(WS_METHODS.windowPreviewCapabilities, {
+  payload: WindowPreviewCapabilitiesInput,
+  success: WindowPreviewCapabilities,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
+const WsWindowPreviewRequestRpc = Rpc.make(WS_METHODS.windowPreviewRequest, {
+  payload: WindowPreviewRequestInput,
+  success: WindowPreviewSession,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
+const WsWindowPreviewSubscribeRpc = Rpc.make(WS_METHODS.windowPreviewSubscribe, {
+  payload: WindowPreviewSubscribeInput,
+  success: WindowPreviewStreamEvent,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsWindowPreviewSignalRpc = Rpc.make(WS_METHODS.windowPreviewSignal, {
+  payload: WindowPreviewSignalInput,
+  success: WindowPreviewSignalResult,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
+const WsWindowPreviewStopRpc = Rpc.make(WS_METHODS.windowPreviewStop, {
+  payload: WindowPreviewStopInput,
+  success: WindowPreviewStopResult,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
 const WsOrchestrationV2DispatchCommandRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
   payload: OrchestrationV2RpcSchemas.dispatchCommand.input,
   success: OrchestrationV2RpcSchemas.dispatchCommand.output,
@@ -2999,6 +3049,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsDeviceDetailRpc,
   WsDeviceActionRpc,
   WsSubscribeDeviceStateRpc,
+  WsWindowPreviewCapabilitiesRpc,
+  WsWindowPreviewRequestRpc,
+  WsWindowPreviewSubscribeRpc,
+  WsWindowPreviewSignalRpc,
+  WsWindowPreviewStopRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,

@@ -141,6 +141,9 @@ import * as PreviewAgentActivity from "./preview/PreviewAgentActivity.ts";
 import * as DesktopBrowserChannel from "./preview/DesktopBrowserChannel.ts";
 import * as ServerBrowserStream from "./preview/ServerBrowserStream.ts";
 import * as PreviewBrowser from "./preview/PreviewBrowser.ts";
+import * as WindowPreviewHostChannel from "./windowPreview/WindowPreviewHostChannel.ts";
+import * as WindowPreviewService from "./windowPreview/WindowPreviewService.ts";
+import * as WindowPreviewTargets from "./windowPreview/WindowPreviewTargets.ts";
 import * as ProcessRunner from "./processRunner.ts";
 import * as GitManager from "./git/GitManager.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
@@ -599,6 +602,12 @@ const layerPreview = Layer.empty.pipe(
   Layer.provideMerge(layerPortScanner),
 );
 
+const layerWindowPreview = Layer.empty.pipe(
+  Layer.provideMerge(WindowPreviewService.layer),
+  Layer.provideMerge(WindowPreviewTargets.layer),
+  Layer.provideMerge(WindowPreviewHostChannel.layerUnavailable),
+);
+
 const layerDevice = DeviceService.layer.pipe(
   Layer.provide(layerServerSettings),
   Layer.provide(ProcessRunner.layer),
@@ -951,7 +960,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
   ),
 );
 
-const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
+const layerRuntimeDependenciesBase = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(layerUsage),
   Layer.provideMerge(layerBackground),
   // The same layer the event sink uses; memoized, subscriptions and batch ranking share it.
@@ -969,6 +978,13 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   // fetch interval goes in context here, before the first build captures it.
   Layer.provideMerge(VcsAutomaticFetchInterval.layer.pipe(Layer.provide(layerServerSettings))),
   Layer.provide(NetService.layer),
+);
+
+// Window preview targets read ProjectStoreV2/ProjectionStoreV2, so build this layer from the
+// completed runtime core rather than feeding it into that core as a dependency.
+const layerRuntimeDependencies = Layer.merge(
+  layerRuntimeDependenciesBase,
+  layerWindowPreview.pipe(Layer.provide(layerRuntimeDependenciesBase)),
 );
 
 const layerCommandReadiness = HttpRouter.middleware(

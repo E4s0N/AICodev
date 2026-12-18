@@ -4,6 +4,9 @@ import * as Schema from "effect/Schema";
 import {
   AuthEnvironmentScopes,
   AuthEnvironmentScope,
+  AuthAdministrativeClientScopes,
+  AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewViewScope,
   authScopeRequiredResponse,
   AuthGrantScopes,
   AuthStandardClientScopes,
@@ -54,6 +57,38 @@ describe("authorization grants", () => {
     expect(decodeOldScopes(response.scopes)).toEqual(response.scopes);
     expect(response.permissions).toEqual(AuthStandardClientScopes);
     expect(response.scopes).not.toContain("filesystem:read");
+  });
+
+  it("keeps desktop preview scopes out of standard grants and legacy parents", () => {
+    expect(AuthStandardClientScopes).not.toContain(AuthDesktopPreviewViewScope);
+    expect(AuthStandardClientScopes).not.toContain(AuthDesktopPreviewControlScope);
+    expect(AuthAdministrativeClientScopes).toContain(AuthDesktopPreviewViewScope);
+    expect(AuthAdministrativeClientScopes).toContain(AuthDesktopPreviewControlScope);
+    const adminResponse = authScopeResponse(AuthAdministrativeClientScopes);
+    expect(adminResponse.scopes).not.toContain(AuthDesktopPreviewViewScope);
+    expect(adminResponse.scopes).not.toContain(AuthDesktopPreviewControlScope);
+    expect(decodeOldScopes(adminResponse.scopes)).toEqual(adminResponse.scopes);
+    expect(adminResponse.permissions).toEqual(AuthAdministrativeClientScopes);
+    expect(
+      sessionGrantsScope(
+        { authenticated: true, scopes: ["orchestration:read"], auth: {} },
+        AuthDesktopPreviewViewScope,
+      ),
+    ).toBe(false);
+    expect(
+      sessionGrantsScope(
+        { authenticated: true, scopes: ["orchestration:operate"], auth: {} },
+        AuthDesktopPreviewControlScope,
+      ),
+    ).toBe(false);
+    expect(authScopeRequiredResponse(AuthDesktopPreviewViewScope)).toEqual({
+      requiredScope: "orchestration:read",
+      requiredPermission: AuthDesktopPreviewViewScope,
+    });
+    expect(authScopeRequiredResponse(AuthDesktopPreviewControlScope)).toEqual({
+      requiredScope: "orchestration:operate",
+      requiredPermission: AuthDesktopPreviewControlScope,
+    });
   });
 
   it("ignores unknown response permissions without falling back to broader scopes", () => {

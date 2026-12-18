@@ -1,0 +1,109 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import { EventId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { expect, it } from "@effect/vitest";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+
+import { makeThread, threadCreatedEvent } from "../../testkit/PersistenceFixtures.ts";
+import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
+import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
+
+const layerStores = Layer.mergeAll(
+  ProjectStore.layer,
+  ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest)),
+).pipe(Layer.provideMerge(SqlitePersistence.layerMemory));
+
+const layerTest = WindowPreviewTargets.layer.pipe(Layer.provideMerge(layerStores));
+
+it.layer(layerTest)("WindowPreviewTargets", (it) => {
+  it.effect("resolves only projects and threads visible to the requesting project", () =>
+    Effect.gen(function* () {
+      const projects = yield* ProjectStore.ProjectStoreV2;
+      const threads = yield* ProjectionStore.ProjectionStoreV2;
+      const targets = yield* WindowPreviewTargets.WindowPreviewTargets;
+      const projectId = ProjectId.make("project:window-preview");
+      const otherProjectId = ProjectId.make("project:window-preview-other");
+      const threadId = ThreadId.make("thread:window-preview");
+      const otherThreadId = ThreadId.make("thread:window-preview-other");
+      const at = "2026-03-24T00:00:00.000Z";
+      const meta = {
+        commandId: null,
+        causationEventId: null,
+        correlationId: null,
+        metadata: {},
+      };
+
+      yield* projects.apply({
+        ...meta,
+        sequence: 1,
+        eventId: EventId.make("event:window-preview:project"),
+        aggregateKind: "project",
+        aggregateId: projectId,
+        occurredAt: at,
+        type: "project.created",
+        payload: {
+          projectId,
+          title: "Desktop Template",
+          workspaceRoot: "/tmp/window-preview",
+          defaultModelSelection: null,
+          scripts: [],
+          createdAt: at,
+          updatedAt: at,
+        },
+      });
+      yield* projects.apply({
+        ...meta,
+        sequence: 2,
+        eventId: EventId.make("event:window-preview:other-project"),
+        aggregateKind: "project",
+        aggregateId: otherProjectId,
+        occurredAt: at,
+        type: "project.created",
+        payload: {
+          projectId: otherProjectId,
+          title: "Other project",
+          workspaceRoot: "/tmp/window-preview-other",
+          defaultModelSelection: null,
+          scripts: [],
+          createdAt: at,
+          updatedAt: at,
+        },
+      });
+      const threadAt = DateTime.makeUnsafe(at);
+      yield* threads.apply(
+        threadCreatedEvent(
+          "event:window-preview:thread",
+          makeThread(threadId, threadAt, { projectId, title: "Preview task" }),
+        ),
+      );
+      yield* threads.apply(
+        threadCreatedEvent(
+          "event:window-preview:other-thread",
+          makeThread(otherThreadId, threadAt, { projectId: otherProjectId, title: "Other task" }),
+        ),
+      );
+
+      expect(yield* targets.resolve({ projectId })).toEqual({
+        _tag: "found",
+        projectTitle: "Desktop Template",
+      });
+      expect(yield* targets.resolve({ projectId, threadId })).toEqual({
+        _tag: "found",
+        projectTitle: "Desktop Template",
+        threadTitle: "Preview task",
+      });
+      expect(yield* targets.resolve({ projectId: ProjectId.make("project:missing") })).toEqual({
+        _tag: "project_not_found",
+      });
+      expect(
+        yield* targets.resolve({ projectId, threadId: ThreadId.make("thread:missing") }),
+      ).toEqual({ _tag: "thread_not_found" });
+      expect(yield* targets.resolve({ projectId, threadId: otherThreadId })).toEqual({
+        _tag: "thread_not_in_project",
+      });
+    }),
+  );
+});
