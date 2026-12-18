@@ -1,0 +1,228 @@
+import type { WindowPreviewGeometry, WindowPreviewInputEvent } from "@t3tools/contracts";
+import { describe, expect, it } from "vite-plus/test";
+
+import {
+  createWindowPreviewControlGestures,
+  normalizeWindowPreviewTouch,
+  WINDOW_PREVIEW_LONG_PRESS_MS,
+  type WindowPreviewLayoutSize,
+  type WindowPreviewTouchPoint,
+} from "./windowPreviewControlGestures";
+
+const GEOMETRY: WindowPreviewGeometry = { version: 1, widthPx: 1000, heightPx: 500 };
+const touch = (x: number, y: number, id = 0): WindowPreviewTouchPoint => ({ x, y, id });
+
+function makeHarness(
+  options: {
+    readonly layout?: WindowPreviewLayoutSize;
+    readonly geometry?: WindowPreviewGeometry;
+    readonly dragMode?: boolean;
+  } = {},
+) {
+  let layout = options.layout ?? { width: 1000, height: 500 };
+  let geometry = options.geometry ?? GEOMETRY;
+  let dragMode = options.dragMode ?? false;
+  let now = 0;
+  let timer: { readonly callback: () => void; readonly at: number } | null = null;
+  let sendResult = true;
+  const events: WindowPreviewInputEvent[] = [];
+  const gestures = createWindowPreviewControlGestures({
+    getLayout: () => layout,
+    getGeometry: () => geometry,
+    isDragMode: () => dragMode,
+    send: (event) => {
+      if (!sendResult) return false;
+      events.push(event);
+      return true;
+    },
+    now: () => now,
+    setTimeout: (callback, delayMs) => {
+      const scheduled = { callback, at: now + delayMs };
+      timer = scheduled;
+      return scheduled;
+    },
+    clearTimeout: (handle) => {
+      if (timer === handle) timer = null;
+    },
+  });
+  return {
+    gestures,
+    events,
+    setTime(value: number) {
+      now = value;
+    },
+    advance(ms: number) {
+      now += ms;
+      if (timer !== null && timer.at <= now) {
+        const scheduled = timer;
+        timer = null;
+        scheduled.callback();
+      }
+    },
+    setDragMode(value: boolean) {
+      dragMode = value;
+    },
+    setLayout(value: WindowPreviewLayoutSize) {
+      layout = value;
+    },
+    setGeometry(value: WindowPreviewGeometry) {
+      geometry = value;
+    },
+    setSendResult(value: boolean) {
+      sendResult = value;
+    },
+    hasPendingLongPress: () => timer !== null,
+  };
+}
+
+describe("window preview control gestures", () => {
+  it("normalizes taps through the letterboxed content rect and rejects margins", () => {
+    const layout = { width: 500, height: 500 };
+    expect(normalizeWindowPreviewTouch(250, 250, layout, GEOMETRY)).toEqual({ x: 0.5, y: 0.5 });
+    expect(normalizeWindowPreviewTouch(0, 125, layout, GEOMETRY)).toEqual({ x: 0, y: 0 });
+    expect(normalizeWindowPreviewTouch(250, 100, layout, GEOMETRY)).toBeNull();
+    expect(normalizeWindowPreviewTouch(250, 375, layout, GEOMETRY)).toBeNull();
+    expect(normalizeWindowPreviewTouch(500, 250, layout, GEOMETRY)).toBeNull();
+    expect(normalizeWindowPreviewTouch(250, 250, { width: 0, height: 500 }, GEOMETRY)).toBeNull();
+  });
+
+  it("sends one primary tap inside the content rect and drops cancelled or moved taps", () => {
+    const harness = makeHarness({ layout: { width: 500, height: 500 } });
+    harness.gestures.grant([touch(250, 250)]);
+    harness.advance(80);
+    harness.gestures.release(touch(250, 250), false);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.5, y: 0.5, button: "primary" }]);
+
+    harness.events.length = 0;
+    harness.gestures.grant([touch(250, 250)]);
+    harness.gestures.release(touch(250, 250), true);
+    expect(harness.events).toEqual([]);
+
+    harness.gestures.grant([touch(250, 250)]);
+    harness.advance(80);
+    harness.gestures.release(touch(300, 250), false);
+    expect(harness.events).toEqual([]);
+
+    harness.gestures.grant([touch(50, 50)]);
+    harness.gestures.release(touch(50, 50), false);
+    expect(harness.events).toEqual([]);
+  });
+
+  it("turns a stationary long press into a secondary click and cancels it after movement", () => {
+    const harness = makeHarness();
+    harness.gestures.grant([touch(100, 100)]);
+    expect(harness.hasPendingLongPress()).toBe(true);
+    harness.advance(WINDOW_PREVIEW_LONG_PRESS_MS - 1);
+    expect(harness.events).toEqual([]);
+    harness.advance(1);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.1, y: 0.2, button: "secondary" }]);
+    harness.gestures.release(touch(100, 100), false);
+    expect(harness.events).toHaveLength(1);
+
+    harness.events.length = 0;
+    harness.gestures.grant([touch(100, 100)]);
+    harness.advance(100);
+    harness.gestures.move([touch(120, 100)]);
+    expect(harness.hasPendingLongPress()).toBe(false);
+    harness.advance(600);
+    harness.gestures.release(touch(120, 100), false);
+    expect(harness.events).toEqual([]);
+  });
+
+  it("holds, throttles, moves and releases a drag in drag mode", () => {
+    const harness = makeHarness({ dragMode: true });
+    harness.gestures.grant([touch(250, 125)]);
+    harness.advance(40);
+    harness.gestures.move([touch(500, 250)]);
+    harness.advance(10);
+    harness.gestures.move([touch(600, 250)]);
+    harness.advance(23);
+    harness.gestures.move([touch(600, 300)]);
+    harness.gestures.release(touch(750, 375), false);
+    expect(harness.events).toEqual([
+      { kind: "pointer.down", x: 0.25, y: 0.25 },
+      { kind: "pointer.move", x: 0.5, y: 0.5 },
+      { kind: "pointer.move", x: 0.6, y: 0.6 },
+      { kind: "pointer.up", x: 0.75, y: 0.75 },
+    ]);
+    expect(harness.hasPendingLongPress()).toBe(false);
+  });
+
+  it("uses the last normalized drag point when release has no changed touch and releases on clear", () => {
+    const harness = makeHarness({ dragMode: true });
+    harness.gestures.grant([touch(250, 125)]);
+    harness.advance(40);
+    harness.gestures.move([touch(500, 250)]);
+    harness.gestures.release(null, false);
+    expect(harness.events.at(-1)).toEqual({ kind: "pointer.up", x: 0.5, y: 0.5 });
+
+    harness.events.length = 0;
+    harness.gestures.grant([touch(100, 100)]);
+    harness.gestures.clear();
+    expect(harness.events).toEqual([
+      { kind: "pointer.down", x: 0.1, y: 0.2 },
+      { kind: "pointer.up", x: 0.1, y: 0.2 },
+    ]);
+  });
+
+  it("does not enter drag state when pointer-down is rejected", () => {
+    const harness = makeHarness({ dragMode: true });
+    harness.setSendResult(false);
+    harness.gestures.grant([touch(250, 125)]);
+    harness.setSendResult(true);
+    harness.advance(40);
+    harness.gestures.move([touch(500, 250)]);
+    harness.gestures.release(touch(500, 250), false);
+    expect(harness.events).toEqual([]);
+  });
+
+  it("converts a two-finger vertical swipe into stepped wheel input without a tap", () => {
+    const harness = makeHarness();
+    harness.gestures.grant([touch(300, 300, 0)]);
+    harness.gestures.move([touch(300, 300, 0), touch(500, 300, 1)]);
+    expect(harness.events).toEqual([]);
+    harness.gestures.move([touch(300, 278, 0), touch(500, 278, 1)]);
+    harness.gestures.move([touch(300, 256, 0), touch(500, 256, 1)]);
+    harness.gestures.move([touch(300, 234, 0), touch(500, 234, 1)]);
+    expect(harness.events).toEqual([
+      { kind: "wheel", x: 0.4, y: 278 / 500, deltaY: -120 },
+      { kind: "wheel", x: 0.4, y: 256 / 500, deltaY: -120 },
+      { kind: "wheel", x: 0.4, y: 234 / 500, deltaY: -120 },
+    ]);
+    harness.gestures.move([touch(300, 234, 0), touch(500, 234, 1)]);
+    harness.gestures.move([touch(300, 344, 0), touch(500, 344, 1)]);
+    expect(harness.events.at(-1)).toMatchObject({ kind: "wheel", deltaY: 600 });
+  });
+
+  it("caps wheel steps, ignores long-press after the second finger, and releases drag before scrolling", () => {
+    const harness = makeHarness({
+      dragMode: true,
+      layout: { width: 1000, height: 4000 },
+      geometry: { version: 1, widthPx: 1000, heightPx: 4000 },
+    });
+    harness.gestures.grant([touch(300, 3000, 0)]);
+    harness.gestures.move([touch(300, 3000, 0), touch(500, 3000, 1)]);
+    harness.gestures.move([touch(300, 1200, 0), touch(500, 1200, 1)]);
+    harness.gestures.move([touch(300, 3000, 0), touch(500, 3000, 1)]);
+    harness.gestures.move([touch(300, 3000, 0), touch(500, 3000, 1)]);
+    expect(harness.events).toEqual([
+      { kind: "pointer.down", x: 0.3, y: 0.75 },
+      { kind: "pointer.up", x: 0.3, y: 0.75 },
+      { kind: "wheel", x: 0.4, y: 0.3, deltaY: -1200 },
+      { kind: "wheel", x: 0.4, y: 0.75, deltaY: 1200 },
+    ]);
+    const wheelEvents = harness.events.filter((event) => event.kind === "wheel");
+    expect(wheelEvents.every((event) => Math.abs(event.deltaY) <= 1200)).toBe(true);
+    harness.gestures.release(touch(500, 3000), false);
+    expect(harness.events.filter((event) => event.kind === "pointer.tap")).toEqual([]);
+
+    const longPressHarness = makeHarness();
+    longPressHarness.gestures.grant([touch(300, 300, 0)]);
+    longPressHarness.advance(400);
+    longPressHarness.gestures.move([touch(300, 300, 0), touch(500, 300, 1)]);
+    longPressHarness.advance(500);
+    longPressHarness.gestures.release(null, false);
+    expect(longPressHarness.hasPendingLongPress()).toBe(false);
+    expect(longPressHarness.events).toEqual([]);
+  });
+});
