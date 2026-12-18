@@ -286,6 +286,8 @@ const command = Effect.fn("nativeClient.command")(function* (
   return stdout.trim();
 }, Effect.scoped);
 
+export { command as runNativeCommand };
+
 const fingerprint = Effect.fn("nativeClient.fingerprint")(function* (platform: NativePlatform) {
   if ((yield* ClientApp).name === "nitro") {
     const hash = yield* command(yield* HostProcess.ExecutablePath, [

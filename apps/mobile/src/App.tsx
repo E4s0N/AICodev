@@ -368,6 +368,13 @@ export default function App() {
   );
 }
 
+const WindowPreviewLab =
+  __DEV__ && Platform.OS === "android"
+    ? (
+        require("./features/development/WindowPreviewLab") as typeof import("./features/development/WindowPreviewLab")
+      ).WindowPreviewLab
+    : null;
+
 function AppContent() {
   const { themeAppearance } = useAppearancePreferences();
   const navigationTheme = useMobileNavigationTheme();
@@ -394,6 +401,7 @@ function AppContent() {
       >
         <KeyboardProvider statusBarTranslucent>
           <SafeAreaProvider>
+            {WindowPreviewLab ? <WindowPreviewLab /> : null}
             <StatusBar barStyle={themeAppearance === "dark" ? "light-content" : "dark-content"} />
             {/* native-stack needs the theme's dark flag to select dark native headers. */}
             <GlobalVoiceInputControl>
