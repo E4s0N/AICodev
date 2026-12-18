@@ -1,6 +1,6 @@
 # T3 Code 移动端桌面应用预览与交互调试
 
-**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · 首个验证项目为 hello-world-go**
+**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · B4 已修复目标窗口隐藏/恢复暂停并通过模拟器验证（其余回归项待补） · 首个验证项目为 hello-world-go**
 
 | 决策项     | 推荐方案                                                                                |
 | ---------- | --------------------------------------------------------------------------------------- |
@@ -95,6 +95,15 @@
 - **测试与静态检查。** 桌面 `windowPreview` 4 个文件 41 个用例（含新增 [WindowPreviewGrants.test.ts](../../apps/desktop/src/windowPreview/WindowPreviewGrants.test.ts)、[WindowPreviewTargeting.test.ts](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.test.ts) 及宿主/页面用例）、服务端 2 个文件 12 个用例、`client-runtime` viewer 17 个与移动端窗口预览 29 个用例，共 9 个文件 **99 个用例通过**；`node scripts/i18n-check.ts` 与 `vp run check`（全部改动源文件）通过。
 - **真实端到端（Windows / Electron 44.12.2 / Medium_Phone_API_37.0，2026-12-18）。** 在开发实例上以 `hello-world-go` 已运行的 Wails 产物窗口（`Desktop Template`）验证：手机从 Hello 会话点 Open window preview，审批页在 TrafficMonitor、Android 模拟器、DevTools 等窗口中自动预选并聚焦 `Desktop Template`，未手动点选直接 Allow 后进入 Live（`Hello · Desktop Template · 908 × 606`，`Live since 10:36:39 PM`）；结束预览后再次打开，无审批窗直接进入 Live（`Live since 10:38:05 PM`）。共享窗 `Forget window` 清空记录后手机回到 Sharing ended，再次打开重新出现审批页，允许后记录恢复；最终保留 `Desktop Template` 一条 `kind: binary` 记录。另用临时项目 `b4-web-fixture`（`t3.json` 的 `previewUrl=http://127.0.0.1:9417/`）从项目筛选菜单验证 Web 路径：首次请求打开默认浏览器 Chrome，审批页预选 `B4 Web Preview Fixture - Google Chrome`，允许后手机实际显示该页面（`1216 × 536`，`Live since 11:12:31 PM`），记录 `kind: web` 与 `previewUrl`；结束再开无审批窗直接 Live（`11:13:40 PM`），未再新开标签。再用无产物、无预览地址的临时空项目验证：点 Window preview 后无审批窗，手机显示 `No preview available` 及说明、Try again、Back to chat。测试项目、夹具服务器、相关 grant 和 Chrome 夹具标签均已移除，手机恢复到 Hello 会话。另以真实 Electron 进程直接驱动 `openWebPreviewWindow` 探针：13 个窗口均解析到进程路径，返回 `window:263866:0`（`B4 Web Preview Probe - Google Chrome`，`chrome.exe`），确认默认浏览器窗口检测不依赖测试替身。
 - **边界与未覆盖。** 自动识别的是**已经运行的**项目内可执行产物窗口，不会自动启动应用，也不监视之后才出现的窗口；没有产物且没有预览地址时才提示无预览界面。未归属 T3 的外部开发服务器只有在项目 `t3.json`/脚本配置了 `previewUrl` 时才会被当作 Web 预览目标（例如本项目外部启动的 Vite 9250 不自动发现；Hello 项目走二进制窗口路径）。记住的是窗口级授权而非强身份：`sourceId` 为窗口句柄，仍可能被复用；窗口关闭后重建（新句柄）或进程路径变化需重新审批，完整的窗口身份验证（C3）仍未做。进程/窗口映射目前仅实现并实测 Windows，非 Windows 平台的自动识别未验收；线程拥有的活动服务器发现、`no_preview_surface` 中文文案与旧服务端/旧客户端兼容由测试覆盖，未单独做真机组合验收。弱网/长时资源与 `window_hidden` 仍留原计划的后续阶段。
+
+### B4 进度记录 · 目标窗口最小化/隐藏时暂停与恢复（2026-12-19）
+
+B2/B3 的采集页已有基于静音轨的 `window_hidden` 上报与移动端暂停/清屏 UI，但宿主每 2 秒的存活检查在 Windows 最小化时先把目标当成关闭（B3 记录中最小化记事本触发 `window_closed`）。本轮补齐宿主侧判定，使最小化/隐藏与真正关闭分离。
+
+- **改动。** [WindowsForeground.ts](../../apps/desktop/src/electron/WindowsForeground.ts) 增加 `IsWindow`、`IsWindowVisible`、`IsIconic` 的只读绑定；[WindowPreviewHostElectron.ts](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts) 通过新的端口方法 `windowVisibility` 返回 `visible`/`hidden`/`gone`/`unknown`。宿主 [WindowPreviewHost.ts](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 的存活循环把枚举结果与原生可见性合并（纯函数 [resolveCaptureVisibility](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.ts)）：窗口最小化或隐藏（含关闭到托盘）→ 只发一次 `state: paused, reason: window_hidden`，保留会话、审批与共享窗，不清除 `Live since`；恢复 → 发 `state: viewing`，同一 PeerConnection 继续，无需重新审批或打开新会话；`IsWindow` 为假（真正销毁/退出）→ 仍以 `ended window_closed` 清理。窗口仍存在但临时从采集枚举消失时也按暂停处理，而不是结束；没有原生可见性能力的适配器保持原有消失即关闭行为。线上契约无需改动，移动端已有的 `Window hidden` 卡片（清屏、Last frame、提示恢复）直接生效。
+- **测试与静态检查。** 新增宿主用例覆盖最小化→暂停、恢复→继续、可见但短暂移出枚举→暂停/恢复、销毁→`window_closed`，以及 `resolveCaptureVisibility` 的组合断言；桌面 `windowPreview` 4 个文件与 `WindowsForeground` 测试共 5 个文件 44 个用例、整个窗口预览回归套件 10 个文件 **102 个用例通过**；改动文件 `vp run check` 通过。
+- **真实 Electron + 服务端 + Android 模拟器验证（2026-12-19，Windows / Electron 44.12.2）。** 对 `Desktop Template` 进入 Live（`Live since 2:15:30 AM`）后最小化：手机在约 2 秒内切到 `Window hidden`，显示“The shared window is hidden or minimized. Restore it on your computer to resume.”与 `Last frame 2:15:47 AM`，未出现审批窗或 `Window closed`，桌面 `Sharing Desktop Template` 保持；恢复窗口后手机在约 2 秒内回到 Live，`Live since` 仍为 `2:15:30 AM`，无需操作。为验证恢复后画面确实继续更新，另用临时 `t3.json` 项目（`previewUrl=http://127.0.0.1:9417/`，页面含实时时钟）走 Web 目标：首次批准 Chrome 后 `Live since 2:21:03 AM`；最小化 Chrome 后手机显示 `Window hidden`、清屏、`Last frame 2:21:23 AM`，共享窗 `Sharing Google Chrome` 保留；恢复后自动回到 Live，手机画面重新出现且时钟走到 `02:21:49`；随后 End preview，并从服务端移除临时项目、删除夹具目录与 Chrome 标签，保留 `Desktop Template` 的记住授权，手机回到 Hello 会话。说明：测试开头 `Desktop Template` 已处于不可见状态（非最小化），经 `ShowWindow` 强制显示后其 Wails WebView2 自身为空白，因此用带实时时钟的 Web 目标核对恢复帧；该空白属于测试应用状态，不是预览暂停逻辑所致。
+- **B4 仍待完成。** 真机同局域网/蜂窝、弱网/丢包、TURN/防火墙；遮挡窗口与多显示器、DPI 缩放；锁屏/会话锁定的暂停；30 分钟与长时资源、连续开关与空闲曲线；跨项目/多设备与回退演练。C1（输入隔离可行性）、C2（控制租约与手势）、C3（窗口身份与受管任务重建）尚未开始；本节只完成 B4 中的目标窗口最小化/隐藏生命周期一项。
 
 ## 1. 谁会用它，怎样判断做成了
 
@@ -461,7 +470,7 @@ TURN 需要独立的服务容量、访问授权和成本预算。凭据只在获
 | C3   | 桌面工程：受管任务重建             | B4          | 2–3 人日 | 新窗口身份确认、歧义处理、返回项目、释放旧轨道。不能只按标题匹配                       |
 | D    | 网络与平台扩展                     | B4 后另评审 | 单独估算 | TURN 运维、iOS、Nitro、浏览器、其他操作系统和模型截图分别评审                          |
 
-2026-12-18 状态：A1 与 A2 模拟器完成，A2 真机待补；B1 契约与服务端、B2 桌面宿主与本地选窗/采集已实现（见前文记录），B3 移动端/权限入口尚未开始。B1 越过真机门禁是用户的显式决定，真机结果仍作为 B2/B3 的门禁；B2 已完成桌面侧实现与本机真实 Electron 验证，完整桌面-服务端-手机链路随 B3 接入后验收。
+2026-12-19 状态：A1 与 A2 模拟器完成，A2 真机待补；B1、B2、B3 已实现并完成模拟器端到端验证，自动预览目标与记住窗口授权增量已实现；B4 进行中，已完成目标窗口最小化/隐藏暂停与恢复的宿主修复及模拟器回归（见 B4 进度记录），真机/弱网/长时资源/遮挡/回退演练等仍待补；C1–C3 尚未开始。
 
 按上述范围，**技术验证 3–5 人日，累计只读试用 12–19 人日，再完成 C1–C3 预计共 20–32 人日**。若 A1 需要原生捕获桥、A2 需要更换移动播放器，或 C1 需要隔离 OS 会话，应先输出实验结果并重新估算，不沿用原排期。
 
