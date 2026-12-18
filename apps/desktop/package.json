@@ -6,6 +6,7 @@
   "main": "dist-electron/boot.cjs",
   "scripts": {
     "ensure:electron": "node scripts/ensure-electron-runtime.mjs",
+    "preview:window": "node scripts/ensure-electron-runtime.mjs && vp pack --no-config src/windowPreviewLab/main.ts src/windowPreviewLab/viewer.ts --format cjs --out-dir dist/window-preview --deps.never-bundle electron && electron dist/window-preview/main.cjs",
     "start": "node scripts/start-electron.mjs",
     "test": "vp test run --passWithNoTests",
     "i18n:generate": "gt generate"

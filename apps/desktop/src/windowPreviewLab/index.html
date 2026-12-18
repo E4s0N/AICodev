@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>窗口预览 · T3 Code Lab</title>
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <div><strong>窗口预览</strong><span>只读 · 无音频</span></div>
+      <button id="share" hidden>连接手机</button>
+      <button id="action" disabled>选择窗口</button>
+    </header>
+    <main>
+      <p id="hint">选择一个应用窗口，查看实时画面。</p>
+      <div id="windows" hidden></div>
+      <video hidden muted autoplay playsinline></video>
+    </main>
+    <footer>
+      <span id="state" role="status">未采集</span><span id="connection" role="status"></span
+      ><output></output>
+    </footer>
+  </body>
+</html>
