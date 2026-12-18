@@ -212,6 +212,37 @@ export function windowPreviewFailureCopyKey(
   }
 }
 
+/**
+ * A live viewing state that loses its control lease without the viewer releasing it needs an
+ * explicit ending notice so the next step (requesting control again) is obvious. Intentional
+ * releases, pauses, endings and session swaps do not produce this notice.
+ */
+export function windowPreviewControlEndedFailure(input: {
+  readonly previous: WindowPreviewViewerState;
+  readonly next: WindowPreviewViewerState;
+  readonly releasing: boolean;
+}): WindowPreviewViewerFailure | null {
+  const previousSession = input.previous.session;
+  const nextSession = input.next.session;
+  if (input.releasing || previousSession?.control === undefined) return null;
+  if (
+    nextSession === null ||
+    nextSession.control !== undefined ||
+    nextSession.sessionId !== previousSession.sessionId ||
+    nextSession.epoch !== previousSession.epoch
+  ) {
+    return null;
+  }
+  if (
+    input.next.phase !== "viewing" ||
+    nextSession.state !== "viewing" ||
+    input.next.stopRequested
+  ) {
+    return null;
+  }
+  return { kind: "request", reason: "control_lease_expired" };
+}
+
 export function windowPreviewGateCopyKey(gate: WindowPreviewGate): WindowPreviewMessageKey | null {
   switch (gate.kind) {
     case "checking":

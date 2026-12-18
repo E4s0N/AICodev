@@ -1,7 +1,9 @@
 import {
   ProjectId,
+  WindowPreviewControlLeaseId,
   WindowPreviewSessionId,
   type WindowPreviewCapabilities,
+  type WindowPreviewControlLease,
   type WindowPreviewReason,
   type WindowPreviewSession,
   type WindowPreviewSignalEvent,
@@ -18,6 +20,7 @@ import {
   initialWindowPreviewViewerState,
   prepareViewerSignal,
   reduceWindowPreviewViewer,
+  windowPreviewControlEndedFailure,
   windowPreviewEndedCopyKey,
   windowPreviewErrorCopyKey,
   windowPreviewFailureCopyKey,
@@ -676,5 +679,99 @@ describe("window preview copy keys", () => {
     expect(windowPreviewFailureCopyKey({ kind: "signal", reason: "invalid_state" })).toBe(
       "session_unavailable",
     );
+  });
+});
+
+describe("window preview control ended notice", () => {
+  const CONTROL_LEASE: WindowPreviewControlLease = {
+    controlLeaseId: WindowPreviewControlLeaseId.make("lease-1"),
+    expiresAt: EXPIRES_AT,
+    geometryVersion: 1,
+  };
+  const liveWithControl = (): WindowPreviewViewerState => ({
+    ...connecting(),
+    phase: "viewing",
+    session: approved({
+      state: "viewing",
+      revision: 4,
+      mode: "control",
+      controlAllowed: true,
+      control: CONTROL_LEASE,
+    }),
+  });
+  const liveWithoutControl = (
+    overrides: Partial<WindowPreviewSession> = {},
+  ): WindowPreviewViewerState => ({
+    ...connecting(),
+    phase: "viewing",
+    session: approved({
+      state: "viewing",
+      revision: 5,
+      mode: "control",
+      controlAllowed: true,
+      ...overrides,
+    }),
+  });
+
+  it("shows the control-expired notice when a live lease disappears unexpectedly", () => {
+    const failure = windowPreviewControlEndedFailure({
+      previous: liveWithControl(),
+      next: liveWithoutControl(),
+      releasing: false,
+    });
+    expect(failure).toEqual({ kind: "request", reason: "control_lease_expired" });
+    expect(failure === null ? null : windowPreviewFailureCopyKey(failure)).toBe("control_expired");
+  });
+
+  it("stays silent for intentional releases, pauses, endings, session swaps, and stop requests", () => {
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithControl(),
+        next: liveWithoutControl(),
+        releasing: true,
+      }),
+    ).toBeNull();
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithControl(),
+        next: liveWithoutControl({ state: "paused", reason: "window_hidden" }),
+        releasing: false,
+      }),
+    ).toBeNull();
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithControl(),
+        next: liveWithoutControl({ state: "ended", reason: "viewer_stopped" }),
+        releasing: false,
+      }),
+    ).toBeNull();
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithControl(),
+        next: liveWithoutControl({ sessionId: OTHER_SESSION_ID }),
+        releasing: false,
+      }),
+    ).toBeNull();
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithControl(),
+        next: liveWithoutControl({ epoch: 2 }),
+        releasing: false,
+      }),
+    ).toBeNull();
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithControl(),
+        next: { ...liveWithoutControl(), stopRequested: true },
+        releasing: false,
+      }),
+    ).toBeNull();
+    expect(
+      windowPreviewControlEndedFailure({
+        previous: liveWithoutControl(),
+        next: liveWithoutControl(),
+        releasing: false,
+      }),
+    ).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import {
   initialWindowPreviewViewerState,
   prepareViewerSignal,
   reduceWindowPreviewViewer,
+  windowPreviewControlEndedFailure,
   windowPreviewHasActiveWork,
   windowPreviewMediaPlan,
   windowPreviewShouldStopSession,
@@ -182,6 +183,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
         ? null
         : `${leaseSession.sessionId}:${leaseSession.epoch}:${leaseSession.control.controlLeaseId}`;
     if (leaseKey !== controlLeaseKeyRef.current) {
+      const wasReleasing = controlReleasingRef.current;
       controlLeaseKeyRef.current = leaseKey;
       nextInputSeqRef.current = 0;
       controlReleasingRef.current = false;
@@ -189,6 +191,16 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
       if (leaseKey !== null) {
         controlFailureRef.current = null;
         if (mountedRef.current) setControlFailure(null);
+      } else {
+        const ended = windowPreviewControlEndedFailure({
+          previous,
+          next,
+          releasing: wasReleasing,
+        });
+        if (ended !== null) {
+          controlFailureRef.current = ended;
+          if (mountedRef.current) setControlFailure(ended);
+        }
       }
     }
     stateRef.current = next;
