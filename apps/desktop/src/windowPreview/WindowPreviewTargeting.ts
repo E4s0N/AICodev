@@ -1,4 +1,7 @@
-import type { WindowPreviewSource } from "./WindowPreviewHostPort.ts";
+import type {
+  WindowPreviewSource,
+  WindowPreviewWindowVisibility,
+} from "./WindowPreviewHostPort.ts";
 
 /**
  * Pure helpers for choosing the default window to preview. Process paths come from the desktop
@@ -102,6 +105,21 @@ export function findBinaryArtifactWindow(
   workspaceRoots: ReadonlyArray<string>,
 ): WindowPreviewSource | undefined {
   return sources.find((source) => isProjectArtifactProcessPath(source.processPath, workspaceRoots));
+}
+
+/**
+ * Combines capture enumeration with native window visibility. A window that is minimized or
+ * hidden can disappear from the enumerator while it still exists; that is a temporary pause, not
+ * a close. Native visibility is unavailable on other adapters, which keeps the old close behavior.
+ */
+export function resolveCaptureVisibility(
+  sourcePresent: boolean,
+  windowVisibility: WindowPreviewWindowVisibility | undefined,
+): "visible" | "hidden" | "gone" {
+  if (windowVisibility === "gone") return "gone";
+  if (windowVisibility === "hidden") return "hidden";
+  if (windowVisibility === "visible") return sourcePresent ? "visible" : "hidden";
+  return sourcePresent ? "visible" : "gone";
 }
 
 const processImageName = (processPath: string): string => {

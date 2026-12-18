@@ -13,6 +13,9 @@ export interface WindowsForegroundApi {
   ) =>
     | { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
     | undefined;
+  readonly isWindow: (windowHandle: bigint) => boolean;
+  readonly isWindowVisible: (windowHandle: bigint) => boolean;
+  readonly isWindowMinimized: (windowHandle: bigint) => boolean;
   readonly getProcessImagePath: (processId: number) => string;
   readonly isKeyDown: (virtualKey: number) => boolean;
   readonly attachThreadInput: (
@@ -150,6 +153,30 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
           height: Math.max(0, rect.readInt32LE(12) - top),
         };
       },
+      isWindow: (windowHandle) =>
+        load({
+          library: user32,
+          funcName: "IsWindow",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt],
+          paramsValue: [windowHandle],
+        }),
+      isWindowVisible: (windowHandle) =>
+        load({
+          library: user32,
+          funcName: "IsWindowVisible",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt],
+          paramsValue: [windowHandle],
+        }),
+      isWindowMinimized: (windowHandle) =>
+        load({
+          library: user32,
+          funcName: "IsIconic",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt],
+          paramsValue: [windowHandle],
+        }),
       getProcessImagePath: (processId) => {
         const handle = load({
           library: kernel32,

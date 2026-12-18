@@ -6,6 +6,7 @@ import {
   findRememberedSource,
   isProjectArtifactProcessPath,
   matchesRememberedGrant,
+  resolveCaptureVisibility,
 } from "./WindowPreviewTargeting.ts";
 import type { WindowPreviewSource } from "./WindowPreviewHostPort.ts";
 
@@ -174,5 +175,18 @@ describe("window preview auto targeting", () => {
         ownSourceIds: own,
       }),
     ).toBeUndefined();
+  });
+
+  it("treats a minimized or hidden window as paused and a destroyed one as gone", () => {
+    expect(resolveCaptureVisibility(true, "visible")).toBe("visible");
+    expect(resolveCaptureVisibility(false, "hidden")).toBe("hidden");
+    expect(resolveCaptureVisibility(true, "hidden")).toBe("hidden");
+    expect(resolveCaptureVisibility(false, "gone")).toBe("gone");
+    expect(resolveCaptureVisibility(true, "gone")).toBe("gone");
+    // A visible window that temporarily drops out of the capture enumerator is not closed.
+    expect(resolveCaptureVisibility(false, "visible")).toBe("hidden");
+    // Adapters without native visibility keep the old close-on-disappear behavior.
+    expect(resolveCaptureVisibility(false, undefined)).toBe("gone");
+    expect(resolveCaptureVisibility(true, "unknown")).toBe("visible");
   });
 });

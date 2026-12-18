@@ -21,6 +21,7 @@ import type {
   OpenWindowPreviewOptions,
   WindowPreviewHostPort,
   WindowPreviewSource,
+  WindowPreviewWindowVisibility,
   WindowPreviewWindowPort,
 } from "./WindowPreviewHostPort.ts";
 import { WINDOW_PREVIEW_PAGE_URL, WINDOW_PREVIEW_SCHEME } from "./WindowPreviewHostScheme.ts";
@@ -89,6 +90,24 @@ const foregroundSourceId = (windowsApi: WindowsForegroundApi | null): string | n
     return handle === 0n ? null : `window:${handle.toString()}:0`;
   } catch {
     return null;
+  }
+};
+
+const readWindowVisibility = async (
+  sourceId: string,
+  platform: NodeJS.Platform,
+): Promise<WindowPreviewWindowVisibility> => {
+  if (platform !== "win32") return "unknown";
+  const handle = windowHandleForSource(sourceId);
+  if (handle === null) return "unknown";
+  try {
+    const windowsApi = await loadWindowsForegroundApi();
+    if (!windowsApi.isWindow(handle)) return "gone";
+    return windowsApi.isWindowMinimized(handle) || !windowsApi.isWindowVisible(handle)
+      ? "hidden"
+      : "visible";
+  } catch {
+    return "unknown";
   }
 };
 
@@ -343,6 +362,7 @@ export const makeElectronWindowPreviewHostPort = (
   return {
     listSources: async ({ thumbnails }) => listSources(thumbnails),
     ownMediaSourceIds,
+    windowVisibility: (sourceId) => readWindowVisibility(sourceId, platform),
     openWebPreviewWindow,
     openWindow: (options) =>
       openPreviewWindow(options, rawSources, pageState, ensurePreviewProtocol),

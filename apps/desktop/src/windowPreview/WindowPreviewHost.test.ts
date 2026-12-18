@@ -25,6 +25,7 @@ import type {
   WindowPreviewCaptureAuthorization,
   WindowPreviewHostPort,
   WindowPreviewSource,
+  WindowPreviewWindowVisibility,
   WindowPreviewWindowPort,
 } from "./WindowPreviewHostPort.ts";
 import { WINDOW_PREVIEW_IPC, type WindowPreviewInit } from "./WindowPreviewIpc.ts";
@@ -46,6 +47,7 @@ interface FakeHostState {
   sources: Array<WindowPreviewSource>;
   readonly ownIds: Set<string>;
   openWebPreviewHandler: ((url: string) => Promise<string | null>) | null;
+  windowVisibility: WindowPreviewWindowVisibility | undefined;
 }
 
 const makeFakePort = (): {
@@ -60,6 +62,7 @@ const makeFakePort = (): {
     ],
     ownIds: new Set(),
     openWebPreviewHandler: null,
+    windowVisibility: undefined,
   };
   const makeWindow = (options: OpenWindowPreviewOptions): FakeWindow => {
     const ipcHandlers = new Map<string, (raw: unknown) => Promise<unknown>>();
@@ -126,6 +129,7 @@ const makeFakePort = (): {
     port: {
       listSources: async () => state.sources,
       ownMediaSourceIds: () => state.ownIds,
+      windowVisibility: async () => state.windowVisibility ?? "unknown",
       openWebPreviewWindow: async (url) => state.openWebPreviewHandler?.(url) ?? null,
       openWindow: (options) => {
         const window = makeWindow(options);
@@ -447,6 +451,83 @@ it.effect("ends a share when its target window disappears", () =>
     expect(yield* nextEvent(collector.events)).toMatchObject({ type: "decision", approved: true });
 
     state.sources = state.sources.filter((source) => source.id !== "window:target-1");
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      sessionId,
+      reason: "window_closed",
+    });
+    expect(window.destroyed).toBe(true);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("pauses a share while its target window is minimized and resumes when restored", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+
+    yield* host.handleCommandLine(JSON.stringify(requestCommand()));
+    const window = state.windows[0]!;
+    const init = yield* invokeIpc<WindowPreviewInit>(window, WINDOW_PREVIEW_IPC.ready);
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.select, init.candidates[0]!.token);
+    yield* invokeIpc(window, WINDOW_PREVIEW_IPC.ready);
+    expect(yield* Effect.promise(() => window.options.authorizeCapture())).toMatchObject({
+      sourceId: "window:target-1",
+    });
+    yield* invokeIpc(window, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 800,
+      heightPx: 600,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({ type: "decision", approved: true });
+
+    // Minimized windows drop out of the Windows capture enumerator while the HWND still exists.
+    state.sources = state.sources.filter((source) => source.id !== "window:target-1");
+    state.windowVisibility = "hidden";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      sessionId,
+      state: "paused",
+      reason: "window_hidden",
+      geometry: { widthPx: 800, heightPx: 600 },
+    });
+    expect(window.destroyed).toBe(false);
+
+    state.sources = [{ id: "window:target-1", name: "Desktop Template" }];
+    state.windowVisibility = "visible";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      sessionId,
+      state: "viewing",
+      geometry: { widthPx: 800, heightPx: 600 },
+    });
+    expect(window.destroyed).toBe(false);
+
+    // A window that is still visible but briefly missing from the enumerator pauses instead of ending.
+    state.sources = [];
+    state.windowVisibility = "visible";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      sessionId,
+      state: "paused",
+      reason: "window_hidden",
+    });
+    state.sources = [{ id: "window:target-1", name: "Desktop Template" }];
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      sessionId,
+      state: "viewing",
+    });
+
+    // Destroying the window (HWND gone) still ends the share.
+    state.sources = [];
+    state.windowVisibility = "gone";
     yield* TestClock.adjust("2 seconds");
     expect(yield* nextEvent(collector.events)).toMatchObject({
       type: "ended",

@@ -31,6 +31,9 @@ function makeApi(input: {
     })),
     getWindowText: vi.fn(() => ""),
     getWindowRect: vi.fn(() => undefined),
+    isWindow: vi.fn(() => true),
+    isWindowVisible: vi.fn(() => true),
+    isWindowMinimized: vi.fn(() => false),
     getProcessImagePath: vi.fn(() => ""),
     isKeyDown: vi.fn(() => false),
     attachThreadInput: vi.fn((_source, _target, attach) =>

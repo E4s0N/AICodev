@@ -60,6 +60,7 @@ import {
   findRememberedSource,
   isBrowserWindowSource,
   matchesRememberedGrant,
+  resolveCaptureVisibility,
 } from "./WindowPreviewTargeting.ts";
 
 /** Desktop owner of local window approval, capture and host-channel events. */
@@ -124,6 +125,7 @@ interface CaptureState {
   geometry: WindowPreviewCaptureSize;
   signalSeq: number;
   liveness: Fiber.Fiber<void> | null;
+  hidden: boolean;
 }
 
 interface HostSession {
@@ -430,15 +432,58 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           if (currentCapture === null) return;
           const sources = yield* listSources(false);
           if (sources === null) continue;
-          if (sources.some((source) => source.id === currentCapture.sourceId)) continue;
-          // A window that disappears from the enumerator is gone; clear the page and end the
-          // session instead of leaving the viewer on a stale last frame.
-          if (session.capture !== null) session.capture.liveness = null;
-          yield* finishSession(session, {
-            event: { type: "ended", sessionId: session.sessionId, reason: "window_closed" },
-            closeWindow: true,
-          }).pipe(Effect.ignoreCause);
-          return;
+          const sourcePresent = sources.some((source) => source.id === currentCapture.sourceId);
+          const windowVisibility = yield* Effect.promise(() =>
+            port.windowVisibility === undefined
+              ? Promise.resolve(undefined)
+              : port.windowVisibility(currentCapture.sourceId),
+          ).pipe(
+            Effect.catchCause(() =>
+              Effect.logWarning("Window preview target visibility could not be read.").pipe(
+                Effect.as(undefined),
+              ),
+            ),
+          );
+          const visibility = resolveCaptureVisibility(sourcePresent, windowVisibility);
+          const finished = yield* mutex.withPermits(1)(
+            Effect.gen(function* () {
+              if (active !== session || session.capture !== currentCapture) return false;
+              if (visibility === "gone") {
+                // A window that disappears from the enumerator and no longer exists is gone; clear
+                // the page and end the session instead of leaving the viewer on a stale last frame.
+                currentCapture.liveness = null;
+                yield* finishSessionLocked(session, {
+                  event: { type: "ended", sessionId: session.sessionId, reason: "window_closed" },
+                  closeWindow: true,
+                }).pipe(Effect.ignoreCause);
+                return true;
+              }
+              if (visibility === "hidden") {
+                if (currentCapture.hidden) return false;
+                currentCapture.hidden = true;
+                yield* emit({
+                  type: "state",
+                  sessionId: session.sessionId,
+                  epoch: currentCapture.epoch,
+                  state: "paused",
+                  reason: "window_hidden",
+                  geometry: currentCapture.geometry,
+                });
+                return false;
+              }
+              if (!currentCapture.hidden) return false;
+              currentCapture.hidden = false;
+              yield* emit({
+                type: "state",
+                sessionId: session.sessionId,
+                epoch: currentCapture.epoch,
+                state: "viewing",
+                geometry: currentCapture.geometry,
+              });
+              return false;
+            }),
+          );
+          if (finished) return;
         }
       }),
     );
@@ -611,6 +656,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           geometry: size,
           signalSeq: -1,
           liveness: null,
+          hidden: false,
         };
         session.phase = "capturing";
         session.capture = capture;

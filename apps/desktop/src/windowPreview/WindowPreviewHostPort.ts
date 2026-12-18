@@ -9,6 +9,8 @@ export interface WindowPreviewSource {
   readonly processPath?: string;
 }
 
+export type WindowPreviewWindowVisibility = "visible" | "hidden" | "gone" | "unknown";
+
 export interface WindowPreviewCaptureAuthorization {
   readonly sourceId: string;
   readonly sourceName: string;
@@ -51,6 +53,11 @@ export interface WindowPreviewHostPort {
     readonly thumbnails: boolean;
   }) => Promise<ReadonlyArray<WindowPreviewSource> | null>;
   readonly ownMediaSourceIds: () => ReadonlySet<string>;
+  /**
+   * Native visibility for a captured window. Lets the host tell a minimized or tray-hidden
+   * window apart from one that was closed when it drops out of the capture enumerator.
+   */
+  readonly windowVisibility?: (sourceId: string) => Promise<WindowPreviewWindowVisibility>;
   /** Opens a web preview in the computer's default browser and returns its window source id. */
   readonly openWebPreviewWindow?: (url: string) => Promise<string | null>;
   readonly openWindow: (options: OpenWindowPreviewOptions) => WindowPreviewWindowPort;
