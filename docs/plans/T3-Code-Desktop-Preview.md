@@ -1,6 +1,6 @@
 # T3 Code 移动端桌面应用预览与交互调试
 
-**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 首个验证项目为 hello-world-go**
+**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · 首个验证项目为 hello-world-go**
 
 | 决策项     | 推荐方案                                                                                |
 | ---------- | --------------------------------------------------------------------------------------- |
@@ -60,7 +60,7 @@
 桌面端已通过 fd 8/9 接入宿主通道，并实现独立的本地审批、选窗与采集窗口；手机端查看器、设备标签与权限入口由 B3 补齐（见下）。B2 的验收边界是桌面侧拒绝/撤销立即生效、采集页无通用 IPC、线上没有批准 RPC。
 
 - **宿主通道与启动。** [desktopBootstrap](../../packages/contracts/src/desktopBootstrap.ts) 新增可选 `desktopWindowPreviewFd` / `desktopWindowPreviewControlFd`；桌面主启动配置传入 fd 8（宿主→服务端 events）与 fd 9（服务端→宿主 commands），WSL 后端不传，旧桌面/旧服务端组合下服务端 [WindowPreviewHostChannel](../../apps/server/src/windowPreview/WindowPreviewHostChannel.ts) 回退为不可用。桌面 [DesktopBackendManager](../../apps/desktop/src/backend/DesktopBackendManager.ts) 为子进程加入两个 fd，把 `WindowPreviewHost` 的事件流入 fd 8、从 fd 9 读取命令并交给宿主；[DesktopBackendPool](../../apps/desktop/src/backend/DesktopBackendPool.ts) 传递该依赖。
-- **宿主与安全边界。** [WindowPreviewHost](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 管理单活跃会话与本地审批/采集状态；Electron 细节隔离在 [WindowPreviewHostElectron](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts) 的端口适配器中。审批窗口使用独立内存 partition（`window-preview-host`）、沙盒、上下文隔离、禁用 Node 集成和独立最小 preload。页面由专用安全协议 `t3code-window-preview://preview/` 提供：实测 `data:` URL 在 Electron 44 中不是安全上下文，`navigator.mediaDevices` 为 `undefined`，因此不能用于 `getDisplayMedia`；该协议在启动前注册为 `standard`/`secure`，处理器只注册在采集窗口自己的 session 上，只对 `/` 返回页面 HTML。窗口不注册全局 `ipcMain`，只按窗口注册 3 个 invoke 与 8 个 send 通道；适配器只接受 `event.sender === contents && event.senderFrame === contents.mainFrame` 的调用。页面只拿到随机候选 token，拿不到 OS source id；允许采集前重新枚举并核对 `id + name`，且仅接受主框架、真实用户手势、只要视频、不要音频且在审批阶段的请求；权限处理器只允许本窗口的无音视频类型 `media` 请求；导航、弹窗和 webview 一律拒绝，并阻止页面覆盖宿主设置的窗口标题。审批页所有可见文案由主进程经 i18n 传入，页面不硬编码可翻译文案。
+- **宿主与安全边界。** [WindowPreviewHost](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 管理单活跃会话与本地审批/采集状态；Electron 细节隔离在 [WindowPreviewHostElectron](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts) 的端口适配器中。审批窗口使用独立内存 partition（`window-preview-host`）、沙盒、上下文隔离、禁用 Node 集成和独立最小 preload。页面由专用安全协议 `t3code-window-preview://preview/` 提供：实测 `data:` URL 在 Electron 44 中不是安全上下文，`navigator.mediaDevices` 为 `undefined`，因此不能用于 `getDisplayMedia`；该协议在启动前注册为 `standard`/`secure`，处理器只注册在采集窗口自己的 session 上，只对 `/` 返回页面 HTML。窗口不注册全局 `ipcMain`，只按窗口注册 3 个 invoke 与 9 个 send 通道（B3 时为 8 个，增量加入 `forget`）；适配器只接受 `event.sender === contents && event.senderFrame === contents.mainFrame` 的调用。页面只拿到随机候选 token，拿不到 OS source id；允许采集前重新枚举并核对 `id + name`，且仅接受主框架、只要视频、不要音频且在审批阶段的请求；除**已记住窗口的自动批准会话**（`autoApproved`，见下文增量记录）外，还要求真实用户手势。权限处理器只允许本窗口的无音视频类型 `media` 请求；导航、弹窗和 webview 一律拒绝，并阻止页面覆盖宿主设置的窗口标题。审批页所有可见文案由主进程经 i18n 传入，页面不硬编码可翻译文案。
 - **审批、采集与回收。** [WindowPreviewPage](../../apps/desktop/src/windowPreview/WindowPreviewPage.ts) 与 [windowPreviewPage.js](../../apps/desktop/src/windowPreview/windowPreviewPage.js) 实现选窗/刷新/拒绝/允许、`getDisplayMedia`、answer/ICE/拒绝、共享状态、静音/结束、停止与 Escape 流程；[preload](../../apps/desktop/src/window-preview-preload.ts) 只暴露窄的 `windowPreviewHost` 桥。answer 等待 ICE gathering 完成（上限 10 秒），不接受多视频或音频 offer；页面只在内存中保留候选与 ICE，离开时仅做本地清理。宿主在采集就绪后发出 `decision approved`，把窗口缩为 `420×340`、置顶、居中并改标题为 `Sharing <label>`；每 2 秒检查目标 source 是否仍可枚举，缺失时发送 `ended window_closed` 并关闭窗口。桌面拒绝、关闭窗口、服务端 `cancelRequest`/`stop`、协议错误、页面加载失败和宿主通道断开都会清理采集轨与窗口；服务端主动停止只关本地窗口，不重复发送结束事件。采集轨本身处于 live 时仍可能出现窗口最小化后的旧帧，静音/遮挡与最小化行为留 B4 实测。
 - **展示与身份限制。** 远程名称取窗口标题最后一个 `-` / `–` / `—` 分隔段并截断到 120 字符，完整标题只在本机页面显示；这是展示启发式，不是窗口身份校验，同名替换、句柄复用和进程启动时间核对仍归 C3。B2 时查看器设备标签显示通用“已配对设备”，`request` 尚未携带稳定设备标识；B3 已通过配对会话标签补充并保留旧客户端缺省行为（见下）。审批页暂不展示 `mode`/会话 ID；桌面主动发起共享与远程取消审批未包含在 B2。
 - **验证（桌面与服务端）。** 桌面端 `windowPreviewPage.test.ts`（18 个 jsdom 用例）、`WindowPreviewHost.test.ts`（5 个宿主机端口用例，含拒绝/取消/关闭、授权、信令、协议错误、采集失败恢复与 2 秒存活检测）、`ElectronProtocol`/`DesktopPreReadyPlatform` 回归、后端 fd 8/9 路由与配置测试，共 9 个测试文件 **62 个用例通过**；服务端 `WindowPreviewService`、`WindowPreviewTargets`、CLI 配置与 `RpcAuthorization` 共 4 个文件 **53 个用例通过**。`vp run check` 覆盖全部 B2 改动路径；`vp run i18n:check` 通过（11 个桌面语言目录；中文文案已补，其余语言暂回退英文）；`vp run build:desktop:bundle` 4/4 成功，产物包含 `dist-electron/window-preview-preload.cjs` 与包含页面脚本的 `main.cjs`。另以隔离 `--base-dir` 启动构建后的 `apps/server/dist/bin.mjs --mode desktop --no-browser` 冒烟，确认无桌面宿主 fd 时完整服务端层能正常监听；该检查发现并修复了 `layerWindowPreview` 被错误挂成 runtime core 依赖、导致启动时缺少 `ProjectStoreV2` 的问题。
@@ -84,6 +84,17 @@
 - **测试与静态检查。** `viewer` 17、移动 WebView 29、桌面窗口预览/协议/启动修复 38、服务端窗口预览 12 个用例通过；移动端 React Compiler coverage 对 `windowPreview` 7 个用例通过；`vp run check` 覆盖全部改动路径、`knip:check` 与 `i18n:check` 通过。`check:changed` 在本机仍报告既有环境/平台相关失败（依赖补丁检查因 registry 缺少 `nitro-networking@0.6.1`、`DesktopClerk` 的三条 Windows 路径断言、`mobile-native-client`/`pair`/`ServerEnvironment` 的 Windows 路径或符号链接断言），均未在 B3 改动路径中引入新失败；需以 Linux CI 复核。
 - **真实 Electron + 服务端 + Android 模拟器端到端（Windows / Electron 44.12.2 / Medium_Phone_API_37.0，2026-12-18）。** 用隔离 `--base-dir`/`--user-data-dir` 启动重建后的桌面与服务端，手机通过配对连接（标签 `Pixel E2E`），目标为含验证文本的记事本窗口：线程顶栏进入→桌面审批窗显示项目/线程/`Requested by Pixel E2E`→选记事本并允许→共享窗 `Sharing 记事本` 缩为 `420×340` 并置顶，手机显示记事本真实画面（可见输入文本），顶栏 `hello · 记事本 · 738 × 608`、底部 `738 × 608 · Live since 7:58:33 PM`、只读提示与 End preview，宿主采集轨 `1280×608`、预览 `738×608`、ICE `connected`。End preview 返回聊天并关闭共享；桌面 Stop sharing 触发手机 `Sharing ended` + Last frame + Apply again；Deny 触发 `Request denied`，Apply again 后批准成功；60 秒未批准显示 `Approval timed out`；按 Home 后共享窗关闭，回前台显示 `Preview stopped` + Start again；最小化记事本触发 `Window closed` 结束（当前未走 `window_hidden` 暂停分支，最小化/遮挡语义仍留 B4）。项目级入口在首页选择环境 `T3 B3 E2E` 与项目 `hello-world-go` 后经筛选菜单 Window preview 打开，审批窗只显示 PROJECT 与 REQUESTED BY，批准后可观看，End 返回首页。权限验证：无 `desktop-preview:view` 的 `TK-WinPC` 连接打开预览显示 `Window preview needs permission` 卡片（共享标题/描述、I've paired again、Back to chat、Your permissions 提示）；`T3 B3 E2E` 的 Your permissions 列出 `View desktop windows: Allowed`。审批超时/拒绝/停止后的 Apply again 均能重新发起并成功。
 - **未覆盖与后续。** A2 真机同局域网/弱网/TURN/防火墙、iOS 与平板横屏、多查看者/`busy` 竞争、查看中途网络切换与恢复、30 分钟上限与长时资源曲线、`window_hidden` 与暂停恢复的真实行为、控制（C2）、窗口身份（C3）、桌面主动发起共享与远程取消审批仍未验收；项目筛选处于“所有环境”且多个环境存在同名且均启用预览的项目时，入口会取首个匹配项目（本次因此进入 `TK-WinPC` 的权限提示），先选环境可消除歧义，后续可让入口明确显示目标环境或要求先选环境。
+
+### 增量实现记录 · 自动预览目标与记住窗口授权（2026-12-18）
+
+本轮在 B1–B3 只读预览之上改变默认入口：用户不再每次从全部窗口中挑目标，也不再每次重新批准同一窗口。B1–B3 记录中的“本地选择器手动选窗/每次重新允许”是当时行为，已由本节取代；以下记录与旧版手动路径兼容。
+
+- **自动目标解析。** 服务端 [WindowPreviewTargets](../../apps/server/src/windowPreview/WindowPreviewTargets.ts) 在 `windowPreview.request` 中附带可选 `project.workspaceRoot`、`project.previewUrls`（最多 8 个 http/https 地址）与 `thread.worktreePath`。`previewUrls` 来自项目 `t3.json` 和已存项目脚本的 `previewUrl`，以及该线程拥有的、被 T3 观测到的活动开发服务器（`PortScanner.PortDiscovery`，过滤 owner thread）；没有 `PortDiscovery` 或旧服务端时该来源为空。桌面 [WindowPreviewHost](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 收到带提示的请求后按固定顺序选目标：先找**当前正在运行且可执行文件位于项目根/工作树内的产物窗口**（[WindowPreviewTargeting.ts](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.ts)，排除 `node_modules`、`.git`、`.task`、`.venv` 等目录，Windows 经 HWND→PID→进程映像路径映射）；没有产物窗口时再尝试 `previewUrls`：优先复用已记住且仍存在的浏览器窗口，否则用 `shell.openExternal` 交给电脑默认浏览器并轮询最多 12 秒识别新出现/切到前台/标题变化的浏览器窗口（[WindowPreviewHostElectron.ts](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts)）。两者都没有（或浏览器打开失败）时直接以 `no_preview_surface` 结束，不开审批窗。
+- **记住首次授权。** 首次允许只在真实采集就绪（`captureReady`）后写入 [WindowPreviewGrants.ts](../../apps/desktop/src/windowPreview/WindowPreviewGrants.ts) 的 `stateDir/window-preview-grants.json`（`version: 1`，最多 64 条，串行读改写；坏文件按空记录处理）。记录 `projectId + sourceId + processPath` 及窗口标题/类型/可选 `previewUrl`/时间；匹配时优先 `projectId + sourceId + processPath`，无进程路径时回退标题。再次请求同一仍存活的窗口时，宿主把预选 token 与 `autoApprove: true` 交给审批页，页面无需本地点击即调用 `getDisplayMedia`；已记住的 Web 授权复用原浏览器窗口而不新开标签。旧的、无提示字段的请求仍走原来的手动选择器；首次仍必须在本机审批页点 Allow。
+- **撤销与界面。** 共享窗口底部新增 `Forget window`，调用新增的 `forget` IPC：删除该项目/窗口的记住记录、结束会话并关闭共享。审批页仍显示候选列表，但自动选中的候选已预选、滚动到可见并取得焦点；`autoApprove` 时 `getDisplayMedia` 不再要求用户手势（仅限宿主标记为自动批准的本次会话）。移动端为结束原因 `no_preview_surface` 增加 `No preview available` 卡片（说明没有运行中的应用窗口或网页预览，提供 Try again/Back to chat；中文为“没有可用的预览”）；桌面 `Forget window` 及移动端新增文案已补 11 个语言文件（中文已翻译，其他语言沿用英文 seed）。
+- **测试与静态检查。** 桌面 `windowPreview` 4 个文件 41 个用例（含新增 [WindowPreviewGrants.test.ts](../../apps/desktop/src/windowPreview/WindowPreviewGrants.test.ts)、[WindowPreviewTargeting.test.ts](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.test.ts) 及宿主/页面用例）、服务端 2 个文件 12 个用例、`client-runtime` viewer 17 个与移动端窗口预览 29 个用例，共 9 个文件 **99 个用例通过**；`node scripts/i18n-check.ts` 与 `vp run check`（全部改动源文件）通过。
+- **真实端到端（Windows / Electron 44.12.2 / Medium_Phone_API_37.0，2026-12-18）。** 在开发实例上以 `hello-world-go` 已运行的 Wails 产物窗口（`Desktop Template`）验证：手机从 Hello 会话点 Open window preview，审批页在 TrafficMonitor、Android 模拟器、DevTools 等窗口中自动预选并聚焦 `Desktop Template`，未手动点选直接 Allow 后进入 Live（`Hello · Desktop Template · 908 × 606`，`Live since 10:36:39 PM`）；结束预览后再次打开，无审批窗直接进入 Live（`Live since 10:38:05 PM`）。共享窗 `Forget window` 清空记录后手机回到 Sharing ended，再次打开重新出现审批页，允许后记录恢复；最终保留 `Desktop Template` 一条 `kind: binary` 记录。另用临时项目 `b4-web-fixture`（`t3.json` 的 `previewUrl=http://127.0.0.1:9417/`）从项目筛选菜单验证 Web 路径：首次请求打开默认浏览器 Chrome，审批页预选 `B4 Web Preview Fixture - Google Chrome`，允许后手机实际显示该页面（`1216 × 536`，`Live since 11:12:31 PM`），记录 `kind: web` 与 `previewUrl`；结束再开无审批窗直接 Live（`11:13:40 PM`），未再新开标签。再用无产物、无预览地址的临时空项目验证：点 Window preview 后无审批窗，手机显示 `No preview available` 及说明、Try again、Back to chat。测试项目、夹具服务器、相关 grant 和 Chrome 夹具标签均已移除，手机恢复到 Hello 会话。另以真实 Electron 进程直接驱动 `openWebPreviewWindow` 探针：13 个窗口均解析到进程路径，返回 `window:263866:0`（`B4 Web Preview Probe - Google Chrome`，`chrome.exe`），确认默认浏览器窗口检测不依赖测试替身。
+- **边界与未覆盖。** 自动识别的是**已经运行的**项目内可执行产物窗口，不会自动启动应用，也不监视之后才出现的窗口；没有产物且没有预览地址时才提示无预览界面。未归属 T3 的外部开发服务器只有在项目 `t3.json`/脚本配置了 `previewUrl` 时才会被当作 Web 预览目标（例如本项目外部启动的 Vite 9250 不自动发现；Hello 项目走二进制窗口路径）。记住的是窗口级授权而非强身份：`sourceId` 为窗口句柄，仍可能被复用；窗口关闭后重建（新句柄）或进程路径变化需重新审批，完整的窗口身份验证（C3）仍未做。进程/窗口映射目前仅实现并实测 Windows，非 Windows 平台的自动识别未验收；线程拥有的活动服务器发现、`no_preview_surface` 中文文案与旧服务端/旧客户端兼容由测试覆盖，未单独做真机组合验收。弱网/长时资源与 `window_hidden` 仍留原计划的后续阶段。
 
 ## 1. 谁会用它，怎样判断做成了
 
@@ -109,8 +120,8 @@ adb -s emulator-5554 reverse --remove tcp:9250
 
 ### 1.2 建议的用户路径
 
-1. 在桌面端的项目菜单选择“共享应用窗口”。本地选择器显示候选缩略图和进程名，用户选中 Desktop Template，确认允许的手机和项目。
-2. 手机端打开对应环境和项目。在会话工具栏进入“应用预览”。尚无会话时，可从项目页进入同一查看器。
+1. 手机端打开对应环境和项目，点“Open window preview”。桌面自动预选正在运行的项目产物窗口；没有产物但有 Web 预览地址时，改用电脑默认浏览器打开并预选该浏览器窗口；两者都没有则手机显示无预览提示。首次在本机审批页允许后记住这个窗口，之后同一窗口可直接连接；共享窗口的“Forget window”可撤销记住。
+2. 手机端从会话工具栏进入预览；尚无会话时，可从项目页筛选菜单进入同一查看器。
 3. 初始状态为只读。手机显示应用名、连接状态、最后一帧时间和退出入口。桌面端显示持续可见的共享标记以及“停止共享”。
 4. 用户需要实际测试时，点“申请控制”。电脑本地单独确认，双方显示控制者与随时撤回入口。确认能力边界前，交互功能保持关闭。
 5. 让 AI 更改一个 React 文案。热更新后直接看到结果。再修改 Go 逻辑触发进程重启，旧画面被清除，用户能看到重新选择或恢复提示。
@@ -118,13 +129,13 @@ adb -s emulator-5554 reverse --remove tcp:9250
 
 ### 1.3 范围与优先级
 
-| 能力                             | P0 只读                          | P1 交互                | 后续                               |
-| -------------------------------- | -------------------------------- | ---------------------- | ---------------------------------- |
-| Windows 桌面宿主、Android 查看器 | 单窗口、手动选取、单一观看者     | 申请控制、主动收回     | 多窗口、跨平台宿主                 |
-| 项目与启动任务                   | 手动关联已有窗口                 | 识别受管任务的进程重启 | 从项目脚本一键运行和停止           |
-| 网络                             | 同机模拟器、同局域网真机分别验收 | 网络切换与重连         | 受控 TURN、外网与隧道场景          |
-| 协作                             | 只在本地设备显示画面             | 返回同一会话继续聊天   | 人工框选、脱敏、确认后作为聊天附件 |
-| 调试能力                         | 看真实窗口、通过现有终端看日志   | 操作 UI 验证行为       | 调试器断点、变量和调用栈另立项目   |
+| 能力                             | P0 只读                                      | P1 交互                | 后续                               |
+| -------------------------------- | -------------------------------------------- | ---------------------- | ---------------------------------- |
+| Windows 桌面宿主、Android 查看器 | 单窗口、自动选目标、记住首次授权、单一观看者 | 申请控制、主动收回     | 多窗口、跨平台宿主                 |
+| 项目与启动任务                   | 自动识别运行中的项目产物窗口、Web 预览地址   | 识别受管任务的进程重启 | 从项目脚本一键运行和停止           |
+| 网络                             | 同机模拟器、同局域网真机分别验收             | 网络切换与重连         | 受控 TURN、外网与隧道场景          |
+| 协作                             | 只在本地设备显示画面                         | 返回同一会话继续聊天   | 人工框选、脱敏、确认后作为聊天附件 |
+| 调试能力                         | 看真实窗口、通过现有终端看日志               | 操作 UI 验证行为       | 调试器断点、变量和调用栈另立项目   |
 
 ## 2. 源码调研与技术选型
 
