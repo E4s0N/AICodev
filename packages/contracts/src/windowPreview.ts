@@ -70,6 +70,7 @@ export const WindowPreviewReason = Schema.Literals([
   "session_locked",
   "recompiling",
   "paused_by_host",
+  "no_preview_surface",
   "protocol_unsupported",
   "protocol_error",
   "internal_error",
@@ -329,11 +330,19 @@ export const WindowPreviewHostRequestCommand = Schema.Struct({
   project: Schema.Struct({
     id: ProjectId,
     title: Schema.String.check(Schema.isMaxLength(200)),
+    /** Optional desktop-only hints for auto-selecting the project's preview window. */
+    workspaceRoot: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(4096))),
+    previewUrls: Schema.optionalKey(
+      Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(2048))).check(
+        Schema.isMaxLength(8),
+      ),
+    ),
   }),
   thread: Schema.optionalKey(
     Schema.Struct({
       id: ThreadId,
       title: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
+      worktreePath: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(4096))),
     }),
   ),
   viewer: Schema.Struct({

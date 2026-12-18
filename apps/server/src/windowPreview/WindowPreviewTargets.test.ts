@@ -1,22 +1,50 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { EventId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 
 import { makeThread, threadCreatedEvent } from "../../testkit/PersistenceFixtures.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
 import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
+
+const webProjectId = ProjectId.make("project:window-preview-web");
+const webProjectRoot = "/tmp/window-preview-web";
+const webProjectFile = parseT3ProjectFile(
+  JSON.stringify({
+    scripts: [
+      {
+        name: "Dev",
+        command: "npm run dev",
+        previewUrl: "http://127.0.0.1:5173/",
+      },
+    ],
+  }),
+);
+if (webProjectFile === null) throw new Error("test t3.json fixture did not parse");
 
 const layerStores = Layer.mergeAll(
   ProjectStore.layer,
   ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest)),
 ).pipe(Layer.provideMerge(SqlitePersistence.layerMemory));
 
-const layerTest = WindowPreviewTargets.layer.pipe(Layer.provideMerge(layerStores));
+const layerTest = WindowPreviewTargets.layer.pipe(
+  Layer.provideMerge(layerStores),
+  Layer.provide(
+    Layer.succeed(T3ProjectFileLoader.T3ProjectFileLoader, {
+      load: (workspaceRoot) =>
+        Effect.succeed(
+          workspaceRoot === webProjectRoot ? Option.some(webProjectFile) : Option.none(),
+        ),
+    }),
+  ),
+);
 
 it.layer(layerTest)("WindowPreviewTargets", (it) => {
   it.effect("resolves only projects and threads visible to the requesting project", () =>
@@ -72,6 +100,24 @@ it.layer(layerTest)("WindowPreviewTargets", (it) => {
           updatedAt: at,
         },
       });
+      yield* projects.apply({
+        ...meta,
+        sequence: 3,
+        eventId: EventId.make("event:window-preview:web-project"),
+        aggregateKind: "project",
+        aggregateId: webProjectId,
+        occurredAt: at,
+        type: "project.created",
+        payload: {
+          projectId: webProjectId,
+          title: "Web Preview",
+          workspaceRoot: webProjectRoot,
+          defaultModelSelection: null,
+          scripts: [],
+          createdAt: at,
+          updatedAt: at,
+        },
+      });
       const threadAt = DateTime.makeUnsafe(at);
       yield* threads.apply(
         threadCreatedEvent(
@@ -89,14 +135,22 @@ it.layer(layerTest)("WindowPreviewTargets", (it) => {
       expect(yield* targets.resolve({ projectId })).toEqual({
         _tag: "found",
         projectTitle: "Desktop Template",
+        workspaceRoot: "/tmp/window-preview",
       });
       expect(yield* targets.resolve({ projectId, threadId })).toEqual({
         _tag: "found",
         projectTitle: "Desktop Template",
         threadTitle: "Preview task",
+        workspaceRoot: "/tmp/window-preview",
       });
       expect(yield* targets.resolve({ projectId: ProjectId.make("project:missing") })).toEqual({
         _tag: "project_not_found",
+      });
+      expect(yield* targets.resolve({ projectId: webProjectId })).toEqual({
+        _tag: "found",
+        projectTitle: "Web Preview",
+        workspaceRoot: webProjectRoot,
+        previewUrls: ["http://127.0.0.1:5173/"],
       });
       expect(
         yield* targets.resolve({ projectId, threadId: ThreadId.make("thread:missing") }),

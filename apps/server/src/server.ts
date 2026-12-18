@@ -606,6 +606,7 @@ const layerWindowPreview = Layer.empty.pipe(
   Layer.provideMerge(WindowPreviewService.layer),
   Layer.provideMerge(WindowPreviewTargets.layer),
   Layer.provideMerge(WindowPreviewHostChannel.layer),
+  Layer.provide(T3ProjectFileLoader.layer),
 );
 
 const layerDevice = DeviceService.layer.pipe(

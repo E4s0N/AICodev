@@ -63,12 +63,17 @@ const makeHarness = Effect.fn("windowPreviewTest.makeHarness")(function* () {
         input.projectId !== projectId
           ? { _tag: "project_not_found" as const }
           : input.threadId === undefined
-            ? { _tag: "found" as const, projectTitle: "Desktop Template" }
+            ? {
+                _tag: "found" as const,
+                projectTitle: "Desktop Template",
+                workspaceRoot: "D:\\workspace\\desktop-template",
+              }
             : input.threadId === threadId
               ? {
                   _tag: "found" as const,
                   projectTitle: "Desktop Template",
                   threadTitle: "Preview task",
+                  workspaceRoot: "D:\\workspace\\desktop-template",
                 }
               : input.threadId === otherThreadId
                 ? { _tag: "thread_not_in_project" as const }
@@ -194,7 +199,11 @@ it.effect(
         expect(yield* takeCommand(harness.commands)).toEqual({
           type: "request",
           sessionId: labeled.sessionId,
-          project: { id: projectId, title: "Desktop Template" },
+          project: {
+            id: projectId,
+            title: "Desktop Template",
+            workspaceRoot: "D:\\workspace\\desktop-template",
+          },
           viewer: { sessionId: viewer, label: "Pixel 9" },
         });
         yield* service.stop(viewer, { sessionId: labeled.sessionId });
@@ -208,7 +217,11 @@ it.effect(
         expect(yield* takeCommand(harness.commands)).toEqual({
           type: "request",
           sessionId: blank.sessionId,
-          project: { id: projectId, title: "Desktop Template" },
+          project: {
+            id: projectId,
+            title: "Desktop Template",
+            workspaceRoot: "D:\\workspace\\desktop-template",
+          },
           viewer: { sessionId: viewer },
         });
         yield* service.stop(viewer, { sessionId: blank.sessionId });
@@ -218,7 +231,11 @@ it.effect(
         expect(yield* takeCommand(harness.commands)).toEqual({
           type: "request",
           sessionId: unlabelled.sessionId,
-          project: { id: projectId, title: "Desktop Template" },
+          project: {
+            id: projectId,
+            title: "Desktop Template",
+            workspaceRoot: "D:\\workspace\\desktop-template",
+          },
           viewer: { sessionId: viewer },
         });
         yield* service.stop(viewer, { sessionId: unlabelled.sessionId });
@@ -232,7 +249,11 @@ it.effect(
         expect(yield* takeCommand(harness.commands)).toEqual({
           type: "request",
           sessionId: long.sessionId,
-          project: { id: projectId, title: "Desktop Template" },
+          project: {
+            id: projectId,
+            title: "Desktop Template",
+            workspaceRoot: "D:\\workspace\\desktop-template",
+          },
           viewer: { sessionId: viewer, label: "x".repeat(120) },
         });
         yield* service.stop(viewer, { sessionId: long.sessionId });
@@ -270,7 +291,11 @@ it.effect("runs the read-only approval, viewing, signaling and stop flow", () =>
       expect(yield* takeCommand(harness.commands)).toEqual({
         type: "request",
         sessionId: pending.sessionId,
-        project: { id: projectId, title: "Desktop Template" },
+        project: {
+          id: projectId,
+          title: "Desktop Template",
+          workspaceRoot: "D:\\workspace\\desktop-template",
+        },
         thread: { id: threadId, title: "Preview task" },
         viewer: { sessionId: viewer },
       });

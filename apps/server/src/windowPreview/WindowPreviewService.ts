@@ -639,7 +639,14 @@ const make = Effect.gen(function* () {
         const command: WindowPreviewHostCommand = {
           type: "request",
           sessionId,
-          project: { id: input.projectId, title: resolution.projectTitle },
+          project: {
+            id: input.projectId,
+            title: resolution.projectTitle,
+            workspaceRoot: resolution.workspaceRoot,
+            ...(resolution.previewUrls === undefined
+              ? {}
+              : { previewUrls: resolution.previewUrls }),
+          },
           ...(input.threadId === undefined
             ? {}
             : {
@@ -648,6 +655,9 @@ const make = Effect.gen(function* () {
                   ...(resolution.threadTitle === undefined
                     ? {}
                     : { title: resolution.threadTitle }),
+                  ...(resolution.worktreePath === undefined
+                    ? {}
+                    : { worktreePath: resolution.worktreePath }),
                 },
               }),
           viewer: {
