@@ -167,7 +167,9 @@ function WindowPreviewViewerScreen(props: {
     state.ended !== null
       ? state.ended.reason === "viewer_stopped"
         ? startAgainLabel
-        : applyAgainLabel
+        : state.ended.reason === "no_preview_surface"
+          ? tryAgainLabel
+          : applyAgainLabel
       : state.failure?.kind === "request" &&
           (state.failure.reason === "already_active" ||
             state.failure.reason === "session_not_found" ||
@@ -526,6 +528,8 @@ function iconForMessageKey(key: WindowPreviewMessageKey): AppSymbolName {
       return "stop.fill";
     case "media_unsupported":
       return "eye.slash";
+    case "no_preview_surface":
+      return "desktopcomputer";
     default:
       return "exclamationmark.triangle";
   }

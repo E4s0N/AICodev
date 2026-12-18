@@ -100,7 +100,8 @@ export type WindowPreviewMessageKey =
   | "target_changed"
   | "session_locked"
   | "recompiling"
-  | "paused_by_host";
+  | "paused_by_host"
+  | "no_preview_surface";
 
 const UNAVAILABLE_REASON_KEYS: Record<WindowPreviewUnavailableReason, WindowPreviewMessageKey> = {
   host_unavailable: "host_unavailable",
@@ -122,6 +123,7 @@ const WINDOW_PREVIEW_REASON_KEYS: Record<WindowPreviewReason, WindowPreviewMessa
   session_locked: "session_locked",
   recompiling: "recompiling",
   paused_by_host: "paused_by_host",
+  no_preview_surface: "no_preview_surface",
   protocol_unsupported: "protocol_unsupported",
   protocol_error: "protocol_error",
   internal_error: "internal_error",

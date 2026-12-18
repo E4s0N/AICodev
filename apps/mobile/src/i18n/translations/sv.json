@@ -14334,6 +14334,8 @@
   "edf9ec36e0cef743": "The app is recompiling or restarting. The preview resumes when it is ready.",
   "48c2df0471a8641e": "Preview paused",
   "27c9c6dc12812312": "Sharing paused on your computer. It resumes when sharing continues.",
+  "6cf38b7e356896de": "No preview available",
+  "05f7ac6dfa0fa342": "This project has no running app window or web preview. Open the app or start its dev server, then try again.",
   "3e643a517d9bc276": "Cancel request",
   "feeeb9c0691c913f": "End preview",
   "92f42f4288274ab9": "Apply again",

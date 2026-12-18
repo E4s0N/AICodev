@@ -132,6 +132,12 @@ const COPY: Record<WindowPreviewMessageKey, WindowPreviewCopy> = {
     title: msg("Preview paused"),
     detail: msg("Sharing paused on your computer. It resumes when sharing continues."),
   },
+  no_preview_surface: {
+    title: msg("No preview available"),
+    detail: msg(
+      "This project has no running app window or web preview. Open the app or start its dev server, then try again.",
+    ),
+  },
 };
 
 export const windowPreviewLabels = {

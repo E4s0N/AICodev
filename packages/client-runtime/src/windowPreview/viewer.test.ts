@@ -643,6 +643,7 @@ describe("window preview copy keys", () => {
       "session_locked",
       "recompiling",
       "paused_by_host",
+      "no_preview_surface",
       "protocol_unsupported",
       "protocol_error",
       "internal_error",
@@ -653,6 +654,7 @@ describe("window preview copy keys", () => {
     expect(windowPreviewReasonCopyKey("host_denied")).toBe("host_denied");
     expect(windowPreviewReasonCopyKey("window_hidden")).toBe("window_hidden");
     expect(windowPreviewReasonCopyKey("approval_timeout")).toBe("approval_timeout");
+    expect(windowPreviewReasonCopyKey("no_preview_surface")).toBe("no_preview_surface");
     expect(windowPreviewErrorCopyKey("busy")).toBe("busy");
     expect(windowPreviewErrorCopyKey("thread_not_found")).toBe("target_unavailable");
     expect(windowPreviewErrorCopyKey("stale_epoch")).toBe("negotiation_failed");
