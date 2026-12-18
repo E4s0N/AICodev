@@ -686,6 +686,25 @@ export function reduceWindowPreviewViewer(
 ): WindowPreviewViewerState {
   switch (action.type) {
     case "request/start":
+      // A managed rebuild ends as "recompiling" and the mobile viewer retries automatically. Keep
+      // the old frame metadata so the "App restarting" card stays stable while that retry is in
+      // flight instead of flashing the generic starting card. Every other retry clears it.
+      if (
+        state.phase === "ended" &&
+        state.ended?.reason === "recompiling" &&
+        !state.ended.locallyRequested
+      ) {
+        return {
+          ...initialWindowPreviewViewerState(),
+          phase: "requesting",
+          attempt: state.attempt + 1,
+          requestId: action.requestId,
+          session: state.session,
+          ended: state.ended,
+          firstFrameAtMs: state.firstFrameAtMs,
+          lastFrameAtMs: state.lastFrameAtMs,
+        };
+      }
       return {
         ...initialWindowPreviewViewerState(),
         phase: "requesting",

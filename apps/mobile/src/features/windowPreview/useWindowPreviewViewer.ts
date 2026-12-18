@@ -61,6 +61,8 @@ interface PendingAttempt {
   promise: Promise<void>;
 }
 
+const RECOMPILING_RETRY_DELAY_MS = 2_000;
+
 export interface WindowPreviewViewerOptions {
   readonly environmentId: EnvironmentId;
   readonly projectId: ProjectId;
@@ -638,6 +640,32 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     if (stateRef.current.phase !== "idle") return;
     startFromGate();
   }, [gate.kind, focused, foreground]);
+
+  const retryRecompiling = useEffectEvent(() => {
+    void startAttempt();
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- automatically retries a recompiling preview on a timer while the viewer stays focused and foregrounded
+  useEffect(() => {
+    if (gate.kind !== "ready" || !focused || !foreground) return;
+    if (
+      state.phase !== "ended" ||
+      state.ended?.reason !== "recompiling" ||
+      state.ended.locallyRequested
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      retryRecompiling();
+    }, RECOMPILING_RETRY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [
+    gate.kind,
+    focused,
+    foreground,
+    state.phase,
+    state.ended?.reason,
+    state.ended?.locallyRequested,
+  ]);
 
   const mediaPaused = media?.paused ?? false;
   const mediaKey = media?.key ?? null;

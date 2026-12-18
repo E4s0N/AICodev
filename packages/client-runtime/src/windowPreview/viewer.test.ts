@@ -630,6 +630,72 @@ describe("window preview failures and stop", () => {
   });
 });
 
+describe("window preview recompiling retry", () => {
+  it("keeps App restarting frame metadata while a retry is in flight, only after recompiling", () => {
+    let viewing = connecting();
+    viewing = reduceWindowPreviewViewer(
+      viewing,
+      { type: "media/first-frame", source: { epoch: 1, attempt: 1 } },
+      T0 + 3,
+    );
+    viewing = reduceWindowPreviewViewer(
+      viewing,
+      { type: "session/state", session: approved({ state: "viewing", revision: 2 }) },
+      T0 + 4,
+    );
+    const recompiling = reduceWindowPreviewViewer(
+      viewing,
+      {
+        type: "session/state",
+        session: approved({ state: "ended", reason: "recompiling", revision: 3 }),
+      },
+      T0 + 20,
+    );
+    expect(recompiling.phase).toBe("ended");
+    expect(recompiling.ended).toEqual({
+      reason: "recompiling",
+      atMs: T0 + 20,
+      locallyRequested: false,
+    });
+    expect(recompiling.lastFrameAtMs).toBe(T0 + 20);
+
+    const retried = reduceWindowPreviewViewer(
+      recompiling,
+      { type: "request/start", requestId: "req-auto" },
+      T0 + 21,
+    );
+    expect(retried.phase).toBe("requesting");
+    expect(retried.attempt).toBe(recompiling.attempt + 1);
+    expect(retried.requestId).toBe("req-auto");
+    expect(retried.ended).toEqual(recompiling.ended);
+    expect(retried.session).toBe(recompiling.session);
+    expect(retried.firstFrameAtMs).toBe(viewing.firstFrameAtMs);
+    expect(retried.lastFrameAtMs).toBe(T0 + 20);
+    expect(windowPreviewMediaPlan(retried)).toBeNull();
+    expect(windowPreviewHasActiveWork(retried)).toBe(true);
+    expect(windowPreviewEndedCopyKey(retried)).toBe("recompiling");
+
+    const closed = reduceWindowPreviewViewer(
+      viewing,
+      {
+        type: "session/state",
+        session: approved({ state: "ended", reason: "window_closed", revision: 3 }),
+      },
+      T0 + 30,
+    );
+    const retriedClosed = reduceWindowPreviewViewer(
+      closed,
+      { type: "request/start", requestId: "req-closed" },
+      T0 + 31,
+    );
+    expect(retriedClosed.phase).toBe("requesting");
+    expect(retriedClosed.ended).toBeNull();
+    expect(retriedClosed.session).toBeNull();
+    expect(retriedClosed.firstFrameAtMs).toBeNull();
+    expect(retriedClosed.lastFrameAtMs).toBeNull();
+  });
+});
+
 describe("window preview copy keys", () => {
   it("maps every ended, request, rejection, and media reason to a stable key", () => {
     const endedReasons: ReadonlyArray<WindowPreviewReason> = [

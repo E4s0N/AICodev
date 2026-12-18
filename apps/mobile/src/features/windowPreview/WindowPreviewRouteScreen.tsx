@@ -316,6 +316,27 @@ function WindowPreviewViewerScreen(props: {
     switch (state.phase) {
       case "idle":
       case "requesting": {
+        if (state.ended?.reason === "recompiling" && !state.ended.locallyRequested) {
+          // An automatic retry keeps the previous ended snapshot in state while it is in flight.
+          // Keep showing "App restarting" instead of flashing the generic starting card.
+          const copy = windowPreviewCopy("recompiling", m);
+          center = (
+            <WindowPreviewStateCard
+              icon={iconForMessageKey("recompiling")}
+              title={copy.title}
+              detail={copy.detail}
+              actions={
+                <>
+                  <Button tone="primary" label={retryLabel} onPress={retry} />
+                  <Button tone="secondary" label={backToChatLabel} onPress={exit} />
+                </>
+              }
+            >
+              {cardMeta.length > 0 ? <WindowPreviewMeta text={cardMeta} /> : null}
+            </WindowPreviewStateCard>
+          );
+          break;
+        }
         center = (
           <WindowPreviewStateCard
             loading
