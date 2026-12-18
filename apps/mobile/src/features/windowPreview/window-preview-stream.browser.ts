@@ -517,6 +517,34 @@ export function setPaused(paused: boolean): void {
   applyPauseState(session);
 }
 
+/** Applies the local-only zoom/pan transform to the received video without touching the stream. */
+export function setViewTransform(input: { scale: number; offsetX: number; offsetY: number }): void {
+  const session = current;
+  if (session === null || session.disposed || !isRecord(input)) return;
+  const scale = input["scale"];
+  const offsetX = input["offsetX"];
+  const offsetY = input["offsetY"];
+  if (
+    typeof scale !== "number" ||
+    typeof offsetX !== "number" ||
+    typeof offsetY !== "number" ||
+    !Number.isFinite(scale) ||
+    !Number.isFinite(offsetX) ||
+    !Number.isFinite(offsetY) ||
+    scale < 1 ||
+    scale > 4 ||
+    Math.abs(offsetX) > 10_000 ||
+    Math.abs(offsetY) > 10_000
+  ) {
+    return;
+  }
+  session.video.style.transformOrigin = "center center";
+  session.video.style.transform =
+    scale === 1 && offsetX === 0 && offsetY === 0
+      ? "none"
+      : `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+}
+
 /** Stops playback and releases the peer connection without reporting an error. */
 export function stop(): void {
   const session = current;

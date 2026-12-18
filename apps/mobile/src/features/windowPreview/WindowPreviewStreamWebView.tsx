@@ -1,5 +1,6 @@
 import windowPreviewStreamScript from "@t3tools/mobile-window-preview-stream";
 import {
+  useEffect,
   forwardRef,
   useImperativeHandle,
   useLayoutEffect,
@@ -16,6 +17,7 @@ import {
   windowPreviewStreamInjection,
   windowPreviewStreamMessage,
 } from "./window-preview-stream-document";
+import { WINDOW_PREVIEW_FIT_VIEW, type WindowPreviewLocalView } from "./windowPreviewLocalView";
 
 export type WindowPreviewStreamErrorCode =
   | "unsupported"
@@ -33,6 +35,7 @@ export interface WindowPreviewStreamWebViewHandle {
 
 export interface WindowPreviewStreamWebViewProps {
   epoch: number;
+  localView?: WindowPreviewLocalView;
   onOffer: (sdp: string) => void;
   onFirstFrame: () => void;
   onError: (code: WindowPreviewStreamErrorCode) => void;
@@ -46,7 +49,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const WindowPreviewStreamWebView = forwardRef<
   WindowPreviewStreamWebViewHandle,
   WindowPreviewStreamWebViewProps
->(function WindowPreviewStreamWebView({ epoch, onOffer, onFirstFrame, onError }, ref) {
+>(function WindowPreviewStreamWebView(
+  { epoch, localView = WINDOW_PREVIEW_FIT_VIEW, onOffer, onFirstFrame, onError },
+  ref,
+) {
   const webView = useRef<WebView<object>>(null);
   const validEpoch = isWindowPreviewStreamEpoch(epoch);
   const source = useMemo(
@@ -90,6 +96,7 @@ export const WindowPreviewStreamWebView = forwardRef<
       key={epoch}
       epoch={epoch}
       source={source}
+      localView={localView}
       webView={webView}
       onOffer={onOffer}
       onFirstFrame={onFirstFrame}
@@ -101,6 +108,7 @@ export const WindowPreviewStreamWebView = forwardRef<
 function WindowPreviewStreamDocumentView({
   epoch,
   source,
+  localView,
   webView,
   onOffer,
   onFirstFrame,
@@ -108,6 +116,7 @@ function WindowPreviewStreamDocumentView({
 }: {
   readonly epoch: number;
   readonly source: { readonly html: string };
+  readonly localView: WindowPreviewLocalView;
   readonly webView: RefObject<WebView<object> | null>;
   readonly onOffer: (sdp: string) => void;
   readonly onFirstFrame: () => void;
@@ -115,6 +124,23 @@ function WindowPreviewStreamDocumentView({
 }) {
   const active = useRef(false);
   const failed = useRef(false);
+  const sentTransform = useRef<string | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pushes local-only zoom/pan into the page video whenever the transform changes
+  useEffect(() => {
+    if (!active.current) return;
+    const atFit = localView.scale === 1 && localView.offsetX === 0 && localView.offsetY === 0;
+    const key = `${localView.scale}:${localView.offsetX}:${localView.offsetY}`;
+    if (sentTransform.current === null && atFit) return;
+    if (sentTransform.current === key) return;
+    sentTransform.current = key;
+    const code = windowPreviewStreamInjection(epoch, {
+      method: "setViewTransform",
+      scale: localView.scale,
+      offsetX: localView.offsetX,
+      offsetY: localView.offsetY,
+    });
+    if (code !== null) webView.current?.injectJavaScript(`${code}; true;`);
+  }, [epoch, localView, webView]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stops the WebView media bridge when this view unmounts
   useLayoutEffect(() => {
     active.current = true;

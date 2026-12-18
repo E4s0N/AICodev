@@ -1,10 +1,21 @@
 import type { WindowPreviewGeometry, WindowPreviewInputEvent } from "@t3tools/contracts";
 
+import {
+  panWindowPreviewLocalView,
+  WINDOW_PREVIEW_FIT_VIEW,
+  windowPreviewLocalViewContentRect,
+  zoomWindowPreviewLocalView,
+  type WindowPreviewLocalView,
+} from "./windowPreviewLocalView";
+
 export const WINDOW_PREVIEW_LONG_PRESS_MS = 550;
 export const WINDOW_PREVIEW_TAP_SLOP_PX = 12;
 export const WINDOW_PREVIEW_DRAG_MOVE_INTERVAL_MS = 33;
 export const WINDOW_PREVIEW_SCROLL_STEP_PX = 22;
 export const WINDOW_PREVIEW_SCROLL_DELTA_PER_STEP = 120;
+export const WINDOW_PREVIEW_SCROLL_INTENT_SLOP_PX = 16;
+export const WINDOW_PREVIEW_PINCH_DISTANCE_SLOP_PX = 12;
+export const WINDOW_PREVIEW_PINCH_DISTANCE_RATIO_SLOP = 0.12;
 
 export type WindowPreviewLayoutSize = { readonly width: number; readonly height: number };
 export type WindowPreviewTouchPoint = {
@@ -25,16 +36,23 @@ type DragState = {
   lastNorm: WindowPreviewNormalizedPoint | null;
   lastSendMs: number;
 };
-type ScrollState = {
+type MultiTouchState = {
   centroidX: number;
   centroidY: number;
+  readonly startCentroidX: number;
+  readonly startCentroidY: number;
   accumulatedY: number;
+  readonly startDistance: number;
+  readonly startView: WindowPreviewLocalView;
+  mode: "undecided" | "scroll" | "pinch";
 };
 
 export interface WindowPreviewControlGestureEnv {
   readonly getLayout: () => WindowPreviewLayoutSize;
   readonly getGeometry: () => WindowPreviewGeometry;
   readonly isDragMode: () => boolean;
+  readonly getViewTransform?: () => WindowPreviewLocalView;
+  readonly onLocalViewChange?: (view: WindowPreviewLocalView) => void;
   readonly send: (event: WindowPreviewInputEvent) => boolean;
   readonly now: () => number;
   readonly setTimeout: (callback: () => void, delayMs: number) => unknown;
@@ -53,17 +71,12 @@ export function normalizeWindowPreviewTouch(
   y: number,
   layout: WindowPreviewLayoutSize,
   geometry: WindowPreviewGeometry,
+  view: WindowPreviewLocalView = WINDOW_PREVIEW_FIT_VIEW,
 ): WindowPreviewNormalizedPoint | null {
-  const { width, height } = layout;
-  const { widthPx, heightPx } = geometry;
-  if (width <= 0 || height <= 0 || widthPx <= 0 || heightPx <= 0) return null;
-  const scale = Math.min(width / widthPx, height / heightPx);
-  const contentWidth = widthPx * scale;
-  const contentHeight = heightPx * scale;
-  const left = (width - contentWidth) / 2;
-  const top = (height - contentHeight) / 2;
-  const u = (x - left) / contentWidth;
-  const v = (y - top) / contentHeight;
+  const content = windowPreviewLocalViewContentRect({ layout, geometry }, view);
+  if (content === null) return null;
+  const u = (x - content.left) / content.width;
+  const v = (y - content.top) / content.height;
   if (!Number.isFinite(u) || !Number.isFinite(v) || u < 0 || v < 0 || u >= 1 || v >= 1) {
     return null;
   }
@@ -75,12 +88,18 @@ export function createWindowPreviewControlGestures(
 ): WindowPreviewControlGestures {
   let single: SingleTouchState | null = null;
   let drag: DragState | null = null;
-  let scroll: ScrollState | null = null;
+  let multi: MultiTouchState | null = null;
   let multiTouch = false;
   let longPressTimer: unknown = null;
 
   const normalize = (x: number, y: number) =>
-    normalizeWindowPreviewTouch(x, y, env.getLayout(), env.getGeometry());
+    normalizeWindowPreviewTouch(
+      x,
+      y,
+      env.getLayout(),
+      env.getGeometry(),
+      env.getViewTransform?.() ?? WINDOW_PREVIEW_FIT_VIEW,
+    );
 
   const clearLongPress = () => {
     if (longPressTimer === null) return;
@@ -100,7 +119,7 @@ export function createWindowPreviewControlGestures(
     clearLongPress();
     sendPointerUp();
     single = null;
-    scroll = null;
+    multi = null;
     multiTouch = false;
   };
 
@@ -116,7 +135,7 @@ export function createWindowPreviewControlGestures(
       longPressFired: false,
     };
     drag = null;
-    scroll = null;
+    multi = null;
     multiTouch = false;
     if (env.isDragMode()) {
       const norm = normalize(point.x, point.y);
@@ -151,25 +170,75 @@ export function createWindowPreviewControlGestures(
       }
       const centroidX = touches.reduce((sum, touch) => sum + touch.x, 0) / touches.length;
       const centroidY = touches.reduce((sum, touch) => sum + touch.y, 0) / touches.length;
-      if (scroll === null) {
-        scroll = { centroidX, centroidY, accumulatedY: 0 };
+      if (multi === null) {
+        multi = {
+          centroidX,
+          centroidY,
+          startCentroidX: centroidX,
+          startCentroidY: centroidY,
+          accumulatedY: 0,
+          startDistance: Math.max(
+            1,
+            Math.hypot(touches[0]!.x - touches[1]!.x, touches[0]!.y - touches[1]!.y),
+          ),
+          startView: env.getViewTransform?.() ?? WINDOW_PREVIEW_FIT_VIEW,
+          mode: "undecided",
+        };
         return;
       }
-      scroll.accumulatedY += centroidY - scroll.centroidY;
-      scroll.centroidX = centroidX;
-      scroll.centroidY = centroidY;
-      const steps = Math.trunc(scroll.accumulatedY / WINDOW_PREVIEW_SCROLL_STEP_PX);
-      if (steps === 0) return;
-      scroll.accumulatedY -= steps * WINDOW_PREVIEW_SCROLL_STEP_PX;
-      const deltaY = Math.max(-1200, Math.min(1200, steps * WINDOW_PREVIEW_SCROLL_DELTA_PER_STEP));
-      const norm = normalize(centroidX, centroidY);
-      if (norm !== null) {
-        env.send({ kind: "wheel", x: norm.x, y: norm.y, deltaY });
+      multi.accumulatedY += centroidY - multi.centroidY;
+      multi.centroidX = centroidX;
+      multi.centroidY = centroidY;
+      const currentDistance = Math.max(
+        1,
+        Math.hypot(touches[0]!.x - touches[1]!.x, touches[0]!.y - touches[1]!.y),
+      );
+      if (multi.mode === "undecided") {
+        const distanceSlop = Math.max(
+          WINDOW_PREVIEW_PINCH_DISTANCE_SLOP_PX,
+          multi.startDistance * WINDOW_PREVIEW_PINCH_DISTANCE_RATIO_SLOP,
+        );
+        if (Math.abs(currentDistance - multi.startDistance) > distanceSlop) {
+          multi.mode = "pinch";
+        } else if (Math.abs(multi.accumulatedY) >= WINDOW_PREVIEW_SCROLL_INTENT_SLOP_PX) {
+          multi.mode = "scroll";
+        }
+      }
+      if (multi.mode === "pinch") {
+        const viewport = { layout: env.getLayout(), geometry: env.getGeometry() };
+        const zoomed = zoomWindowPreviewLocalView(
+          viewport,
+          multi.startView,
+          multi.startView.scale * (currentDistance / multi.startDistance),
+          { x: multi.startCentroidX, y: multi.startCentroidY },
+        );
+        env.onLocalViewChange?.(
+          panWindowPreviewLocalView(
+            viewport,
+            zoomed,
+            centroidX - multi.startCentroidX,
+            centroidY - multi.startCentroidY,
+          ),
+        );
+        return;
+      }
+      if (multi.mode === "scroll") {
+        const steps = Math.trunc(multi.accumulatedY / WINDOW_PREVIEW_SCROLL_STEP_PX);
+        if (steps === 0) return;
+        multi.accumulatedY -= steps * WINDOW_PREVIEW_SCROLL_STEP_PX;
+        const deltaY = Math.max(
+          -1200,
+          Math.min(1200, steps * WINDOW_PREVIEW_SCROLL_DELTA_PER_STEP),
+        );
+        const norm = normalize(centroidX, centroidY);
+        if (norm !== null) {
+          env.send({ kind: "wheel", x: norm.x, y: norm.y, deltaY });
+        }
       }
       return;
     }
     if (touches.length !== 1) return;
-    scroll = null;
+    multi = null;
     if (multiTouch) return;
     const point = touches[0]!;
     const current = single;
@@ -210,13 +279,13 @@ export function createWindowPreviewControlGestures(
         env.send({ kind: "pointer.up", x: finalNorm.x, y: finalNorm.y });
       }
       single = null;
-      scroll = null;
+      multi = null;
       multiTouch = false;
       return;
     }
     if (env.isDragMode()) {
       single = null;
-      scroll = null;
+      multi = null;
       multiTouch = false;
       return;
     }
@@ -236,7 +305,7 @@ export function createWindowPreviewControlGestures(
     }
     single = null;
     drag = null;
-    scroll = null;
+    multi = null;
     multiTouch = false;
   };
 

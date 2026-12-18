@@ -165,6 +165,26 @@ export function windowPreviewStreamInjection(
     if (typeof paused !== "boolean") return null;
     return `${target}?.setPaused(${JSON.stringify(paused)})`;
   }
+  if (method === "setViewTransform") {
+    const scale = command["scale"];
+    const offsetX = command["offsetX"];
+    const offsetY = command["offsetY"];
+    if (
+      typeof scale !== "number" ||
+      typeof offsetX !== "number" ||
+      typeof offsetY !== "number" ||
+      !Number.isFinite(scale) ||
+      !Number.isFinite(offsetX) ||
+      !Number.isFinite(offsetY) ||
+      scale < 1 ||
+      scale > 4 ||
+      Math.abs(offsetX) > 10_000 ||
+      Math.abs(offsetY) > 10_000
+    ) {
+      return null;
+    }
+    return `${target}?.setViewTransform(${JSON.stringify({ scale, offsetX, offsetY })})`;
+  }
   const epoch = command["epoch"];
   if (!isWindowPreviewStreamEpoch(epoch) || epoch !== currentEpoch) return null;
   if (method === "answer") {

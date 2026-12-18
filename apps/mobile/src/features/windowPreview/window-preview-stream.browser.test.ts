@@ -5,6 +5,7 @@ import {
   addIce,
   reject,
   setPaused,
+  setViewTransform,
   start,
   stop,
 } from "./window-preview-stream.browser";
@@ -415,6 +416,28 @@ describe("window preview WebView stream", () => {
     harness.video.emitFrame();
     expect(posted).toEqual([{ type: "first-frame", epoch: 7 }]);
     expect(errors()).toEqual([]);
+  });
+
+  it("applies local-only view transform styles and ignores invalid values", async () => {
+    const harness = createHarness();
+    start({ epoch: 7 });
+    await flush();
+    const peer = harness.peers[0]!;
+    peer.completeIce();
+    await flush();
+    peer.emitTrack(createTrack(), [{ id: "remote-stream" }]);
+
+    setViewTransform({ scale: 2, offsetX: 100, offsetY: 50 });
+    expect(harness.video.element.style.transform).toBe("translate(100px, 50px) scale(2)");
+    expect(harness.video.element.style.transformOrigin).toBe("center center");
+
+    setViewTransform({ scale: 0.5, offsetX: 999, offsetY: 999 });
+    setViewTransform({ scale: Number.NaN, offsetX: 0, offsetY: 0 });
+    expect(harness.video.element.style.transform).toBe("translate(100px, 50px) scale(2)");
+
+    setViewTransform({ scale: 1, offsetX: 0, offsetY: 0 });
+    expect(harness.video.element.style.transform).toBe("none");
+    stop();
   });
 
   it("clears the frame while paused before the first frame and re-arms after resume", async () => {

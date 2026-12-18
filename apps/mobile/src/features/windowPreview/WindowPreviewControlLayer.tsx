@@ -7,20 +7,32 @@ import {
   type WindowPreviewControlGestures,
   type WindowPreviewTouchPoint,
 } from "./windowPreviewControlGestures";
+import { WINDOW_PREVIEW_FIT_VIEW, type WindowPreviewLocalView } from "./windowPreviewLocalView";
 
 export interface WindowPreviewControlLayerProps {
   readonly geometry: WindowPreviewGeometry;
   readonly dragMode: boolean;
+  readonly viewTransform?: WindowPreviewLocalView;
   readonly accessibilityLabel: string;
+  readonly onViewChange?: (view: WindowPreviewLocalView) => void;
   readonly send: (event: WindowPreviewInputEvent) => boolean;
 }
 
 export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps) {
-  const { geometry, dragMode, accessibilityLabel, send } = props;
+  const {
+    geometry,
+    dragMode,
+    viewTransform = WINDOW_PREVIEW_FIT_VIEW,
+    accessibilityLabel,
+    onViewChange,
+    send,
+  } = props;
   const layoutRef = useRef({ width: 0, height: 0 });
   const geometryRef = useRef(geometry);
   const sendRef = useRef(send);
   const dragModeRef = useRef(dragMode);
+  const viewTransformRef = useRef(viewTransform);
+  const onViewChangeRef = useRef(onViewChange);
   const gesturesRef = useRef<WindowPreviewControlGestures | null>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps native responder callbacks on the current target geometry and mode while a gesture is in flight
@@ -28,13 +40,17 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
     geometryRef.current = geometry;
     sendRef.current = send;
     dragModeRef.current = dragMode;
-  }, [geometry, send, dragMode]);
+    viewTransformRef.current = viewTransform;
+    onViewChangeRef.current = onViewChange;
+  }, [geometry, send, dragMode, viewTransform, onViewChange]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- creates one gesture controller per mounted layer and clears held input on unmount
   useEffect(() => {
     const gestures = createWindowPreviewControlGestures({
       getLayout: () => layoutRef.current,
       getGeometry: () => geometryRef.current,
       isDragMode: () => dragModeRef.current,
+      getViewTransform: () => viewTransformRef.current,
+      onLocalViewChange: (view) => onViewChangeRef.current?.(view),
       send: (event) => sendRef.current(event),
       now: () => Date.now(),
       setTimeout: (callback, delayMs) => setTimeout(callback, delayMs),

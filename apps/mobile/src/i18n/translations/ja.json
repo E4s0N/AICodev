@@ -13725,5 +13725,8 @@
   "5d369496caeb8965": "Tab",
   "e8022d5af8d23125": "Type ASCII text to send",
   "0937c48234244e09": "Sends printable ASCII characters only. Use the remote desktop's input method for other languages.",
-  "9edfef5556b4a268": "Remote window controls"
+  "9edfef5556b4a268": "Remote window controls",
+  "3209db2d77f23810": "Fit to window",
+  "7a842f1d9a9e687d": "Window preview zoom",
+  "84db0d6a2432e1b0": "Window preview zoom and pan"
 }

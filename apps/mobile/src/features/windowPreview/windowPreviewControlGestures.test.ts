@@ -8,6 +8,7 @@ import {
   type WindowPreviewLayoutSize,
   type WindowPreviewTouchPoint,
 } from "./windowPreviewControlGestures";
+import { WINDOW_PREVIEW_FIT_VIEW, type WindowPreviewLocalView } from "./windowPreviewLocalView";
 
 const GEOMETRY: WindowPreviewGeometry = { version: 1, widthPx: 1000, heightPx: 500 };
 const touch = (x: number, y: number, id = 0): WindowPreviewTouchPoint => ({ x, y, id });
@@ -17,11 +18,14 @@ function makeHarness(
     readonly layout?: WindowPreviewLayoutSize;
     readonly geometry?: WindowPreviewGeometry;
     readonly dragMode?: boolean;
+    readonly viewTransform?: WindowPreviewLocalView;
   } = {},
 ) {
   let layout = options.layout ?? { width: 1000, height: 500 };
   let geometry = options.geometry ?? GEOMETRY;
   let dragMode = options.dragMode ?? false;
+  let viewTransform = options.viewTransform ?? WINDOW_PREVIEW_FIT_VIEW;
+  const localViewChanges: WindowPreviewLocalView[] = [];
   let now = 0;
   let timer: { readonly callback: () => void; readonly at: number } | null = null;
   let sendResult = true;
@@ -30,6 +34,11 @@ function makeHarness(
     getLayout: () => layout,
     getGeometry: () => geometry,
     isDragMode: () => dragMode,
+    getViewTransform: () => viewTransform,
+    onLocalViewChange: (next) => {
+      viewTransform = next;
+      localViewChanges.push(next);
+    },
     send: (event) => {
       if (!sendResult) return false;
       events.push(event);
@@ -68,6 +77,10 @@ function makeHarness(
     setGeometry(value: WindowPreviewGeometry) {
       geometry = value;
     },
+    setViewTransform(value: WindowPreviewLocalView) {
+      viewTransform = value;
+    },
+    localViewChanges,
     setSendResult(value: boolean) {
       sendResult = value;
     },
@@ -84,6 +97,46 @@ describe("window preview control gestures", () => {
     expect(normalizeWindowPreviewTouch(250, 375, layout, GEOMETRY)).toBeNull();
     expect(normalizeWindowPreviewTouch(500, 250, layout, GEOMETRY)).toBeNull();
     expect(normalizeWindowPreviewTouch(250, 250, { width: 0, height: 500 }, GEOMETRY)).toBeNull();
+  });
+
+  it("inverts the local zoom transform before mapping taps to remote coordinates", () => {
+    const layout = { width: 500, height: 500 };
+    const zoomed: WindowPreviewLocalView = { scale: 2, offsetX: 0, offsetY: 0 };
+    expect(normalizeWindowPreviewTouch(0, 100, layout, GEOMETRY, zoomed)).toEqual({
+      x: 0.25,
+      y: 0.2,
+    });
+    expect(normalizeWindowPreviewTouch(250, 250, layout, GEOMETRY, zoomed)).toEqual({
+      x: 0.5,
+      y: 0.5,
+    });
+    expect(normalizeWindowPreviewTouch(750, 250, layout, GEOMETRY, zoomed)).toBeNull();
+    expect(normalizeWindowPreviewTouch(250, 100, layout, GEOMETRY)).toBeNull();
+
+    const harness = makeHarness({ layout, viewTransform: zoomed });
+    harness.gestures.grant([touch(0, 100)]);
+    harness.gestures.release(touch(0, 100), false);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.25, y: 0.2, button: "primary" }]);
+  });
+
+  it("pinches locally in control mode without emitting wheel steps, then still scrolls", () => {
+    const harness = makeHarness({ layout: { width: 500, height: 500 } });
+    harness.gestures.grant([touch(150, 250, 0)]);
+    harness.gestures.move([touch(150, 250, 0), touch(350, 250, 1)]);
+    harness.gestures.move([touch(100, 250, 0), touch(400, 250, 1)]);
+    expect(harness.localViewChanges.at(-1)).toEqual({ scale: 1.5, offsetX: 0, offsetY: 0 });
+    expect(harness.events).toEqual([]);
+
+    harness.gestures.move([touch(125, 300, 0), touch(425, 300, 1)]);
+    expect(harness.localViewChanges.at(-1)).toEqual({ scale: 1.5, offsetX: 25, offsetY: 0 });
+    expect(harness.events).toEqual([]);
+    harness.gestures.release(touch(425, 300, 1), false);
+
+    harness.gestures.grant([touch(200, 300, 0)]);
+    harness.gestures.move([touch(200, 300, 0), touch(300, 300, 1)]);
+    harness.gestures.move([touch(200, 278, 0), touch(300, 278, 1)]);
+    expect(harness.events).toHaveLength(1);
+    expect(harness.events[0]).toMatchObject({ kind: "wheel", deltaY: -120 });
   });
 
   it("sends one primary tap inside the content rect and drops cancelled or moved taps", () => {

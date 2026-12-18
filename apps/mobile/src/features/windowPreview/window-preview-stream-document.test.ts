@@ -293,9 +293,10 @@ describe("window preview stream injection commands", () => {
     const addIce = vi.fn();
     const reject = vi.fn();
     const setPaused = vi.fn();
+    const setViewTransform = vi.fn();
     const stop = vi.fn();
     const sandboxWindow = {
-      T3WindowPreviewStream: { acceptAnswer, addIce, reject, setPaused, stop },
+      T3WindowPreviewStream: { acceptAnswer, addIce, reject, setPaused, setViewTransform, stop },
       __injected: false,
     };
     const run = (command: unknown) => {
@@ -316,6 +317,8 @@ describe("window preview stream injection commands", () => {
     expect(reject).toHaveBeenCalledWith({ epoch: 7, reason: "invalid_offer" });
     run({ method: "setPaused", paused: true });
     expect(setPaused).toHaveBeenCalledWith(true);
+    run({ method: "setViewTransform", scale: 2, offsetX: 100, offsetY: 50 });
+    expect(setViewTransform).toHaveBeenCalledWith({ scale: 2, offsetX: 100, offsetY: 50 });
     expect(sandboxWindow.__injected).toBe(false);
     expect(run({ method: "stop" })).toBe("window.T3WindowPreviewStream?.stop()");
     expect(stop).toHaveBeenCalledTimes(1);
@@ -359,5 +362,26 @@ describe("window preview stream injection commands", () => {
     ).toBeNull();
     expect(windowPreviewStreamInjection(7, { method: "reject", epoch: 7, reason: 1 })).toBeNull();
     expect(windowPreviewStreamInjection(7, { method: "setPaused", paused: "true" })).toBeNull();
+    expect(
+      windowPreviewStreamInjection(7, {
+        method: "setViewTransform",
+        scale: 2,
+        offsetX: 0,
+        offsetY: 0,
+      }),
+    ).not.toBeNull();
+    for (const invalid of [
+      { scale: 0.5, offsetX: 0, offsetY: 0 },
+      { scale: 4.1, offsetX: 0, offsetY: 0 },
+      { scale: Number.NaN, offsetX: 0, offsetY: 0 },
+      { scale: Number.POSITIVE_INFINITY, offsetX: 0, offsetY: 0 },
+      { scale: 2, offsetX: 10_001, offsetY: 0 },
+      { scale: "2", offsetX: 0, offsetY: 0 },
+      { scale: 2, offsetX: 0 },
+    ]) {
+      expect(
+        windowPreviewStreamInjection(7, { method: "setViewTransform", ...invalid }),
+      ).toBeNull();
+    }
   });
 });

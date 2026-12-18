@@ -208,6 +208,10 @@ export const windowPreviewLabels = {
     "Sends printable ASCII characters only. Use the remote desktop's input method for other languages.",
   ),
   controlLayerLabel: msg("Remote window controls"),
+  fitWindow: msg("Fit to window"),
+  actualSize: msg("Actual size"),
+  zoomControlsLabel: msg("Window preview zoom"),
+  localViewLayerLabel: msg("Window preview zoom and pan"),
 };
 
 /** Resolves one viewer state's title and detail in the active locale. */

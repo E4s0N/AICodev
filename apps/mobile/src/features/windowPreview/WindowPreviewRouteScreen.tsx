@@ -41,6 +41,14 @@ import {
 } from "./window-preview-copy";
 import { useWindowPreviewViewer } from "./useWindowPreviewViewer";
 import { WindowPreviewControlLayer } from "./WindowPreviewControlLayer";
+import { WindowPreviewLocalViewLayer } from "./WindowPreviewLocalViewLayer";
+import {
+  actualWindowPreviewLocalView,
+  clampWindowPreviewLocalView,
+  WINDOW_PREVIEW_FIT_VIEW,
+  type WindowPreviewLayoutSize,
+  type WindowPreviewLocalView,
+} from "./windowPreviewLocalView";
 
 type WindowPreviewRouteParams = {
   readonly environmentId: string;
@@ -134,12 +142,54 @@ function WindowPreviewViewerScreen(props: {
     open: false,
   });
   const [controlText, setControlText] = useState("");
+  const [localViewSize, setLocalViewSize] = useState<WindowPreviewLayoutSize | null>(null);
+  const [localViewState, setLocalViewState] = useState<{
+    readonly mediaKey: string | null;
+    readonly view: WindowPreviewLocalView;
+  }>({ mediaKey: null, view: WINDOW_PREVIEW_FIT_VIEW });
   const session = state.session;
   const sourceLabel = windowPreviewSourceLabel(state);
   const approvedSourceLabel =
     sourceLabel ??
     (session !== null && session.epoch > 0 ? m(windowPreviewLabels.desktopWindow) : null);
   const geometry = windowPreviewGeometry(state);
+  const localViewKey = media?.key ?? null;
+  const localViewport =
+    geometry !== null &&
+    localViewSize !== null &&
+    localViewSize.width > 0 &&
+    localViewSize.height > 0
+      ? { layout: localViewSize, geometry }
+      : null;
+  const localView =
+    localViewKey !== null && localViewState.mediaKey === localViewKey && localViewport !== null
+      ? clampWindowPreviewLocalView(localViewport, localViewState.view)
+      : WINDOW_PREVIEW_FIT_VIEW;
+  const updateLocalViewSize = (layout: WindowPreviewLayoutSize) => {
+    setLocalViewSize((previous) =>
+      previous !== null && previous.width === layout.width && previous.height === layout.height
+        ? previous
+        : layout,
+    );
+  };
+  const updateLocalView = (next: WindowPreviewLocalView) => {
+    if (localViewKey === null || localViewport === null) return;
+    setLocalViewState({
+      mediaKey: localViewKey,
+      view: clampWindowPreviewLocalView(localViewport, next),
+    });
+  };
+  const resetLocalView = () => {
+    if (localViewKey === null) return;
+    setLocalViewState({ mediaKey: localViewKey, view: WINDOW_PREVIEW_FIT_VIEW });
+  };
+  const applyActualLocalView = () => {
+    if (localViewKey === null || localViewport === null) return;
+    setLocalViewState({
+      mediaKey: localViewKey,
+      view: actualWindowPreviewLocalView(localViewport),
+    });
+  };
   const controlLease = session?.control;
   const controlKey =
     controlLease === undefined || session === null
@@ -456,6 +506,7 @@ function WindowPreviewViewerScreen(props: {
             key={media.key}
             ref={attachWebView}
             epoch={media.epoch}
+            localView={localView}
             onOffer={onOffer}
             onFirstFrame={onFirstFrame}
             onError={onError}
@@ -468,8 +519,21 @@ function WindowPreviewViewerScreen(props: {
           key={`${geometry.widthPx}x${geometry.heightPx}`}
           geometry={geometry}
           dragMode={dragMode}
+          viewTransform={localView}
           accessibilityLabel={m(windowPreviewLabels.controlLayerLabel)}
+          onViewChange={updateLocalView}
           send={sendInput}
+        />
+      ) : null}
+
+      {live && geometry !== null && !controlActive ? (
+        <WindowPreviewLocalViewLayer
+          key={localViewKey ?? "local-view"}
+          viewport={localViewport}
+          view={localView}
+          accessibilityLabel={m(windowPreviewLabels.localViewLayerLabel)}
+          onLayoutSize={updateLocalViewSize}
+          onViewChange={updateLocalView}
         />
       ) : null}
 
@@ -515,6 +579,36 @@ function WindowPreviewViewerScreen(props: {
           />
         </GlassSurface>
       </View>
+
+      {live && geometry !== null ? (
+        <View
+          pointerEvents="box-none"
+          className="absolute right-3"
+          style={{ top: Math.max(insets.top, 12) + 64 }}
+        >
+          <GlassSurface
+            accessibilityLabel={m(windowPreviewLabels.zoomControlsLabel)}
+            className="flex-row items-center gap-1 p-1"
+          >
+            <Button
+              size="compact"
+              tone={localView.scale === 1 ? "primary" : "secondary"}
+              label={m(windowPreviewLabels.fitWindow)}
+              onPress={resetLocalView}
+            />
+            <Button
+              size="compact"
+              tone="secondary"
+              label={m(windowPreviewLabels.actualSize)}
+              onPress={applyActualLocalView}
+              disabled={localViewport === null}
+            />
+            <AppText className="px-1 text-xs text-foreground-muted">
+              {`${Math.round(localView.scale * 100)}%`}
+            </AppText>
+          </GlassSurface>
+        </View>
+      ) : null}
 
       {live ? (
         <KeyboardStickyView
