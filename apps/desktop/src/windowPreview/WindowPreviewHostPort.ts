@@ -1,5 +1,7 @@
 import type { WindowPreviewInputEvent } from "@t3tools/contracts";
 
+import type { WindowPreviewProcessIdentity } from "./WindowPreviewReplacement.ts";
+
 /** Electron boundary for the window preview host; tests drive this port directly. */
 export interface WindowPreviewSource {
   readonly id: string;
@@ -93,6 +95,13 @@ export interface WindowPreviewHostPort {
    * window apart from one that was closed when it drops out of the capture enumerator.
    */
   readonly windowVisibility?: (sourceId: string) => Promise<WindowPreviewWindowVisibility>;
+  /**
+   * Nearest-first process ancestry for a window's process, used only to verify a replacement
+   * launched by the same dev task. Absent means the platform cannot prove process relationships.
+   */
+  readonly processAncestry?: (
+    processId: number,
+  ) => Promise<ReadonlyArray<WindowPreviewProcessIdentity> | null>;
   /** Opens a web preview in the computer's default browser and returns its window source id. */
   readonly openWebPreviewWindow?: (url: string) => Promise<string | null>;
   /** Resolves the Wails/WebView2 child window and checks foreground/visibility gates. */

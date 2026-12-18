@@ -1,4 +1,7 @@
 // oxlint-disable effecttsgo/global-date, effecttsgo/global-timers -- The browser-window probe is an Electron main-process boundary outside an Effect fiber.
+// oxlint-disable effecttsgo/node-builtin-import -- Electron's main-process boundary reads the OS process table for managed-task replacement checks.
+import * as NodeChildProcess from "node:child_process";
+
 import {
   BrowserWindow,
   desktopCapturer,
@@ -32,6 +35,11 @@ import type {
   WindowPreviewWindowPort,
 } from "./WindowPreviewHostPort.ts";
 import { WINDOW_PREVIEW_PAGE_URL, WINDOW_PREVIEW_SCHEME } from "./WindowPreviewHostScheme.ts";
+import {
+  collectWindowsProcessAncestorIds,
+  parseWindowsProcessParentTable,
+  type WindowPreviewProcessIdentity,
+} from "./WindowPreviewReplacement.ts";
 import { chooseBrowserWindowSource } from "./WindowPreviewTargeting.ts";
 
 const APPROVAL_WINDOW_SIZE = { width: 880, height: 700 } as const;
@@ -40,6 +48,23 @@ const THUMBNAIL_SIZE = { width: 256, height: 144 } as const;
 const MAX_IMAGE_DATA_URL_LENGTH = 512 * 1024;
 const WEB_PREVIEW_WINDOW_WAIT_MS = 12_000;
 const WEB_PREVIEW_WINDOW_POLL_MS = 250;
+const WINDOWS_PROCESS_PARENT_SCRIPT =
+  "Get-CimInstance Win32_Process | ForEach-Object { Write-Output ($_.ProcessId.ToString() + ' ' + $_.ParentProcessId.ToString()) }";
+
+const readWindowsProcessParentTable = async (): Promise<ReadonlyMap<number, number>> => {
+  const stdout = await new Promise<string>((resolve, reject) => {
+    NodeChildProcess.execFile(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_PROCESS_PARENT_SCRIPT],
+      { encoding: "utf8", timeout: 5_000, windowsHide: true, maxBuffer: 1024 * 1024 },
+      (error, output) => {
+        if (error !== null) reject(error);
+        else resolve(output);
+      },
+    );
+  });
+  return parseWindowsProcessParentTable(stdout);
+};
 
 const delay = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -608,10 +633,36 @@ export const makeElectronWindowPreviewHostPort = (
     return null;
   };
 
+  const processAncestry = async (
+    processId: number,
+  ): Promise<ReadonlyArray<WindowPreviewProcessIdentity> | null> => {
+    if (platform !== "win32" || !Number.isSafeInteger(processId) || processId <= 0) return null;
+    const windowsApi = await getControlWindowsApi();
+    if (windowsApi === null) return null;
+    try {
+      const parents = await readWindowsProcessParentTable();
+      const ancestors: Array<WindowPreviewProcessIdentity> = [];
+      for (const ancestorId of collectWindowsProcessAncestorIds(parents, processId)) {
+        const processStartTimeMs = windowsApi.getProcessCreationTimeMs(ancestorId);
+        if (processStartTimeMs === undefined) continue;
+        const processPath = windowsApi.getProcessImagePath(ancestorId);
+        ancestors.push({
+          processId: ancestorId,
+          processStartTimeMs,
+          ...(processPath.length === 0 ? {} : { processPath }),
+        });
+      }
+      return ancestors;
+    } catch {
+      return null;
+    }
+  };
+
   return {
     listSources: async ({ thumbnails }) => listSources(thumbnails),
     ownMediaSourceIds,
     windowVisibility: (sourceId) => readWindowVisibility(sourceId, platform),
+    processAncestry,
     openWebPreviewWindow,
     controlGate: async (sourceId) => readControlGate(sourceId, await getControlWindowsApi()),
     injectControlInput: async (sourceId, event) => {

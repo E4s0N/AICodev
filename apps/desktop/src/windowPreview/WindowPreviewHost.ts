@@ -13,6 +13,7 @@ import {
   type WindowPreviewMode,
   type WindowPreviewInput,
   type WindowPreviewSessionId,
+  type ThreadId,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
@@ -64,6 +65,12 @@ import {
 } from "./WindowPreviewIpc.ts";
 import { buildWindowPreviewPageHtml } from "./WindowPreviewPage.ts";
 import {
+  classifyWindowPreviewReplacements,
+  normalizeWindowPreviewProcessPath,
+  type WindowPreviewProcessLineage,
+  type WindowPreviewReplacementCandidate,
+} from "./WindowPreviewReplacement.ts";
+import {
   findBinaryArtifactWindows,
   findRememberedSource,
   isBrowserWindowSource,
@@ -85,6 +92,7 @@ const LIVENESS_INTERVAL = Duration.seconds(2);
 const MAX_GEOMETRY_PX = 16_384;
 const MAX_LABEL_LENGTH = 120;
 const CAPTURE_SESSION_PARTITION = "window-preview-host";
+const REPLACEMENT_HINT_TTL_MS = 2 * 60_000;
 
 const encodeEvent = Schema.encodeSync(Schema.fromJsonString(WindowPreviewHostEvent));
 const decodeCommand = Schema.decodeUnknownOption(Schema.fromJsonString(WindowPreviewHostCommand));
@@ -121,6 +129,7 @@ interface CandidateBinding {
   readonly sourceId: string;
   readonly title: string;
   readonly label: string;
+  readonly processId?: number;
   readonly processPath?: string;
   readonly processStartTimeMs?: number;
   readonly thumbnailDataUrl?: string;
@@ -138,6 +147,7 @@ interface CaptureState {
   controlAllowed: boolean;
   control: HostControlLease | null;
   pendingControl: PendingControlState | null;
+  readonly replacementLineage?: WindowPreviewProcessLineage;
 }
 
 interface HostControlLease {
@@ -159,6 +169,7 @@ interface PendingControlState {
 interface HostSession {
   readonly sessionId: WindowPreviewSessionId;
   readonly projectId: string;
+  readonly threadId?: ThreadId;
   readonly projectTitle: string;
   readonly threadTitle: string | undefined;
   readonly workspaceRoots: ReadonlyArray<string>;
@@ -182,6 +193,14 @@ interface HostSession {
 interface FinishOptions {
   readonly event?: WindowPreviewHostEvent;
   readonly closeWindow: boolean;
+  readonly replacementHint?: ReplacementHint | null;
+}
+
+interface ReplacementHint {
+  readonly projectId: string;
+  readonly threadId?: ThreadId;
+  readonly lineage: WindowPreviewProcessLineage;
+  readonly expiresAtMs: number;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -256,6 +275,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
   const hostInstanceId = WindowPreviewHostInstanceId.make(yield* secureRandom.uuidV4());
   let active: HostSession | null = null;
   let protocolRejected = false;
+  let replacementHint: ReplacementHint | null = null;
 
   const emit = (event: WindowPreviewHostEvent): Effect.Effect<void> =>
     PubSub.publish(outbox, event).pipe(Effect.asVoid);
@@ -305,6 +325,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         sourceId: source.id,
         title: source.name,
         label: friendlyWindowLabel(source.name, session.projectTitle),
+        ...(source.processId === undefined ? {} : { processId: source.processId }),
         ...(source.processPath === undefined ? {} : { processPath: source.processPath }),
         ...(source.processStartTimeMs === undefined
           ? {}
@@ -450,6 +471,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     finishOptions: FinishOptions,
   ) {
     if (active !== session) return;
+    replacementHint = finishOptions.replacementHint ?? null;
     active = null;
     session.closingByHost = true;
     const capture = session.capture;
@@ -475,6 +497,42 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 
   const finishSession = (session: HostSession, finishOptions: FinishOptions): Effect.Effect<void> =>
     mutex.withPermits(1)(finishSessionLocked(session, finishOptions));
+
+  const replacementHintFor = Effect.fn("WindowPreviewHost.replacementHintFor")(function* (
+    session: HostSession,
+    capture: CaptureState,
+  ) {
+    const lineage = capture.replacementLineage;
+    if (
+      session.targetKind !== "binary" ||
+      lineage === undefined ||
+      lineage.ancestors.length === 0
+    ) {
+      return null;
+    }
+    const expiresAtMs = DateTime.toEpochMillis(
+      DateTime.add(yield* DateTime.now, { milliseconds: REPLACEMENT_HINT_TTL_MS }),
+    );
+    return {
+      projectId: session.projectId,
+      ...(session.threadId === undefined ? {} : { threadId: session.threadId }),
+      lineage,
+      expiresAtMs,
+    } satisfies ReplacementHint;
+  });
+
+  const validReplacementHintFor = Effect.fn("WindowPreviewHost.validReplacementHintFor")(function* (
+    session: HostSession,
+  ) {
+    const hint = replacementHint;
+    if (hint === null) return null;
+    if (DateTime.toEpochMillis(yield* DateTime.now) > hint.expiresAtMs) {
+      replacementHint = null;
+      return null;
+    }
+    if (hint.projectId !== session.projectId || hint.threadId !== session.threadId) return null;
+    return hint;
+  });
 
   const finishWithProtocolErrorLocked = (session: HostSession): Effect.Effect<void> =>
     finishSessionLocked(session, {
@@ -582,10 +640,16 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               if (visibility === "gone") {
                 // A window that disappears from the enumerator and no longer exists is gone; clear
                 // the page and end the session instead of leaving the viewer on a stale last frame.
+                const nextReplacementHint = yield* replacementHintFor(session, currentCapture);
                 currentCapture.liveness = null;
                 yield* finishSessionLocked(session, {
-                  event: { type: "ended", sessionId: session.sessionId, reason: "window_closed" },
+                  event: {
+                    type: "ended",
+                    sessionId: session.sessionId,
+                    reason: nextReplacementHint === null ? "window_closed" : "recompiling",
+                  },
                   closeWindow: true,
+                  replacementHint: nextReplacementHint,
                 }).pipe(Effect.ignoreCause);
                 return true;
               }
@@ -810,6 +874,36 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
                 ),
               );
         const controlAllowed = controlGate?.supported === true && session.targetKind !== "web";
+        const selectedBinding =
+          session.selectedToken === undefined
+            ? undefined
+            : session.candidates.get(session.selectedToken);
+        let replacementLineage: WindowPreviewProcessLineage | undefined;
+        const readAncestry = port.processAncestry;
+        const processId = selectedBinding?.processId;
+        const processPath = selectedBinding?.processPath;
+        const processStartTimeMs = selectedBinding?.processStartTimeMs;
+        if (
+          session.targetKind === "binary" &&
+          readAncestry !== undefined &&
+          processId !== undefined &&
+          processPath !== undefined
+        ) {
+          const ancestors = yield* Effect.promise(() => readAncestry(processId)).pipe(
+            Effect.catchCause((cause) =>
+              Effect.logWarning("Window preview process ancestry could not be read.", cause).pipe(
+                Effect.as(null),
+              ),
+            ),
+          );
+          if (ancestors !== null && ancestors.length > 0) {
+            replacementLineage = {
+              processPath,
+              ...(processStartTimeMs === undefined ? {} : { processStartTimeMs }),
+              ancestors,
+            };
+          }
+        }
         const capture: CaptureState = {
           sourceId,
           sourceName: session.grantedSource.sourceName,
@@ -821,6 +915,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           controlAllowed,
           control: null,
           pendingControl: null,
+          ...(replacementLineage === undefined ? {} : { replacementLineage }),
         };
         session.phase = "capturing";
         session.capture = capture;
@@ -1240,9 +1335,15 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       Effect.gen(function* () {
         if (active !== session || session.window !== window) return;
         if (session.capture !== null) {
+          const nextReplacementHint = yield* replacementHintFor(session, session.capture);
           return yield* finishSessionLocked(session, {
-            event: { type: "ended", sessionId: session.sessionId, reason: "window_closed" },
+            event: {
+              type: "ended",
+              sessionId: session.sessionId,
+              reason: nextReplacementHint === null ? "window_closed" : "recompiling",
+            },
             closeWindow: true,
+            replacementHint: nextReplacementHint,
           });
         }
         return yield* finishSessionLocked(session, {
@@ -1372,6 +1473,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         const session: HostSession = {
           sessionId: command.sessionId,
           projectId: command.project.id,
+          ...(command.thread?.id === undefined ? {} : { threadId: command.thread.id }),
           projectTitle: command.project.title,
           threadTitle: command.thread?.title,
           workspaceRoots,
@@ -1393,6 +1495,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         };
         active = session;
         const failNoSurface = Effect.gen(function* () {
+          const retainedHint = yield* validReplacementHintFor(session);
           yield* Effect.logInfo("Window preview found no project window or web preview surface.", {
             projectId: session.projectId,
             workspaceRoots: session.workspaceRoots,
@@ -1402,9 +1505,10 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             event: {
               type: "ended",
               sessionId: session.sessionId,
-              reason: "no_preview_surface",
+              reason: retainedHint === null ? "no_preview_surface" : "recompiling",
             },
             closeWindow: true,
+            replacementHint: retainedHint,
           });
         });
         const launch = () =>
@@ -1449,6 +1553,87 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           rememberedGrants.some((grant) =>
             matchesRememberedGrant(grant, session.projectId, source),
           );
+
+        const retainedReplacementHint = yield* validReplacementHintFor(session);
+        if (retainedReplacementHint !== null) {
+          const readAncestry = port.processAncestry;
+          const previousPath = normalizeWindowPreviewProcessPath(
+            retainedReplacementHint.lineage.processPath,
+          );
+          const replacementCandidates: Array<WindowPreviewReplacementCandidate> = [];
+          if (readAncestry !== undefined && previousPath.length > 0) {
+            for (const source of shareableSources(sources)) {
+              if (
+                source.processId === undefined ||
+                source.processPath === undefined ||
+                normalizeWindowPreviewProcessPath(source.processPath) !== previousPath
+              ) {
+                continue;
+              }
+              const processId = source.processId;
+              const ancestors = yield* Effect.promise(() => readAncestry(processId)).pipe(
+                Effect.catchCause((cause) =>
+                  Effect.logWarning(
+                    "Window preview replacement ancestry could not be read.",
+                    cause,
+                  ).pipe(Effect.as(null)),
+                ),
+              );
+              if (ancestors === null || ancestors.length === 0) continue;
+              replacementCandidates.push({
+                key: source.id,
+                processPath: source.processPath,
+                ...(source.processStartTimeMs === undefined
+                  ? {}
+                  : { processStartTimeMs: source.processStartTimeMs }),
+                ancestors,
+              });
+            }
+          }
+          const replacementMatch = classifyWindowPreviewReplacements(
+            retainedReplacementHint.lineage,
+            replacementCandidates,
+          );
+          if (replacementMatch._tag === "match") {
+            const replacement = shareableSources(sources).find(
+              (source) => source.id === replacementMatch.key,
+            );
+            if (replacement === undefined || !choose(replacement, "binary", undefined, true)) {
+              yield* failNoSurface;
+              return;
+            }
+            replacementHint = null;
+            yield* Effect.logInfo("Window preview resumed a verified replacement window.", {
+              projectId: session.projectId,
+              processPath: retainedReplacementHint.lineage.processPath,
+            });
+            yield* launch();
+            return;
+          }
+          if (replacementMatch._tag === "none") {
+            // If a project window exists but its launcher relationship cannot be verified (or its
+            // path changed), fall through to the normal local approval flow instead of holding the
+            // user on "recompiling" until the hint expires. Only a rebuild with no replacement
+            // surface yet stays in the waiting state.
+            const artifactWindows =
+              session.workspaceRoots.length === 0
+                ? []
+                : findBinaryArtifactWindows(shareableSources(sources), session.workspaceRoots);
+            if (artifactWindows.length === 0) {
+              yield* failNoSurface;
+              return;
+            }
+          }
+          if (replacementMatch._tag === "ambiguous") {
+            yield* Effect.logInfo(
+              "Window preview found ambiguous replacement windows; asking locally.",
+              {
+                projectId: session.projectId,
+                replacementCount: replacementMatch.keys.length,
+              },
+            );
+          }
+        }
 
         if (session.workspaceRoots.length > 0) {
           const artifactWindows = findBinaryArtifactWindows(

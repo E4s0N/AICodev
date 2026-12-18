@@ -33,6 +33,7 @@ import type {
   WindowPreviewWindowPort,
 } from "./WindowPreviewHostPort.ts";
 import { WINDOW_PREVIEW_IPC, type WindowPreviewInit } from "./WindowPreviewIpc.ts";
+import type { WindowPreviewProcessIdentity } from "./WindowPreviewReplacement.ts";
 
 interface FakeWindow extends WindowPreviewWindowPort {
   readonly options: OpenWindowPreviewOptions;
@@ -64,6 +65,7 @@ interface FakeHostState {
   cancelControlInputCount: number;
   controlActivationCount: number;
   controlActivationSucceeds: boolean;
+  readonly processAncestry: Map<number, ReadonlyArray<WindowPreviewProcessIdentity>>;
 }
 
 const makeFakePort = (): {
@@ -88,6 +90,7 @@ const makeFakePort = (): {
     cancelControlInputCount: 0,
     controlActivationCount: 0,
     controlActivationSucceeds: false,
+    processAncestry: new Map(),
   };
   const makeWindow = (options: OpenWindowPreviewOptions): FakeWindow => {
     const ipcHandlers = new Map<string, (raw: unknown) => Promise<unknown>>();
@@ -164,6 +167,7 @@ const makeFakePort = (): {
       listSources: async () => state.sources,
       ownMediaSourceIds: () => state.ownIds,
       windowVisibility: async () => state.windowVisibility ?? "unknown",
+      processAncestry: async (processId) => state.processAncestry.get(processId) ?? null,
       openWebPreviewWindow: async (url) => state.openWebPreviewHandler?.(url) ?? null,
       controlGate: async () =>
         state.controlGate ?? { supported: false, ready: false, reason: "unsupported_target" },
@@ -1177,6 +1181,312 @@ it.effect("denies control locally and revokes it when the target loses foregroun
       reason: "host_stopped",
     });
     expect(state.cancelControlInputCount).toBe(2);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+const replacementWorkspace = "D:\\Code\\demo\\hello-world-go";
+const replacementArtifactPath =
+  "D:\\Code\\demo\\hello-world-go\\bin\\go-wails3-shadcn-template-dev.exe";
+
+const launcherAncestry = (launcherStartMs = 1_700_000_000_100) => [
+  {
+    processId: 30316,
+    processStartTimeMs: launcherStartMs,
+    processPath: "C:\\Tools\\wails3.exe",
+  },
+  {
+    processId: 8992,
+    processStartTimeMs: launcherStartMs - 50,
+    processPath: "C:\\Windows\\System32\\cmd.exe",
+  },
+];
+
+it.effect("announces recompiling, waits, and auto-approves a verified replacement window", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.sources = [
+      {
+        id: "window:artifact-old",
+        name: "Desktop Template",
+        processId: 4001,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_001,
+      },
+    ];
+    state.processAncestry.set(4001, launcherAncestry());
+    const grants = makeMemoryWindowPreviewGrantStore();
+    const host = yield* makeHost(port, grants);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+
+    yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+    const firstWindow = state.windows[0]!;
+    const firstInit = yield* invokeIpc<WindowPreviewInit>(firstWindow, WINDOW_PREVIEW_IPC.ready);
+    expect(firstInit.selectedToken).toBeDefined();
+    expect(firstInit.autoApprove).toBeUndefined();
+    expect(yield* Effect.promise(() => firstWindow.options.authorizeCapture())).toMatchObject({
+      sourceId: "window:artifact-old",
+    });
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "decision",
+      approved: true,
+    });
+
+    state.sources = [];
+    state.windowVisibility = "gone";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "recompiling",
+    });
+    expect(firstWindow.destroyed).toBe(true);
+
+    // The app is still compiling: a retry does not surface a picker or launch another request
+    // window; it reports that the app is restarting again and keeps the replacement hint alive.
+    yield* host.handleCommandLine(
+      JSON.stringify(
+        automaticRequestCommand({ id: WindowPreviewSessionId.make("preview-session-too-early") }),
+      ),
+    );
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      sessionId: "preview-session-too-early",
+      reason: "recompiling",
+    });
+    expect(state.windows).toHaveLength(1);
+
+    state.sources = [
+      {
+        id: "window:artifact-new",
+        name: "Desktop Template",
+        processId: 4002,
+        processPath: "d:/CODE/demo/hello-world-go/bin/GO-WAILS3-SHADCN-TEMPLATE-DEV.EXE",
+        processStartTimeMs: 1_700_000_000_500,
+      },
+      {
+        id: "window:notepad",
+        name: "Quarterly report - Notepad",
+        processPath: "C:\\Windows\\System32\\notepad.exe",
+      },
+    ];
+    state.processAncestry.set(4002, launcherAncestry());
+    const secondSession = WindowPreviewSessionId.make("preview-session-2");
+    yield* host.handleCommandLine(
+      JSON.stringify(
+        automaticRequestCommand({ id: secondSession, workspaceRoot: replacementWorkspace }),
+      ),
+    );
+    const secondWindow = state.windows[1]!;
+    const secondInit = yield* invokeIpc<WindowPreviewInit>(secondWindow, WINDOW_PREVIEW_IPC.ready);
+    expect(secondInit.autoApprove).toBe(true);
+    expect(
+      secondInit.candidates.find((candidate) => candidate.token === secondInit.selectedToken)
+        ?.title,
+    ).toBe("Desktop Template");
+    expect(secondWindow.options.allowCaptureWithoutUserGesture?.()).toBe(true);
+    expect(yield* Effect.promise(() => secondWindow.options.authorizeCapture())).toMatchObject({
+      sourceId: "window:artifact-new",
+    });
+    yield* invokeIpc(secondWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "decision",
+      sessionId: secondSession,
+      approved: true,
+    });
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("does not auto-approve a replacement with an unrelated launcher", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.sources = [
+      {
+        id: "window:artifact-old",
+        name: "Desktop Template",
+        processId: 4001,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_001,
+      },
+    ];
+    state.processAncestry.set(4001, launcherAncestry());
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+
+    yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+    const firstWindow = state.windows[0]!;
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.ready);
+    yield* Effect.promise(() => firstWindow.options.authorizeCapture());
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    yield* nextEvent(collector.events);
+    state.sources = [];
+    state.windowVisibility = "gone";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "recompiling",
+    });
+
+    state.windowVisibility = undefined;
+    state.sources = [
+      {
+        id: "window:artifact-new",
+        name: "Desktop Template",
+        processId: 4002,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_500,
+      },
+    ];
+    // Same PID with a different creation time is a reused PID, not the same launcher.
+    state.processAncestry.set(4002, launcherAncestry(1_700_000_000_900));
+    yield* host.handleCommandLine(
+      JSON.stringify(
+        automaticRequestCommand({ id: WindowPreviewSessionId.make("preview-session-2") }),
+      ),
+    );
+    const secondWindow = state.windows[1]!;
+    const secondInit = yield* invokeIpc<WindowPreviewInit>(secondWindow, WINDOW_PREVIEW_IPC.ready);
+    expect(secondInit.autoApprove).toBeUndefined();
+    expect(secondWindow.options.allowCaptureWithoutUserGesture?.()).toBe(false);
+    expect(secondInit.selectedToken).toBeDefined();
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("does not auto-approve ambiguous replacements and falls back to local selection", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.sources = [
+      {
+        id: "window:artifact-old",
+        name: "Desktop Template",
+        processId: 4001,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_001,
+      },
+    ];
+    state.processAncestry.set(4001, launcherAncestry());
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+
+    yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+    const firstWindow = state.windows[0]!;
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.ready);
+    yield* Effect.promise(() => firstWindow.options.authorizeCapture());
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    yield* nextEvent(collector.events);
+    state.sources = [];
+    state.windowVisibility = "gone";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "recompiling",
+    });
+
+    state.windowVisibility = undefined;
+    state.sources = [
+      {
+        id: "window:artifact-new-a",
+        name: "Desktop Template",
+        processId: 4002,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_500,
+      },
+      {
+        id: "window:artifact-new-b",
+        name: "Desktop Template",
+        processId: 4003,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_600,
+      },
+    ];
+    state.processAncestry.set(4002, launcherAncestry());
+    state.processAncestry.set(4003, launcherAncestry());
+    yield* host.handleCommandLine(
+      JSON.stringify(
+        automaticRequestCommand({ id: WindowPreviewSessionId.make("preview-session-2") }),
+      ),
+    );
+    const secondWindow = state.windows[1]!;
+    const secondInit = yield* invokeIpc<WindowPreviewInit>(secondWindow, WINDOW_PREVIEW_IPC.ready);
+    expect(secondInit.autoApprove).toBeUndefined();
+    expect(secondInit.selectedToken).toBeUndefined();
+    expect(secondInit.candidates).toHaveLength(2);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("expires the replacement authorization after two minutes", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.sources = [
+      {
+        id: "window:artifact-old",
+        name: "Desktop Template",
+        processId: 4001,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_001,
+      },
+    ];
+    state.processAncestry.set(4001, launcherAncestry());
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+
+    yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+    const firstWindow = state.windows[0]!;
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.ready);
+    yield* Effect.promise(() => firstWindow.options.authorizeCapture());
+    yield* invokeIpc(firstWindow, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1024,
+      heightPx: 768,
+    });
+    yield* nextEvent(collector.events);
+    state.sources = [];
+    state.windowVisibility = "gone";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "recompiling",
+    });
+    yield* TestClock.adjust("121 seconds");
+
+    state.windowVisibility = undefined;
+    state.sources = [
+      {
+        id: "window:artifact-new",
+        name: "Desktop Template",
+        processId: 4002,
+        processPath: replacementArtifactPath,
+        processStartTimeMs: 1_700_000_000_500,
+      },
+    ];
+    state.processAncestry.set(4002, launcherAncestry());
+    yield* host.handleCommandLine(
+      JSON.stringify(
+        automaticRequestCommand({ id: WindowPreviewSessionId.make("preview-session-2") }),
+      ),
+    );
+    const secondWindow = state.windows[1]!;
+    const secondInit = yield* invokeIpc<WindowPreviewInit>(secondWindow, WINDOW_PREVIEW_IPC.ready);
+    expect(secondInit.autoApprove).toBeUndefined();
+    expect(secondWindow.options.allowCaptureWithoutUserGesture?.()).toBe(false);
     yield* Fiber.interrupt(collector.fiber);
   }),
 );
