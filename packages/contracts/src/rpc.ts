@@ -379,8 +379,14 @@ import {
 import {
   WindowPreviewCapabilities,
   WindowPreviewCapabilitiesInput,
+  WindowPreviewControlLease,
   WindowPreviewError,
+  WindowPreviewInput,
+  WindowPreviewInputResult,
+  WindowPreviewReleaseControlInput,
+  WindowPreviewReleaseControlResult,
   WindowPreviewRequestInput,
+  WindowPreviewRequestControlInput,
   WindowPreviewSession,
   WindowPreviewSignalInput,
   WindowPreviewSignalResult,
@@ -642,6 +648,9 @@ export const WS_METHODS = {
   windowPreviewRequest: "windowPreview.request",
   windowPreviewSubscribe: "windowPreview.subscribe",
   windowPreviewSignal: "windowPreview.signal",
+  windowPreviewRequestControl: "windowPreview.requestControl",
+  windowPreviewInput: "windowPreview.input",
+  windowPreviewReleaseControl: "windowPreview.releaseControl",
   windowPreviewStop: "windowPreview.stop",
 
   deviceConfigure: "device.configure",
@@ -2382,6 +2391,24 @@ const WsWindowPreviewSignalRpc = Rpc.make(WS_METHODS.windowPreviewSignal, {
   error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
 });
 
+const WsWindowPreviewRequestControlRpc = Rpc.make(WS_METHODS.windowPreviewRequestControl, {
+  payload: WindowPreviewRequestControlInput,
+  success: WindowPreviewControlLease,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
+const WsWindowPreviewInputRpc = Rpc.make(WS_METHODS.windowPreviewInput, {
+  payload: WindowPreviewInput,
+  success: WindowPreviewInputResult,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
+const WsWindowPreviewReleaseControlRpc = Rpc.make(WS_METHODS.windowPreviewReleaseControl, {
+  payload: WindowPreviewReleaseControlInput,
+  success: WindowPreviewReleaseControlResult,
+  error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
+});
+
 const WsWindowPreviewStopRpc = Rpc.make(WS_METHODS.windowPreviewStop, {
   payload: WindowPreviewStopInput,
   success: WindowPreviewStopResult,
@@ -3053,6 +3080,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsWindowPreviewRequestRpc,
   WsWindowPreviewSubscribeRpc,
   WsWindowPreviewSignalRpc,
+  WsWindowPreviewRequestControlRpc,
+  WsWindowPreviewInputRpc,
+  WsWindowPreviewReleaseControlRpc,
   WsWindowPreviewStopRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,

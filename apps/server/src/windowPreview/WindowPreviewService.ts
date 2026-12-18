@@ -3,6 +3,8 @@ import {
   ProjectId,
   ThreadId,
   WINDOW_PREVIEW_APPROVAL_TIMEOUT_MS,
+  WINDOW_PREVIEW_CONTROL_LEASE_MS,
+  WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS,
   WINDOW_PREVIEW_MAX_ICE_BYTES,
   WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH,
   WINDOW_PREVIEW_MAX_RETAINED_ENDED_SESSIONS,
@@ -12,14 +14,22 @@ import {
   WINDOW_PREVIEW_VIEW_TIMEOUT_MS,
   type WindowPreviewCapabilities,
   type WindowPreviewCapabilitiesInput,
+  type WindowPreviewControlEndReason,
+  type WindowPreviewControlLease,
+  WindowPreviewControlLeaseId,
   WindowPreviewError,
   type WindowPreviewErrorReason,
   type WindowPreviewHostCommand,
   type WindowPreviewHostEvent,
+  type WindowPreviewInput,
+  type WindowPreviewInputResult,
   type WindowPreviewMode,
   type WindowPreviewReason,
   type WindowPreviewRequestId,
+  type WindowPreviewRequestControlInput,
   type WindowPreviewRequestInput,
+  type WindowPreviewReleaseControlInput,
+  type WindowPreviewReleaseControlResult,
   type WindowPreviewSession,
   WindowPreviewSessionId,
   type WindowPreviewSignalInput,
@@ -33,6 +43,7 @@ import {
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -85,6 +96,10 @@ interface SessionRecord {
     | { readonly version: number; readonly widthPx: number; readonly heightPx: number }
     | undefined;
   targetId: string | undefined;
+  controlAllowed: boolean;
+  control: ControlLeaseRecord | undefined;
+  controlPending: PendingControlRequest | undefined;
+  lastControlSeq: number;
   lastViewerSeq: number;
   lastHostSeq: number;
   viewerSdpSignals: number;
@@ -92,6 +107,18 @@ interface SessionRecord {
   hostSdpSignals: number;
   hostIceCandidates: number;
   endedAtMillis: number | undefined;
+}
+
+interface ControlLeaseRecord {
+  readonly controlLeaseId: WindowPreviewControlLeaseId;
+  readonly expiresAt: DateTime.Utc;
+  readonly expiresAtMillis: number;
+  readonly geometryVersion: number;
+}
+
+interface PendingControlRequest {
+  readonly epoch: number;
+  readonly deferred: Deferred.Deferred<WindowPreviewControlLease, WindowPreviewError>;
 }
 
 interface ServiceState {
@@ -124,6 +151,18 @@ export class WindowPreviewService extends Context.Service<
       viewerSessionId: AuthSessionId,
       input: WindowPreviewSignalInput,
     ) => Effect.Effect<WindowPreviewSignalResult, WindowPreviewError>;
+    readonly requestControl: (
+      viewerSessionId: AuthSessionId,
+      input: WindowPreviewRequestControlInput,
+    ) => Effect.Effect<WindowPreviewControlLease, WindowPreviewError>;
+    readonly input: (
+      viewerSessionId: AuthSessionId,
+      input: WindowPreviewInput,
+    ) => Effect.Effect<WindowPreviewInputResult, WindowPreviewError>;
+    readonly releaseControl: (
+      viewerSessionId: AuthSessionId,
+      input: WindowPreviewReleaseControlInput,
+    ) => Effect.Effect<WindowPreviewReleaseControlResult, WindowPreviewError>;
     readonly stop: (
       viewerSessionId: AuthSessionId,
       input: { readonly sessionId: WindowPreviewSessionId },
@@ -162,7 +201,16 @@ const snapshotOf = (session: SessionRecord): WindowPreviewSession => ({
   expiresAt: session.expiresAt,
   ...(session.source === undefined ? {} : { source: session.source }),
   ...(session.geometry === undefined ? {} : { geometry: session.geometry }),
-  controlAllowed: false,
+  controlAllowed: session.controlAllowed,
+  ...(session.control === undefined
+    ? {}
+    : {
+        control: {
+          controlLeaseId: session.control.controlLeaseId,
+          expiresAt: session.control.expiresAt,
+          geometryVersion: session.control.geometryVersion,
+        },
+      }),
 });
 
 const stateEvent = (session: SessionRecord): WindowPreviewStreamEvent => ({
@@ -177,6 +225,34 @@ const isSessionEndedEvent = (event: WindowPreviewStreamEvent): boolean =>
 const targetError = (
   resolution: Exclude<WindowPreviewTargets.WindowPreviewTargetResolution, { _tag: "found" }>,
 ) => fail(resolution._tag);
+
+const pendingControlErrorReason = (
+  reason: WindowPreviewControlEndReason,
+): WindowPreviewErrorReason => {
+  switch (reason) {
+    case "control_denied":
+      return "control_denied";
+    case "control_timeout":
+      return "control_timeout";
+    case "control_expired":
+      return "control_lease_expired";
+    default:
+      return "control_not_allowed";
+  }
+};
+
+const rejectPendingControlLocked = (
+  session: SessionRecord,
+  reason: WindowPreviewErrorReason,
+): Effect.Effect<void> => {
+  const pending = session.controlPending;
+  if (pending === undefined) return Effect.void;
+  session.controlPending = undefined;
+  return Deferred.fail(
+    pending.deferred,
+    new WindowPreviewError({ reason, sessionId: session.sessionId }),
+  ).pipe(Effect.asVoid);
+};
 
 const make = Effect.gen(function* () {
   const channel = yield* WindowPreviewHostChannel.WindowPreviewHostChannel;
@@ -232,6 +308,9 @@ const make = Effect.gen(function* () {
     notifyHost: boolean,
   ) {
     if (session.state === "ended") return undefined;
+    yield* rejectPendingControlLocked(session, "invalid_state");
+    session.control = undefined;
+    session.controlAllowed = false;
     const previousState = session.state;
     const now = yield* DateTime.now;
     session.state = "ended";
@@ -307,6 +386,52 @@ const make = Effect.gen(function* () {
     const remaining = Math.max(0, expectedExpiresAtMillis - nowMillis);
     yield* Effect.sleep(Duration.millis(remaining)).pipe(
       Effect.andThen(expireSession(sessionId, expectedExpiresAtMillis, kind)),
+      Effect.forkIn(scope),
+      Effect.asVoid,
+    );
+  });
+
+  const expireControl = Effect.fn("WindowPreviewService.expireControl")(function* (
+    sessionId: WindowPreviewSessionId,
+    controlLeaseId: WindowPreviewControlLeaseId,
+    expectedExpiresAtMillis: number,
+  ) {
+    const command = yield* mutex.withPermits(1)(
+      Effect.gen(function* () {
+        const state = yield* Ref.get(stateRef);
+        const session = state.sessions.get(sessionId);
+        if (
+          session === undefined ||
+          session.state === "ended" ||
+          session.control?.controlLeaseId !== controlLeaseId ||
+          session.control.expiresAtMillis !== expectedExpiresAtMillis
+        ) {
+          return undefined;
+        }
+        session.control = undefined;
+        session.revision += 1;
+        yield* publishLocked(session, stateEvent(session));
+        return {
+          type: "releaseControl",
+          sessionId,
+          epoch: session.epoch,
+          controlLeaseId,
+          reason: "control_expired",
+        } satisfies WindowPreviewHostCommand;
+      }),
+    );
+    if (command !== undefined) yield* trySend(command).pipe(Effect.ignore);
+  });
+
+  const scheduleControlExpiry = Effect.fn("WindowPreviewService.scheduleControlExpiry")(function* (
+    sessionId: WindowPreviewSessionId,
+    controlLeaseId: WindowPreviewControlLeaseId,
+    expectedExpiresAtMillis: number,
+  ) {
+    const nowMillis = DateTime.toEpochMillis(yield* DateTime.now);
+    const remaining = Math.max(0, expectedExpiresAtMillis - nowMillis);
+    yield* Effect.sleep(Duration.millis(remaining)).pipe(
+      Effect.andThen(expireControl(sessionId, controlLeaseId, expectedExpiresAtMillis)),
       Effect.forkIn(scope),
       Effect.asVoid,
     );
@@ -394,6 +519,11 @@ const make = Effect.gen(function* () {
             session.reason = undefined;
             session.targetId = event.target.id;
             session.source = { label: event.target.label };
+            session.controlAllowed =
+              event.controlAllowed === true && state.host.modes.includes("control");
+            session.control = undefined;
+            session.controlPending = undefined;
+            session.lastControlSeq = -1;
             session.geometry = {
               version: 1,
               widthPx: event.geometry.widthPx,
@@ -416,6 +546,7 @@ const make = Effect.gen(function* () {
             ) {
               return undefined;
             }
+            let geometryChanged = false;
             if (event.geometry !== undefined) {
               const current = session.geometry;
               if (
@@ -423,6 +554,7 @@ const make = Effect.gen(function* () {
                 current.widthPx !== event.geometry.widthPx ||
                 current.heightPx !== event.geometry.heightPx
               ) {
+                geometryChanged = true;
                 session.geometry = {
                   version: current === undefined ? 1 : current.version + 1,
                   widthPx: event.geometry.widthPx,
@@ -440,9 +572,32 @@ const make = Effect.gen(function* () {
                   ? event.reason
                   : "paused_by_host";
             }
+            let releaseCommand: WindowPreviewHostCommand | undefined;
+            if (session.controlPending !== undefined) {
+              yield* rejectPendingControlLocked(
+                session,
+                geometryChanged ? "stale_geometry" : "invalid_state",
+              );
+              releaseCommand = {
+                type: "releaseControl",
+                sessionId: session.sessionId,
+                epoch: event.epoch,
+                reason: geometryChanged ? "geometry_changed" : "target_hidden",
+              };
+            }
+            if (session.control !== undefined) {
+              releaseCommand = {
+                type: "releaseControl",
+                sessionId: session.sessionId,
+                epoch: event.epoch,
+                controlLeaseId: session.control.controlLeaseId,
+                reason: geometryChanged ? "geometry_changed" : "target_hidden",
+              };
+              session.control = undefined;
+            }
             session.revision += 1;
             yield* publishLocked(session, stateEvent(session));
-            return undefined;
+            return releaseCommand;
           }
           case "signal": {
             const session = state.sessions.get(event.sessionId);
@@ -485,6 +640,95 @@ const make = Effect.gen(function* () {
               seq: event.seq,
               signal: payload,
             });
+            return undefined;
+          }
+          case "control": {
+            const session = state.sessions.get(event.sessionId);
+            if (
+              session === undefined ||
+              state.host === null ||
+              session.hostInstanceId !== state.host.instanceId ||
+              session.epoch !== event.epoch ||
+              !["connecting", "viewing", "paused"].includes(session.state)
+            ) {
+              return undefined;
+            }
+            if (session.control?.controlLeaseId === event.controlLeaseId) return undefined;
+            const pending = session.controlPending;
+            const now = yield* DateTime.now;
+            const nowMillis = DateTime.toEpochMillis(now);
+            const expiresAtMillis = DateTime.toEpochMillis(event.expiresAt);
+            const geometry = session.geometry;
+            if (
+              pending === undefined ||
+              pending.epoch !== event.epoch ||
+              session.state !== "viewing" ||
+              geometry === undefined ||
+              geometry.version !== event.geometryVersion ||
+              expiresAtMillis <= nowMillis ||
+              expiresAtMillis > nowMillis + WINDOW_PREVIEW_CONTROL_LEASE_MS
+            ) {
+              return {
+                type: "releaseControl",
+                sessionId: session.sessionId,
+                epoch: event.epoch,
+                controlLeaseId: event.controlLeaseId,
+                reason: "host_released",
+              } satisfies WindowPreviewHostCommand;
+            }
+            const lease: ControlLeaseRecord = {
+              controlLeaseId: event.controlLeaseId,
+              expiresAt: event.expiresAt,
+              expiresAtMillis,
+              geometryVersion: event.geometryVersion,
+            };
+            session.control = lease;
+            session.controlPending = undefined;
+            session.lastControlSeq = -1;
+            session.revision += 1;
+            yield* publishLocked(session, stateEvent(session));
+            yield* Deferred.succeed(pending.deferred, {
+              controlLeaseId: lease.controlLeaseId,
+              expiresAt: lease.expiresAt,
+              geometryVersion: lease.geometryVersion,
+            }).pipe(Effect.asVoid);
+            yield* scheduleControlExpiry(
+              session.sessionId,
+              lease.controlLeaseId,
+              lease.expiresAtMillis,
+            );
+            return undefined;
+          }
+          case "controlEnded": {
+            const session = state.sessions.get(event.sessionId);
+            if (
+              session === undefined ||
+              state.host === null ||
+              session.hostInstanceId !== state.host.instanceId ||
+              session.epoch !== event.epoch
+            ) {
+              return undefined;
+            }
+            const pending = session.controlPending;
+            if (pending !== undefined && pending.epoch === event.epoch) {
+              session.controlPending = undefined;
+              yield* Deferred.fail(
+                pending.deferred,
+                new WindowPreviewError({
+                  reason: pendingControlErrorReason(event.reason),
+                  sessionId: session.sessionId,
+                }),
+              ).pipe(Effect.asVoid);
+            }
+            if (
+              session.control !== undefined &&
+              (event.controlLeaseId === undefined ||
+                session.control.controlLeaseId === event.controlLeaseId)
+            ) {
+              session.control = undefined;
+              session.revision += 1;
+              yield* publishLocked(session, stateEvent(session));
+            }
             return undefined;
           }
           case "ended": {
@@ -533,22 +777,139 @@ const make = Effect.gen(function* () {
     const hostState = yield* mutex.withPermits(1)(
       Effect.gen(function* () {
         const state = yield* Ref.get(stateRef);
-        return { attached: state.host !== null, reason: state.hostUnavailableReason };
+        return {
+          attached: state.host !== null,
+          reason: state.hostUnavailableReason,
+          modes: state.host?.modes ?? [],
+        };
       }),
     );
+    const modes: ReadonlyArray<WindowPreviewMode> = hostState.modes.includes("control")
+      ? ["view", "control"]
+      : ["view"];
     if (hostState.attached) {
       return {
         version: WINDOW_PREVIEW_PROTOCOL_VERSION,
         available: true,
-        modes: ["view"],
+        modes,
       } satisfies WindowPreviewCapabilities;
     }
     return {
       version: WINDOW_PREVIEW_PROTOCOL_VERSION,
       available: false,
-      modes: ["view"],
+      modes,
       reason: hostState.reason,
     } satisfies WindowPreviewCapabilities;
+  });
+
+  const scheduleControlRequestTimeout = Effect.fn(
+    "WindowPreviewService.scheduleControlRequestTimeout",
+  )(function* (
+    sessionId: WindowPreviewSessionId,
+    epoch: number,
+    deferred: Deferred.Deferred<WindowPreviewControlLease, WindowPreviewError>,
+  ) {
+    yield* Effect.sleep(Duration.millis(WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS)).pipe(
+      Effect.andThen(
+        mutex
+          .withPermits(1)(
+            Effect.gen(function* () {
+              const state = yield* Ref.get(stateRef);
+              const session = state.sessions.get(sessionId);
+              if (session === undefined || session.controlPending?.deferred !== deferred) {
+                return undefined;
+              }
+              session.controlPending = undefined;
+              yield* Deferred.fail(
+                deferred,
+                new WindowPreviewError({ reason: "control_timeout", sessionId }),
+              ).pipe(Effect.asVoid);
+              return {
+                type: "releaseControl",
+                sessionId,
+                epoch,
+                reason: "control_timeout",
+              } satisfies WindowPreviewHostCommand;
+            }),
+          )
+          .pipe(
+            Effect.flatMap((command) =>
+              command === undefined ? Effect.void : trySend(command).pipe(Effect.ignore),
+            ),
+          ),
+      ),
+      Effect.forkIn(scope),
+      Effect.asVoid,
+    );
+  });
+
+  const requestControl: WindowPreviewService["Service"]["requestControl"] = Effect.fn(
+    "WindowPreviewService.requestControl",
+  )(function* (viewerSessionId, input) {
+    const opened = yield* mutex.withPermits(1)(
+      Effect.gen(function* () {
+        const state = yield* Ref.get(stateRef);
+        const session = state.sessions.get(input.sessionId);
+        if (session === undefined || session.viewerSessionId !== viewerSessionId) {
+          return yield* fail("session_not_found", input.sessionId);
+        }
+        if (session.epoch !== input.epoch) return yield* fail("stale_epoch", session.sessionId);
+        if (session.state !== "viewing") return yield* fail("invalid_state", session.sessionId);
+        if (
+          !session.controlAllowed ||
+          state.host === null ||
+          !state.host.modes.includes("control")
+        ) {
+          return yield* fail("control_not_allowed", session.sessionId);
+        }
+        if (session.control !== undefined) {
+          const nowMillis = DateTime.toEpochMillis(yield* DateTime.now);
+          if (session.control.expiresAtMillis > nowMillis) {
+            return {
+              kind: "lease" as const,
+              deferred: undefined,
+              lease: {
+                controlLeaseId: session.control.controlLeaseId,
+                expiresAt: session.control.expiresAt,
+                geometryVersion: session.control.geometryVersion,
+              },
+            };
+          }
+          session.control = undefined;
+          session.revision += 1;
+          yield* publishLocked(session, stateEvent(session));
+        }
+        if (session.controlPending !== undefined) {
+          return {
+            kind: "wait" as const,
+            deferred: session.controlPending.deferred,
+            lease: undefined,
+          };
+        }
+        const geometry = session.geometry;
+        if (geometry === undefined) return yield* fail("invalid_state", session.sessionId);
+        const deferred = yield* Deferred.make<WindowPreviewControlLease, WindowPreviewError>();
+        session.controlPending = { epoch: input.epoch, deferred };
+        yield* scheduleControlRequestTimeout(session.sessionId, input.epoch, deferred);
+        return {
+          kind: "send" as const,
+          deferred,
+          lease: undefined,
+          command: {
+            type: "requestControl",
+            sessionId: session.sessionId,
+            epoch: input.epoch,
+            geometryVersion: geometry.version,
+          } satisfies WindowPreviewHostCommand,
+        };
+      }),
+    );
+    if (opened.kind === "lease") return opened.lease;
+    if (opened.kind === "send") {
+      const sent = yield* trySend(opened.command);
+      if (!sent) return yield* fail("host_unavailable");
+    }
+    return yield* Deferred.await(opened.deferred);
   });
 
   const request: WindowPreviewService["Service"]["request"] = Effect.fn(
@@ -621,6 +982,10 @@ const make = Effect.gen(function* () {
           source: undefined,
           geometry: undefined,
           targetId: undefined,
+          controlAllowed: false,
+          control: undefined,
+          controlPending: undefined,
+          lastControlSeq: -1,
           lastViewerSeq: -1,
           lastHostSeq: -1,
           viewerSdpSignals: 0,
@@ -763,6 +1128,80 @@ const make = Effect.gen(function* () {
     return { accepted: true } satisfies WindowPreviewSignalResult;
   });
 
+  const input: WindowPreviewService["Service"]["input"] = Effect.fn("WindowPreviewService.input")(
+    function* (viewerSessionId, input) {
+      const command = yield* mutex.withPermits(1)(
+        Effect.gen(function* () {
+          const state = yield* Ref.get(stateRef);
+          const session = state.sessions.get(input.sessionId);
+          if (session === undefined || session.viewerSessionId !== viewerSessionId) {
+            return yield* fail("session_not_found", input.sessionId);
+          }
+          if (session.epoch !== input.epoch) return yield* fail("stale_epoch", session.sessionId);
+          const control = session.control;
+          if (control === undefined || control.controlLeaseId !== input.controlLeaseId) {
+            return yield* fail("stale_control_lease", session.sessionId);
+          }
+          if (session.state !== "viewing") return yield* fail("invalid_state", session.sessionId);
+          const geometry = session.geometry;
+          if (
+            geometry === undefined ||
+            geometry.version !== input.geometryVersion ||
+            control.geometryVersion !== input.geometryVersion
+          ) {
+            return yield* fail("stale_geometry", session.sessionId);
+          }
+          if (input.seq <= session.lastControlSeq) {
+            return yield* fail("stale_input", session.sessionId);
+          }
+          const nowMillis = DateTime.toEpochMillis(yield* DateTime.now);
+          if (nowMillis >= control.expiresAtMillis) {
+            session.control = undefined;
+            session.revision += 1;
+            yield* publishLocked(session, stateEvent(session));
+            return yield* fail("control_lease_expired", session.sessionId);
+          }
+          session.lastControlSeq = input.seq;
+          return { type: "input", input } satisfies WindowPreviewHostCommand;
+        }),
+      );
+      const sent = yield* trySend(command);
+      if (!sent) return yield* fail("host_unavailable");
+      return { accepted: true } satisfies WindowPreviewInputResult;
+    },
+  );
+
+  const releaseControl: WindowPreviewService["Service"]["releaseControl"] = Effect.fn(
+    "WindowPreviewService.releaseControl",
+  )(function* (viewerSessionId, input) {
+    let command: WindowPreviewHostCommand | undefined;
+    yield* mutex.withPermits(1)(
+      Effect.gen(function* () {
+        const state = yield* Ref.get(stateRef);
+        const session = state.sessions.get(input.sessionId);
+        if (session === undefined || session.viewerSessionId !== viewerSessionId) {
+          return yield* fail("session_not_found", input.sessionId);
+        }
+        if (session.control === undefined) return;
+        if (session.control.controlLeaseId !== input.controlLeaseId) {
+          return yield* fail("stale_control_lease", session.sessionId);
+        }
+        session.control = undefined;
+        session.revision += 1;
+        yield* publishLocked(session, stateEvent(session));
+        command = {
+          type: "releaseControl",
+          sessionId: session.sessionId,
+          epoch: session.epoch,
+          controlLeaseId: input.controlLeaseId,
+          reason: "viewer_released",
+        };
+      }),
+    );
+    if (command !== undefined) yield* trySend(command).pipe(Effect.ignore);
+    return { released: true } satisfies WindowPreviewReleaseControlResult;
+  });
+
   const stop: WindowPreviewService["Service"]["stop"] = Effect.fn("WindowPreviewService.stop")(
     function* (viewerSessionId, input) {
       const closed = yield* mutex.withPermits(1)(
@@ -804,6 +1243,9 @@ const make = Effect.gen(function* () {
     request,
     subscribe,
     signal,
+    requestControl,
+    input,
+    releaseControl,
     stop,
     disconnectViewer,
   });

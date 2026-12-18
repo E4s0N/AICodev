@@ -11,8 +11,9 @@ import {
 } from "@t3tools/client-runtime/windowPreview/viewer";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { useGT, useMessages } from "gt-react-native";
-import { useEffect, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import { ScrollView, TextInput, View } from "react-native";
+import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
@@ -39,6 +40,7 @@ import {
   windowPreviewPermissionOption,
 } from "./window-preview-copy";
 import { useWindowPreviewViewer } from "./useWindowPreviewViewer";
+import { WindowPreviewControlLayer } from "./WindowPreviewControlLayer";
 
 type WindowPreviewRouteParams = {
   readonly environmentId: string;
@@ -96,6 +98,13 @@ function WindowPreviewViewerScreen(props: {
     gate,
     state,
     media,
+    canControl,
+    controlRequesting,
+    controlReleasing,
+    controlFailure,
+    requestControl,
+    releaseControl,
+    sendInput,
     attachWebView,
     onOffer,
     onFirstFrame,
@@ -116,12 +125,73 @@ function WindowPreviewViewerScreen(props: {
     return true;
   });
 
+  const [dragState, setDragState] = useState<{ key: string; value: boolean }>({
+    key: "",
+    value: false,
+  });
+  const [keyboardState, setKeyboardState] = useState<{ key: string; open: boolean }>({
+    key: "",
+    open: false,
+  });
+  const [controlText, setControlText] = useState("");
   const session = state.session;
   const sourceLabel = windowPreviewSourceLabel(state);
   const approvedSourceLabel =
     sourceLabel ??
     (session !== null && session.epoch > 0 ? m(windowPreviewLabels.desktopWindow) : null);
   const geometry = windowPreviewGeometry(state);
+  const controlLease = session?.control;
+  const controlKey =
+    controlLease === undefined || session === null
+      ? null
+      : `${session.sessionId}:${session.epoch}:${controlLease.controlLeaseId}`;
+  const controlActive =
+    controlLease !== undefined &&
+    state.phase === "viewing" &&
+    geometry !== null &&
+    controlLease.geometryVersion === geometry.version &&
+    !controlReleasing &&
+    focused &&
+    foreground;
+  const canRequestControl =
+    canControl &&
+    session !== null &&
+    session.controlAllowed &&
+    session.state === "viewing" &&
+    controlLease === undefined &&
+    (state.phase === "viewing" || state.phase === "connecting");
+  const dragMode =
+    controlActive && controlKey !== null && dragState.key === controlKey ? dragState.value : false;
+  const keyboardOpen =
+    controlActive && controlKey !== null && keyboardState.key === controlKey
+      ? keyboardState.open
+      : false;
+  const setDragMode = (update: boolean | ((previous: boolean) => boolean)) => {
+    setDragState((previous) => {
+      const base =
+        controlActive && controlKey !== null && previous.key === controlKey
+          ? previous.value
+          : false;
+      return {
+        key: controlKey ?? "",
+        value: typeof update === "function" ? update(base) : update,
+      };
+    });
+  };
+  const setKeyboardOpen = (update: boolean | ((previous: boolean) => boolean)) => {
+    setKeyboardState((previous) => {
+      const base =
+        controlActive && controlKey !== null && previous.key === controlKey ? previous.open : false;
+      return {
+        key: controlKey ?? "",
+        open: typeof update === "function" ? update(base) : update,
+      };
+    });
+  };
+  const toggleKeyboard = () => {
+    setKeyboardOpen(!keyboardOpen);
+    setControlText("");
+  };
   const geometryText = geometry === null ? null : formatWindowPreviewGeometry(geometry);
   const live = windowPreviewIsLive(state);
   const firstFrameText =
@@ -158,6 +228,10 @@ function WindowPreviewViewerScreen(props: {
   const errorTint = themeVariables["--color-icon"];
   const readOnlyLabel = m(windowPreviewLabels.readOnly);
   const readOnlyHint = m(windowPreviewLabels.readOnlyHint);
+  const controlFailureCopy =
+    controlFailure === null
+      ? null
+      : windowPreviewCopy(windowPreviewFailureCopyKey(controlFailure), m);
   const backToChatLabel = m(windowPreviewLabels.backToChat);
   const tryAgainLabel = m(windowPreviewLabels.tryAgain);
   const applyAgainLabel = m(windowPreviewLabels.applyAgain);
@@ -368,6 +442,16 @@ function WindowPreviewViewerScreen(props: {
         </View>
       ) : null}
 
+      {controlActive && geometry !== null ? (
+        <WindowPreviewControlLayer
+          key={`${geometry.widthPx}x${geometry.heightPx}`}
+          geometry={geometry}
+          dragMode={dragMode}
+          accessibilityLabel={m(windowPreviewLabels.controlLayerLabel)}
+          send={sendInput}
+        />
+      ) : null}
+
       {center !== null ? (
         <ScrollView
           className="flex-1"
@@ -403,49 +487,194 @@ function WindowPreviewViewerScreen(props: {
               </AppText>
             ) : null}
           </View>
-          <Chip label={readOnlyLabel} icon="eye" size="small" />
+          <Chip
+            label={controlActive ? m(windowPreviewLabels.controlActive) : readOnlyLabel}
+            icon={controlActive ? "keyboard" : "eye"}
+            size="small"
+          />
         </GlassSurface>
       </View>
 
       {live ? (
-        <View
-          pointerEvents="box-none"
-          className="absolute left-0 right-0 bottom-0 px-3"
-          style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+        <KeyboardStickyView
+          className="absolute left-0 right-0 bottom-0"
+          offset={{ closed: 0, opened: 0 }}
         >
-          <GlassSurface className="flex-row items-center gap-2 p-2">
-            <View className="min-w-0 flex-1 gap-0.5 px-1">
-              <View className="flex-row items-center gap-2">
-                <View className="h-2 w-2 rounded-full bg-adaptive-emerald-600-400" />
-                <AppText className="text-sm font-t3-medium text-foreground">
-                  {m(windowPreviewLabels.live)}
+          <View
+            pointerEvents="box-none"
+            className="px-3"
+            style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+          >
+            {controlActive ? (
+              <GlassSurface className="mb-2 gap-2 p-2">
+                <AppText numberOfLines={2} className="px-1 text-xs text-foreground-muted">
+                  {m(windowPreviewLabels.controlHint)}
                 </AppText>
-                {approvedSourceLabel !== null ? (
-                  <AppText
-                    numberOfLines={1}
-                    className="min-w-0 flex-1 text-sm text-foreground-muted"
-                  >
-                    {approvedSourceLabel}
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <Button
+                    size="compact"
+                    tone={dragMode ? "primary" : "secondary"}
+                    label={m(
+                      dragMode ? windowPreviewLabels.dragModeActive : windowPreviewLabels.dragMode,
+                    )}
+                    onPress={() => setDragMode((value) => !value)}
+                    disabled={controlReleasing}
+                  />
+                  <Button
+                    size="compact"
+                    tone={keyboardOpen ? "primary" : "secondary"}
+                    label={m(windowPreviewLabels.keyboardMode)}
+                    icon="keyboard"
+                    onPress={toggleKeyboard}
+                    disabled={controlReleasing}
+                  />
+                  <Button
+                    size="compact"
+                    tone="danger"
+                    label={m(windowPreviewLabels.releaseControl)}
+                    onPress={releaseControl}
+                    disabled={controlReleasing}
+                    loading={controlReleasing}
+                  />
+                </View>
+                {keyboardOpen && !controlReleasing ? (
+                  <View className="gap-2">
+                    <View className="flex-row items-center gap-2">
+                      <View className="flex-1 justify-center rounded-xl border border-border bg-subtle px-3">
+                        <TextInput
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                          autoFocus
+                          maxLength={64}
+                          value={controlText}
+                          onChangeText={(value) =>
+                            setControlText(value.replace(/[^\x20-\x7E]/g, "").slice(0, 64))
+                          }
+                          onSubmitEditing={() => {
+                            if (
+                              controlText.length > 0 &&
+                              sendInput({ kind: "text", text: controlText })
+                            ) {
+                              setControlText("");
+                            }
+                          }}
+                          placeholder={m(windowPreviewLabels.controlTextPlaceholder)}
+                          placeholderTextColor={themeVariables["--color-foreground-muted"]}
+                          accessibilityLabel={m(windowPreviewLabels.controlTextPlaceholder)}
+                          className="min-h-10 text-sm text-foreground"
+                        />
+                      </View>
+                      <Button
+                        size="compact"
+                        tone="primary"
+                        label={m(windowPreviewLabels.sendText)}
+                        disabled={controlText.length === 0}
+                        onPress={() => {
+                          if (
+                            controlText.length > 0 &&
+                            sendInput({ kind: "text", text: controlText })
+                          ) {
+                            setControlText("");
+                          }
+                        }}
+                      />
+                    </View>
+                    <View className="flex-row flex-wrap items-center gap-2">
+                      <Button
+                        size="compact"
+                        label={m(windowPreviewLabels.enterKey)}
+                        onPress={() => sendInput({ kind: "key", key: "enter" })}
+                      />
+                      <Button
+                        size="compact"
+                        label={m(windowPreviewLabels.backspaceKey)}
+                        onPress={() => sendInput({ kind: "key", key: "backspace" })}
+                      />
+                      <Button
+                        size="compact"
+                        label={m(windowPreviewLabels.tabKey)}
+                        onPress={() => sendInput({ kind: "key", key: "tab" })}
+                      />
+                      <Button
+                        size="compact"
+                        tone="text"
+                        label={m(windowPreviewLabels.closeKeyboard)}
+                        onPress={() => {
+                          setKeyboardOpen(false);
+                          setControlText("");
+                        }}
+                      />
+                    </View>
+                    <AppText className="px-1 text-xs text-foreground-muted">
+                      {m(windowPreviewLabels.controlTextHint)}
+                    </AppText>
+                  </View>
+                ) : null}
+                {controlFailureCopy !== null ? (
+                  <AppText className="px-1 text-xs text-foreground-muted">
+                    {controlFailureCopy.title}. {controlFailureCopy.detail}
                   </AppText>
                 ) : null}
+              </GlassSurface>
+            ) : canRequestControl ? (
+              <GlassSurface className="mb-2 gap-2 p-2">
+                <View className="flex-row items-center gap-2">
+                  <Button
+                    size="compact"
+                    tone="primary"
+                    label={m(
+                      controlRequesting
+                        ? windowPreviewLabels.requestingControl
+                        : windowPreviewLabels.requestControl,
+                    )}
+                    loading={controlRequesting}
+                    disabled={controlRequesting}
+                    onPress={requestControl}
+                  />
+                </View>
+                {controlFailureCopy !== null ? (
+                  <AppText className="px-1 text-xs text-foreground-muted">
+                    {controlFailureCopy.title}. {controlFailureCopy.detail}
+                  </AppText>
+                ) : null}
+              </GlassSurface>
+            ) : null}
+            <GlassSurface className="flex-row items-center gap-2 p-2">
+              <View className="min-w-0 flex-1 gap-0.5 px-1">
+                <View className="flex-row items-center gap-2">
+                  <View className="h-2 w-2 rounded-full bg-adaptive-emerald-600-400" />
+                  <AppText className="text-sm font-t3-medium text-foreground">
+                    {m(windowPreviewLabels.live)}
+                  </AppText>
+                  {approvedSourceLabel !== null ? (
+                    <AppText
+                      numberOfLines={1}
+                      className="min-w-0 flex-1 text-sm text-foreground-muted"
+                    >
+                      {approvedSourceLabel}
+                    </AppText>
+                  ) : null}
+                </View>
+                {liveMeta.length > 0 ? (
+                  <AppText numberOfLines={1} className="text-xs text-foreground-muted">
+                    {liveMeta}
+                  </AppText>
+                ) : null}
+                {controlActive ? null : (
+                  <AppText numberOfLines={2} className="text-xs text-foreground-muted">
+                    {readOnlyHint}
+                  </AppText>
+                )}
               </View>
-              {liveMeta.length > 0 ? (
-                <AppText numberOfLines={1} className="text-xs text-foreground-muted">
-                  {liveMeta}
-                </AppText>
-              ) : null}
-              <AppText numberOfLines={2} className="text-xs text-foreground-muted">
-                {readOnlyHint}
-              </AppText>
-            </View>
-            <ControlPill
-              label={m(windowPreviewLabels.endPreview)}
-              icon="stop.fill"
-              variant="primary"
-              onPress={exit}
-            />
-          </GlassSurface>
-        </View>
+              <ControlPill
+                label={m(windowPreviewLabels.endPreview)}
+                icon="stop.fill"
+                variant="primary"
+                onPress={exit}
+              />
+            </GlassSurface>
+          </View>
+        </KeyboardStickyView>
       ) : null}
     </View>
   );

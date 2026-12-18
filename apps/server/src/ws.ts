@@ -4946,6 +4946,12 @@ const layerWsRpc = (
             Stream.unwrap(windowPreviewService.subscribe(currentSessionId, input)),
           [WS_METHODS.windowPreviewSignal]: (input) =>
             windowPreviewService.signal(currentSessionId, input),
+          [WS_METHODS.windowPreviewRequestControl]: (input) =>
+            windowPreviewService.requestControl(currentSessionId, input),
+          [WS_METHODS.windowPreviewInput]: (input) =>
+            windowPreviewService.input(currentSessionId, input),
+          [WS_METHODS.windowPreviewReleaseControl]: (input) =>
+            windowPreviewService.releaseControl(currentSessionId, input),
           [WS_METHODS.windowPreviewStop]: (input) =>
             windowPreviewService.stop(currentSessionId, input),
           [WS_METHODS.deviceConfigure]: (input) => deviceService.configure(input),

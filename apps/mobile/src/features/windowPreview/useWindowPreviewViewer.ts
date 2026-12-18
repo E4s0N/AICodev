@@ -26,10 +26,14 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { sessionDeniesScope } from "@t3tools/client-runtime/state/session";
 import {
+  AuthDesktopPreviewControlScope,
   AuthDesktopPreviewViewScope,
   type EnvironmentId,
   type ProjectId,
   type ThreadId,
+  type WindowPreviewControlLeaseId,
+  type WindowPreviewInput,
+  type WindowPreviewInputEvent,
   WindowPreviewRequestId,
   type WindowPreviewSessionId,
   type WindowPreviewSignalInput,
@@ -69,6 +73,13 @@ export interface WindowPreviewViewer {
   readonly gate: WindowPreviewGate;
   readonly state: WindowPreviewViewerState;
   readonly media: WindowPreviewMediaPlan | null;
+  readonly canControl: boolean;
+  readonly controlRequesting: boolean;
+  readonly controlReleasing: boolean;
+  readonly controlFailure: WindowPreviewViewerFailure | null;
+  readonly requestControl: () => void;
+  readonly releaseControl: () => void;
+  readonly sendInput: (event: WindowPreviewInputEvent) => boolean;
   readonly attachWebView: (instance: WindowPreviewStreamWebViewHandle | null) => void;
   readonly onOffer: (sdp: string) => void;
   readonly onFirstFrame: () => void;
@@ -92,6 +103,15 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const pendingRequestRef = useRef<PendingAttempt | null>(null);
   const stopPromisesRef = useRef(new Set<Promise<unknown>>());
   const stopSentRef = useRef(new Set<WindowPreviewSessionId>());
+  const [controlRequesting, setControlRequesting] = useState(false);
+  const controlRequestingRef = useRef(false);
+  const [controlReleasing, setControlReleasing] = useState(false);
+  const controlReleasingRef = useRef(false);
+  const [controlFailure, setControlFailure] = useState<WindowPreviewViewerFailure | null>(null);
+  const controlFailureRef = useRef<WindowPreviewViewerFailure | null>(null);
+  const controlRequestTokenRef = useRef(0);
+  const controlLeaseKeyRef = useRef<string | null>(null);
+  const nextInputSeqRef = useRef(0);
 
   const sessionResult = useAtomValue(environmentSession.sessionStateAtom(environmentId));
   const permission: WindowPreviewPermission = sessionDeniesScope(
@@ -102,6 +122,9 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     : sessionHasScope(sessionResult, AuthDesktopPreviewViewScope)
       ? "granted"
       : "unknown";
+  const canControl =
+    !sessionDeniesScope(sessionResult, AuthDesktopPreviewControlScope) &&
+    sessionHasScope(sessionResult, AuthDesktopPreviewControlScope);
   const capabilityQuery = useEnvironmentQuery(
     windowPreviewEnvironment.capabilities({ environmentId, input: { projectId } }),
   );
@@ -116,18 +139,33 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const gate = evaluateWindowPreviewGate({ permission, capability });
   const media = windowPreviewMediaPlan(state);
 
+  const releaseControlLease = async (
+    sessionId: WindowPreviewSessionId,
+    controlLeaseId: WindowPreviewControlLeaseId,
+  ): Promise<void> => {
+    await runAtomCommand(
+      appAtomRegistry,
+      windowPreviewEnvironment.releaseControl,
+      { environmentId, input: { sessionId, controlLeaseId } },
+      { label: "window preview release control", reportFailure: false },
+    ).catch(() => null);
+  };
+
   const stopSessionById = (sessionId: WindowPreviewSessionId): Promise<void> => {
     if (stopSentRef.current.has(sessionId)) return Promise.resolve();
     stopSentRef.current.add(sessionId);
-    const settled = runAtomCommand(
-      appAtomRegistry,
-      windowPreviewEnvironment.stop,
-      { environmentId, input: { sessionId } },
-      { label: "window preview stop", reportFailure: false },
-    ).then(
-      () => undefined,
-      () => undefined,
-    );
+    const settled = (async () => {
+      const current = stateRef.current;
+      if (current.session?.sessionId === sessionId && current.session.control !== undefined) {
+        await releaseControlLease(sessionId, current.session.control.controlLeaseId);
+      }
+      await runAtomCommand(
+        appAtomRegistry,
+        windowPreviewEnvironment.stop,
+        { environmentId, input: { sessionId } },
+        { label: "window preview stop", reportFailure: false },
+      ).catch(() => null);
+    })();
     stopPromisesRef.current.add(settled);
     void settled.finally(() => {
       stopPromisesRef.current.delete(settled);
@@ -138,6 +176,21 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const applyState = (next: WindowPreviewViewerState) => {
     const previous = stateRef.current;
     if (next === previous) return;
+    const leaseSession = next.session;
+    const leaseKey =
+      leaseSession === null || leaseSession.control === undefined
+        ? null
+        : `${leaseSession.sessionId}:${leaseSession.epoch}:${leaseSession.control.controlLeaseId}`;
+    if (leaseKey !== controlLeaseKeyRef.current) {
+      controlLeaseKeyRef.current = leaseKey;
+      nextInputSeqRef.current = 0;
+      controlReleasingRef.current = false;
+      if (mountedRef.current) setControlReleasing(false);
+      if (leaseKey !== null) {
+        controlFailureRef.current = null;
+        if (mountedRef.current) setControlFailure(null);
+      }
+    }
     stateRef.current = next;
     if (mountedRef.current) setState(next);
     if (next.phase !== previous.phase && (next.phase === "ended" || next.phase === "failed")) {
@@ -146,6 +199,133 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     if (windowPreviewShouldStopSession(next) && next.session !== null) {
       void stopSessionById(next.session.sessionId);
     }
+  };
+
+  const requestControl = () => {
+    const current = stateRef.current;
+    const session = current.session;
+    if (
+      session === null ||
+      session.state !== "viewing" ||
+      session.epoch === 0 ||
+      current.phase !== "viewing" ||
+      !session.controlAllowed ||
+      !canControl ||
+      session.control !== undefined ||
+      controlRequestingRef.current ||
+      controlReleasingRef.current
+    ) {
+      return;
+    }
+    const token = ++controlRequestTokenRef.current;
+    controlRequestingRef.current = true;
+    setControlRequesting(true);
+    controlFailureRef.current = null;
+    setControlFailure(null);
+    void (async () => {
+      const result = await runAtomCommand(
+        appAtomRegistry,
+        windowPreviewEnvironment.requestControl,
+        {
+          environmentId,
+          input: { sessionId: session.sessionId, epoch: session.epoch },
+        },
+        { label: "window preview request control", reportFailure: false },
+      ).catch(() => null);
+      const stillWanted =
+        controlRequestTokenRef.current === token &&
+        mountedRef.current &&
+        stateRef.current.session?.sessionId === session.sessionId &&
+        stateRef.current.session.epoch === session.epoch &&
+        !stateRef.current.stopRequested &&
+        stateRef.current.phase !== "ended" &&
+        stateRef.current.phase !== "failed";
+      if (controlRequestTokenRef.current === token) {
+        controlRequestingRef.current = false;
+        if (mountedRef.current) setControlRequesting(false);
+      }
+      if (result !== null && result._tag === "Success") {
+        if (!stillWanted) {
+          await releaseControlLease(session.sessionId, result.value.controlLeaseId);
+        }
+        return;
+      }
+      if (!stillWanted || result === null || isAtomCommandInterrupted(result)) return;
+      const failure: WindowPreviewViewerFailure = isAtomCommandOutcomeUnknown(result)
+        ? { kind: "connection", reason: "dropped" }
+        : classifyWindowPreviewError(squashAtomCommandFailure(result));
+      controlFailureRef.current = failure;
+      if (mountedRef.current) setControlFailure(failure);
+    })();
+  };
+
+  const releaseControl = () => {
+    const current = stateRef.current;
+    const session = current.session;
+    const lease = session?.control;
+    if (session === null || lease === undefined || controlReleasingRef.current) return;
+    controlRequestTokenRef.current += 1;
+    controlReleasingRef.current = true;
+    setControlReleasing(true);
+    void (async () => {
+      await releaseControlLease(session.sessionId, lease.controlLeaseId);
+      if (!mountedRef.current) return;
+      controlReleasingRef.current = false;
+      setControlReleasing(false);
+    })();
+  };
+
+  const sendInput = (event: WindowPreviewInputEvent): boolean => {
+    const current = stateRef.current;
+    const session = current.session;
+    const lease = session?.control;
+    if (
+      session === null ||
+      lease === undefined ||
+      current.phase !== "viewing" ||
+      session.state !== "viewing" ||
+      current.stopRequested ||
+      !mountedRef.current ||
+      controlReleasingRef.current ||
+      lease.geometryVersion !== session.geometry?.version
+    ) {
+      return false;
+    }
+    const seq = nextInputSeqRef.current;
+    nextInputSeqRef.current += 1;
+    const input = {
+      sessionId: session.sessionId,
+      epoch: session.epoch,
+      controlLeaseId: lease.controlLeaseId,
+      geometryVersion: lease.geometryVersion,
+      seq,
+      event,
+    } satisfies WindowPreviewInput;
+    void runAtomCommand(
+      appAtomRegistry,
+      windowPreviewEnvironment.input,
+      { environmentId, input },
+      { label: "window preview input", reportFailure: false },
+    )
+      .then((result) => {
+        if (result === null || result._tag === "Success" || isAtomCommandInterrupted(result)) {
+          return;
+        }
+        const now = stateRef.current;
+        if (
+          now.session?.sessionId !== session.sessionId ||
+          now.session.control?.controlLeaseId !== lease.controlLeaseId
+        ) {
+          return;
+        }
+        const failure: WindowPreviewViewerFailure = isAtomCommandOutcomeUnknown(result)
+          ? { kind: "connection", reason: "dropped" }
+          : classifyWindowPreviewError(squashAtomCommandFailure(result));
+        controlFailureRef.current = failure;
+        if (mountedRef.current) setControlFailure(failure);
+      })
+      .catch(() => undefined);
+    return true;
   };
 
   const sendSignal = async (input: WindowPreviewSignalInput) => {
@@ -301,6 +481,9 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
       return;
     }
     lifecycleTokenRef.current += 1;
+    controlRequestTokenRef.current += 1;
+    controlRequestingRef.current = false;
+    setControlRequesting(false);
     if (pendingRequestRef.current !== null) pendingRequestRef.current.stopWhenSettled = true;
     applyState(reduceWindowPreviewViewer(current, { type: "stop" }, Date.now()));
   };
@@ -406,6 +589,9 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
 
   const stopForUnmount = useEffectEvent(() => {
     lifecycleTokenRef.current += 1;
+    controlRequestTokenRef.current += 1;
+    controlRequestingRef.current = false;
+    controlReleasingRef.current = false;
     const current = stateRef.current;
     if (pendingRequestRef.current !== null) pendingRequestRef.current.stopWhenSettled = true;
     webViewRef.current?.stop();
@@ -472,6 +658,13 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     gate,
     state,
     media,
+    canControl,
+    controlRequesting,
+    controlReleasing,
+    controlFailure,
+    requestControl,
+    releaseControl,
+    sendInput,
     attachWebView,
     onOffer: (sdp) => {
       if (media !== null) handleOffer(media.epoch, media.attempt, sdp);

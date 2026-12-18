@@ -1,3 +1,5 @@
+import type { WindowPreviewInputEvent } from "@t3tools/contracts";
+
 /** Electron boundary for the window preview host; tests drive this port directly. */
 export interface WindowPreviewSource {
   readonly id: string;
@@ -25,6 +27,14 @@ export interface WindowPreviewWindowIpc {
   readonly on: (channel: string, listener: (raw: unknown) => void) => void;
 }
 
+export interface WindowPreviewControlPrompt {
+  readonly title: string;
+  readonly message: string;
+  readonly detail: string;
+  readonly allowLabel: string;
+  readonly denyLabel: string;
+}
+
 export interface WindowPreviewWindowPort {
   readonly mediaSourceId: string;
   readonly ipc: WindowPreviewWindowIpc;
@@ -33,6 +43,8 @@ export interface WindowPreviewWindowPort {
   readonly onClosed: (listener: () => void) => void;
   readonly onRenderGone: (listener: () => void) => void;
   readonly showSharing: (title: string) => void;
+  /** Local trusted confirmation for a remote control request; absent means deny. */
+  readonly confirmControl?: (prompt: WindowPreviewControlPrompt) => Promise<boolean>;
   readonly destroy: () => void;
   readonly isDestroyed: () => boolean;
 }
@@ -50,6 +62,27 @@ export interface OpenWindowPreviewOptions {
   readonly allowCaptureWithoutUserGesture?: () => boolean;
 }
 
+export type WindowPreviewControlGateFailure =
+  | "unsupported_target"
+  | "not_foreground"
+  | "target_hidden"
+  | "target_closed";
+
+export interface WindowPreviewControlGate {
+  readonly supported: boolean;
+  readonly ready: boolean;
+  readonly reason?: WindowPreviewControlGateFailure;
+}
+
+export type WindowPreviewControlInputRejection =
+  | WindowPreviewControlGateFailure
+  | "invalid_event"
+  | "injection_failed";
+
+export type WindowPreviewControlInputResult =
+  | { readonly accepted: true }
+  | { readonly accepted: false; readonly reason: WindowPreviewControlInputRejection };
+
 export interface WindowPreviewHostPort {
   readonly listSources: (options: {
     readonly thumbnails: boolean;
@@ -62,5 +95,16 @@ export interface WindowPreviewHostPort {
   readonly windowVisibility?: (sourceId: string) => Promise<WindowPreviewWindowVisibility>;
   /** Opens a web preview in the computer's default browser and returns its window source id. */
   readonly openWebPreviewWindow?: (url: string) => Promise<string | null>;
+  /** Resolves the Wails/WebView2 child window and checks foreground/visibility gates. */
+  readonly controlGate?: (sourceId: string) => Promise<WindowPreviewControlGate>;
+  /** Delivers one ordered event to the approved target without system-level input. */
+  readonly injectControlInput?: (
+    sourceId: string,
+    event: WindowPreviewInputEvent,
+  ) => Promise<WindowPreviewControlInputResult>;
+  /** Releases any pointer button held by the last delivered input. */
+  readonly cancelControlInput?: (sourceId: string) => Promise<void>;
+  /** Brings the locally approved target back after our confirmation dialog took foreground. */
+  readonly activateControlTarget?: (sourceId: string) => Promise<boolean>;
   readonly openWindow: (options: OpenWindowPreviewOptions) => WindowPreviewWindowPort;
 }

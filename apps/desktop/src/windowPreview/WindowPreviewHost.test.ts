@@ -5,6 +5,7 @@ import {
   ThreadId,
   WindowPreviewHostEvent,
   WindowPreviewSessionId,
+  type WindowPreviewInputEvent,
   type WindowPreviewHostCommand,
 } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
@@ -23,6 +24,9 @@ import {
 import type {
   OpenWindowPreviewOptions,
   WindowPreviewCaptureAuthorization,
+  WindowPreviewControlGate,
+  WindowPreviewControlInputResult,
+  WindowPreviewControlPrompt,
   WindowPreviewHostPort,
   WindowPreviewSource,
   WindowPreviewWindowVisibility,
@@ -48,6 +52,18 @@ interface FakeHostState {
   readonly ownIds: Set<string>;
   openWebPreviewHandler: ((url: string) => Promise<string | null>) | null;
   windowVisibility: WindowPreviewWindowVisibility | undefined;
+  controlGate: WindowPreviewControlGate | undefined;
+  readonly controlPrompts: Array<WindowPreviewControlPrompt>;
+  controlPromptAnswer: boolean | undefined;
+  controlPromptResolver: ((allow: boolean) => void) | undefined;
+  readonly controlInputs: Array<{
+    readonly sourceId: string;
+    readonly event: WindowPreviewInputEvent;
+  }>;
+  controlInputResult: WindowPreviewControlInputResult;
+  cancelControlInputCount: number;
+  controlActivationCount: number;
+  controlActivationSucceeds: boolean;
 }
 
 const makeFakePort = (): {
@@ -63,6 +79,15 @@ const makeFakePort = (): {
     ownIds: new Set(),
     openWebPreviewHandler: null,
     windowVisibility: undefined,
+    controlGate: undefined,
+    controlPrompts: [],
+    controlPromptAnswer: undefined,
+    controlPromptResolver: undefined,
+    controlInputs: [],
+    controlInputResult: { accepted: true },
+    cancelControlInputCount: 0,
+    controlActivationCount: 0,
+    controlActivationSucceeds: false,
   };
   const makeWindow = (options: OpenWindowPreviewOptions): FakeWindow => {
     const ipcHandlers = new Map<string, (raw: unknown) => Promise<unknown>>();
@@ -107,6 +132,15 @@ const makeFakePort = (): {
       showSharing: (title) => {
         shownTitles.push(title);
       },
+      confirmControl: (prompt) => {
+        state.controlPrompts.push(prompt);
+        if (state.controlPromptAnswer !== undefined) {
+          return Promise.resolve(state.controlPromptAnswer);
+        }
+        return new Promise<boolean>((resolve) => {
+          state.controlPromptResolver = resolve;
+        });
+      },
       destroy: () => {
         if (window.destroyed) return;
         window.destroyed = true;
@@ -131,6 +165,21 @@ const makeFakePort = (): {
       ownMediaSourceIds: () => state.ownIds,
       windowVisibility: async () => state.windowVisibility ?? "unknown",
       openWebPreviewWindow: async (url) => state.openWebPreviewHandler?.(url) ?? null,
+      controlGate: async () =>
+        state.controlGate ?? { supported: false, ready: false, reason: "unsupported_target" },
+      injectControlInput: async (sourceId, event) => {
+        state.controlInputs.push({ sourceId, event });
+        return state.controlInputResult;
+      },
+      cancelControlInput: async () => {
+        state.cancelControlInputCount += 1;
+      },
+      activateControlTarget: async () => {
+        state.controlActivationCount += 1;
+        if (!state.controlActivationSucceeds) return false;
+        state.controlGate = { supported: true, ready: true };
+        return true;
+      },
       openWindow: (options) => {
         const window = makeWindow(options);
         state.windows.push(window);
@@ -232,11 +281,11 @@ it.effect("shows only local windows and approves one exact source for capture", 
     const { port, state } = makeFakePort();
     const host = yield* makeHost(port);
     const collector = yield* collectEvents(host);
-    expect(yield* nextEvent(collector.events)).toMatchObject({
-      type: "hello",
-      version: 1,
-      modes: ["view"],
-    });
+    const hello = yield* nextEvent(collector.events);
+    expect(hello).toMatchObject({ type: "hello", version: 1 });
+    if (hello.type === "hello") {
+      expect(hello.modes).toEqual(hello.platform === "win32" ? ["view", "control"] : ["view"]);
+    }
 
     yield* host.handleCommandLine(JSON.stringify(requestCommand()));
     const window = state.windows[0]!;
@@ -928,6 +977,206 @@ it.effect("opens a web preview in the default browser, then reuses the approved 
       sessionId: secondSession,
       reason: "host_stopped",
     });
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+const startControlTarget = (
+  host: WindowPreviewHost.WindowPreviewHost["Service"],
+  state: FakeHostState,
+  collector: {
+    readonly events: Queue.Queue<WindowPreviewHostEvent>;
+    readonly fiber: Fiber.Fiber<void>;
+  },
+): Effect.Effect<FakeWindow> =>
+  Effect.gen(function* () {
+    state.controlGate = { supported: true, ready: true };
+    yield* host.handleCommandLine(JSON.stringify(requestCommand()));
+    const window = state.windows[0]!;
+    const init = yield* invokeIpc<WindowPreviewInit>(window, WINDOW_PREVIEW_IPC.ready);
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.select, init.candidates[0]!.token);
+    yield* invokeIpc(window, WINDOW_PREVIEW_IPC.ready);
+    expect(yield* Effect.promise(() => window.options.authorizeCapture())).toMatchObject({
+      sourceId: "window:target-1",
+    });
+    yield* invokeIpc(window, WINDOW_PREVIEW_IPC.captureReady, {
+      widthPx: 1000,
+      heightPx: 600,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "decision",
+      approved: true,
+      controlAllowed: true,
+    });
+    return window;
+  });
+
+it.effect("grants local control, forwards ordered input, and releases on command", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.controlPromptAnswer = true;
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    const window = yield* startControlTarget(host, state, collector);
+    yield* host.handleCommandLine(
+      JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+    );
+    const granted = yield* nextEvent(collector.events);
+    expect(granted).toMatchObject({ type: "control", sessionId, epoch: 1, geometryVersion: 1 });
+    if (granted.type !== "control") return yield* Effect.die("expected control");
+    expect(state.controlPrompts).toHaveLength(1);
+    expect(state.controlPrompts[0]).toMatchObject({
+      allowLabel: "Allow control",
+      denyLabel: "Deny",
+    });
+    expect(state.controlInputs).toEqual([]);
+
+    const inputCommand = (seq: number, event: WindowPreviewInputEvent) =>
+      JSON.stringify({
+        type: "input",
+        input: {
+          sessionId,
+          epoch: 1,
+          controlLeaseId: granted.controlLeaseId,
+          geometryVersion: 1,
+          seq,
+          event,
+        },
+      });
+    const tap: WindowPreviewInputEvent = {
+      kind: "pointer.tap",
+      x: 0.25,
+      y: 0.5,
+      button: "primary",
+    };
+    yield* host.handleCommandLine(inputCommand(0, tap));
+    expect(state.controlInputs).toEqual([{ sourceId: "window:target-1", event: tap }]);
+    yield* host.handleCommandLine(inputCommand(0, { kind: "wheel", x: 0.5, y: 0.5, deltaY: -240 }));
+    expect(state.controlInputs).toHaveLength(1);
+    yield* host.handleCommandLine(inputCommand(1, { kind: "text", text: "hello" }));
+    expect(state.controlInputs).toHaveLength(2);
+
+    yield* host.handleCommandLine(
+      JSON.stringify({
+        type: "releaseControl",
+        sessionId,
+        epoch: 1,
+        controlLeaseId: granted.controlLeaseId,
+        reason: "viewer_released",
+      }),
+    );
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: granted.controlLeaseId,
+      reason: "viewer_released",
+    });
+    expect(state.cancelControlInputCount).toBe(1);
+    yield* host.handleCommandLine(inputCommand(2, { kind: "key", key: "enter" }));
+    expect(state.controlInputs).toHaveLength(2);
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      sessionId,
+      reason: "host_stopped",
+    });
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("restores the locally approved target after the confirmation dialog takes focus", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.controlPromptAnswer = true;
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    yield* startControlTarget(host, state, collector);
+    state.controlGate = { supported: true, ready: false, reason: "not_foreground" };
+    state.controlActivationSucceeds = true;
+
+    yield* host.handleCommandLine(
+      JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+    );
+
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "control",
+      sessionId,
+      epoch: 1,
+      geometryVersion: 1,
+    });
+    expect(state.controlActivationCount).toBe(1);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("denies control locally and revokes it when the target loses foreground", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    state.controlPromptAnswer = false;
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    const window = yield* startControlTarget(host, state, collector);
+    const requestControl = () =>
+      host.handleCommandLine(
+        JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+      );
+
+    yield* requestControl();
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      reason: "control_denied",
+    });
+    expect(state.controlInputs).toEqual([]);
+
+    state.controlPromptAnswer = true;
+    state.controlGate = { supported: true, ready: false, reason: "not_foreground" };
+    yield* requestControl();
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      reason: "focus_lost",
+    });
+
+    state.controlGate = { supported: true, ready: true };
+    yield* requestControl();
+    const granted = yield* nextEvent(collector.events);
+    if (granted.type !== "control") return yield* Effect.die("expected control");
+
+    state.controlGate = { supported: true, ready: false, reason: "not_foreground" };
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: granted.controlLeaseId,
+      reason: "focus_lost",
+    });
+    expect(state.cancelControlInputCount).toBe(1);
+
+    state.controlGate = { supported: true, ready: true };
+    yield* requestControl();
+    const second = yield* nextEvent(collector.events);
+    if (second.type !== "control") return yield* Effect.die("expected control");
+    yield* host.handleCommandLine(
+      JSON.stringify({
+        type: "input",
+        input: {
+          sessionId,
+          epoch: 1,
+          controlLeaseId: second.controlLeaseId,
+          geometryVersion: 1,
+          seq: 0,
+          event: { kind: "pointer.tap", x: 0.5, y: 0.5, button: "primary" },
+        },
+      }),
+    );
+    expect(state.controlInputs).toHaveLength(1);
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      sessionId,
+      reason: "host_stopped",
+    });
+    expect(state.cancelControlInputCount).toBe(2);
     yield* Fiber.interrupt(collector.fiber);
   }),
 );

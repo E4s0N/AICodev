@@ -16,6 +16,9 @@ export function createWindowPreviewEnvironmentAtoms<R, E>(
   const requestScheduler = createAtomCommandScheduler();
   const signalScheduler = createAtomCommandScheduler();
   const stopScheduler = createAtomCommandScheduler();
+  const requestControlScheduler = createAtomCommandScheduler();
+  const inputScheduler = createAtomCommandScheduler();
+  const releaseControlScheduler = createAtomCommandScheduler();
   const sessionConcurrency = {
     mode: "serial" as const,
     key: ({ environmentId, input }: { environmentId: string; input: { sessionId: string } }) =>
@@ -52,6 +55,26 @@ export function createWindowPreviewEnvironmentAtoms<R, E>(
       label: "environment-data:window-preview:signal",
       tag: WS_METHODS.windowPreviewSignal,
       scheduler: signalScheduler,
+      concurrency: sessionConcurrency,
+    }),
+    requestControl: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:window-preview:request-control",
+      tag: WS_METHODS.windowPreviewRequestControl,
+      scheduler: requestControlScheduler,
+      concurrency: sessionConcurrency,
+    }),
+    // Inputs carry strictly increasing sequence numbers and must reach the host in order.
+    input: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:window-preview:input",
+      tag: WS_METHODS.windowPreviewInput,
+      scheduler: inputScheduler,
+      concurrency: sessionConcurrency,
+    }),
+    // Releasing a lease must not wait behind a stalled input RPC.
+    releaseControl: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:window-preview:release-control",
+      tag: WS_METHODS.windowPreviewReleaseControl,
+      scheduler: releaseControlScheduler,
       concurrency: sessionConcurrency,
     }),
     // Stopping must not queue behind a stalled signal, so it has its own per-session lane.

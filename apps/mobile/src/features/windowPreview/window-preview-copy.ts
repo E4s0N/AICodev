@@ -138,6 +138,26 @@ const COPY: Record<WindowPreviewMessageKey, WindowPreviewCopy> = {
       "This project has no running app window or web preview. Open the app or start its dev server, then try again.",
     ),
   },
+  control_unavailable: {
+    title: msg("Remote control unavailable"),
+    detail: msg("The computer can't accept control for this window right now."),
+  },
+  control_denied: {
+    title: msg("Control request denied"),
+    detail: msg("The control request was denied on your computer."),
+  },
+  control_timeout: {
+    title: msg("Control request timed out"),
+    detail: msg("No one approved control on your computer in time. Request control again."),
+  },
+  control_expired: {
+    title: msg("Control ended"),
+    detail: msg("The control lease ended. Request control again to continue."),
+  },
+  control_failed: {
+    title: msg("Control input wasn't delivered"),
+    detail: msg("The computer couldn't deliver that input. Request control again."),
+  },
 };
 
 export const windowPreviewLabels = {
@@ -168,6 +188,26 @@ export const windowPreviewLabels = {
   ),
   permissionTryAgain: msg("I've paired again"),
   readOnlyHint: msg("Read-only view. Controls aren't available."),
+  requestControl: msg("Request control"),
+  requestingControl: msg("Waiting for approval…"),
+  releaseControl: msg("Release control"),
+  controlActive: msg("Controlling"),
+  controlHint: msg(
+    "Tap to click. Long press for right-click. Turn on Drag to drag. Two fingers scroll. Keep this screen open while controlling.",
+  ),
+  dragMode: msg("Drag"),
+  dragModeActive: msg("Drag on"),
+  keyboardMode: msg("Keyboard"),
+  closeKeyboard: msg("Close keyboard"),
+  sendText: msg("Send text"),
+  enterKey: msg("Enter"),
+  backspaceKey: msg("Backspace"),
+  tabKey: msg("Tab"),
+  controlTextPlaceholder: msg("Type ASCII text to send"),
+  controlTextHint: msg(
+    "Sends printable ASCII characters only. Use the remote desktop's input method for other languages.",
+  ),
+  controlLayerLabel: msg("Remote window controls"),
 };
 
 /** Resolves one viewer state's title and detail in the active locale. */

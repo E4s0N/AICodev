@@ -4,6 +4,8 @@ import {
   ProjectId,
   ThreadId,
   WINDOW_PREVIEW_APPROVAL_TIMEOUT_MS,
+  WINDOW_PREVIEW_CONTROL_LEASE_MS,
+  WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS,
   WINDOW_PREVIEW_MAX_ICE_BYTES,
   WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH,
   WINDOW_PREVIEW_MAX_SDP_BYTES,
@@ -11,7 +13,10 @@ import {
   WindowPreviewHostCommand,
   WindowPreviewHostEvent,
   WindowPreviewHostInstanceId,
+  WindowPreviewControlLeaseId,
   WindowPreviewRequestId,
+  type WindowPreviewInput,
+  type WindowPreviewSessionId,
   type WindowPreviewStreamEvent,
 } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
@@ -179,6 +184,317 @@ it.effect("reports capability reasons without leaking host or window details", (
       expect(Object.keys(available).sort()).toEqual(["available", "modes", "version"]);
     }).pipe(Effect.provide(harness.layer));
   }),
+);
+
+const startControlView = (
+  harness: {
+    readonly input: Queue.Queue<Uint8Array, Cause.Done>;
+    readonly commands: Queue.Queue<string>;
+  },
+  service: WindowPreviewService.WindowPreviewService["Service"],
+  options: { readonly controlModes?: boolean; readonly controlAllowed?: boolean } = {},
+) =>
+  Effect.gen(function* () {
+    const modes: ReadonlyArray<"view" | "control"> =
+      options.controlModes === false ? ["view"] : ["view", "control"];
+    yield* emitHost(harness.input, hello({ modes }));
+    expect(yield* takeCommand(harness.commands)).toEqual({ type: "welcome", version: 1 });
+    const pending = yield* service.request(viewer, { projectId, threadId });
+    expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "request" });
+    const stream = yield* collectStream(
+      yield* service.subscribe(viewer, { sessionId: pending.sessionId }),
+    );
+    expect(yield* takeEvent(stream.events)).toMatchObject({
+      type: "state",
+      session: { state: "waiting_for_approval" },
+    });
+    yield* emitHost(harness.input, {
+      type: "decision",
+      sessionId: pending.sessionId,
+      approved: true,
+      target: { id: "target-1", label: "Desktop Template" },
+      geometry: { widthPx: 1000, heightPx: 600 },
+      ...(options.controlAllowed === false ? {} : { controlAllowed: true }),
+    });
+    expect(yield* takeEvent(stream.events)).toMatchObject({
+      type: "state",
+      session: {
+        state: "connecting",
+        epoch: 1,
+        revision: 1,
+        controlAllowed: options.controlAllowed !== false && options.controlModes !== false,
+      },
+    });
+    yield* emitHost(harness.input, {
+      type: "state",
+      sessionId: pending.sessionId,
+      epoch: 1,
+      state: "viewing",
+      geometry: { widthPx: 1000, heightPx: 600 },
+    });
+    expect(yield* takeEvent(stream.events)).toMatchObject({
+      type: "state",
+      session: { state: "viewing", revision: 2, geometry: { version: 1 } },
+    });
+    return { sessionId: pending.sessionId, events: stream.events, fiber: stream.fiber };
+  });
+
+const grantControl = (
+  harness: {
+    readonly input: Queue.Queue<Uint8Array, Cause.Done>;
+    readonly commands: Queue.Queue<string>;
+  },
+  service: WindowPreviewService.WindowPreviewService["Service"],
+  sessionId: WindowPreviewSessionId,
+  controlLeaseId: WindowPreviewControlLeaseId,
+  geometryVersion = 1,
+) =>
+  Effect.gen(function* () {
+    const requestFiber = yield* service
+      .requestControl(viewer, { sessionId, epoch: 1 })
+      .pipe(Effect.forkChild);
+    expect(yield* takeCommand(harness.commands)).toEqual({
+      type: "requestControl",
+      sessionId,
+      epoch: 1,
+      geometryVersion,
+    });
+    const expiresAt = DateTime.add(yield* DateTime.now, {
+      milliseconds: WINDOW_PREVIEW_CONTROL_LEASE_MS,
+    });
+    yield* emitHost(harness.input, {
+      type: "control",
+      sessionId,
+      epoch: 1,
+      controlLeaseId,
+      expiresAt,
+      geometryVersion,
+    });
+    const lease = yield* Fiber.join(requestFiber);
+    return { lease, expiresAt };
+  });
+
+it.effect("grants a control lease, validates ordered input, and releases idempotently", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const { sessionId, events, fiber } = yield* startControlView(harness, service);
+      const controlLeaseId = WindowPreviewControlLeaseId.make("lease-1");
+      const { lease, expiresAt } = yield* grantControl(harness, service, sessionId, controlLeaseId);
+      expect(lease.controlLeaseId).toBe(controlLeaseId);
+      expect(lease.geometryVersion).toBe(1);
+      expect(DateTime.toEpochMillis(lease.expiresAt)).toBe(DateTime.toEpochMillis(expiresAt));
+      expect(yield* takeEvent(events)).toMatchObject({
+        type: "state",
+        session: {
+          control: { controlLeaseId, geometryVersion: 1 },
+          revision: 3,
+        },
+      });
+
+      // A repeated request while the lease is live returns the same lease without re-prompting.
+      expect(yield* service.requestControl(viewer, { sessionId, epoch: 1 })).toEqual(lease);
+
+      const baseInput = {
+        sessionId,
+        epoch: 1,
+        controlLeaseId,
+        geometryVersion: 1,
+        seq: 0,
+        event: { kind: "pointer.tap", x: 0.5, y: 0.5, button: "primary" },
+      } satisfies WindowPreviewInput;
+      expect((yield* Effect.flip(service.input(otherViewer, baseInput))).reason).toBe(
+        "session_not_found",
+      );
+      expect((yield* Effect.flip(service.input(viewer, { ...baseInput, epoch: 0 }))).reason).toBe(
+        "stale_epoch",
+      );
+      expect(
+        (yield* Effect.flip(service.input(viewer, { ...baseInput, geometryVersion: 2 }))).reason,
+      ).toBe("stale_geometry");
+      expect(
+        (yield* Effect.flip(
+          service.input(viewer, {
+            ...baseInput,
+            controlLeaseId: WindowPreviewControlLeaseId.make("other"),
+          }),
+        )).reason,
+      ).toBe("stale_control_lease");
+
+      expect(yield* service.input(viewer, baseInput)).toEqual({ accepted: true });
+      expect(yield* takeCommand(harness.commands)).toEqual({ type: "input", input: baseInput });
+      expect((yield* Effect.flip(service.input(viewer, baseInput))).reason).toBe("stale_input");
+      const keyInput = {
+        ...baseInput,
+        seq: 1,
+        event: { kind: "key", key: "enter" },
+      } satisfies WindowPreviewInput;
+      expect(yield* service.input(viewer, keyInput)).toEqual({ accepted: true });
+      expect(yield* takeCommand(harness.commands)).toEqual({ type: "input", input: keyInput });
+
+      expect(yield* service.releaseControl(viewer, { sessionId, controlLeaseId })).toEqual({
+        released: true,
+      });
+      const released = yield* takeEvent(events);
+      expect(released).toMatchObject({ type: "state", session: { revision: 4 } });
+      if (released.type === "state") expect(released.session.control).toBeUndefined();
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "releaseControl",
+        sessionId,
+        epoch: 1,
+        controlLeaseId,
+        reason: "viewer_released",
+      });
+      expect(yield* service.releaseControl(viewer, { sessionId, controlLeaseId })).toEqual({
+        released: true,
+      });
+      expect((yield* Effect.flip(service.input(viewer, keyInput))).reason).toBe(
+        "stale_control_lease",
+      );
+
+      yield* service.stop(viewer, { sessionId });
+      expect(yield* takeEvent(events)).toMatchObject({
+        type: "state",
+        session: { state: "ended", reason: "viewer_stopped" },
+      });
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "stop",
+        sessionId,
+        reason: "viewer_stopped",
+      });
+      yield* Fiber.interrupt(fiber);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("handles control denial, timeout, geometry revocation, and lease expiry", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const { sessionId, events, fiber } = yield* startControlView(harness, service);
+      const controlLeaseId = WindowPreviewControlLeaseId.make("lease-1");
+
+      const denied = yield* service
+        .requestControl(viewer, { sessionId, epoch: 1 })
+        .pipe(Effect.forkChild);
+      expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "requestControl" });
+      yield* emitHost(harness.input, {
+        type: "controlEnded",
+        sessionId,
+        epoch: 1,
+        reason: "control_denied",
+      });
+      expect((yield* Effect.flip(Fiber.join(denied))).reason).toBe("control_denied");
+
+      const timedOut = yield* service
+        .requestControl(viewer, { sessionId, epoch: 1 })
+        .pipe(Effect.forkChild);
+      expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "requestControl" });
+      yield* TestClock.adjust(WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS);
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "releaseControl",
+        sessionId,
+        epoch: 1,
+        reason: "control_timeout",
+      });
+      expect((yield* Effect.flip(Fiber.join(timedOut))).reason).toBe("control_timeout");
+
+      const granted = yield* grantControl(harness, service, sessionId, controlLeaseId);
+      expect(granted.lease.controlLeaseId).toBe(controlLeaseId);
+      expect(yield* takeEvent(events)).toMatchObject({
+        type: "state",
+        session: { control: { controlLeaseId }, revision: 3 },
+      });
+      yield* emitHost(harness.input, {
+        type: "state",
+        sessionId,
+        epoch: 1,
+        state: "viewing",
+        geometry: { widthPx: 1200, heightPx: 700 },
+      });
+      const resized = yield* takeEvent(events);
+      expect(resized).toMatchObject({
+        type: "state",
+        session: { state: "viewing", geometry: { version: 2, widthPx: 1200, heightPx: 700 } },
+      });
+      if (resized.type === "state") expect(resized.session.control).toBeUndefined();
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "releaseControl",
+        sessionId,
+        epoch: 1,
+        controlLeaseId,
+        reason: "geometry_changed",
+      });
+      expect(
+        (yield* Effect.flip(
+          service.input(viewer, {
+            sessionId,
+            epoch: 1,
+            controlLeaseId,
+            geometryVersion: 1,
+            seq: 0,
+            event: { kind: "pointer.tap", x: 0.5, y: 0.5, button: "primary" },
+          }),
+        )).reason,
+      ).toBe("stale_control_lease");
+
+      const secondLeaseId = WindowPreviewControlLeaseId.make("lease-2");
+      const second = yield* grantControl(harness, service, sessionId, secondLeaseId, 2);
+      expect(second.lease.geometryVersion).toBe(2);
+      expect(yield* takeEvent(events)).toMatchObject({
+        type: "state",
+        session: { control: { controlLeaseId: secondLeaseId, geometryVersion: 2 } },
+      });
+      yield* TestClock.adjust(WINDOW_PREVIEW_CONTROL_LEASE_MS);
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "releaseControl",
+        sessionId,
+        epoch: 1,
+        controlLeaseId: secondLeaseId,
+        reason: "control_expired",
+      });
+      const expired = yield* takeEvent(events);
+      if (expired.type === "state") expect(expired.session.control).toBeUndefined();
+      yield* Fiber.interrupt(fiber);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect(
+  "keeps control unavailable when the host mode or approved decision does not allow it",
+  () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness();
+      yield* Effect.gen(function* () {
+        const service = yield* WindowPreviewService.WindowPreviewService;
+        const { sessionId, fiber } = yield* startControlView(harness, service, {
+          controlModes: false,
+        });
+        expect(yield* service.capabilities({ projectId })).toEqual({
+          version: 1,
+          available: true,
+          modes: ["view"],
+        });
+        expect(
+          (yield* Effect.flip(service.requestControl(viewer, { sessionId, epoch: 1 }))).reason,
+        ).toBe("control_not_allowed");
+        yield* Fiber.interrupt(fiber);
+      }).pipe(Effect.provide(harness.layer));
+
+      const secondHarness = yield* makeHarness();
+      yield* Effect.gen(function* () {
+        const service = yield* WindowPreviewService.WindowPreviewService;
+        const { sessionId, fiber } = yield* startControlView(secondHarness, service, {
+          controlAllowed: false,
+        });
+        expect(
+          (yield* Effect.flip(service.requestControl(viewer, { sessionId, epoch: 1 }))).reason,
+        ).toBe("control_not_allowed");
+        yield* Fiber.interrupt(fiber);
+      }).pipe(Effect.provide(secondHarness.layer));
+    }),
 );
 
 it.effect(

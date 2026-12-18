@@ -16,6 +16,21 @@ export interface WindowsForegroundApi {
   readonly isWindow: (windowHandle: bigint) => boolean;
   readonly isWindowVisible: (windowHandle: bigint) => boolean;
   readonly isWindowMinimized: (windowHandle: bigint) => boolean;
+  readonly firstChildWindow: (parentHandle: bigint, afterHandle: bigint) => bigint;
+  readonly getClientSize: (
+    windowHandle: bigint,
+  ) => { readonly width: number; readonly height: number } | undefined;
+  readonly clientToScreen: (
+    windowHandle: bigint,
+    x: number,
+    y: number,
+  ) => { readonly x: number; readonly y: number } | undefined;
+  readonly postMessage: (
+    windowHandle: bigint,
+    message: number,
+    wParam: bigint,
+    lParam: bigint,
+  ) => boolean;
   readonly getProcessImagePath: (processId: number) => string;
   readonly getProcessCreationTimeMs: (processId: number) => number | undefined;
   readonly isKeyDown: (virtualKey: number) => boolean;
@@ -179,6 +194,51 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
           retType: DataType.Boolean,
           paramsType: [DataType.BigInt],
           paramsValue: [windowHandle],
+        }),
+      firstChildWindow: (parentHandle, afterHandle) =>
+        load({
+          library: user32,
+          funcName: "FindWindowExW",
+          retType: DataType.BigInt,
+          paramsType: [DataType.BigInt, DataType.BigInt, DataType.BigInt, DataType.BigInt],
+          paramsValue: [parentHandle, afterHandle, 0n, 0n],
+        }) as bigint,
+      getClientSize: (windowHandle) => {
+        const rect = Buffer.alloc(16);
+        const ok = load({
+          library: user32,
+          funcName: "GetClientRect",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt, DataType.U8Array],
+          paramsValue: [windowHandle, rect],
+        });
+        if (!ok) return undefined;
+        return {
+          width: Math.max(0, rect.readInt32LE(8) - rect.readInt32LE(0)),
+          height: Math.max(0, rect.readInt32LE(12) - rect.readInt32LE(4)),
+        };
+      },
+      clientToScreen: (windowHandle, x, y) => {
+        const point = Buffer.alloc(8);
+        point.writeInt32LE(x, 0);
+        point.writeInt32LE(y, 4);
+        const ok = load({
+          library: user32,
+          funcName: "ClientToScreen",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt, DataType.U8Array],
+          paramsValue: [windowHandle, point],
+        });
+        if (!ok) return undefined;
+        return { x: point.readInt32LE(0), y: point.readInt32LE(4) };
+      },
+      postMessage: (windowHandle, message, wParam, lParam) =>
+        load({
+          library: user32,
+          funcName: "PostMessageW",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt, DataType.U32, DataType.BigInt, DataType.BigInt],
+          paramsValue: [windowHandle, message, wParam, lParam],
         }),
       getProcessImagePath: (processId) => {
         const handle = load({

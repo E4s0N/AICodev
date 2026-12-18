@@ -16,11 +16,15 @@ import {
 export const WINDOW_PREVIEW_PROTOCOL_VERSION = 1 as const;
 export const WINDOW_PREVIEW_APPROVAL_TIMEOUT_MS = 60_000;
 export const WINDOW_PREVIEW_VIEW_TIMEOUT_MS = 30 * 60_000;
+export const WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS = 60_000;
+export const WINDOW_PREVIEW_CONTROL_LEASE_MS = 5 * 60_000;
 export const WINDOW_PREVIEW_MAX_SDP_BYTES = 64 * 1024;
 export const WINDOW_PREVIEW_MAX_ICE_BYTES = 4 * 1024;
 export const WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH = 128;
 export const WINDOW_PREVIEW_MAX_SDP_SIGNALS_PER_EPOCH = 8;
 export const WINDOW_PREVIEW_MAX_RETAINED_ENDED_SESSIONS = 32;
+export const WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH = 64;
+export const WINDOW_PREVIEW_MAX_WHEEL_DELTA = 1_200;
 
 export const WindowPreviewSessionId = TrimmedNonEmptyString.pipe(
   Schema.brand("WindowPreviewSessionId"),
@@ -31,6 +35,11 @@ export const WindowPreviewRequestId = TrimmedNonEmptyString.pipe(
   Schema.brand("WindowPreviewRequestId"),
 );
 export type WindowPreviewRequestId = typeof WindowPreviewRequestId.Type;
+
+export const WindowPreviewControlLeaseId = TrimmedNonEmptyString.check(
+  Schema.isMaxLength(128),
+).pipe(Schema.brand("WindowPreviewControlLeaseId"));
+export type WindowPreviewControlLeaseId = typeof WindowPreviewControlLeaseId.Type;
 
 export const WindowPreviewHostInstanceId = TrimmedNonEmptyString.check(
   Schema.isMaxLength(128),
@@ -95,6 +104,14 @@ export const WindowPreviewErrorReason = Schema.Literals([
   "invalid_signal",
   "signal_too_large",
   "signal_limit_exceeded",
+  "control_not_allowed",
+  "control_denied",
+  "control_timeout",
+  "control_lease_expired",
+  "stale_control_lease",
+  "stale_geometry",
+  "stale_input",
+  "input_rejected",
   "internal_error",
 ]);
 export type WindowPreviewErrorReason = typeof WindowPreviewErrorReason.Type;
@@ -117,6 +134,14 @@ const WINDOW_PREVIEW_ERROR_MESSAGES: Record<WindowPreviewErrorReason, string> = 
   invalid_signal: "This signaling message is empty or not supported.",
   signal_too_large: "The signaling message exceeds the allowed size.",
   signal_limit_exceeded: "Too many signaling messages were sent for this preview.",
+  control_not_allowed: "Remote control is not available for this window preview.",
+  control_denied: "The control request was denied on the computer.",
+  control_timeout: "The control request timed out on the computer.",
+  control_lease_expired: "The control lease has expired. Request control again to continue.",
+  stale_control_lease: "This control lease is no longer active.",
+  stale_geometry: "The window geometry changed. Wait for the updated view before continuing.",
+  stale_input: "This input event was already handled or arrived out of order.",
+  input_rejected: "The computer could not deliver this input event.",
   internal_error: "The window preview could not be completed.",
 };
 
@@ -157,6 +182,13 @@ export const WindowPreviewGeometry = Schema.Struct({
 });
 export type WindowPreviewGeometry = typeof WindowPreviewGeometry.Type;
 
+export const WindowPreviewControlLease = Schema.Struct({
+  controlLeaseId: WindowPreviewControlLeaseId,
+  expiresAt: Schema.DateTimeUtc,
+  geometryVersion: NonNegativeInt,
+});
+export type WindowPreviewControlLease = typeof WindowPreviewControlLease.Type;
+
 export const WindowPreviewSession = Schema.Struct({
   version: Schema.Literal(WINDOW_PREVIEW_PROTOCOL_VERSION),
   sessionId: WindowPreviewSessionId,
@@ -171,6 +203,7 @@ export const WindowPreviewSession = Schema.Struct({
   source: Schema.optionalKey(WindowPreviewSource),
   geometry: Schema.optionalKey(WindowPreviewGeometry),
   controlAllowed: Schema.Boolean,
+  control: Schema.optionalKey(WindowPreviewControlLease),
 });
 export type WindowPreviewSession = typeof WindowPreviewSession.Type;
 
@@ -215,6 +248,86 @@ export const WindowPreviewSignalResult = Schema.Struct({
 });
 export type WindowPreviewSignalResult = typeof WindowPreviewSignalResult.Type;
 
+export const WindowPreviewRequestControlInput = Schema.Struct({
+  sessionId: WindowPreviewSessionId,
+  epoch: NonNegativeInt,
+});
+export type WindowPreviewRequestControlInput = typeof WindowPreviewRequestControlInput.Type;
+
+const WindowPreviewUnitCoordinate = Schema.Finite.check(
+  Schema.isBetween({ minimum: 0, maximum: 1 }),
+);
+
+export const WindowPreviewInputEvent = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("pointer.tap"),
+    x: WindowPreviewUnitCoordinate,
+    y: WindowPreviewUnitCoordinate,
+    button: Schema.Literals(["primary", "secondary"]),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("pointer.down"),
+    x: WindowPreviewUnitCoordinate,
+    y: WindowPreviewUnitCoordinate,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("pointer.move"),
+    x: WindowPreviewUnitCoordinate,
+    y: WindowPreviewUnitCoordinate,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("pointer.up"),
+    x: WindowPreviewUnitCoordinate,
+    y: WindowPreviewUnitCoordinate,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("wheel"),
+    x: WindowPreviewUnitCoordinate,
+    y: WindowPreviewUnitCoordinate,
+    deltaY: Schema.Int.check(
+      Schema.isBetween({
+        minimum: -WINDOW_PREVIEW_MAX_WHEEL_DELTA,
+        maximum: WINDOW_PREVIEW_MAX_WHEEL_DELTA,
+      }),
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("text"),
+    text: Schema.String.check(Schema.isMaxLength(WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH)),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("key"),
+    key: Schema.Literals(["enter", "backspace", "tab"]),
+  }),
+]);
+export type WindowPreviewInputEvent = typeof WindowPreviewInputEvent.Type;
+
+export const WindowPreviewInput = Schema.Struct({
+  sessionId: WindowPreviewSessionId,
+  epoch: NonNegativeInt,
+  controlLeaseId: WindowPreviewControlLeaseId,
+  geometryVersion: NonNegativeInt,
+  seq: NonNegativeInt,
+  event: WindowPreviewInputEvent,
+});
+export type WindowPreviewInput = typeof WindowPreviewInput.Type;
+
+export const WindowPreviewInputResult = Schema.Struct({
+  accepted: Schema.Literal(true),
+});
+export type WindowPreviewInputResult = typeof WindowPreviewInputResult.Type;
+
+export const WindowPreviewReleaseControlInput = Schema.Struct({
+  sessionId: WindowPreviewSessionId,
+  controlLeaseId: WindowPreviewControlLeaseId,
+});
+export type WindowPreviewReleaseControlInput = typeof WindowPreviewReleaseControlInput.Type;
+
+export const WindowPreviewReleaseControlResult = Schema.Struct({
+  released: Schema.Literal(true),
+});
+export type WindowPreviewReleaseControlResult = typeof WindowPreviewReleaseControlResult.Type;
+
 export const WindowPreviewSubscribeInput = Schema.Struct({
   sessionId: WindowPreviewSessionId,
 });
@@ -253,6 +366,24 @@ export const WindowPreviewStopResult = Schema.Struct({
 });
 export type WindowPreviewStopResult = typeof WindowPreviewStopResult.Type;
 
+export const WindowPreviewControlEndReason = Schema.Literals([
+  "control_denied",
+  "control_timeout",
+  "control_unavailable",
+  "control_expired",
+  "viewer_released",
+  "host_released",
+  "focus_lost",
+  "target_hidden",
+  "target_closed",
+  "target_changed",
+  "geometry_changed",
+  "host_stopped",
+  "session_ended",
+  "permission_revoked",
+]);
+export type WindowPreviewControlEndReason = typeof WindowPreviewControlEndReason.Type;
+
 const WindowPreviewTarget = Schema.Struct({
   id: TrimmedNonEmptyString.check(Schema.isMaxLength(128)),
   label: TrimmedNonEmptyString.check(Schema.isMaxLength(120)),
@@ -274,6 +405,7 @@ export const WindowPreviewHostDecision = Schema.Union([
     approved: Schema.Literal(true),
     target: WindowPreviewTarget,
     geometry: Schema.Struct({ widthPx: PositiveInt, heightPx: PositiveInt }),
+    controlAllowed: Schema.optionalKey(Schema.Boolean),
   }),
   Schema.Struct({
     type: Schema.Literal("decision"),
@@ -309,6 +441,26 @@ export const WindowPreviewHostEnded = Schema.Struct({
 });
 export type WindowPreviewHostEnded = typeof WindowPreviewHostEnded.Type;
 
+export const WindowPreviewHostControl = Schema.Struct({
+  type: Schema.Literal("control"),
+  sessionId: WindowPreviewSessionId,
+  epoch: NonNegativeInt,
+  controlLeaseId: WindowPreviewControlLeaseId,
+  // The host channel is NDJSON; keep this codec reversible through plain JSON.
+  expiresAt: Schema.DateTimeUtcFromString,
+  geometryVersion: NonNegativeInt,
+});
+export type WindowPreviewHostControl = typeof WindowPreviewHostControl.Type;
+
+export const WindowPreviewHostControlEnded = Schema.Struct({
+  type: Schema.Literal("controlEnded"),
+  sessionId: WindowPreviewSessionId,
+  epoch: NonNegativeInt,
+  controlLeaseId: Schema.optionalKey(WindowPreviewControlLeaseId),
+  reason: WindowPreviewControlEndReason,
+});
+export type WindowPreviewHostControlEnded = typeof WindowPreviewHostControlEnded.Type;
+
 export const WindowPreviewHostBye = Schema.Struct({
   type: Schema.Literal("bye"),
 });
@@ -319,6 +471,8 @@ export const WindowPreviewHostEvent = Schema.Union([
   WindowPreviewHostDecision,
   WindowPreviewHostStateUpdate,
   WindowPreviewHostSignal,
+  WindowPreviewHostControl,
+  WindowPreviewHostControlEnded,
   WindowPreviewHostEnded,
   WindowPreviewHostBye,
 ]);
@@ -379,6 +533,23 @@ export const WindowPreviewHostCommand = Schema.Union([
     type: Schema.Literal("stop"),
     sessionId: WindowPreviewSessionId,
     reason: WindowPreviewReason,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("requestControl"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+    geometryVersion: NonNegativeInt,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("releaseControl"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+    controlLeaseId: Schema.optionalKey(WindowPreviewControlLeaseId),
+    reason: WindowPreviewControlEndReason,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("input"),
+    input: WindowPreviewInput,
   }),
 ]);
 export type WindowPreviewHostCommand = typeof WindowPreviewHostCommand.Type;

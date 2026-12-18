@@ -2,6 +2,7 @@ import * as Schema from "effect/Schema";
 import { GitPreparePullRequestThreadInput, GitRunStackedActionInput } from "./git.ts";
 import {
   AuthAccessWriteScope,
+  AuthDesktopPreviewControlScope,
   AuthDesktopPreviewViewScope,
   AuthEnvironmentMaintainScope,
   AuthOrchestrationOperateScope,
@@ -33,6 +34,10 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.windowPreviewRequest]: AuthDesktopPreviewViewScope,
   [WS_METHODS.windowPreviewSubscribe]: AuthDesktopPreviewViewScope,
   [WS_METHODS.windowPreviewSignal]: AuthDesktopPreviewViewScope,
+  [WS_METHODS.windowPreviewRequestControl]: AuthDesktopPreviewControlScope,
+  [WS_METHODS.windowPreviewInput]: AuthDesktopPreviewControlScope,
+  // A controller may release its lease after losing the control scope.
+  [WS_METHODS.windowPreviewReleaseControl]: AuthOrchestrationReadScope,
   // A viewer may close its own session after losing the view scope.
   [WS_METHODS.windowPreviewStop]: AuthOrchestrationReadScope,
   [WS_METHODS.serverRunStorageCleanup]: AuthSettingsWriteScope,
@@ -152,6 +157,13 @@ export function clientRpcRequiredScopes(
   }
   if (method === WS_METHODS.guestShareCreate) {
     return [AuthAccessWriteScope, AuthOrchestrationReadScope];
+  }
+  // Control is only valid while the caller can also view the same session.
+  if (
+    method === WS_METHODS.windowPreviewRequestControl ||
+    method === WS_METHODS.windowPreviewInput
+  ) {
+    return [AuthDesktopPreviewControlScope, AuthDesktopPreviewViewScope];
   }
   // Checking a secret source resolves a caller-named reference and applies it to providers.
   if (method === WS_METHODS.serverCheckSecretSource) {

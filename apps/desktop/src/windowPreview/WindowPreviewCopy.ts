@@ -45,3 +45,15 @@ export const windowPreviewPageStrings = (): WindowPreviewPageStrings => ({
 
 export const windowPreviewRequestTitle = () => m(msg("Window preview request"));
 export const windowPreviewSharingTitle = (label: string) => m(msg`Sharing ${{ label }}`);
+
+export const windowPreviewControlPrompt = (viewerLabel: string) => ({
+  title: m(msg("Allow remote control?")),
+  message: m(msg`Allow ${{ device: viewerLabel }} to control this window?`),
+  detail: m(
+    msg(
+      "The paired device can click, scroll, drag and type in this window for up to 5 minutes. Control stops after 5 minutes, if you stop sharing, or if this window loses focus or another window opens.",
+    ),
+  ),
+  allowLabel: m(msg("Allow control")),
+  denyLabel: m(msg("Deny")),
+});

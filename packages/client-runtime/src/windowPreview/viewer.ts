@@ -101,7 +101,12 @@ export type WindowPreviewMessageKey =
   | "session_locked"
   | "recompiling"
   | "paused_by_host"
-  | "no_preview_surface";
+  | "no_preview_surface"
+  | "control_unavailable"
+  | "control_denied"
+  | "control_timeout"
+  | "control_expired"
+  | "control_failed";
 
 const UNAVAILABLE_REASON_KEYS: Record<WindowPreviewUnavailableReason, WindowPreviewMessageKey> = {
   host_unavailable: "host_unavailable",
@@ -148,6 +153,14 @@ const WINDOW_PREVIEW_ERROR_REASON_KEYS: Record<WindowPreviewErrorReason, WindowP
     invalid_signal: "negotiation_failed",
     signal_too_large: "negotiation_failed",
     signal_limit_exceeded: "negotiation_failed",
+    control_not_allowed: "control_unavailable",
+    control_denied: "control_denied",
+    control_timeout: "control_timeout",
+    control_lease_expired: "control_expired",
+    stale_control_lease: "control_expired",
+    stale_geometry: "control_expired",
+    stale_input: "control_failed",
+    input_rejected: "control_failed",
     internal_error: "internal_error",
   };
 
@@ -231,6 +244,14 @@ const WINDOW_PREVIEW_ERROR_REASONS: ReadonlySet<string> = new Set<WindowPreviewE
   "invalid_signal",
   "signal_too_large",
   "signal_limit_exceeded",
+  "control_not_allowed",
+  "control_denied",
+  "control_timeout",
+  "control_lease_expired",
+  "stale_control_lease",
+  "stale_geometry",
+  "stale_input",
+  "input_rejected",
   "internal_error",
 ]);
 

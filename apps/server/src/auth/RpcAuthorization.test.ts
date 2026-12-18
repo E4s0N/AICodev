@@ -5,7 +5,9 @@ import {
   AuthProvidersManageScope,
   AuthSettingsWriteScope,
   AuthAccessWriteScope,
+  AuthDesktopPreviewControlScope,
   AuthDesktopPreviewViewScope,
+  clientRpcRequiredScopes,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   ProviderDriverKind,
@@ -133,6 +135,17 @@ describe("RPC authorization scopes", () => {
       AuthOrchestrationReadScope,
     );
     expect(requiredScopeForRpcMethod(WS_METHODS.windowPreviewStop)).toBe(
+      AuthOrchestrationReadScope,
+    );
+    for (const method of [WS_METHODS.windowPreviewRequestControl, WS_METHODS.windowPreviewInput]) {
+      expect(requiredScopeForRpcMethod(method)).toBe(AuthDesktopPreviewControlScope);
+      expect(clientRpcRequiredScopes(method, {})).toEqual([
+        AuthDesktopPreviewControlScope,
+        AuthDesktopPreviewViewScope,
+      ]);
+      expect(mcpClientScopes("full-access")).not.toContain(AuthDesktopPreviewControlScope);
+    }
+    expect(requiredScopeForRpcMethod(WS_METHODS.windowPreviewReleaseControl)).toBe(
       AuthOrchestrationReadScope,
     );
   });
