@@ -1,6 +1,6 @@
 # T3 Code 移动端桌面应用预览与交互调试
 
-**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · B4 已修复目标窗口隐藏/恢复暂停并通过模拟器验证（其余回归项待补） · 首个验证项目为 hello-world-go**
+**开发设计提案 v0.1 · A2 模拟器接收验收通过，真机待验收 · B1 只读协议与服务端已实现 · B2 桌面宿主与本地选窗已实现 · B3 移动端只读查看器、入口与权限/标签已实现并通过模拟器端到端验证 · 自动预览目标与记住窗口授权增量已实现并通过模拟器端到端验证 · B4 已修复目标窗口隐藏/恢复暂停并通过模拟器验证（其余回归项待补） · C3 已补窗口进程身份与多实例歧义处理（受管任务重建待补） · 首个验证项目为 hello-world-go**
 
 | 决策项     | 推荐方案                                                                                |
 | ---------- | --------------------------------------------------------------------------------------- |
@@ -90,11 +90,11 @@
 本轮在 B1–B3 只读预览之上改变默认入口：用户不再每次从全部窗口中挑目标，也不再每次重新批准同一窗口。B1–B3 记录中的“本地选择器手动选窗/每次重新允许”是当时行为，已由本节取代；以下记录与旧版手动路径兼容。
 
 - **自动目标解析。** 服务端 [WindowPreviewTargets](../../apps/server/src/windowPreview/WindowPreviewTargets.ts) 在 `windowPreview.request` 中附带可选 `project.workspaceRoot`、`project.previewUrls`（最多 8 个 http/https 地址）与 `thread.worktreePath`。`previewUrls` 来自项目 `t3.json` 和已存项目脚本的 `previewUrl`，以及该线程拥有的、被 T3 观测到的活动开发服务器（`PortScanner.PortDiscovery`，过滤 owner thread）；没有 `PortDiscovery` 或旧服务端时该来源为空。桌面 [WindowPreviewHost](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 收到带提示的请求后按固定顺序选目标：先找**当前正在运行且可执行文件位于项目根/工作树内的产物窗口**（[WindowPreviewTargeting.ts](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.ts)，排除 `node_modules`、`.git`、`.task`、`.venv` 等目录，Windows 经 HWND→PID→进程映像路径映射）；没有产物窗口时再尝试 `previewUrls`：优先复用已记住且仍存在的浏览器窗口，否则用 `shell.openExternal` 交给电脑默认浏览器并轮询最多 12 秒识别新出现/切到前台/标题变化的浏览器窗口（[WindowPreviewHostElectron.ts](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts)）。两者都没有（或浏览器打开失败）时直接以 `no_preview_surface` 结束，不开审批窗。
-- **记住首次授权。** 首次允许只在真实采集就绪（`captureReady`）后写入 [WindowPreviewGrants.ts](../../apps/desktop/src/windowPreview/WindowPreviewGrants.ts) 的 `stateDir/window-preview-grants.json`（`version: 1`，最多 64 条，串行读改写；坏文件按空记录处理）。记录 `projectId + sourceId + processPath` 及窗口标题/类型/可选 `previewUrl`/时间；匹配时优先 `projectId + sourceId + processPath`，无进程路径时回退标题。再次请求同一仍存活的窗口时，宿主把预选 token 与 `autoApprove: true` 交给审批页，页面无需本地点击即调用 `getDisplayMedia`；已记住的 Web 授权复用原浏览器窗口而不新开标签。旧的、无提示字段的请求仍走原来的手动选择器；首次仍必须在本机审批页点 Allow。
+- **记住首次授权。** 首次允许只在真实采集就绪（`captureReady`）后写入 [WindowPreviewGrants.ts](../../apps/desktop/src/windowPreview/WindowPreviewGrants.ts) 的 `stateDir/window-preview-grants.json`（`version: 1`，最多 64 条，串行读改写；坏文件按空记录处理）。记录 `projectId + sourceId + processPath` 及窗口标题/类型/可选 `previewUrl`/时间；当时匹配先看 `projectId + sourceId + processPath`，无进程路径时回退标题（该标题回退已由 2026-12-19 的 C3 进度记录取消，并新增进程启动时间核对）。再次请求同一仍存活的窗口时，宿主把预选 token 与 `autoApprove: true` 交给审批页，页面无需本地点击即调用 `getDisplayMedia`；已记住的 Web 授权复用原浏览器窗口而不新开标签。旧的、无提示字段的请求仍走原来的手动选择器；首次仍必须在本机审批页点 Allow。
 - **撤销与界面。** 共享窗口底部新增 `Forget window`，调用新增的 `forget` IPC：删除该项目/窗口的记住记录、结束会话并关闭共享。审批页仍显示候选列表，但自动选中的候选已预选、滚动到可见并取得焦点；`autoApprove` 时 `getDisplayMedia` 不再要求用户手势（仅限宿主标记为自动批准的本次会话）。移动端为结束原因 `no_preview_surface` 增加 `No preview available` 卡片（说明没有运行中的应用窗口或网页预览，提供 Try again/Back to chat；中文为“没有可用的预览”）；桌面 `Forget window` 及移动端新增文案已补 11 个语言文件（中文已翻译，其他语言沿用英文 seed）。
 - **测试与静态检查。** 桌面 `windowPreview` 4 个文件 41 个用例（含新增 [WindowPreviewGrants.test.ts](../../apps/desktop/src/windowPreview/WindowPreviewGrants.test.ts)、[WindowPreviewTargeting.test.ts](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.test.ts) 及宿主/页面用例）、服务端 2 个文件 12 个用例、`client-runtime` viewer 17 个与移动端窗口预览 29 个用例，共 9 个文件 **99 个用例通过**；`node scripts/i18n-check.ts` 与 `vp run check`（全部改动源文件）通过。
 - **真实端到端（Windows / Electron 44.12.2 / Medium_Phone_API_37.0，2026-12-18）。** 在开发实例上以 `hello-world-go` 已运行的 Wails 产物窗口（`Desktop Template`）验证：手机从 Hello 会话点 Open window preview，审批页在 TrafficMonitor、Android 模拟器、DevTools 等窗口中自动预选并聚焦 `Desktop Template`，未手动点选直接 Allow 后进入 Live（`Hello · Desktop Template · 908 × 606`，`Live since 10:36:39 PM`）；结束预览后再次打开，无审批窗直接进入 Live（`Live since 10:38:05 PM`）。共享窗 `Forget window` 清空记录后手机回到 Sharing ended，再次打开重新出现审批页，允许后记录恢复；最终保留 `Desktop Template` 一条 `kind: binary` 记录。另用临时项目 `b4-web-fixture`（`t3.json` 的 `previewUrl=http://127.0.0.1:9417/`）从项目筛选菜单验证 Web 路径：首次请求打开默认浏览器 Chrome，审批页预选 `B4 Web Preview Fixture - Google Chrome`，允许后手机实际显示该页面（`1216 × 536`，`Live since 11:12:31 PM`），记录 `kind: web` 与 `previewUrl`；结束再开无审批窗直接 Live（`11:13:40 PM`），未再新开标签。再用无产物、无预览地址的临时空项目验证：点 Window preview 后无审批窗，手机显示 `No preview available` 及说明、Try again、Back to chat。测试项目、夹具服务器、相关 grant 和 Chrome 夹具标签均已移除，手机恢复到 Hello 会话。另以真实 Electron 进程直接驱动 `openWebPreviewWindow` 探针：13 个窗口均解析到进程路径，返回 `window:263866:0`（`B4 Web Preview Probe - Google Chrome`，`chrome.exe`），确认默认浏览器窗口检测不依赖测试替身。
-- **边界与未覆盖。** 自动识别的是**已经运行的**项目内可执行产物窗口，不会自动启动应用，也不监视之后才出现的窗口；没有产物且没有预览地址时才提示无预览界面。未归属 T3 的外部开发服务器只有在项目 `t3.json`/脚本配置了 `previewUrl` 时才会被当作 Web 预览目标（例如本项目外部启动的 Vite 9250 不自动发现；Hello 项目走二进制窗口路径）。记住的是窗口级授权而非强身份：`sourceId` 为窗口句柄，仍可能被复用；窗口关闭后重建（新句柄）或进程路径变化需重新审批，完整的窗口身份验证（C3）仍未做。进程/窗口映射目前仅实现并实测 Windows，非 Windows 平台的自动识别未验收；线程拥有的活动服务器发现、`no_preview_surface` 中文文案与旧服务端/旧客户端兼容由测试覆盖，未单独做真机组合验收。弱网/长时资源与 `window_hidden` 仍留原计划的后续阶段。
+- **边界与未覆盖。** 自动识别的是**已经运行的**项目内可执行产物窗口，不会自动启动应用，也不监视之后才出现的窗口；没有产物且没有预览地址时才提示无预览界面。未归属 T3 的外部开发服务器只有在项目 `t3.json`/脚本配置了 `previewUrl` 时才会被当作 Web 预览目标（例如本项目外部启动的 Vite 9250 不自动发现；Hello 项目走二进制窗口路径）。当时记住的是窗口级授权，`sourceId` 为窗口句柄；C3 进度记录（2026-12-19）已加入进程启动时间核对和多实例歧义处理，但受管任务重建、跨重启恢复等仍待补。进程/窗口映射目前仅实现并实测 Windows，非 Windows 平台的自动识别未验收；线程拥有的活动服务器发现、`no_preview_surface` 中文文案与旧服务端/旧客户端兼容由测试覆盖，未单独做真机组合验收。弱网/长时资源与 `window_hidden` 仍留原计划的后续阶段（其中 `window_hidden` 宿主判定已由 B4 进度记录补齐）。
 
 ### B4 进度记录 · 目标窗口最小化/隐藏时暂停与恢复（2026-12-19）
 
@@ -103,7 +103,17 @@ B2/B3 的采集页已有基于静音轨的 `window_hidden` 上报与移动端暂
 - **改动。** [WindowsForeground.ts](../../apps/desktop/src/electron/WindowsForeground.ts) 增加 `IsWindow`、`IsWindowVisible`、`IsIconic` 的只读绑定；[WindowPreviewHostElectron.ts](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts) 通过新的端口方法 `windowVisibility` 返回 `visible`/`hidden`/`gone`/`unknown`。宿主 [WindowPreviewHost.ts](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 的存活循环把枚举结果与原生可见性合并（纯函数 [resolveCaptureVisibility](../../apps/desktop/src/windowPreview/WindowPreviewTargeting.ts)）：窗口最小化或隐藏（含关闭到托盘）→ 只发一次 `state: paused, reason: window_hidden`，保留会话、审批与共享窗，不清除 `Live since`；恢复 → 发 `state: viewing`，同一 PeerConnection 继续，无需重新审批或打开新会话；`IsWindow` 为假（真正销毁/退出）→ 仍以 `ended window_closed` 清理。窗口仍存在但临时从采集枚举消失时也按暂停处理，而不是结束；没有原生可见性能力的适配器保持原有消失即关闭行为。线上契约无需改动，移动端已有的 `Window hidden` 卡片（清屏、Last frame、提示恢复）直接生效。
 - **测试与静态检查。** 新增宿主用例覆盖最小化→暂停、恢复→继续、可见但短暂移出枚举→暂停/恢复、销毁→`window_closed`，以及 `resolveCaptureVisibility` 的组合断言；桌面 `windowPreview` 4 个文件与 `WindowsForeground` 测试共 5 个文件 44 个用例、整个窗口预览回归套件 10 个文件 **102 个用例通过**；改动文件 `vp run check` 通过。
 - **真实 Electron + 服务端 + Android 模拟器验证（2026-12-19，Windows / Electron 44.12.2）。** 对 `Desktop Template` 进入 Live（`Live since 2:15:30 AM`）后最小化：手机在约 2 秒内切到 `Window hidden`，显示“The shared window is hidden or minimized. Restore it on your computer to resume.”与 `Last frame 2:15:47 AM`，未出现审批窗或 `Window closed`，桌面 `Sharing Desktop Template` 保持；恢复窗口后手机在约 2 秒内回到 Live，`Live since` 仍为 `2:15:30 AM`，无需操作。为验证恢复后画面确实继续更新，另用临时 `t3.json` 项目（`previewUrl=http://127.0.0.1:9417/`，页面含实时时钟）走 Web 目标：首次批准 Chrome 后 `Live since 2:21:03 AM`；最小化 Chrome 后手机显示 `Window hidden`、清屏、`Last frame 2:21:23 AM`，共享窗 `Sharing Google Chrome` 保留；恢复后自动回到 Live，手机画面重新出现且时钟走到 `02:21:49`；随后 End preview，并从服务端移除临时项目、删除夹具目录与 Chrome 标签，保留 `Desktop Template` 的记住授权，手机回到 Hello 会话。说明：测试开头 `Desktop Template` 已处于不可见状态（非最小化），经 `ShowWindow` 强制显示后其 Wails WebView2 自身为空白，因此用带实时时钟的 Web 目标核对恢复帧；该空白属于测试应用状态，不是预览暂停逻辑所致。
-- **B4 仍待完成。** 真机同局域网/蜂窝、弱网/丢包、TURN/防火墙；遮挡窗口与多显示器、DPI 缩放；锁屏/会话锁定的暂停；30 分钟与长时资源、连续开关与空闲曲线；跨项目/多设备与回退演练。C1（输入隔离可行性）、C2（控制租约与手势）、C3（窗口身份与受管任务重建）尚未开始；本节只完成 B4 中的目标窗口最小化/隐藏生命周期一项。
+- **B4 仍待完成。** 真机同局域网/蜂窝、弱网/丢包、TURN/防火墙；遮挡窗口与多显示器、DPI 缩放；锁屏/会话锁定的暂停；30 分钟与长时资源、连续开关与空闲曲线；跨项目/多设备与回退演练。C1（输入隔离可行性）、C2（控制租约与手势）尚未开始；C3 已开始并完成窗口身份与多实例歧义两项（见下节），受管任务重建等仍待补；本节只完成 B4 中的目标窗口最小化/隐藏生命周期一项。
+
+### C3 进度记录 · 窗口进程身份与多实例歧义处理（2026-12-19）
+
+B2/B3/增量记录中的记住授权只使用 `projectId + sourceId + processPath`，同一可执行文件重启后若窗口句柄被复用，可能把新进程的窗口误认为已批准实例；自动目标在项目存在多个产物窗口时取第一个，也不符合“同名应用或多个实例不得按标题自动挑选”的规则。本轮补齐 C3 的窗口强身份与多实例歧义两项，受管任务识别与重建提示仍待后续。
+
+- **强身份。** [WindowsForeground.ts](../../apps/desktop/src/electron/WindowsForeground.ts) 通过 `GetProcessTimes` 读取进程创建时间（与 PowerShell `StartTime` 对齐到毫秒）；[WindowPreviewHostElectron.ts](../../apps/desktop/src/windowPreview/WindowPreviewHostElectron.ts) 把 `processStartTimeMs` 随窗口来源与候选项传递，[WindowPreviewHost.ts](../../apps/desktop/src/windowPreview/WindowPreviewHost.ts) 在首次采集就绪后把它写入记住授权。`matchesRememberedGrant` 现在要求同一 `projectId + sourceId + processPath + processStartTimeMs`，取消无进程路径时的标题回退；旧版本缺少 `processStartTimeMs` 的授权不再自动连接，下次需本机 Allow 后写入新授权。注意这不是完整 C3：窗口仍以 `sourceId`（HWND）+ 可执行路径 + 进程启动时间关联；受管任务/进程父子关系、Go 重编译后等待新窗口并返回项目的提示等未做。
+- **多实例歧义。** `findBinaryArtifactWindows` 返回全部项目产物窗口；宿主在零个时走 Web 预览，恰好一个时自动选它（首次仍需本机 Allow），多个时默认不猜测并回到本地审批选择器（无预选、无自动批准）。例外：若其中一个窗口与已记住授权强身份完全匹配，则同一窗口可直接重连；即使句柄/可执行路径相同但进程启动时间不同，也不会自动重连。项目级入口与无提示字段的旧服务端路径仍保留手动选择；Web 目标在同一浏览器窗口以强身份匹配后复用。
+- **测试与静态检查。** 新增宿主用例覆盖多产物窗口打开选择器（无 `selectedToken`/`autoApprove`）、记住其中一个实例后直接重连、以及同句柄同路径但进程启动时间不同时回到选择器；`WindowPreviewTargeting.test` 更新多产物窗口、强身份匹配、进程重启与标题回退断言；`WindowPreviewGrants.test` 校验新字段拒绝非法值。桌面 `windowPreview` 4 个文件与 `WindowsForeground` 测试共 5 个文件 45 个用例、整个窗口预览回归套件 10 个文件 **103 个用例通过**；改动文件 `vp run check` 通过。
+- **真实 Electron + 服务端 + Android 模拟器验证（2026-12-19，Windows / Electron 44.12.2）。** 重建后的 Dev/服务端加载新宿主后，对仍存活的 `Desktop Template`（PID 10608，FFI `GetProcessTimes` 与 PowerShell `StartTime` 都得到 `1797560547069` ms）验证：旧授权（缺 `processStartTimeMs`）不再自动进入，手机点 Open window preview 弹出审批窗，手机为等待审批；点 Deny 后手机显示 `Request denied`。随后仅把该真实进程创建时间补入同一授权，再点 Apply again：不再出现审批窗，直接 `Live`（`Hello · Desktop Template · 916 × 536`，`Live since 2:36:34 AM`），说明真实 FFI 字段与记住匹配一致；End preview 后手机回到 Hello 会话。当前保留的 `Desktop Template` 授权已带 `processStartTimeMs`。多实例歧义的选择器/重连行为由宿主测试覆盖，未额外启动第二个 Wails 实例做真机验证。
+- **仍待做。** C3 的受管任务识别（任务/进程关系、Go 重编译后等待新窗口提示、返回项目、释放旧轨道与控制租约）；C1（输入隔离可行性）、C2（控制租约与手势）；B4 其余真机/弱网/长时资源/遮挡/回退演练。
 
 ## 1. 谁会用它，怎样判断做成了
 
@@ -222,7 +232,7 @@ flowchart LR
 5. 技术验证首选 Electron 的窗口源与媒体轨组合。若 WebView2 产生黑帧、混入遮挡窗口，或无法稳定将源关联到目标，评估 Windows Graphics Capture 的 HWND 路径，测量从原生帧交给编码器的复制成本。无法证明窗口隔离时停止该平台功能。
 6. 在桌面端实际确认后才分享选定源。只显示程序友好名称和项目名。手机端不得浏览系统窗口列表。用户切换窗口必须重新选择并生成新目标。
 
-B2 实现说明：采集页通过独立安全协议 `t3code-window-preview://preview/` 加载，而不是 `data:` URL（后者在 Electron 中不是安全上下文，无法使用 `getDisplayMedia`）；源过滤、授权与远程友好名称见 B2 记录。当前友好名称取自窗口标题最后一个分隔段，进程身份校验仍留 C3。
+B2 实现说明：采集页通过独立安全协议 `t3code-window-preview://preview/` 加载，而不是 `data:` URL（后者在 Electron 中不是安全上下文，无法使用 `getDisplayMedia`）；源过滤、授权与远程友好名称见 B2 记录。当前友好名称取自窗口标题最后一个分隔段；记住授权的进程身份校验由 2026-12-19 的 C3 进度记录补充，受管任务重建仍待后续。
 
 ### 4.2 建立会话与回收
 
@@ -470,7 +480,7 @@ TURN 需要独立的服务容量、访问授权和成本预算。凭据只在获
 | C3   | 桌面工程：受管任务重建             | B4          | 2–3 人日 | 新窗口身份确认、歧义处理、返回项目、释放旧轨道。不能只按标题匹配                       |
 | D    | 网络与平台扩展                     | B4 后另评审 | 单独估算 | TURN 运维、iOS、Nitro、浏览器、其他操作系统和模型截图分别评审                          |
 
-2026-12-19 状态：A1 与 A2 模拟器完成，A2 真机待补；B1、B2、B3 已实现并完成模拟器端到端验证，自动预览目标与记住窗口授权增量已实现；B4 进行中，已完成目标窗口最小化/隐藏暂停与恢复的宿主修复及模拟器回归（见 B4 进度记录），真机/弱网/长时资源/遮挡/回退演练等仍待补；C1–C3 尚未开始。
+2026-12-19 状态：A1 与 A2 模拟器完成，A2 真机待补；B1、B2、B3 已实现并完成模拟器端到端验证，自动预览目标与记住窗口授权增量已实现；B4 进行中，已完成目标窗口最小化/隐藏暂停与恢复的宿主修复及模拟器回归（见 B4 进度记录），真机/弱网/长时资源/遮挡/回退演练等仍待补；C3 进行中，已完成窗口进程强身份与多实例歧义处理（见 C3 进度记录），受管任务识别/重建提示仍待补；C1、C2 尚未开始。
 
 按上述范围，**技术验证 3–5 人日，累计只读试用 12–19 人日，再完成 C1–C3 预计共 20–32 人日**。若 A1 需要原生捕获桥、A2 需要更换移动播放器，或 C1 需要隔离 OS 会话，应先输出实验结果并重新估算，不沿用原排期。
 
