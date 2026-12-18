@@ -9,6 +9,7 @@
 - 2026-12-19 02:48–03:02（Asia/Shanghai），Windows 11 IoT 企业版 LTSC 10.0.26100，屏幕 1620×680。
 - 目标：Wails v3.1.0 模板 `hello-world-go` 的新开发实例（`wails3 task dev`），`Desktop Template`，PID 11532，顶层 HWND 199110（类 `WailsWebviewWindow`），窗口 1040×640 位于屏幕 (80,10) 进行消息坐标实验。
 - WebView2 子窗口（同一窗口矩形）：`Chrome_WidgetWin_1` HWND 5047936、`Chrome_RenderWidgetHostHWND` HWND 198610、`Chrome_WidgetWin_0` HWND 198602、`Intermediate D3D Window` HWND 722868。
+- **C2 复测补充（2026-12-19）**：对另一 Wails 实例（顶层 HWND 2821312）枚举父子关系，子窗口实际是嵌套的：`Chrome_WidgetWin_0`（724164）→ `Chrome_WidgetWin_1`（265446）→ `Chrome_RenderWidgetHostHWND`（199912，同级另有 `Intermediate D3D Window` 199932）。`Chrome_WidgetWin_1` 不是顶层的直接子窗口，`FindWindowExW(parent, 0, className, 0)` 直接按类名查会返回 0；C2 用 `FindWindowExW(parent, after, null, null)` 枚举直接子级并做广度遍历，才稳定找到输入子窗口。类名与层级可能随 WebView2 版本变化，不应假定固定深度。
 - 先前的 Wails 窗口在本轮前为空白（此前被强制显示后 WebView2 未重绘）。对 `main.go` 写入相同内容触发 watcher 重建后得到 PID 11532 / HWND 199110，界面正常；实验结束后恢复原页面，手机自动重连预览显示真实界面（`Live since 3:02:35 AM`，916×536），随后结束预览。
 - 临时探针：把 `hello-world-go/frontend/src/pages/WorkspacePage.tsx` 临时换成 C1 探针页（未提交，实验后按原文件恢复，`hello-world-go` `git status` 干净）。探针提供：`C1 increment` 计数按钮、`C1 text input`（受控 input）与 `C1 submit` 表单、`C1 drag pad`（记录 down/moving/up 与坐标/移动次数）、`C1 scroll area`（显示 scrollTop）、`C1 file input`（原生文件选择器）。
 - 干扰窗口：本次实验启动的 `cover.txt - 记事本`（PID 19424）与 WinForms `C1 Cover Counter`（PID 13156，标题带点击计数）用于遮挡/前台/竞争测试；结束后均已关闭。
