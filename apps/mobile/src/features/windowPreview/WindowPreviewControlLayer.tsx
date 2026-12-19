@@ -4,7 +4,10 @@ import { View, type GestureResponderEvent, type LayoutChangeEvent } from "react-
 
 import {
   createWindowPreviewControlGestures,
+  NO_WINDOW_PREVIEW_INPUT_MODIFIERS,
+  withWindowPreviewInputModifiers,
   type WindowPreviewControlGestures,
+  type WindowPreviewInputModifiers,
   type WindowPreviewTouchPoint,
 } from "./windowPreviewControlGestures";
 import {
@@ -16,6 +19,7 @@ import {
 export interface WindowPreviewControlLayerProps {
   readonly geometry: WindowPreviewGeometry;
   readonly dragMode: boolean;
+  readonly modifiers?: WindowPreviewInputModifiers;
   readonly viewTransform?: WindowPreviewLocalView;
   readonly accessibilityLabel: string;
   readonly onLayoutSize?: (layout: WindowPreviewLayoutSize) => void;
@@ -27,6 +31,7 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
   const {
     geometry,
     dragMode,
+    modifiers = NO_WINDOW_PREVIEW_INPUT_MODIFIERS,
     viewTransform = WINDOW_PREVIEW_FIT_VIEW,
     accessibilityLabel,
     onLayoutSize,
@@ -37,6 +42,7 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
   const geometryRef = useRef(geometry);
   const sendRef = useRef(send);
   const dragModeRef = useRef(dragMode);
+  const modifiersRef = useRef(modifiers);
   const viewTransformRef = useRef(viewTransform);
   const onViewChangeRef = useRef(onViewChange);
   const gesturesRef = useRef<WindowPreviewControlGestures | null>(null);
@@ -46,9 +52,10 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
     geometryRef.current = geometry;
     sendRef.current = send;
     dragModeRef.current = dragMode;
+    modifiersRef.current = modifiers;
     viewTransformRef.current = viewTransform;
     onViewChangeRef.current = onViewChange;
-  }, [geometry, send, dragMode, viewTransform, onViewChange]);
+  }, [geometry, send, dragMode, modifiers, viewTransform, onViewChange]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- creates one gesture controller per mounted layer and clears held input on unmount
   useEffect(() => {
     const gestures = createWindowPreviewControlGestures({
@@ -57,7 +64,8 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
       isDragMode: () => dragModeRef.current,
       getViewTransform: () => viewTransformRef.current,
       onLocalViewChange: (view) => onViewChangeRef.current?.(view),
-      send: (event) => sendRef.current(event),
+      send: (event) =>
+        sendRef.current(withWindowPreviewInputModifiers(event, modifiersRef.current)),
       now: () => Date.now(),
       setTimeout: (callback, delayMs) => setTimeout(callback, delayMs),
       clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),

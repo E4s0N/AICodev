@@ -62,6 +62,31 @@ export interface WindowPreviewControlGestureEnv {
   readonly clearTimeout: (handle: unknown) => void;
 }
 
+export type WindowPreviewInputModifiers = {
+  readonly shiftKey: boolean;
+  readonly ctrlKey: boolean;
+};
+
+export const NO_WINDOW_PREVIEW_INPUT_MODIFIERS: WindowPreviewInputModifiers = {
+  shiftKey: false,
+  ctrlKey: false,
+};
+
+export function withWindowPreviewInputModifiers(
+  event: WindowPreviewInputEvent,
+  modifiers: WindowPreviewInputModifiers,
+): WindowPreviewInputEvent {
+  if (event.kind === "text" || event.kind === "key") return event;
+  const shiftKey = modifiers.shiftKey === true;
+  const ctrlKey = modifiers.ctrlKey === true;
+  if (!shiftKey && !ctrlKey) return event;
+  return {
+    ...event,
+    ...(shiftKey ? { shiftKey: true } : {}),
+    ...(ctrlKey ? { ctrlKey: true } : {}),
+  };
+}
+
 export interface WindowPreviewControlGestures {
   readonly grant: (touches: ReadonlyArray<WindowPreviewTouchPoint>) => void;
   readonly move: (touches: ReadonlyArray<WindowPreviewTouchPoint>) => void;

@@ -3,7 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   createWindowPreviewControlGestures,
+  NO_WINDOW_PREVIEW_INPUT_MODIFIERS,
   normalizeWindowPreviewTouch,
+  withWindowPreviewInputModifiers,
   WINDOW_PREVIEW_DOUBLE_TAP_MS,
   WINDOW_PREVIEW_HOVER_MOVE_INTERVAL_MS,
   WINDOW_PREVIEW_LONG_PRESS_MS,
@@ -372,5 +374,30 @@ describe("window preview control gestures", () => {
     longPressHarness.gestures.release(null, false);
     expect(longPressHarness.hasPendingLongPress()).toBe(false);
     expect(longPressHarness.events).toEqual([]);
+  });
+
+  it("adds Shift/Ctrl flags to pointer and wheel events but leaves text and key events untouched", () => {
+    const tap: WindowPreviewInputEvent = {
+      kind: "pointer.tap",
+      x: 0.5,
+      y: 0.5,
+      button: "primary",
+      clickCount: 2,
+    };
+    const move: WindowPreviewInputEvent = { kind: "pointer.move", x: 0.25, y: 0.75 };
+    const wheel: WindowPreviewInputEvent = { kind: "wheel", x: 0.5, y: 0.5, deltaY: 120 };
+    const text: WindowPreviewInputEvent = { kind: "text", text: "hi" };
+    const key: WindowPreviewInputEvent = { kind: "key", key: "enter" };
+    const both = { shiftKey: true, ctrlKey: true };
+
+    expect(withWindowPreviewInputModifiers(tap, NO_WINDOW_PREVIEW_INPUT_MODIFIERS)).toBe(tap);
+    expect(withWindowPreviewInputModifiers(tap, both)).toEqual({ ...tap, ...both });
+    expect(withWindowPreviewInputModifiers(move, both)).toEqual({ ...move, ...both });
+    expect(withWindowPreviewInputModifiers(wheel, { shiftKey: false, ctrlKey: true })).toEqual({
+      ...wheel,
+      ctrlKey: true,
+    });
+    expect(withWindowPreviewInputModifiers(text, both)).toBe(text);
+    expect(withWindowPreviewInputModifiers(key, both)).toBe(key);
   });
 });
