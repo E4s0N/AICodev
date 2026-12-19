@@ -198,10 +198,12 @@ export function createWindowPreviewControlGestures(
           WINDOW_PREVIEW_PINCH_DISTANCE_SLOP_PX,
           multi.startDistance * WINDOW_PREVIEW_PINCH_DISTANCE_RATIO_SLOP,
         );
-        if (Math.abs(currentDistance - multi.startDistance) > distanceSlop) {
-          multi.mode = "pinch";
-        } else if (Math.abs(multi.accumulatedY) >= WINDOW_PREVIEW_SCROLL_INTENT_SLOP_PX) {
+        // Once the centroid clearly travels vertically, keep scrolling even if the two fingers
+        // drift apart unevenly; only a distance change without scroll intent starts a pinch.
+        if (Math.abs(multi.accumulatedY) >= WINDOW_PREVIEW_SCROLL_INTENT_SLOP_PX) {
           multi.mode = "scroll";
+        } else if (Math.abs(currentDistance - multi.startDistance) > distanceSlop) {
+          multi.mode = "pinch";
         }
       }
       if (multi.mode === "pinch") {

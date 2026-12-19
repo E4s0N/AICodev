@@ -139,6 +139,20 @@ describe("window preview control gestures", () => {
     expect(harness.events[0]).toMatchObject({ kind: "wheel", deltaY: -120 });
   });
 
+  it("keeps scrolling when two fingers drift apart after clear vertical travel", () => {
+    const harness = makeHarness({ layout: { width: 500, height: 500 } });
+    harness.gestures.grant([touch(200, 300, 0)]);
+    harness.gestures.move([touch(200, 300, 0), touch(300, 300, 1)]);
+    harness.gestures.move([touch(150, 280, 0), touch(350, 280, 1)]);
+    expect(harness.localViewChanges).toEqual([]);
+    expect(harness.events).toEqual([]);
+
+    harness.gestures.move([touch(140, 278, 0), touch(360, 278, 1)]);
+    expect(harness.localViewChanges).toEqual([]);
+    expect(harness.events).toHaveLength(1);
+    expect(harness.events[0]).toMatchObject({ kind: "wheel", deltaY: -120 });
+  });
+
   it("sends one primary tap inside the content rect and drops cancelled or moved taps", () => {
     const harness = makeHarness({ layout: { width: 500, height: 500 } });
     harness.gestures.grant([touch(250, 250)]);
