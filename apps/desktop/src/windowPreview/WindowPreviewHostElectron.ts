@@ -24,6 +24,7 @@ import {
   loadWindowsForegroundApi,
   type WindowsForegroundApi,
 } from "../electron/WindowsForeground.ts";
+import { windowPreviewTextInputUnits } from "./WindowPreviewTextInput.ts";
 import type {
   OpenWindowPreviewOptions,
   WindowPreviewControlGate,
@@ -355,10 +356,9 @@ const deliverControlInput = async (
       return { accepted: true };
     }
     case "text": {
-      if (event.text.length === 0) return { accepted: false, reason: "invalid_event" };
-      for (const character of event.text) {
-        const code = character.charCodeAt(0);
-        if (code < 0x20 || code > 0x7e) return { accepted: false, reason: "invalid_event" };
+      const units = windowPreviewTextInputUnits(event.text);
+      if (units === null) return { accepted: false, reason: "invalid_event" };
+      for (const code of units) {
         post(WM_CHAR, BigInt(code), 1n);
         await delay(INPUT_MESSAGE_DELAY_MS);
       }

@@ -203,9 +203,9 @@ export const windowPreviewLabels = {
   enterKey: msg("Enter"),
   backspaceKey: msg("Backspace"),
   tabKey: msg("Tab"),
-  controlTextPlaceholder: msg("Type ASCII text to send"),
+  controlTextPlaceholder: msg("Type text to send"),
   controlTextHint: msg(
-    "Sends printable ASCII characters only. Use the remote desktop's input method for other languages.",
+    "Uses your device keyboard and input method. Tap Send text to submit; Enter, Backspace and Tab use the buttons.",
   ),
   controlLayerLabel: msg("Remote window controls"),
   fitWindow: msg("Fit to window"),

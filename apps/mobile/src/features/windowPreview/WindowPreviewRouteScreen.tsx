@@ -39,6 +39,7 @@ import {
   windowPreviewPermissionLabel,
   windowPreviewPermissionOption,
 } from "./window-preview-copy";
+import { sanitizeWindowPreviewControlText } from "./windowPreviewControlText";
 import { useWindowPreviewViewer } from "./useWindowPreviewViewer";
 import { WindowPreviewControlLayer } from "./WindowPreviewControlLayer";
 import { WindowPreviewLocalViewLayer } from "./WindowPreviewLocalViewLayer";
@@ -663,7 +664,7 @@ function WindowPreviewViewerScreen(props: {
                           maxLength={64}
                           value={controlText}
                           onChangeText={(value) =>
-                            setControlText(value.replace(/[^\x20-\x7E]/g, "").slice(0, 64))
+                            setControlText(sanitizeWindowPreviewControlText(value))
                           }
                           onSubmitEditing={() => {
                             if (
