@@ -16,6 +16,9 @@ export interface WindowsForegroundApi {
   readonly isWindow: (windowHandle: bigint) => boolean;
   readonly isWindowVisible: (windowHandle: bigint) => boolean;
   readonly isWindowMinimized: (windowHandle: bigint) => boolean;
+  readonly isWindowCloaked: (windowHandle: bigint) => boolean;
+  readonly getTopWindow: (windowHandle: bigint) => bigint;
+  readonly getNextWindow: (windowHandle: bigint) => bigint;
   readonly firstChildWindow: (parentHandle: bigint, afterHandle: bigint) => bigint;
   readonly getClientSize: (
     windowHandle: bigint,
@@ -91,8 +94,10 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
       ffi;
     const kernel32 = "t3-kernel32";
     const user32 = "t3-user32";
+    const dwmapi = "t3-dwmapi";
     open({ library: kernel32, path: "kernel32.dll" });
     open({ library: user32, path: "user32.dll" });
+    open({ library: dwmapi, path: "dwmapi.dll" });
 
     return {
       getCurrentThreadId: () =>
@@ -195,6 +200,33 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
           paramsType: [DataType.BigInt],
           paramsValue: [windowHandle],
         }),
+      isWindowCloaked: (windowHandle) => {
+        const value = Buffer.alloc(4);
+        const hresult = load({
+          library: dwmapi,
+          funcName: "DwmGetWindowAttribute",
+          retType: DataType.I32,
+          paramsType: [DataType.BigInt, DataType.U32, DataType.U8Array, DataType.U32],
+          paramsValue: [windowHandle, 14, value, value.byteLength],
+        });
+        return hresult === 0 && value.readUInt32LE(0) !== 0;
+      },
+      getTopWindow: (windowHandle) =>
+        load({
+          library: user32,
+          funcName: "GetTopWindow",
+          retType: DataType.BigInt,
+          paramsType: [DataType.BigInt],
+          paramsValue: [windowHandle],
+        }) as bigint,
+      getNextWindow: (windowHandle) =>
+        load({
+          library: user32,
+          funcName: "GetWindow",
+          retType: DataType.BigInt,
+          paramsType: [DataType.BigInt, DataType.U32],
+          paramsValue: [windowHandle, 2],
+        }) as bigint,
       firstChildWindow: (parentHandle, afterHandle) =>
         load({
           library: user32,

@@ -23,6 +23,25 @@ export interface UnoccludedWheelScreenPointInput {
   readonly isOccluded: (x: number, y: number) => boolean;
 }
 
+export interface WindowPreviewZOrderWindow {
+  readonly handle: bigint;
+  readonly visible: boolean;
+  readonly minimized: boolean;
+  readonly cloaked?: boolean;
+  readonly rect?: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+export interface HigherWindowWheelOcclusionInput {
+  readonly targetHandle: bigint;
+  readonly point: WindowPreviewWheelScreenPoint;
+  readonly windows: ReadonlyArray<WindowPreviewZOrderWindow>;
+}
+
 export const WINDOW_PREVIEW_WHEEL_OCCLUSION_MAX_DISTANCE_PX = 256;
 
 const SEARCH_STEPS = [16, 32, 48, 64, 96, 128, 160, 192, 224, 256] as const;
@@ -43,6 +62,27 @@ const diagonalOffsets = (distance: number): ReadonlyArray<readonly [number, numb
   [-distance, distance],
   [-distance, -distance],
 ];
+
+/**
+ * Walks top-level windows in z-order (highest first) until the target covers the point.
+ * Returns null when the target is not reached, so callers can fall back to own-window rects.
+ */
+export const isWheelPointOccludedByHigherWindow = (
+  input: HigherWindowWheelOcclusionInput,
+): boolean | null => {
+  const x = Math.round(input.point.x);
+  const y = Math.round(input.point.y);
+  for (const window of input.windows) {
+    if (!window.visible || window.minimized || window.cloaked === true) continue;
+    const rect = window.rect;
+    if (rect === undefined || rect.width <= 0 || rect.height <= 0) continue;
+    if (x < rect.x || x >= rect.x + rect.width || y < rect.y || y >= rect.y + rect.height) {
+      continue;
+    }
+    return window.handle !== input.targetHandle;
+  }
+  return null;
+};
 
 export const findUnoccludedWheelScreenPoint = (
   input: UnoccludedWheelScreenPointInput,

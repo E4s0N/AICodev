@@ -42,7 +42,11 @@ import {
   type WindowPreviewProcessIdentity,
 } from "./WindowPreviewReplacement.ts";
 import { chooseBrowserWindowSource } from "./WindowPreviewTargeting.ts";
-import { findUnoccludedWheelScreenPoint } from "./WindowPreviewWheelTargeting.ts";
+import {
+  findUnoccludedWheelScreenPoint,
+  isWheelPointOccludedByHigherWindow,
+  type WindowPreviewZOrderWindow,
+} from "./WindowPreviewWheelTargeting.ts";
 
 const APPROVAL_WINDOW_SIZE = { width: 880, height: 700 } as const;
 const SHARING_WINDOW_SIZE = { width: 420, height: 340 } as const;
@@ -630,6 +634,29 @@ export const makeElectronWindowPreviewHostPort = (
     return rects;
   };
 
+  const topLevelWindowsThroughTarget = (
+    windowsApi: WindowsForegroundApi,
+    targetHandle: bigint,
+  ): ReadonlyArray<WindowPreviewZOrderWindow> => {
+    const windows: WindowPreviewZOrderWindow[] = [];
+    let handle = windowsApi.getTopWindow(0n);
+    for (let inspected = 0; handle !== 0n && inspected < 512; inspected += 1) {
+      const rect = windowsApi.getWindowRect(handle);
+      windows.push({
+        handle,
+        visible: windowsApi.isWindowVisible(handle),
+        minimized: windowsApi.isWindowMinimized(handle),
+        cloaked: windowsApi.isWindowCloaked(handle),
+        ...(rect === undefined ? {} : { rect }),
+      });
+      if (handle === targetHandle) break;
+      const next = windowsApi.getNextWindow(handle);
+      if (next === handle) break;
+      handle = next;
+    }
+    return windows;
+  };
+
   const listSources = async (thumbnails: boolean): Promise<WindowPreviewSource[] | null> => {
     try {
       const sources = await desktopCapturer.getSources(
@@ -729,12 +756,23 @@ export const makeElectronWindowPreviewHostPort = (
       const windowsApi = await getControlWindowsApi();
       if (windowsApi === null) return { accepted: false, reason: "unsupported_target" };
       const ownRects = ownVisibleWindowRects(windowsApi, sourceId);
-      return deliverControlInput(windowsApi, sourceId, event, heldPointer, (x, y) =>
-        ownRects.some(
+      const targetHandle = windowHandleForSource(sourceId);
+      let zOrderWindows: ReadonlyArray<WindowPreviewZOrderWindow> | null = null;
+      return deliverControlInput(windowsApi, sourceId, event, heldPointer, (x, y) => {
+        if (targetHandle !== null) {
+          zOrderWindows ??= topLevelWindowsThroughTarget(windowsApi, targetHandle);
+          const higherWindowOccluded = isWheelPointOccludedByHigherWindow({
+            targetHandle,
+            point: { x, y },
+            windows: zOrderWindows,
+          });
+          if (higherWindowOccluded !== null) return higherWindowOccluded;
+        }
+        return ownRects.some(
           (rect) =>
             x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
-        ),
-      );
+        );
+      });
     },
     cancelControlInput: async (sourceId) => {
       const windowsApi = await getControlWindowsApi();

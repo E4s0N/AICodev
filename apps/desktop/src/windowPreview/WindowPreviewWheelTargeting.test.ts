@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { findUnoccludedWheelScreenPoint } from "./WindowPreviewWheelTargeting.ts";
+import {
+  findUnoccludedWheelScreenPoint,
+  isWheelPointOccludedByHigherWindow,
+  type WindowPreviewZOrderWindow,
+} from "./WindowPreviewWheelTargeting.ts";
 
 const bounds = { left: 227, top: 0, right: 1307, bottom: 632 };
 const inside =
@@ -81,5 +85,103 @@ describe("unoccluded wheel screen point targeting", () => {
         isOccluded: () => true,
       }),
     ).toEqual({ x: 5, y: 5 });
+  });
+
+  it("treats other-app windows above the target as occluders and ignores lower windows", () => {
+    const target = 100n;
+    const other: WindowPreviewZOrderWindow = {
+      handle: 900n,
+      visible: true,
+      minimized: false,
+      rect: { x: 480, y: 300, width: 120, height: 140 },
+    };
+    const targetWindow: WindowPreviewZOrderWindow = {
+      handle: target,
+      visible: true,
+      minimized: false,
+      rect: { x: 270, y: -34, width: 1080, height: 700 },
+    };
+    expect(
+      isWheelPointOccludedByHigherWindow({
+        targetHandle: target,
+        point: { x: 540, y: 350 },
+        windows: [other, targetWindow],
+      }),
+    ).toBe(true);
+    expect(
+      isWheelPointOccludedByHigherWindow({
+        targetHandle: target,
+        point: { x: 400, y: 100 },
+        windows: [other, targetWindow],
+      }),
+    ).toBe(false);
+    expect(
+      isWheelPointOccludedByHigherWindow({
+        targetHandle: target,
+        point: { x: 540, y: 350 },
+        windows: [targetWindow, other],
+      }),
+    ).toBe(false);
+  });
+
+  it("ignores invisible, minimized or cloaked windows and reports unknown when the target is absent", () => {
+    const windows: ReadonlyArray<WindowPreviewZOrderWindow> = [
+      {
+        handle: 1n,
+        visible: false,
+        minimized: false,
+        rect: { x: 0, y: 0, width: 500, height: 500 },
+      },
+      {
+        handle: 2n,
+        visible: true,
+        minimized: true,
+        rect: { x: 0, y: 0, width: 500, height: 500 },
+      },
+      {
+        handle: 4n,
+        visible: true,
+        minimized: false,
+        cloaked: true,
+        rect: { x: 0, y: 0, width: 500, height: 500 },
+      },
+      { handle: 3n, visible: true, minimized: false },
+    ];
+    expect(
+      isWheelPointOccludedByHigherWindow({
+        targetHandle: 100n,
+        point: { x: 10, y: 10 },
+        windows,
+      }),
+    ).toBeNull();
+  });
+
+  it("nudges out from under an always-on-top other-app window before the target", () => {
+    const target = 100n;
+    const other: WindowPreviewZOrderWindow = {
+      handle: 900n,
+      visible: true,
+      minimized: false,
+      rect: { x: 480, y: 300, width: 120, height: 140 },
+    };
+    const targetWindow: WindowPreviewZOrderWindow = {
+      handle: target,
+      visible: true,
+      minimized: false,
+      rect: { x: 0, y: 0, width: 1000, height: 600 },
+    };
+    const windows = [other, targetWindow];
+    expect(
+      findUnoccludedWheelScreenPoint({
+        anchor: { x: 500, y: 340 },
+        bounds: { left: 0, top: 0, right: 1000, bottom: 600 },
+        isOccluded: (x, y) =>
+          isWheelPointOccludedByHigherWindow({
+            targetHandle: target,
+            point: { x, y },
+            windows,
+          }) === true,
+      }),
+    ).toEqual({ x: 468, y: 340 });
   });
 });
