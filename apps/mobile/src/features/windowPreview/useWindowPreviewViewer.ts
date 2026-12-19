@@ -5,8 +5,10 @@ import {
   classifyWindowPreviewSignalError,
   evaluateWindowPreviewGate,
   initialWindowPreviewViewerState,
+  isWindowPreviewTransientRecoveryFailure,
   prepareViewerSignal,
   reduceWindowPreviewViewer,
+  WINDOW_PREVIEW_RECOMPILING_RECOVERY_WINDOW_MS,
   windowPreviewControlEndedFailure,
   windowPreviewHasActiveWork,
   windowPreviewMediaPlan,
@@ -79,6 +81,7 @@ export interface WindowPreviewViewer {
   readonly canControl: boolean;
   readonly controlRequesting: boolean;
   readonly controlReleasing: boolean;
+  readonly recompilingRecovery: boolean;
   readonly controlFailure: WindowPreviewViewerFailure | null;
   readonly requestControl: () => void;
   readonly releaseControl: () => void;
@@ -95,6 +98,8 @@ export interface WindowPreviewViewer {
 export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): WindowPreviewViewer {
   const { environmentId, projectId, threadId, focused, foreground, onExit } = options;
   const [state, setState] = useState(initialWindowPreviewViewerState);
+  const [recompilingRecovery, setRecompilingRecovery] = useState(false);
+  const recompilingRetryUntilRef = useRef<number | null>(null);
   const stateRef = useRef(state);
   const webViewRef = useRef<WindowPreviewStreamWebViewHandle | null>(null);
   const attachWebView = useCallback((instance: WindowPreviewStreamWebViewHandle | null) => {
@@ -644,20 +649,29 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const retryRecompiling = useEffectEvent(() => {
     void startAttempt();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- automatically retries a recompiling preview on a timer while the viewer stays focused and foregrounded
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors one bounded automatic recompile recovery episode into the UI across transient request failures
   useEffect(() => {
-    if (gate.kind !== "ready" || !focused || !foreground) return;
-    if (
-      state.phase !== "ended" ||
-      state.ended?.reason !== "recompiling" ||
-      state.ended.locallyRequested
-    ) {
-      return;
+    let active = false;
+    if (gate.kind === "ready" && focused && foreground) {
+      const recompileEnded =
+        (state.phase === "ended" || state.phase === "requesting") &&
+        state.ended?.reason === "recompiling" &&
+        !state.ended.locallyRequested;
+      if (recompileEnded) {
+        recompilingRetryUntilRef.current ??=
+          Date.now() + WINDOW_PREVIEW_RECOMPILING_RECOVERY_WINDOW_MS;
+        active = true;
+      } else if (
+        state.phase === "failed" &&
+        isWindowPreviewTransientRecoveryFailure(state.failure)
+      ) {
+        active =
+          recompilingRetryUntilRef.current !== null &&
+          Date.now() < recompilingRetryUntilRef.current;
+      }
     }
-    const timer = setTimeout(() => {
-      retryRecompiling();
-    }, RECOMPILING_RETRY_DELAY_MS);
-    return () => clearTimeout(timer);
+    if (!active) recompilingRetryUntilRef.current = null;
+    setRecompilingRecovery(active);
   }, [
     gate.kind,
     focused,
@@ -665,6 +679,35 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     state.phase,
     state.ended?.reason,
     state.ended?.locallyRequested,
+    state.failure,
+  ]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- automatically retries a recompiling preview or transient request failure on a timer while the viewer stays focused and foregrounded
+  useEffect(() => {
+    if (!recompilingRecovery || gate.kind !== "ready" || !focused || !foreground) {
+      return;
+    }
+    const retryUntil = recompilingRetryUntilRef.current;
+    if (retryUntil === null || Date.now() >= retryUntil) return;
+    const recompileEnded =
+      (state.phase === "ended" || state.phase === "requesting") &&
+      state.ended?.reason === "recompiling" &&
+      !state.ended.locallyRequested;
+    const transientFailure =
+      state.phase === "failed" && isWindowPreviewTransientRecoveryFailure(state.failure);
+    if (!recompileEnded && !transientFailure) return;
+    const timer = setTimeout(() => {
+      retryRecompiling();
+    }, RECOMPILING_RETRY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [
+    recompilingRecovery,
+    gate.kind,
+    focused,
+    foreground,
+    state.phase,
+    state.ended?.reason,
+    state.ended?.locallyRequested,
+    state.failure,
   ]);
 
   const mediaPaused = media?.paused ?? false;
@@ -701,6 +744,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     canControl,
     controlRequesting,
     controlReleasing,
+    recompilingRecovery,
     controlFailure,
     requestControl,
     releaseControl,

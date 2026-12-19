@@ -18,6 +18,7 @@ import {
   classifyWindowPreviewSignalError,
   evaluateWindowPreviewGate,
   initialWindowPreviewViewerState,
+  isWindowPreviewTransientRecoveryFailure,
   prepareViewerSignal,
   reduceWindowPreviewViewer,
   windowPreviewControlEndedFailure,
@@ -530,6 +531,26 @@ describe("window preview failures and stop", () => {
       kind: "connection",
       reason: "unavailable",
     });
+  });
+
+  it("only retries transient connection or unknown-request failures during recovery", () => {
+    expect(
+      isWindowPreviewTransientRecoveryFailure({ kind: "connection", reason: "unavailable" }),
+    ).toBe(true);
+    expect(isWindowPreviewTransientRecoveryFailure({ kind: "connection", reason: "dropped" })).toBe(
+      true,
+    );
+    expect(
+      isWindowPreviewTransientRecoveryFailure({ kind: "request", reason: "internal_error" }),
+    ).toBe(true);
+    expect(isWindowPreviewTransientRecoveryFailure({ kind: "request", reason: "busy" })).toBe(
+      false,
+    );
+    expect(
+      isWindowPreviewTransientRecoveryFailure({ kind: "signal", reason: "internal_error" }),
+    ).toBe(false);
+    expect(isWindowPreviewTransientRecoveryFailure({ kind: "permission" })).toBe(false);
+    expect(isWindowPreviewTransientRecoveryFailure(null)).toBe(false);
   });
 
   it("fails on media errors only for the current mount and requests a server stop", () => {

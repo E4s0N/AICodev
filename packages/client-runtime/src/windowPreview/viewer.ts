@@ -317,6 +317,17 @@ export function classifyWindowPreviewSignalError(error: unknown): WindowPreviewV
   return failure.kind === "request" ? { kind: "signal", reason: failure.reason } : failure;
 }
 
+export const WINDOW_PREVIEW_RECOMPILING_RECOVERY_WINDOW_MS = 120_000;
+
+/** Connection loss and unknown request outcomes can be retried within a bounded recompile recovery. */
+export function isWindowPreviewTransientRecoveryFailure(
+  failure: WindowPreviewViewerFailure | null,
+): boolean {
+  if (failure === null) return false;
+  if (failure.kind === "connection") return true;
+  return failure.kind === "request" && failure.reason === "internal_error";
+}
+
 export type WindowPreviewViewerPhase =
   | "idle"
   | "requesting"
