@@ -40,6 +40,10 @@ import {
   windowPreviewPermissionOption,
 } from "./window-preview-copy";
 import { sanitizeWindowPreviewControlText } from "./windowPreviewControlText";
+import {
+  NO_WINDOW_PREVIEW_INPUT_MODIFIERS,
+  type WindowPreviewInputModifiers,
+} from "./windowPreviewControlGestures";
 import { useWindowPreviewViewer } from "./useWindowPreviewViewer";
 import { WindowPreviewControlLayer } from "./WindowPreviewControlLayer";
 import { WindowPreviewLocalViewLayer } from "./WindowPreviewLocalViewLayer";
@@ -144,6 +148,10 @@ function WindowPreviewViewerScreen(props: {
     key: "",
     open: false,
   });
+  const [modifierState, setModifierState] = useState<{
+    key: string;
+    value: WindowPreviewInputModifiers;
+  }>({ key: "", value: NO_WINDOW_PREVIEW_INPUT_MODIFIERS });
   const [controlText, setControlText] = useState("");
   const [localViewSize, setLocalViewSize] = useState<WindowPreviewLayoutSize | null>(null);
   const [localViewState, setLocalViewState] = useState<{
@@ -235,6 +243,22 @@ function WindowPreviewViewerScreen(props: {
     controlActive && controlKey !== null && keyboardState.key === controlKey
       ? keyboardState.open
       : false;
+  const modifiers =
+    controlActive && controlKey !== null && modifierState.key === controlKey
+      ? modifierState.value
+      : NO_WINDOW_PREVIEW_INPUT_MODIFIERS;
+  const toggleModifier = (field: "shiftKey" | "ctrlKey") => {
+    setModifierState((previous) => {
+      const base =
+        controlActive && controlKey !== null && previous.key === controlKey
+          ? previous.value
+          : NO_WINDOW_PREVIEW_INPUT_MODIFIERS;
+      return {
+        key: controlKey ?? "",
+        value: { ...base, [field]: !base[field] },
+      };
+    });
+  };
   const setDragMode = (update: boolean | ((previous: boolean) => boolean)) => {
     setDragState((previous) => {
       const base =
@@ -550,6 +574,7 @@ function WindowPreviewViewerScreen(props: {
           key={`${geometry.widthPx}x${geometry.heightPx}`}
           geometry={geometry}
           dragMode={dragMode}
+          modifiers={modifiers}
           viewTransform={localView}
           accessibilityLabel={m(windowPreviewLabels.controlLayerLabel)}
           onLayoutSize={updateLocalViewSize}
@@ -665,6 +690,30 @@ function WindowPreviewViewerScreen(props: {
                       dragMode ? windowPreviewLabels.dragModeActive : windowPreviewLabels.dragMode,
                     )}
                     onPress={() => setDragMode((value) => !value)}
+                    disabled={controlReleasing}
+                  />
+                  <Button
+                    size="compact"
+                    tone={modifiers.shiftKey ? "primary" : "secondary"}
+                    label={m(windowPreviewLabels.modifierShift)}
+                    accessibilityLabel={m(
+                      modifiers.shiftKey
+                        ? windowPreviewLabels.modifierShiftOn
+                        : windowPreviewLabels.modifierShift,
+                    )}
+                    onPress={() => toggleModifier("shiftKey")}
+                    disabled={controlReleasing}
+                  />
+                  <Button
+                    size="compact"
+                    tone={modifiers.ctrlKey ? "primary" : "secondary"}
+                    label={m(windowPreviewLabels.modifierControl)}
+                    accessibilityLabel={m(
+                      modifiers.ctrlKey
+                        ? windowPreviewLabels.modifierControlOn
+                        : windowPreviewLabels.modifierControl,
+                    )}
+                    onPress={() => toggleModifier("ctrlKey")}
                     disabled={controlReleasing}
                   />
                   <Button
