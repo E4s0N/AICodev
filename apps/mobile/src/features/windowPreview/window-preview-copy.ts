@@ -193,7 +193,7 @@ export const windowPreviewLabels = {
   releaseControl: msg("Release control"),
   controlActive: msg("Controlling"),
   controlHint: msg(
-    "Tap to click. Long press for right-click. Turn on Drag to drag. Two fingers scroll. Keep this screen open while controlling.",
+    "Tap: click. Move: hover. Hold: right-click. Double-tap: double-click. Turn on Drag to drag. Two fingers scroll. Keep this screen open while controlling.",
   ),
   dragMode: msg("Drag"),
   dragModeActive: msg("Drag on"),
