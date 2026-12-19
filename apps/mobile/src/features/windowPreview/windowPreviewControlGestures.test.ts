@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   createWindowPreviewControlGestures,
   normalizeWindowPreviewTouch,
+  WINDOW_PREVIEW_DOUBLE_TAP_MS,
   WINDOW_PREVIEW_LONG_PRESS_MS,
   type WindowPreviewLayoutSize,
   type WindowPreviewTouchPoint,
@@ -173,6 +174,65 @@ describe("window preview control gestures", () => {
     harness.gestures.grant([touch(50, 50)]);
     harness.gestures.release(touch(50, 50), false);
     expect(harness.events).toEqual([]);
+  });
+
+  it("upgrades a rapid second primary tap to a double-click tap and resets the pair", () => {
+    const harness = makeHarness();
+    const point = touch(250, 250);
+    harness.gestures.grant([point]);
+    harness.advance(60);
+    harness.gestures.release(point, false);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.25, y: 0.5, button: "primary" }]);
+
+    harness.advance(80);
+    harness.gestures.grant([point]);
+    harness.advance(60);
+    harness.gestures.release(point, false);
+    expect(harness.events[1]).toEqual({
+      kind: "pointer.tap",
+      x: 0.25,
+      y: 0.5,
+      button: "primary",
+      clickCount: 2,
+    });
+
+    harness.advance(60);
+    harness.gestures.grant([point]);
+    harness.advance(60);
+    harness.gestures.release(point, false);
+    expect(harness.events[2]).toEqual({ kind: "pointer.tap", x: 0.25, y: 0.5, button: "primary" });
+  });
+
+  it("does not pair a late, distant or cancelled tap with the previous primary tap", () => {
+    const harness = makeHarness();
+    const point = touch(250, 250);
+    harness.gestures.grant([point]);
+    harness.advance(60);
+    harness.gestures.release(point, false);
+
+    harness.advance(WINDOW_PREVIEW_DOUBLE_TAP_MS + 1);
+    harness.gestures.grant([point]);
+    harness.advance(60);
+    harness.gestures.release(point, false);
+    expect(harness.events[1]).toEqual({ kind: "pointer.tap", x: 0.25, y: 0.5, button: "primary" });
+
+    harness.advance(40);
+    harness.gestures.grant([touch(300, 250)]);
+    harness.advance(60);
+    harness.gestures.release(touch(300, 250), false);
+    expect(harness.events[2]).toEqual({ kind: "pointer.tap", x: 0.3, y: 0.5, button: "primary" });
+
+    harness.advance(40);
+    harness.gestures.grant([point]);
+    harness.advance(400);
+    harness.advance(1);
+    harness.gestures.release(point, true);
+    expect(harness.events).toHaveLength(3);
+    harness.advance(20);
+    harness.gestures.grant([point]);
+    harness.advance(60);
+    harness.gestures.release(point, false);
+    expect(harness.events[3]).toEqual({ kind: "pointer.tap", x: 0.25, y: 0.5, button: "primary" });
   });
 
   it("turns a stationary long press into a secondary click and cancels it after movement", () => {

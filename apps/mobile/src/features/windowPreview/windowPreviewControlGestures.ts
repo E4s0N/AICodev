@@ -10,6 +10,8 @@ import {
 
 export const WINDOW_PREVIEW_LONG_PRESS_MS = 550;
 export const WINDOW_PREVIEW_TAP_SLOP_PX = 12;
+export const WINDOW_PREVIEW_DOUBLE_TAP_MS = 300;
+export const WINDOW_PREVIEW_DOUBLE_TAP_SLOP_PX = 24;
 export const WINDOW_PREVIEW_DRAG_MOVE_INTERVAL_MS = 33;
 export const WINDOW_PREVIEW_SCROLL_STEP_PX = 22;
 export const WINDOW_PREVIEW_SCROLL_DELTA_PER_STEP = 120;
@@ -91,6 +93,7 @@ export function createWindowPreviewControlGestures(
   let multi: MultiTouchState | null = null;
   let multiTouch = false;
   let longPressTimer: unknown = null;
+  let lastPrimaryTap: { readonly x: number; readonly y: number; readonly ms: number } | null = null;
 
   const normalize = (x: number, y: number) =>
     normalizeWindowPreviewTouch(
@@ -121,6 +124,7 @@ export function createWindowPreviewControlGestures(
     single = null;
     multi = null;
     multiTouch = false;
+    lastPrimaryTap = null;
   };
 
   const grant = (touches: ReadonlyArray<WindowPreviewTouchPoint>) => {
@@ -138,6 +142,7 @@ export function createWindowPreviewControlGestures(
     multi = null;
     multiTouch = false;
     if (env.isDragMode()) {
+      lastPrimaryTap = null;
       const norm = normalize(point.x, point.y);
       if (norm !== null && env.send({ kind: "pointer.down", x: norm.x, y: norm.y })) {
         drag = { lastNorm: norm, lastSendMs: env.now() };
@@ -156,6 +161,7 @@ export function createWindowPreviewControlGestures(
       const norm = normalize(point.x, point.y);
       if (norm === null) return;
       current.longPressFired = true;
+      lastPrimaryTap = null;
       env.send({ kind: "pointer.tap", x: norm.x, y: norm.y, button: "secondary" });
     }, WINDOW_PREVIEW_LONG_PRESS_MS);
   };
@@ -164,6 +170,7 @@ export function createWindowPreviewControlGestures(
     if (touches.length >= 2) {
       if (!multiTouch) {
         multiTouch = true;
+        lastPrimaryTap = null;
         clearLongPress();
         single = null;
         sendPointerUp();
@@ -289,9 +296,11 @@ export function createWindowPreviewControlGestures(
       single = null;
       multi = null;
       multiTouch = false;
+      lastPrimaryTap = null;
       return;
     }
     const current = single;
+    let handledTap = false;
     if (!cancelled && current !== null && !current.longPressFired && !multiTouch) {
       const endX = changed?.x ?? current.startX;
       const endY = changed?.y ?? current.startY;
@@ -301,10 +310,25 @@ export function createWindowPreviewControlGestures(
       if (!moved && elapsed < WINDOW_PREVIEW_LONG_PRESS_MS) {
         const norm = normalize(endX, endY) ?? normalize(current.startX, current.startY);
         if (norm !== null) {
-          env.send({ kind: "pointer.tap", x: norm.x, y: norm.y, button: "primary" });
+          handledTap = true;
+          const nowMs = env.now();
+          const previous = lastPrimaryTap;
+          const doubleTap =
+            previous !== null &&
+            nowMs - previous.ms <= WINDOW_PREVIEW_DOUBLE_TAP_MS &&
+            Math.hypot(endX - previous.x, endY - previous.y) <= WINDOW_PREVIEW_DOUBLE_TAP_SLOP_PX;
+          lastPrimaryTap = doubleTap ? null : { x: endX, y: endY, ms: nowMs };
+          env.send({
+            kind: "pointer.tap",
+            x: norm.x,
+            y: norm.y,
+            button: "primary",
+            ...(doubleTap ? { clickCount: 2 as const } : {}),
+          });
         }
       }
     }
+    if (!handledTap) lastPrimaryTap = null;
     single = null;
     drag = null;
     multi = null;

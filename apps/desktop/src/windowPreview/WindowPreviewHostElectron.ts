@@ -155,6 +155,7 @@ const INPUT_MESSAGE_DELAY_MS = 20;
 const WM_MOUSEMOVE = 0x0200;
 const WM_LBUTTONDOWN = 0x0201;
 const WM_LBUTTONUP = 0x0202;
+const WM_LBUTTONDBLCLK = 0x0203;
 const WM_RBUTTONDOWN = 0x0204;
 const WM_RBUTTONUP = 0x0205;
 const WM_MOUSEWHEEL = 0x020a;
@@ -206,6 +207,30 @@ const findWebViewInputChild = (
     }
   }
   return renderHost;
+};
+
+const findWebViewTapChild = (
+  targetHandle: bigint,
+  windowsApi: WindowsForegroundApi,
+): bigint | null => {
+  const pending: Array<{ readonly handle: bigint; readonly depth: number }> = [
+    { handle: targetHandle, depth: 0 },
+  ];
+  let widget: bigint | null = null;
+  while (pending.length > 0) {
+    const current = pending.shift()!;
+    if (current.depth >= 6) continue;
+    let child = 0n;
+    for (let index = 0; index < 64; index += 1) {
+      child = windowsApi.firstChildWindow(current.handle, child);
+      if (child === 0n) break;
+      const className = windowsApi.getWindowClassName(child);
+      if (className === "Chrome_RenderWidgetHostHWND") return child;
+      if (className === "Chrome_WidgetWin_1" && widget === null) widget = child;
+      pending.push({ handle: child, depth: current.depth + 1 });
+    }
+  }
+  return widget;
 };
 
 const readControlGate = (
@@ -277,29 +302,49 @@ const deliverControlInput = async (
   const post = (message: number, wParam: bigint, lParam: bigint): boolean =>
     windowsApi.postMessage(child, message, wParam, lParam);
   const point = (x: number, y: number): { x: number; y: number } | null => {
+    return pointInSize(size, x, y);
+  };
+  const pointInSize = (
+    targetSize: { readonly width: number; readonly height: number },
+    x: number,
+    y: number,
+  ): { x: number; y: number } | null => {
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) {
       return null;
     }
     return {
-      x: Math.min(size.width - 1, Math.max(0, Math.floor(x * size.width))),
-      y: Math.min(size.height - 1, Math.max(0, Math.floor(y * size.height))),
+      x: Math.min(targetSize.width - 1, Math.max(0, Math.floor(x * targetSize.width))),
+      y: Math.min(targetSize.height - 1, Math.max(0, Math.floor(y * targetSize.height))),
     };
   };
 
   switch (event.kind) {
     case "pointer.tap": {
-      const position = point(event.x, event.y);
+      // Primary taps target Chrome_RenderWidgetHostHWND: its double-click message
+      // reaches Chromium's click-count tracker, while the outer widget only yields detail=1.
+      const tapChild =
+        event.button === "primary" ? (findWebViewTapChild(handle, windowsApi) ?? child) : child;
+      const tapSize = tapChild === child ? size : (windowsApi.getClientSize(tapChild) ?? size);
+      const position = pointInSize(tapSize, event.x, event.y);
       if (position === null) return { accepted: false, reason: "invalid_event" };
       const lParam = pointLParam(position.x, position.y);
-      post(WM_MOUSEMOVE, 0n, lParam);
+      const postTap = (message: number, wParam: bigint, lParamValue: bigint): boolean =>
+        windowsApi.postMessage(tapChild, message, wParam, lParamValue);
+      postTap(WM_MOUSEMOVE, 0n, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
-      post(
-        event.button === "primary" ? WM_LBUTTONDOWN : WM_RBUTTONDOWN,
+      // Posted taps need the native double-click message for Chromium to emit dblclick.
+      const doubleClick = event.button === "primary" && event.clickCount === 2;
+      postTap(
+        doubleClick
+          ? WM_LBUTTONDBLCLK
+          : event.button === "primary"
+            ? WM_LBUTTONDOWN
+            : WM_RBUTTONDOWN,
         BigInt(event.button === "primary" ? 1 : 2),
         lParam,
       );
       await delay(40);
-      post(event.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, 0n, lParam);
+      postTap(event.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, 0n, lParam);
       return { accepted: true };
     }
     case "pointer.down": {

@@ -264,6 +264,7 @@ export const WindowPreviewInputEvent = Schema.Union([
     x: WindowPreviewUnitCoordinate,
     y: WindowPreviewUnitCoordinate,
     button: Schema.Literals(["primary", "secondary"]),
+    clickCount: Schema.optionalKey(Schema.Literals([1, 2])),
   }),
   Schema.Struct({
     kind: Schema.Literal("pointer.down"),
