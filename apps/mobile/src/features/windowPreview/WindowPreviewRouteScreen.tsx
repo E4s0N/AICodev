@@ -475,6 +475,10 @@ function WindowPreviewViewerScreen(props: {
         break;
       }
       case "ended": {
+        if (recompilingRecovery) {
+          center = recompilingCard;
+          break;
+        }
         const copyKey = windowPreviewEndedCopyKey(state);
         const copy = windowPreviewCopy(copyKey, m);
         center = (

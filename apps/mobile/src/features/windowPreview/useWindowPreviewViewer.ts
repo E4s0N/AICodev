@@ -652,25 +652,46 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors one bounded automatic recompile recovery episode into the UI across transient request failures
   useEffect(() => {
     let active = false;
-    if (gate.kind === "ready" && focused && foreground) {
-      const recompileEnded =
-        (state.phase === "ended" || state.phase === "requesting") &&
-        state.ended?.reason === "recompiling" &&
-        !state.ended.locallyRequested;
-      if (recompileEnded) {
-        recompilingRetryUntilRef.current ??=
-          Date.now() + WINDOW_PREVIEW_RECOMPILING_RECOVERY_WINDOW_MS;
+    let keepBudget = false;
+    const retryUntil = recompilingRetryUntilRef.current;
+    const withinBudget = retryUntil !== null && Date.now() < retryUntil;
+    if (focused && foreground) {
+      if (gate.kind === "ready") {
+        const recompileEnded =
+          (state.phase === "ended" || state.phase === "requesting") &&
+          state.ended?.reason === "recompiling" &&
+          !state.ended.locallyRequested;
+        if (recompileEnded) {
+          recompilingRetryUntilRef.current ??=
+            Date.now() + WINDOW_PREVIEW_RECOMPILING_RECOVERY_WINDOW_MS;
+          active = true;
+        } else if (state.phase === "requesting" && withinBudget) {
+          active = true;
+        } else if (
+          state.phase === "ended" &&
+          state.ended?.reason === "viewer_disconnected" &&
+          !state.ended.locallyRequested &&
+          withinBudget
+        ) {
+          active = true;
+        } else if (
+          state.phase === "failed" &&
+          isWindowPreviewTransientRecoveryFailure(state.failure)
+        ) {
+          active = withinBudget;
+        } else if (
+          (state.phase === "waiting_for_approval" || state.phase === "connecting") &&
+          withinBudget
+        ) {
+          keepBudget = true;
+        }
+      } else if ((gate.kind === "checking" || gate.kind === "failed") && withinBudget) {
+        // An environment reconnect briefly takes the gate off ready; keep an existing bounded episode.
         active = true;
-      } else if (
-        state.phase === "failed" &&
-        isWindowPreviewTransientRecoveryFailure(state.failure)
-      ) {
-        active =
-          recompilingRetryUntilRef.current !== null &&
-          Date.now() < recompilingRetryUntilRef.current;
+        keepBudget = true;
       }
     }
-    if (!active) recompilingRetryUntilRef.current = null;
+    if (!active && !keepBudget) recompilingRetryUntilRef.current = null;
     setRecompilingRecovery(active);
   }, [
     gate.kind,
@@ -694,7 +715,11 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
       !state.ended.locallyRequested;
     const transientFailure =
       state.phase === "failed" && isWindowPreviewTransientRecoveryFailure(state.failure);
-    if (!recompileEnded && !transientFailure) return;
+    const disconnectedDuringRecovery =
+      state.phase === "ended" &&
+      state.ended?.reason === "viewer_disconnected" &&
+      !state.ended.locallyRequested;
+    if (!recompileEnded && !transientFailure && !disconnectedDuringRecovery) return;
     const timer = setTimeout(() => {
       retryRecompiling();
     }, RECOMPILING_RETRY_DELAY_MS);
