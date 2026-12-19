@@ -5,6 +5,7 @@ import {
   createWindowPreviewControlGestures,
   normalizeWindowPreviewTouch,
   WINDOW_PREVIEW_DOUBLE_TAP_MS,
+  WINDOW_PREVIEW_HOVER_MOVE_INTERVAL_MS,
   WINDOW_PREVIEW_LONG_PRESS_MS,
   type WindowPreviewLayoutSize,
   type WindowPreviewTouchPoint,
@@ -253,7 +254,27 @@ describe("window preview control gestures", () => {
     expect(harness.hasPendingLongPress()).toBe(false);
     harness.advance(600);
     harness.gestures.release(touch(120, 100), false);
-    expect(harness.events).toEqual([]);
+    expect(harness.events).toEqual([{ kind: "pointer.move", x: 0.12, y: 0.2 }]);
+  });
+
+  it("sends throttled buttonless hover moves for a moved single touch outside drag mode", () => {
+    const harness = makeHarness();
+    harness.gestures.grant([touch(100, 100)]);
+    harness.advance(40);
+    harness.gestures.move([touch(120, 100)]);
+    expect(harness.events).toEqual([{ kind: "pointer.move", x: 0.12, y: 0.2 }]);
+    expect(harness.hasPendingLongPress()).toBe(false);
+
+    harness.advance(10);
+    harness.gestures.move([touch(500, 250)]);
+    expect(harness.events).toHaveLength(1);
+    harness.advance(WINDOW_PREVIEW_HOVER_MOVE_INTERVAL_MS - 10);
+    harness.gestures.move([touch(500, 250)]);
+    harness.gestures.release(touch(500, 250), false);
+    expect(harness.events).toEqual([
+      { kind: "pointer.move", x: 0.12, y: 0.2 },
+      { kind: "pointer.move", x: 0.5, y: 0.5 },
+    ]);
   });
 
   it("holds, throttles, moves and releases a drag in drag mode", () => {

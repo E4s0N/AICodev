@@ -13,6 +13,7 @@ export const WINDOW_PREVIEW_TAP_SLOP_PX = 12;
 export const WINDOW_PREVIEW_DOUBLE_TAP_MS = 300;
 export const WINDOW_PREVIEW_DOUBLE_TAP_SLOP_PX = 24;
 export const WINDOW_PREVIEW_DRAG_MOVE_INTERVAL_MS = 33;
+export const WINDOW_PREVIEW_HOVER_MOVE_INTERVAL_MS = 33;
 export const WINDOW_PREVIEW_SCROLL_STEP_PX = 22;
 export const WINDOW_PREVIEW_SCROLL_DELTA_PER_STEP = 120;
 export const WINDOW_PREVIEW_SCROLL_INTENT_SLOP_PX = 16;
@@ -94,6 +95,7 @@ export function createWindowPreviewControlGestures(
   let multiTouch = false;
   let longPressTimer: unknown = null;
   let lastPrimaryTap: { readonly x: number; readonly y: number; readonly ms: number } | null = null;
+  let lastHoverSendMs = Number.NEGATIVE_INFINITY;
 
   const normalize = (x: number, y: number) =>
     normalizeWindowPreviewTouch(
@@ -125,6 +127,7 @@ export function createWindowPreviewControlGestures(
     multi = null;
     multiTouch = false;
     lastPrimaryTap = null;
+    lastHoverSendMs = Number.NEGATIVE_INFINITY;
   };
 
   const grant = (touches: ReadonlyArray<WindowPreviewTouchPoint>) => {
@@ -141,6 +144,7 @@ export function createWindowPreviewControlGestures(
     drag = null;
     multi = null;
     multiTouch = false;
+    lastHoverSendMs = Number.NEGATIVE_INFINITY;
     if (env.isDragMode()) {
       lastPrimaryTap = null;
       const norm = normalize(point.x, point.y);
@@ -259,7 +263,22 @@ export function createWindowPreviewControlGestures(
         clearLongPress();
       }
     }
-    if (drag === null) return;
+    if (drag === null) {
+      // Outside drag mode a moved single touch hovers the remote pointer with buttonless
+      // pointer.move instead of doing nothing; the tap is already cancelled once moved.
+      if (!env.isDragMode() && current !== null && current.moved) {
+        const norm = normalize(point.x, point.y);
+        if (norm !== null) {
+          const now = env.now();
+          if (now - lastHoverSendMs >= WINDOW_PREVIEW_HOVER_MOVE_INTERVAL_MS) {
+            if (env.send({ kind: "pointer.move", x: norm.x, y: norm.y })) {
+              lastHoverSendMs = now;
+            }
+          }
+        }
+      }
+      return;
+    }
     if (!env.isDragMode()) {
       sendPointerUp();
       single = null;
