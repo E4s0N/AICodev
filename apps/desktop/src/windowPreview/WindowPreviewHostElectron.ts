@@ -162,6 +162,8 @@ const WM_MOUSEWHEEL = 0x020a;
 const WM_KEYDOWN = 0x0100;
 const WM_KEYUP = 0x0101;
 const WM_CHAR = 0x0102;
+const MK_SHIFT = 0x0004;
+const MK_CONTROL = 0x0008;
 
 interface HeldPointer {
   readonly button: "primary" | "secondary";
@@ -173,6 +175,12 @@ type HeldPointerState = { current: HeldPointer | null };
 
 const pointLParam = (x: number, y: number): bigint =>
   (BigInt(y & 0xffff) << 16n) | BigInt(x & 0xffff);
+const modifierKeyState = (event: {
+  readonly shiftKey?: boolean;
+  readonly ctrlKey?: boolean;
+}): bigint =>
+  (event.shiftKey === true ? BigInt(MK_SHIFT) : 0n) |
+  (event.ctrlKey === true ? BigInt(MK_CONTROL) : 0n);
 
 const keyEvents: Record<
   "enter" | "backspace" | "tab",
@@ -328,9 +336,10 @@ const deliverControlInput = async (
       const position = pointInSize(tapSize, event.x, event.y);
       if (position === null) return { accepted: false, reason: "invalid_event" };
       const lParam = pointLParam(position.x, position.y);
+      const modifierKeys = modifierKeyState(event);
       const postTap = (message: number, wParam: bigint, lParamValue: bigint): boolean =>
         windowsApi.postMessage(tapChild, message, wParam, lParamValue);
-      postTap(WM_MOUSEMOVE, 0n, lParam);
+      postTap(WM_MOUSEMOVE, modifierKeys, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
       // Posted taps need the native double-click message for Chromium to emit dblclick.
       const doubleClick = event.button === "primary" && event.clickCount === 2;
@@ -340,11 +349,11 @@ const deliverControlInput = async (
           : event.button === "primary"
             ? WM_LBUTTONDOWN
             : WM_RBUTTONDOWN,
-        BigInt(event.button === "primary" ? 1 : 2),
+        BigInt(event.button === "primary" ? 1 : 2) | modifierKeys,
         lParam,
       );
       await delay(40);
-      postTap(event.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, 0n, lParam);
+      postTap(event.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, modifierKeys, lParam);
       return { accepted: true };
     }
     case "pointer.down": {
@@ -352,9 +361,10 @@ const deliverControlInput = async (
       if (position === null) return { accepted: false, reason: "invalid_event" };
       releaseHeldPointer(windowsApi, child, held);
       const lParam = pointLParam(position.x, position.y);
-      post(WM_MOUSEMOVE, 0n, lParam);
+      const modifierKeys = modifierKeyState(event);
+      post(WM_MOUSEMOVE, modifierKeys, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
-      post(WM_LBUTTONDOWN, 1n, lParam);
+      post(WM_LBUTTONDOWN, 1n | modifierKeys, lParam);
       held.current = { button: "primary", x: position.x, y: position.y };
       return { accepted: true };
     }
@@ -363,7 +373,11 @@ const deliverControlInput = async (
       if (position === null) return { accepted: false, reason: "invalid_event" };
       const pointer = held.current;
       const lParam = pointLParam(position.x, position.y);
-      post(WM_MOUSEMOVE, pointer === null ? 0n : pointer.button === "primary" ? 1n : 2n, lParam);
+      post(
+        WM_MOUSEMOVE,
+        (pointer === null ? 0n : pointer.button === "primary" ? 1n : 2n) | modifierKeyState(event),
+        lParam,
+      );
       if (pointer !== null) held.current = { ...pointer, x: position.x, y: position.y };
       return { accepted: true };
     }
@@ -372,9 +386,10 @@ const deliverControlInput = async (
       if (position === null) return { accepted: false, reason: "invalid_event" };
       const pointer = held.current ?? { button: "primary" as const, x: position.x, y: position.y };
       const lParam = pointLParam(position.x, position.y);
-      post(WM_MOUSEMOVE, pointer.button === "primary" ? 1n : 2n, lParam);
+      const modifierKeys = modifierKeyState(event);
+      post(WM_MOUSEMOVE, (pointer.button === "primary" ? 1n : 2n) | modifierKeys, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
-      post(pointer.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, 0n, lParam);
+      post(pointer.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, modifierKeys, lParam);
       held.current = null;
       return { accepted: true };
     }
@@ -400,7 +415,7 @@ const deliverControlInput = async (
           });
         }
       }
-      const wParam = BigInt(event.deltaY & 0xffff) << 16n;
+      const wParam = (BigInt(event.deltaY & 0xffff) << 16n) | modifierKeyState(event);
       post(WM_MOUSEWHEEL, wParam, pointLParam(wheelScreen.x, wheelScreen.y));
       return { accepted: true };
     }

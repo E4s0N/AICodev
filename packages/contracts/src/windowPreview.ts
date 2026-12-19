@@ -258,6 +258,11 @@ const WindowPreviewUnitCoordinate = Schema.Finite.check(
   Schema.isBetween({ minimum: 0, maximum: 1 }),
 );
 
+const modifierFields = {
+  shiftKey: Schema.optionalKey(Schema.Boolean),
+  ctrlKey: Schema.optionalKey(Schema.Boolean),
+};
+
 export const WindowPreviewInputEvent = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("pointer.tap"),
@@ -265,21 +270,25 @@ export const WindowPreviewInputEvent = Schema.Union([
     y: WindowPreviewUnitCoordinate,
     button: Schema.Literals(["primary", "secondary"]),
     clickCount: Schema.optionalKey(Schema.Literals([1, 2])),
+    ...modifierFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("pointer.down"),
     x: WindowPreviewUnitCoordinate,
     y: WindowPreviewUnitCoordinate,
+    ...modifierFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("pointer.move"),
     x: WindowPreviewUnitCoordinate,
     y: WindowPreviewUnitCoordinate,
+    ...modifierFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("pointer.up"),
     x: WindowPreviewUnitCoordinate,
     y: WindowPreviewUnitCoordinate,
+    ...modifierFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("wheel"),
@@ -291,6 +300,7 @@ export const WindowPreviewInputEvent = Schema.Union([
         maximum: WINDOW_PREVIEW_MAX_WHEEL_DELTA,
       }),
     ),
+    ...modifierFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("text"),
