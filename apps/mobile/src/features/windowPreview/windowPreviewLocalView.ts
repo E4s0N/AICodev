@@ -152,6 +152,29 @@ export const panWindowPreviewLocalView = (
     offsetY: view.offsetY + (Number.isFinite(deltaY) ? deltaY : 0),
   });
 
+/** Keeps the content point that was at the viewport center after a rotation or layout-size change. */
+export const reanchorWindowPreviewLocalView = (
+  previous: WindowPreviewLocalViewport,
+  next: WindowPreviewLocalViewport,
+  view: WindowPreviewLocalView,
+): WindowPreviewLocalView => {
+  const previousBase = fitContentRect(previous);
+  const nextBase = fitContentRect(next);
+  if (previousBase === null || nextBase === null) return WINDOW_PREVIEW_FIT_VIEW;
+  const current = clampWindowPreviewLocalView(previous, view);
+  const previousWidth = previousBase.width * current.scale;
+  const previousHeight = previousBase.height * current.scale;
+  const previousLeft = previous.layout.width / 2 + current.offsetX - previousWidth / 2;
+  const previousTop = previous.layout.height / 2 + current.offsetY - previousHeight / 2;
+  const u = clampNumber((previous.layout.width / 2 - previousLeft) / previousWidth, 0, 1);
+  const v = clampNumber((previous.layout.height / 2 - previousTop) / previousHeight, 0, 1);
+  return clampWindowPreviewLocalView(next, {
+    scale: current.scale,
+    offsetX: nextBase.width * current.scale * (0.5 - u),
+    offsetY: nextBase.height * current.scale * (0.5 - v),
+  });
+};
+
 /** The transformed content rectangle in layout/page points, used to invert control touch mapping. */
 export const windowPreviewLocalViewContentRect = (
   viewport: WindowPreviewLocalViewport,

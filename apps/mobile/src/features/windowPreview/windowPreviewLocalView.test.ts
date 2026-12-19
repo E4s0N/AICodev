@@ -4,6 +4,7 @@ import {
   actualWindowPreviewLocalView,
   clampWindowPreviewLocalView,
   panWindowPreviewLocalView,
+  reanchorWindowPreviewLocalView,
   WINDOW_PREVIEW_FIT_VIEW,
   windowPreviewLocalViewContentRect,
   zoomWindowPreviewLocalView,
@@ -82,6 +83,37 @@ describe("window preview local view", () => {
     });
     expect(zoomed.scale).toBe(2);
     expect(zoomed.offsetY).toBe(50);
+  });
+
+  it("reanchors the same content point after a viewport rotation", () => {
+    const rotated: WindowPreviewLocalViewport = {
+      layout: { width: 300, height: 400 },
+      geometry: viewport.geometry,
+    };
+    const before = { scale: 3, offsetX: 80, offsetY: -30 };
+    const after = reanchorWindowPreviewLocalView(viewport, rotated, before);
+    expect(after.scale).toBe(3);
+    expect(after.offsetX).toBeCloseTo(60, 10);
+    expect(after.offsetY).toBeCloseTo(-22.5, 10);
+    const centerOf = (target: WindowPreviewLocalViewport, localView: typeof before) => {
+      const rect = windowPreviewLocalViewContentRect(target, localView)!;
+      return {
+        u: (target.layout.width / 2 - rect.left) / rect.width,
+        v: (target.layout.height / 2 - rect.top) / rect.height,
+      };
+    };
+    expect(centerOf(rotated, after).u).toBeCloseTo(centerOf(viewport, before).u, 10);
+    expect(centerOf(rotated, after).v).toBeCloseTo(centerOf(viewport, before).v, 10);
+  });
+
+  it("keeps the fit view centered after a layout-size change", () => {
+    const rotated: WindowPreviewLocalViewport = {
+      layout: { width: 300, height: 400 },
+      geometry: viewport.geometry,
+    };
+    expect(reanchorWindowPreviewLocalView(viewport, rotated, WINDOW_PREVIEW_FIT_VIEW)).toEqual(
+      WINDOW_PREVIEW_FIT_VIEW,
+    );
   });
 
   it("falls back to fit for degenerate layouts and non-finite input", () => {

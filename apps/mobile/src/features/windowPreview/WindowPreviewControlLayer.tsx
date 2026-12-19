@@ -7,13 +7,18 @@ import {
   type WindowPreviewControlGestures,
   type WindowPreviewTouchPoint,
 } from "./windowPreviewControlGestures";
-import { WINDOW_PREVIEW_FIT_VIEW, type WindowPreviewLocalView } from "./windowPreviewLocalView";
+import {
+  WINDOW_PREVIEW_FIT_VIEW,
+  type WindowPreviewLayoutSize,
+  type WindowPreviewLocalView,
+} from "./windowPreviewLocalView";
 
 export interface WindowPreviewControlLayerProps {
   readonly geometry: WindowPreviewGeometry;
   readonly dragMode: boolean;
   readonly viewTransform?: WindowPreviewLocalView;
   readonly accessibilityLabel: string;
+  readonly onLayoutSize?: (layout: WindowPreviewLayoutSize) => void;
   readonly onViewChange?: (view: WindowPreviewLocalView) => void;
   readonly send: (event: WindowPreviewInputEvent) => boolean;
 }
@@ -24,6 +29,7 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
     dragMode,
     viewTransform = WINDOW_PREVIEW_FIT_VIEW,
     accessibilityLabel,
+    onLayoutSize,
     onViewChange,
     send,
   } = props;
@@ -66,6 +72,7 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     layoutRef.current = { width, height };
+    onLayoutSize?.({ width, height });
   };
 
   return (

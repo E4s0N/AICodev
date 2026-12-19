@@ -46,6 +46,7 @@ import { WindowPreviewLocalViewLayer } from "./WindowPreviewLocalViewLayer";
 import {
   actualWindowPreviewLocalView,
   clampWindowPreviewLocalView,
+  reanchorWindowPreviewLocalView,
   WINDOW_PREVIEW_FIT_VIEW,
   type WindowPreviewLayoutSize,
   type WindowPreviewLocalView,
@@ -167,6 +168,22 @@ function WindowPreviewViewerScreen(props: {
       ? clampWindowPreviewLocalView(localViewport, localViewState.view)
       : WINDOW_PREVIEW_FIT_VIEW;
   const updateLocalViewSize = (layout: WindowPreviewLayoutSize) => {
+    if (
+      localViewSize !== null &&
+      localViewport !== null &&
+      localViewKey !== null &&
+      localViewState.mediaKey === localViewKey &&
+      (localViewSize.width !== layout.width || localViewSize.height !== layout.height)
+    ) {
+      setLocalViewState({
+        mediaKey: localViewKey,
+        view: reanchorWindowPreviewLocalView(
+          localViewport,
+          { layout, geometry: localViewport.geometry },
+          localViewState.view,
+        ),
+      });
+    }
     setLocalViewSize((previous) =>
       previous !== null && previous.width === layout.width && previous.height === layout.height
         ? previous
@@ -522,6 +539,7 @@ function WindowPreviewViewerScreen(props: {
           dragMode={dragMode}
           viewTransform={localView}
           accessibilityLabel={m(windowPreviewLabels.controlLayerLabel)}
+          onLayoutSize={updateLocalViewSize}
           onViewChange={updateLocalView}
           send={sendInput}
         />
