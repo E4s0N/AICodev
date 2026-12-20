@@ -4,30 +4,30 @@ import {
   selectRetainedTurnFoldAssistantIds,
   turnItemFoldReplyEntry,
   type TurnFoldReplyEntry,
-} from "@t3tools/client-runtime/turn-fold-replies";
+} from "@aicodev/client-runtime/turn-fold-replies";
 import {
   worktreeSetupAgentStarted,
   worktreeSetupSettledTurn,
-} from "@t3tools/client-runtime/worktree-setup";
-import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
+} from "@aicodev/client-runtime/worktree-setup";
+import { resolveUserMessagePresentation } from "@aicodev/client-runtime/user-message";
 import {
   isLiveSubagentTurnItem,
   createSubagentWakeMatcher,
   waitingOnSubagentsLabel,
-} from "@t3tools/client-runtime/state/subagentRuntime";
+} from "@aicodev/client-runtime/state/subagentRuntime";
 import * as Equal from "effect/Equal";
 import { shallow } from "zustand/vanilla/shallow";
-import { claudeResumeCompactionAge } from "@t3tools/shared/claudeCompaction";
+import { claudeResumeCompactionAge } from "@aicodev/shared/claudeCompaction";
 import {
   IDLE_COMPACTING_LABELS,
   IDLE_COMPACTION_TITLES,
-} from "@t3tools/client-runtime/user-message";
-import type { HandoffTimelineRun } from "@t3tools/client-runtime/handoff";
+} from "@aicodev/client-runtime/user-message";
+import type { HandoffTimelineRun } from "@aicodev/client-runtime/handoff";
 import { renderCodexDirectivesForCopy } from "~/markdown/markdownText";
 import {
   commandDisplayText,
   commandProgramName,
-} from "@t3tools/client-runtime/work-log/command-label";
+} from "@aicodev/client-runtime/work-log/command-label";
 import {
   commandlessCommandLabel,
   workEntryCommandDescription,
@@ -48,7 +48,7 @@ import {
   liveThoughtLine,
   workEntryHiddenByToolCallVisibility,
   workEntryIsFoldableTrailingActivity,
-} from "@t3tools/client-runtime/work-log/presentation";
+} from "@aicodev/client-runtime/work-log/presentation";
 import {
   deriveRevertTurnCountByUserMessageId,
   isStreamingMessageTextUpdate,
@@ -75,24 +75,24 @@ import {
   RunId,
   type ThreadId,
   type TurnItemId,
-} from "@t3tools/contracts";
-import type { ThreadRunSummary } from "@t3tools/client-runtime/state/shell";
-import type { ThreadHistoryGapSeam } from "@t3tools/client-runtime/state/threads";
-import type { ToolCallVisibility } from "@t3tools/contracts/settings";
-import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
-import { compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
-import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@t3tools/shared/htmlRender";
-import { mcpAppReferencesEqual, type McpAppReference } from "@t3tools/shared/mcpApp";
-import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
+} from "@aicodev/contracts";
+import type { ThreadRunSummary } from "@aicodev/client-runtime/state/shell";
+import type { ThreadHistoryGapSeam } from "@aicodev/client-runtime/state/threads";
+import type { ToolCallVisibility } from "@aicodev/contracts/settings";
+import { resolveT3McpToolDefinition } from "@aicodev/shared/t3McpToolPresentation";
+import { compactDynamicToolOutput } from "@aicodev/shared/toolOutput";
+import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@aicodev/shared/htmlRender";
+import { mcpAppReferencesEqual, type McpAppReference } from "@aicodev/shared/mcpApp";
+import { formatDuration } from "@aicodev/shared/orchestrationTimingCopy";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
 import type { MessageResolver } from "../../i18n/messages";
-import { collectToolFilePaths } from "@t3tools/shared/toolActivity";
+import { collectToolFilePaths } from "@aicodev/shared/toolActivity";
 import {
   dynamicToolTitle,
   formatReadToolLabel,
   formatSearchToolLabel,
-} from "@t3tools/shared/toolActivityCopy";
-import { isHostPath } from "@t3tools/shared/path";
+} from "@aicodev/shared/toolActivityCopy";
+import { isHostPath } from "@aicodev/shared/path";
 
 export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
   if (entry.kind === "message") {
@@ -688,7 +688,7 @@ type MessagesTimelineRowContent =
       label: string;
       tokenCounts: ReturnType<typeof contextCompactionTokenCounts>;
       active: boolean;
-      /** Replaces "Context compacted" when T3 Code compacted without being asked. */
+      /** Replaces "Context compacted" when aicodev compacted without being asked. */
       title?: string;
       /** The compaction finished, so `title` names it. */
       compacted?: true;

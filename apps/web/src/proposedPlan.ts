@@ -1,10 +1,10 @@
-import { foldSearchText } from "@t3tools/shared/path";
+import { foldSearchText } from "@aicodev/shared/path";
 import {
   displayedPlanMarkdown,
   planCodeFenceOpenAfterLine,
   proposedPlanTitle,
   proposedPlanTitleMarkdown,
-} from "@t3tools/shared/proposedPlanText";
+} from "@aicodev/shared/proposedPlanText";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "./i18n/messages";

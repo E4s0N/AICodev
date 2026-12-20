@@ -1,5 +1,5 @@
 import { RegistryContext } from "@effect/atom-react";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef } from "@aicodev/client-runtime/environment";
 import {
   AuthSourceControlWriteScope,
   EnvironmentId,
@@ -10,7 +10,7 @@ import {
   ThreadIssueLink,
   type ThreadPullRequestLink,
   type VcsRef,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -18,7 +18,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 const decodeIssueLink = Schema.decodeUnknownSync(ThreadIssueLink);
-const SCRATCH_ROOT = "/home/user/.t3/scratch";
+const SCRATCH_ROOT = "/home/user/.aicodev/scratch";
 
 const state = vi.hoisted(() => ({
   workspaceRoot: "",
@@ -375,7 +375,7 @@ function Panel({
 }
 
 it("updates the draft base branch instead of checking out a previous worktree when forceNewWorktree is set", async () => {
-  const worktreePath = "/work/repo/.t3/worktrees/prev";
+  const worktreePath = "/work/repo/.aicodev/worktrees/prev";
   const draftId = DraftId.make("multi-model-draft");
   using fixture = setup({
     workspaceRoot: "/work/repo",

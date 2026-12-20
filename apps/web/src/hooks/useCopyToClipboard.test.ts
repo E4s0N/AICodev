@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { EnvironmentId, ThreadId, type ThreadPullRequestLink } from "@t3tools/contracts";
-import { COMPOSER_CONTEXT_CLIPBOARD_MIME } from "@t3tools/shared/composerContextClipboard";
+import { EnvironmentId, ThreadId, type ThreadPullRequestLink } from "@aicodev/contracts";
+import { COMPOSER_CONTEXT_CLIPBOARD_MIME } from "@aicodev/shared/composerContextClipboard";
 
 import { toastManager } from "../components/ui/toast";
 import { copyActiveReference, resolveActiveReferenceCopyTarget } from "../lib/copyThreadReference";
@@ -110,7 +110,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-1/thread-1",
+      value: "https://app.aicodev.cn/threads/env-1/thread-1",
       paletteTitle: "Copy thread",
       successTitle: "Thread copied",
     });
@@ -281,7 +281,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-1/side-1",
+      value: "https://app.aicodev.cn/threads/env-1/side-1",
       description: "Side investigation",
       successTitle: "Thread copied",
     });
@@ -301,7 +301,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-2/remote-1",
+      value: "https://app.aicodev.cn/threads/env-2/remote-1",
       description: "Remote thread",
       successTitle: "Thread copied",
     });
@@ -315,7 +315,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-1/thread-1",
+      value: "https://app.aicodev.cn/threads/env-1/thread-1",
     });
 
     expect(

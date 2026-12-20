@@ -1,7 +1,7 @@
 import { copySnapshot as copySnapshotToClipboard } from "./copySnapshot";
 import { InlineAudioPreview } from "../files/InlineAudioPreview";
-import { filePreviewKind } from "@t3tools/shared/filePreview";
-import { voiceMessageDuration } from "@t3tools/shared/speech";
+import { filePreviewKind } from "@aicodev/shared/filePreview";
+import { voiceMessageDuration } from "@aicodev/shared/speech";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { findRevealRef } from "./markdownFindContext";
@@ -12,20 +12,20 @@ import {
   type ScheduledTaskId,
   type ServerProviderSkill,
   ThreadId,
-} from "@t3tools/contracts";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+} from "@aicodev/contracts";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
 import {
   resolveUserMessagePresentation,
   splitUserMessageFileQuotes,
-} from "@t3tools/client-runtime/user-message";
+} from "@aicodev/client-runtime/user-message";
 import { Link } from "@tanstack/react-router";
 import { useQuietThreadShellSelector } from "../../state/entities";
 import { useEnvironment, useEnvironmentMachines } from "../../state/environments";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
-import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
-import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
+import { replaceComposerContextReferences } from "@aicodev/shared/composerContextReferences";
+import { composerFileLinksToPlainText } from "@aicodev/shared/composerInlineTokens";
 import { memo, use, useState, type ReactNode } from "react";
 import {
   createMessageAttachmentPreviewProjector,
@@ -79,12 +79,12 @@ import {
 import {
   collectComposerContextReferences,
   formatComposerContextReference,
-} from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/shared/composerContextReferences";
 import {
   COMPOSER_CONTEXT_CLIPBOARD_MIME,
   encodeComposerContextClipboardHtml,
   encodeComposerContextFragment,
-} from "@t3tools/shared/composerContextClipboard";
+} from "@aicodev/shared/composerContextClipboard";
 import { chatMarkdownClipboardPayload } from "../../markdown-clipboard";
 import type { ChatMarkdownContextReference } from "../ChatMarkdown";
 import { cn } from "~/lib/utils";
@@ -1134,7 +1134,7 @@ function UserTimelineRow({
           className="me-1 text-2xs text-muted-foreground/70"
           data-user-message-attribution="t3code"
         >
-          <T>Sent by T3 Code</T>
+          <T>Sent by aicodev</T>
         </p>
       ) : null}
       {/* The row's heading already names the guest for screen readers. */}

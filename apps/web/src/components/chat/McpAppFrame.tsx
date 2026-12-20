@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@aicodev/contracts";
 import {
   makeMcpAppHost,
   McpAppHostRefusal,
@@ -8,8 +8,8 @@ import {
   type McpAppDisplayMode,
   type McpAppHost,
   type McpAppHostContext,
-} from "@t3tools/client-runtime/mcp-apps";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/mcp-apps";
+import { squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
 import {
   clampMcpAppHeight,
   MCP_APP_COLOR_SCHEME_PARAM,
@@ -18,8 +18,8 @@ import {
   mcpAppAllowAttribute,
   mcpAppFileName,
   type McpAppReference,
-} from "@t3tools/shared/mcpApp";
-import { parseThreadLinkHref, threadLinkCandidates } from "@t3tools/shared/threadLinks";
+} from "@aicodev/shared/mcpApp";
+import { parseThreadLinkHref, threadLinkCandidates } from "@aicodev/shared/threadLinks";
 import { useNavigate } from "@tanstack/react-router";
 import { useMessages, msg, T, useGT, Var } from "gt-react";
 import { Minimize2Icon } from "lucide-react";

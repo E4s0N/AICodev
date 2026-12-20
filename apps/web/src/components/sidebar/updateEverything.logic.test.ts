@@ -2,7 +2,7 @@ import {
   EnvironmentId,
   ProviderDriverKind,
   type ServerSelfUpdateCapability,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -117,7 +117,7 @@ describe("collectServerUpdateTargets", () => {
       ["no-scope", "no permission"],
       ["busy", "already updating"],
       ["manual", "needs a manual update"],
-      ["wsl-backend", "update T3 Code on that machine"],
+      ["wsl-backend", "update aicodev on that machine"],
     ]);
   });
 });
@@ -179,7 +179,7 @@ describe("collectChannelSwitchTargets", () => {
     ]);
     expect(targets.every((target) => target.targetDatabaseMigration === 69)).toBe(true);
     expect(skipped.map((entry) => [entry.label, entry.reason])).toEqual([
-      ["newer-service", "run `t3 update --channel stable --allow-downgrade` there"],
+      ["newer-service", "run `aicodev update --channel stable --allow-downgrade` there"],
       [
         "new-service",
         "its database has changes 0.1.3 does not support yet; stay on Nightly until Stable has them",
@@ -228,10 +228,10 @@ describe("collectChannelSwitchTargets", () => {
         `its database has changes ${NIGHTLY} does not support yet; stay on Stable until Nightly has them`,
       ],
       ["old-desktop", "change the update track on that machine"],
-      ["behind-desktop", "update T3 Code on that machine"],
+      ["behind-desktop", "update aicodev on that machine"],
       [
         "no-nightly",
-        "Example Corp manages T3 Code updates. Only stable releases can be installed.",
+        "Example Corp manages aicodev updates. Only stable releases can be installed.",
       ],
     ]);
   });

@@ -7,7 +7,7 @@ import type {
   SelectedLineRange,
 } from "@pierre/diffs";
 import type { CodeViewHandle, CodeViewProps } from "@pierre/diffs/react";
-import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@aicodev/contracts";
 import { useGT } from "gt-react";
 import { QuoteIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode, type Ref } from "react";

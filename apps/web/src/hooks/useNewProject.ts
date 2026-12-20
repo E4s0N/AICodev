@@ -1,14 +1,14 @@
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef } from "@aicodev/client-runtime/environment";
 import {
   getNewProjectRepository,
   type NewProjectPublishTarget,
-} from "@t3tools/client-runtime/operations/projects";
+} from "@aicodev/client-runtime/operations/projects";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ScopedProjectRef } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentProject } from "@aicodev/client-runtime/state/shell";
+import type { EnvironmentId, ScopedProjectRef } from "@aicodev/contracts";
 import { type M, msg, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";

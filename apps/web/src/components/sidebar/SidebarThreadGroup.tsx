@@ -1,20 +1,20 @@
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { scopedThreadKey, scopeThreadRef } from "@aicodev/client-runtime/environment";
+import type { EnvironmentThreadShell } from "@aicodev/client-runtime/state/models";
 import {
   threadGroupPullRequestCount,
   threadGroups,
-} from "@t3tools/client-runtime/state/thread-groups";
+} from "@aicodev/client-runtime/state/thread-groups";
 import {
   canSnooze,
   hasQueuedTurnStart,
   QUEUED_TURN_START_GRACE_MS,
-} from "@t3tools/client-runtime/state/thread-settled";
+} from "@aicodev/client-runtime/state/thread-settled";
 import {
   hasUnseenCompletion,
   resolveThreadListRowStatus,
   type ThreadListStatus,
-} from "@t3tools/client-runtime/state/thread-status";
-import type { TimestampFormat } from "@t3tools/contracts/settings";
+} from "@aicodev/client-runtime/state/thread-status";
+import type { TimestampFormat } from "@aicodev/contracts/settings";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import * as Schema from "effect/Schema";
@@ -25,7 +25,7 @@ import { observeResize } from "~/lib/observeResize";
 import { useUiStateStore } from "../../uiStateStore";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
 import { requestCustomSnooze } from "../customSnoozeDialogStore";
-import type { ProjectIconColor, ScopedProjectRef, ThreadGroup } from "@t3tools/contracts";
+import type { ProjectIconColor, ScopedProjectRef, ThreadGroup } from "@aicodev/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import {
   AlarmClockOffIcon,
@@ -181,7 +181,7 @@ function sidebarOutlines(
   return result;
 }
 
-const COLLAPSED_GROUPS_KEY = "t3code:sidebar:collapsed-groups";
+const COLLAPSED_GROUPS_KEY = "aicodev:sidebar:collapsed-groups";
 const CollapsedGroupIds = Schema.Array(Schema.String);
 const MAX_COLLAPSED_GROUPS = 200;
 const NO_COLLAPSED_GROUPS: ReadonlyArray<string> = [];

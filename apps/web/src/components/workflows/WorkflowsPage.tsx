@@ -1,6 +1,6 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { workflowReferenceThreadId } from "@t3tools/client-runtime/workflows";
-import { EnvironmentId, type WorkflowRunSubject } from "@t3tools/contracts";
+import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
+import { workflowReferenceThreadId } from "@aicodev/client-runtime/workflows";
+import { EnvironmentId, type WorkflowRunSubject } from "@aicodev/contracts";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { FileCode2Icon } from "lucide-react";
@@ -288,7 +288,7 @@ export function WorkflowsPage() {
                 <SelectTrigger
                   size="sm"
                   className="w-auto max-w-72"
-                  aria-label={gt({ context: "a T3 Code server to pick" })`Environment`}
+                  aria-label={gt({ context: "an aicodev server to pick" })`Environment`}
                 >
                   <SelectValue>
                     {away ??

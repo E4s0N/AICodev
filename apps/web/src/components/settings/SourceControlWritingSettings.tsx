@@ -5,13 +5,13 @@ import {
   type ProviderInstanceId,
   type ServerSettings,
   type SourceControlWritingStyleMode,
-} from "@t3tools/contracts";
-import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
-import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
+} from "@aicodev/contracts";
+import { DEFAULT_UNIFIED_SETTINGS } from "@aicodev/contracts/settings";
+import { createModelSelection, pickModelSelection } from "@aicodev/shared/model";
 import {
   resolveReviewGuideModelSelection,
   resolveSourceControlWriterModelSelection,
-} from "@t3tools/shared/serverSettings";
+} from "@aicodev/shared/serverSettings";
 import { msg, T, useGT, useMessages } from "gt-react";
 
 import {

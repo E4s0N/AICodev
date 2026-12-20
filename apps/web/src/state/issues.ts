@@ -5,11 +5,11 @@ import {
   type IssueCandidatesTarget,
   type IssueListTarget,
   type MergedIssueList,
-} from "@t3tools/client-runtime/state/issues";
+} from "@aicodev/client-runtime/state/issues";
 import { useAtomValue } from "@effect/atom-react";
 import { useMessages } from "gt-react";
-import { selectEnvironmentQueryData } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, IssueState, ThreadIssueLink } from "@t3tools/contracts";
+import { selectEnvironmentQueryData } from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentId, IssueState, ThreadIssueLink } from "@aicodev/contracts";
 import { Atom } from "effect/reactivity";
 
 import { connectionAtomRuntime } from "../connection/runtime";

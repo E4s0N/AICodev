@@ -1,5 +1,5 @@
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { foldSearchText } from "@t3tools/shared/path";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
+import { foldSearchText } from "@aicodev/shared/path";
 import {
   MousePointer2Icon,
   PaintbrushIcon,

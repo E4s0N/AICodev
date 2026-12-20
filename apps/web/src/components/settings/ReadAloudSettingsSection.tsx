@@ -10,8 +10,8 @@ import {
   isSpeechModelBusyError,
   linkSpeechSynthesisModels,
   removeSpeechSynthesisModel,
-} from "@t3tools/client-runtime/voice-input";
-import type { PreparedConnection } from "@t3tools/client-runtime/connection";
+} from "@aicodev/client-runtime/voice-input";
+import type { PreparedConnection } from "@aicodev/client-runtime/connection";
 import {
   CloudSpeechSynthesisProvider,
   AuthFilesystemReadScope,
@@ -26,7 +26,7 @@ import {
   type SpeechSynthesisModelInstall,
   type SpeechSynthesisProvider,
   WORD_TIMING_MODEL_ID,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   getClientSettings,
   useClientSettings,
@@ -971,7 +971,7 @@ export function ReadAloudSettingsSection() {
                     ? readAloudController.stop()
                     : void readAloudController.start(
                         "read-aloud-preview",
-                        gt`This is T3 Code. Your agent’s response is ready to read aloud.`,
+                        gt`This is aicodev. Your agent’s response is ready to read aloud.`,
                         settings,
                       )
                 }

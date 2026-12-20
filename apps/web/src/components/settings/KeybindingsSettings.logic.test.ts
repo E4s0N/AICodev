@@ -1,10 +1,10 @@
 import { mSource } from "gt-react";
 import { assert, describe, expect, it } from "vite-plus/test";
-import { type ResolvedKeybindingsConfig } from "@t3tools/contracts";
+import { type ResolvedKeybindingsConfig } from "@aicodev/contracts";
 import {
   compileResolvedKeybindingsConfig,
   parseKeybindingShortcut,
-} from "@t3tools/shared/keybindings";
+} from "@aicodev/shared/keybindings";
 import { resolveShortcutCommand } from "../../keybindings";
 import type { MessageResolver } from "../../i18n/messages";
 

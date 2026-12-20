@@ -1,22 +1,22 @@
-import { heldPullRequestListEntriesAtom } from "@t3tools/client-runtime/state/pull-requests";
+import { heldPullRequestListEntriesAtom } from "@aicodev/client-runtime/state/pull-requests";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {
   pullRequestAuthenticationSettingsProvider,
   sourceControlClients,
-} from "@t3tools/client-runtime/source-control-clients";
+} from "@aicodev/client-runtime/source-control-clients";
 import {
   applyPullRequestFilterChange,
   pullRequestMenuFilters,
-} from "@t3tools/client-runtime/pull-request-query";
-import { parsePullRequestReference } from "@t3tools/client-runtime/pull-request-link-input";
-import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
+} from "@aicodev/client-runtime/pull-request-query";
+import { parsePullRequestReference } from "@aicodev/client-runtime/pull-request-link-input";
+import { parsePullRequestAnchor } from "@aicodev/shared/pullRequestAnchor";
 import { Spinner } from "~/components/ui/spinner";
 import type { PullRequestSpeedActionResult } from "~/components/pullRequest/PullRequestSpeedActions";
 import { usePullRequestCloseBatch } from "~/components/pullRequest/usePullRequestActions";
 import { SidebarPointerSensor } from "~/components/Sidebar.pointer";
 import { resolveSidebarSweepKeys } from "~/components/Sidebar.logic";
-import { sortProjectsByGroupOrder } from "@t3tools/client-runtime/state/project-grouping";
-import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
+import { sortProjectsByGroupOrder } from "@aicodev/client-runtime/state/project-grouping";
+import { resolveEnvironmentMachineKind } from "@aicodev/contracts";
 import type {
   EnvironmentId,
   ProjectId,
@@ -27,7 +27,7 @@ import type {
   PullRequestListResult,
   PullRequestListState,
   PullRequestSummary,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ArrowDownUpIcon, LayersIcon, Plug2Icon } from "lucide-react";
@@ -1371,7 +1371,7 @@ export function PullRequestsPage() {
       ) : !pullRequestsSupported ? (
         <PullRequestsUnavailableState
           title={gt`Pull requests unavailable`}
-          error={gt`Update your T3 Code servers to browse pull requests.`}
+          error={gt`Update your aicodev servers to browse pull requests.`}
         />
       ) : firstLoad ? (
         <PullRequestListGhost rows={7} caption={gt`Loading pull requests…`} />
@@ -1697,7 +1697,7 @@ export function PullRequestsPage() {
             maximized={rightPanelMaximized}
             keybindings={keybindings}
             getShortcutContext={getShortcutContext}
-            widthStorageKey="t3code:pull-request-panel-width"
+            widthStorageKey="aicodev:pull-request-panel-width"
             defaultWidth={typeof window === "undefined" ? 640 : Math.floor(window.innerWidth / 2)}
             surfaces={renderedRightPanelSurfaces}
             environmentId={panelEnvironmentId}

@@ -5,7 +5,7 @@ import {
   ScheduledTaskId,
   ThreadId,
   type ScheduledTask,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type {
@@ -31,7 +31,7 @@ function member(id: string, environmentId: EnvironmentId): SidebarProjectGroupMe
   return {
     id: ProjectId.make(id),
     environmentId,
-    title: "T3 Code",
+    title: "aicodev",
     workspaceRoot: `/repos/${id}`,
     physicalProjectKey: `${environmentId}:/repos/${id}`,
     environmentLabel:

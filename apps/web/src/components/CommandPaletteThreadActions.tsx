@@ -1,4 +1,4 @@
-import type { ContextMenuItem, ScopedThreadRef } from "@t3tools/contracts";
+import type { ContextMenuItem, ScopedThreadRef } from "@aicodev/contracts";
 import {
   ArchiveIcon,
   CheckIcon,

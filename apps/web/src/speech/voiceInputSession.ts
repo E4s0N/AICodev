@@ -8,8 +8,8 @@ import {
   type VoiceRecordingHandler,
   type VoiceInputFailure,
   type VoiceInputState,
-} from "@t3tools/client-runtime/voice-input";
-import type { PreparedConnection } from "@t3tools/client-runtime/connection";
+} from "@aicodev/client-runtime/voice-input";
+import type { PreparedConnection } from "@aicodev/client-runtime/connection";
 import type {
   CloudSpeechModelId,
   CloudSpeechProvider,
@@ -20,9 +20,9 @@ import type {
   SpeechPostProcessingOptions,
   SpeechStreamText,
   SpeechTranscriptionOptions,
-} from "@t3tools/contracts";
-import { DEFAULT_CLIENT_SETTINGS, EnvironmentInternalError } from "@t3tools/contracts";
-import { resolveSpeechVocabulary } from "@t3tools/shared/speech";
+} from "@aicodev/contracts";
+import { DEFAULT_CLIENT_SETTINGS, EnvironmentInternalError } from "@aicodev/contracts";
+import { resolveSpeechVocabulary } from "@aicodev/shared/speech";
 import * as Schema from "effect/Schema";
 import { useEffect, useSyncExternalStore } from "react";
 
@@ -40,7 +40,7 @@ import {
   useRawAudioChoice,
 } from "./voiceConsent";
 import { getMessages, msg, useMessages } from "gt-react";
-import { translatableError } from "@t3tools/client-runtime/errors";
+import { translatableError } from "@aicodev/client-runtime/errors";
 
 const isEnvironmentInternalError = Schema.is(EnvironmentInternalError);
 

@@ -4,7 +4,7 @@ import {
   type HostPressureLevel,
   type HostResourcesSnapshot,
   worstHostPressureLevel,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useGT, plural, part } from "gt-react";
 import { use, useState, useSyncExternalStore } from "react";
@@ -127,7 +127,8 @@ function DiskTooltip({
               <span className="flex min-w-0 items-baseline gap-1.5">
                 <span className="truncate text-foreground">{disk.displayName}</span>
                 {disk.isT3Storage ? (
-                  <span className="shrink-0 text-3xs text-muted-foreground">T3</span>
+                  // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+                  <span className="shrink-0 text-3xs text-muted-foreground">AICodev</span>
                 ) : null}
               </span>
               <span className="whitespace-nowrap text-end text-foreground/80">

@@ -6,14 +6,14 @@ import {
   withPullRequestDiffFold,
   type FileDiffFoldChoices,
   type PullRequestDiffFolds,
-} from "@t3tools/client-runtime/pull-request-diff-fold";
+} from "@aicodev/client-runtime/pull-request-diff-fold";
 import {
   parsePullRequestAnchor,
   pullRequestDiffPathMatches,
   pullRequestLinkCommit,
   resolvePullRequestAnchorRange,
-} from "@t3tools/shared/pullRequestAnchor";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+} from "@aicodev/shared/pullRequestAnchor";
+import { sourceControlClients } from "@aicodev/client-runtime/source-control-clients";
 import { textDirection } from "~/textDirection";
 import type {
   CodeViewItem,
@@ -33,8 +33,8 @@ import type {
   PullRequestReviewThread,
   PullRequestThreadCommentsResult,
   ScopedThreadRef,
-} from "@t3tools/contracts";
-import { SOURCE_CONTROL_MEDIA_ASSET } from "@t3tools/contracts";
+} from "@aicodev/contracts";
+import { SOURCE_CONTROL_MEDIA_ASSET } from "@aicodev/contracts";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
@@ -81,11 +81,11 @@ import {
 import {
   canEditPullRequestComment,
   canResolvePullRequestThread,
-} from "@t3tools/client-runtime/pull-request-editing";
-import { fileDiffRows } from "@t3tools/client-runtime/review-guide-tour";
-import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
-import { orderDiffFilesForReview } from "@t3tools/client-runtime/diff-file-order";
-import { isWorkspaceImagePreviewPath } from "@t3tools/shared/mediaPreview";
+} from "@aicodev/client-runtime/pull-request-editing";
+import { fileDiffRows } from "@aicodev/client-runtime/review-guide-tour";
+import { isTestChangedFile } from "@aicodev/shared/changedFileKind";
+import { orderDiffFilesForReview } from "@aicodev/client-runtime/diff-file-order";
+import { isWorkspaceImagePreviewPath } from "@aicodev/shared/mediaPreview";
 import {
   buildFileDiffContentVersion,
   buildFileDiffIdentityKey,
@@ -152,7 +152,7 @@ import { getFileViewedRange, isLineInFileDiff } from "./pullRequestDiff.logic";
 import { PullRequestDiffStat, PullRequestMetaLine } from "./pullRequestPresentation";
 import { PullRequestDiffUnavailableState } from "./PullRequestDiffUnavailableState";
 import { usePullRequestFilesViewed } from "./usePullRequestFilesViewed";
-import { hasCutLines } from "@t3tools/shared/diffCutLines";
+import { hasCutLines } from "@aicodev/shared/diffCutLines";
 import { CUT_LINES_CSS, markCutLineNotes } from "./cutLineNotes";
 import {
   nextPendingReviewCommentId,
@@ -2168,7 +2168,7 @@ function PullRequestCodeTab({
         {fileTreeOpen ? (
           <FileExplorerPane
             resizable
-            storageKey="t3code:diff-file-tree-width"
+            storageKey="aicodev:diff-file-tree-width"
             defaultWidth={320}
             defaultWidthFraction={0.4}
             minWidth={192}

@@ -1,5 +1,5 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { formatConjunctionList } from "@t3tools/client-runtime/list-format";
+import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
+import { formatConjunctionList } from "@aicodev/client-runtime/list-format";
 import {
   defaultInstanceIdForDriver,
   PROVIDER_DISPLAY_NAMES,
@@ -7,12 +7,12 @@ import {
   type ProviderDriverKind,
   type ProviderInstanceId,
   type ServerProvider,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/state/runtime";
 import { getLocale, mSource, msg, plural, part } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
@@ -172,7 +172,7 @@ function hasOneClickUpdateProviderCandidate(
     return false;
   }
 
-  // A null command is an installer T3 Code runs itself, such as a managed runtime.
+  // A null command is an installer aicodev runs itself, such as a managed runtime.
   const updateCommands = new Set<string | null>();
   for (const provider of driverProviders) {
     if (!isProviderUpdateCandidate(provider)) {

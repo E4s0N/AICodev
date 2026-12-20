@@ -5,16 +5,16 @@ import type { FileDiffContentsLoader, FileDiffMetadata } from "@pierre/diffs";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThreadStructure } from "@t3tools/client-runtime/state/shell";
+} from "@aicodev/client-runtime/state/runtime";
+import { safeErrorLogAttributes } from "@aicodev/client-runtime/errors";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
+import type { EnvironmentThreadStructure } from "@aicodev/client-runtime/state/shell";
 import {
   CHECKPOINT_DIFF_TRUNCATED_MARKER,
   type ReviewBranchCommitsResult,
   type ScopedThreadRef,
   type RunId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -48,7 +48,7 @@ import {
   branchChangesStatusRevision,
   revisionedQuery,
   workingTreeStatusRevision,
-} from "@t3tools/client-runtime/state/revisionedQuery";
+} from "@aicodev/client-runtime/state/revisionedQuery";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import {
@@ -61,9 +61,9 @@ import {
   useDiffPanelStore,
 } from "../diffPanelStore";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
-import { workspaceRelativeFilePath } from "@t3tools/shared/path";
-import { isWorkspaceImagePreviewPath } from "@t3tools/shared/mediaPreview";
+import { isTestChangedFile } from "@aicodev/shared/changedFileKind";
+import { workspaceRelativeFilePath } from "@aicodev/shared/path";
+import { isWorkspaceImagePreviewPath } from "@aicodev/shared/mediaPreview";
 import { ChatMarkdownAssetImage } from "./chat/ChatMarkdownMedia";
 import { workspaceAssetResource } from "./files/filePreviewMode";
 import { useHideTestFiles } from "./diffs/useHideTestFiles";
@@ -140,7 +140,7 @@ import { observeIntersection } from "~/lib/observeIntersection";
 import { useReviewFilePatches } from "./diffs/useReviewFilePatches";
 import { DiffFileLoadingBoundary } from "./diffs/DiffFileLoadingBoundary";
 import { DiffFileStatus } from "./diffs/DiffFileStatus";
-import { projectCommitUrl } from "@t3tools/client-runtime/change-request-links";
+import { projectCommitUrl } from "@aicodev/client-runtime/change-request-links";
 import {
   isRelativePathInsideFolder,
   repositorySectionForPath,
@@ -148,7 +148,7 @@ import {
   threadGitRepositories,
   turnDiffSections,
   type TurnDiffSection,
-} from "@t3tools/client-runtime/state/thread-repositories";
+} from "@aicodev/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
 
 type DiffThemeType = "light" | "dark";
@@ -963,7 +963,7 @@ export default function DiffPanel({
   const refreshBranchDiffPreview = refreshPreviewQuery;
   const diffRefreshKey = `diff:${activeThreadRefreshKey ?? ""}`;
 
-  // The panel stays mounted while hidden, and edits made outside T3 Code bump no mutation id, so
+  // The panel stays mounted while hidden, and edits made outside aicodev bump no mutation id, so
   // showing it revalidates the diff; that also stands in for focus events missed while hidden.
   // A git diff is too costly to repeat on a timer nobody asked for. A diff read within the floor,
   // such as a mutation's refetch while hidden, already counts as that revalidation.
@@ -2117,7 +2117,7 @@ export default function DiffPanel({
                 {fileTreeOpen ? (
                   <FileExplorerPane
                     resizable
-                    storageKey="t3code:diff-file-tree-width"
+                    storageKey="aicodev:diff-file-tree-width"
                     defaultWidthFraction={0.4}
                     resizeLabel={gt`Resize Changes files`}
                   >

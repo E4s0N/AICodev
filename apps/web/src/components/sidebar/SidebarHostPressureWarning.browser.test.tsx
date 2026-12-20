@@ -1,4 +1,4 @@
-import { CALM_HOST_PRESSURE, EnvironmentId, type HostPressure, ThreadId } from "@t3tools/contracts";
+import { CALM_HOST_PRESSURE, EnvironmentId, type HostPressure, ThreadId } from "@aicodev/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 

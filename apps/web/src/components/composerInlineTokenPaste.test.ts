@@ -1,10 +1,10 @@
-import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
-import { type ComposerContextClipboardFragment, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { threadChipCopyTarget } from "@aicodev/client-runtime/thread-reference";
+import { type ComposerContextClipboardFragment, EnvironmentId, ThreadId } from "@aicodev/contracts";
 import {
   COMPOSER_CONTEXT_CLIPBOARD_MIME,
   encodeComposerContextFragment,
-} from "@t3tools/shared/composerContextClipboard";
-import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/shared/composerContextClipboard";
+import { threadContextRecord } from "@aicodev/shared/composerContextReferences";
 import { describe, expect, it } from "vite-plus/test";
 
 import { importPastedComposerText, readPastedComposerClipboard } from "./composerInlineTokenPaste";
@@ -48,7 +48,7 @@ describe("importPastedComposerText", () => {
     );
     expect(text).toBe(chip("Login"));
     const withBrackets = clipboard({
-      "text/plain": String.raw`[Fix \[login\]](https://app.t3.codes/threads/env-1/thread-1)`,
+      "text/plain": String.raw`[Fix \[login\]](https://app.aicodev.cn/threads/env-1/thread-1)`,
     });
     expect(importPastedComposerText(withBrackets, importAll([]))).toBe(chip("Fix login"));
   });

@@ -1,10 +1,10 @@
-import { createChildThreadApprovalsAtom } from "@t3tools/client-runtime/state/thread-requests";
+import { createChildThreadApprovalsAtom } from "@aicodev/client-runtime/state/thread-requests";
 import { useAtomValue } from "@effect/atom-react";
 import {
   type EnvironmentCatalogState,
   enabledEnvironmentIds,
-} from "@t3tools/client-runtime/state/connections";
-import { arrayElementsEqual } from "@t3tools/client-runtime/state/entities";
+} from "@aicodev/client-runtime/state/connections";
+import { arrayElementsEqual } from "@aicodev/client-runtime/state/entities";
 import {
   createEnvironmentThreadDetailAtoms,
   createEnvironmentThreadShellAtoms,
@@ -14,10 +14,10 @@ import {
   createOlderSettledThreadAtoms,
   createThreadEnvironmentAtoms,
   createThreadFamilyAtoms,
-} from "@t3tools/client-runtime/state/threads";
-import { isBranchPullRequestLinkedElsewhere } from "@t3tools/client-runtime/thread-pull-requests";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, OrchestrationV2ThreadShell, ThreadId } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/threads";
+import { isBranchPullRequestLinkedElsewhere } from "@aicodev/client-runtime/thread-pull-requests";
+import type { EnvironmentThreadShell } from "@aicodev/client-runtime/state/shell";
+import type { EnvironmentId, OrchestrationV2ThreadShell, ThreadId } from "@aicodev/contracts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";

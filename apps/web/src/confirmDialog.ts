@@ -1,4 +1,4 @@
-import type { ConfirmDialogOptions, ConfirmDialogVariant } from "@t3tools/contracts";
+import type { ConfirmDialogOptions, ConfirmDialogVariant } from "@aicodev/contracts";
 
 import { useThreadPopoutStore } from "./threadPopoutStore";
 

@@ -3,9 +3,9 @@ import { useMessages, msg } from "gt-react";
 import {
   ConnectionBlockedError,
   ConnectionTransientError,
-} from "@t3tools/client-runtime/connection";
-import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+} from "@aicodev/client-runtime/connection";
+import { EnvironmentRpcUnavailableError } from "@aicodev/client-runtime/rpc";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
 import type { RefObject } from "react";
@@ -16,7 +16,7 @@ import {
   type ComposerContextRecord,
   type EnvironmentId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   type ComposerFileAttachment,
   type ComposerImageAttachment,
@@ -68,7 +68,7 @@ import { resolveAssetUrl } from "~/assets/assetUrls";
 import {
   replaceComposerContextReferences,
   toKindScopedComposerContextId,
-} from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/shared/composerContextReferences";
 import { toastManager } from "../ui/toast";
 import {
   type ComposerDraftContextRecords,

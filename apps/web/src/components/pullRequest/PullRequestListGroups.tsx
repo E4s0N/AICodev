@@ -1,4 +1,4 @@
-import type { EnvironmentId, PullRequestAction } from "@t3tools/contracts";
+import type { EnvironmentId, PullRequestAction } from "@aicodev/contracts";
 import { EyeIcon, LayersIcon, PenLineIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { useMessages } from "gt-react";
 import { Fragment, useDeferredValue, type RefCallback } from "react";

@@ -1,6 +1,6 @@
 import { RegistryContext } from "@effect/atom-react";
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { scopeProject, scopeThreadShell } from "@t3tools/client-runtime/state/models";
+import { scopedThreadKey, scopeThreadRef } from "@aicodev/client-runtime/environment";
+import { scopeProject, scopeThreadShell } from "@aicodev/client-runtime/state/models";
 import {
   EnvironmentId,
   ProjectId,
@@ -8,8 +8,8 @@ import {
   RunId,
   ThreadId,
   type EnvironmentMachineKind,
-} from "@t3tools/contracts";
-import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
+} from "@aicodev/contracts";
+import { compileResolvedKeybindingsConfig } from "@aicodev/shared/keybindings";
 import {
   createMemoryHistory,
   createRootRoute,

@@ -1,11 +1,11 @@
-import { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId, TurnItemId } from "@aicodev/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   injectMcpAppDocumentBootstrap,
   MCP_APP_DOCUMENT_MESSAGE,
   MCP_APP_DOCUMENT_TIMEOUT_MS,
-} from "@t3tools/shared/mcpApp";
+} from "@aicodev/shared/mcpApp";
 
 import "~/index.css";
 import { fakeTimers, render } from "../../../test/render";
@@ -122,7 +122,7 @@ describe("McpAppFrame", () => {
     await expect
       .element(
         screen.getByText(
-          "The Demo app needs a newer T3 Code server on this environment. Update the server to use it.",
+          "The Demo app needs a newer aicodev server on this environment. Update the server to use it.",
         ),
       )
       .toBeInTheDocument();
@@ -190,7 +190,7 @@ describe("McpAppFrame", () => {
   });
 
   it("opens a same-environment thread link in T3 instead of a browser tab", async () => {
-    const target = "https://app.t3.codes/threads/environment/other-thread";
+    const target = "https://app.aicodev.cn/threads/environment/other-thread";
     setup(
       injectMcpAppDocumentBootstrap(
         `<script>

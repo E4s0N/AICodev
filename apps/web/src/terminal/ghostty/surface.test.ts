@@ -3,7 +3,7 @@ import {
   applyTerminalAttachStreamEvent,
   INITIAL_TERMINAL_OUTPUT_CURSOR,
   nextTerminalAttachSeedState,
-} from "@t3tools/client-runtime/state/terminal";
+} from "@aicodev/client-runtime/state/terminal";
 import { synchronizeTerminalSession } from "../../components/ThreadTerminalDrawer";
 
 import { GhosttyTerminalCore, type GhosttyCell, type GhosttyRow } from "./core";
@@ -594,7 +594,7 @@ describe("GhosttyTerminalSurface visibility", () => {
   it("reuses an OSC 8 hover range until output changes the viewport", async () => {
     const harness = createHarness();
     const surface = await harness.create();
-    const link = (label: string) => `\x1b]8;;https://t3.codes\x1b\\${label}\x1b]8;;\x1b\\`;
+    const link = (label: string) => `\x1b]8;;https://aicodev.cn\x1b\\${label}\x1b]8;;\x1b\\`;
     surface.write(link("terminal link"));
     harness.flushFrame();
     const lookup = vi.spyOn(GhosttyTerminalCore.prototype, "hyperlinkAt");

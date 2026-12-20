@@ -1,7 +1,7 @@
 import type * as DateTime from "effect/DateTime";
 import * as Equal from "effect/Equal";
 import { msg } from "gt-react";
-import { delegatedChildIsWorking } from "@t3tools/client-runtime/state/models";
+import { delegatedChildIsWorking } from "@aicodev/client-runtime/state/models";
 import { useAtomValue } from "@effect/atom-react";
 import type {
   EnvironmentProject,
@@ -10,19 +10,19 @@ import type {
   EnvironmentThreadStructure,
   ThreadStructure,
   ThreadStructureVisibleTurnItem,
-} from "@t3tools/client-runtime/state/shell";
+} from "@aicodev/client-runtime/state/shell";
 import {
   EMPTY_THREAD_HISTORY_META,
   type EnvironmentThreadStatus,
   type ThreadHistoryMeta,
   type ThreadSyncError,
-} from "@t3tools/client-runtime/state/threads";
+} from "@aicodev/client-runtime/state/threads";
 import {
   arrayElementsEqual,
   parseThreadKey,
   threadKey,
-} from "@t3tools/client-runtime/state/entities";
-import type { ScopedProjectRef, ScopedThreadRef, ThreadIssueLink } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/entities";
+import type { ScopedProjectRef, ScopedThreadRef, ThreadIssueLink } from "@aicodev/contracts";
 import type {
   EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
@@ -31,8 +31,8 @@ import type {
   NodeId,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
-import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
+} from "@aicodev/contracts";
+import type { ThreadCheckpointSummary } from "@aicodev/client-runtime/state/thread-checkpoints";
 import { Atom } from "effect/reactivity";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentProjects } from "./projects";
@@ -44,9 +44,9 @@ import {
 } from "./shell";
 import { environmentThreadDetails, environmentThreadShells, threadFamilies } from "./threads";
 import { waitForAtomValue } from "./waitForAtomValue";
-import { translatableError } from "@t3tools/client-runtime/errors";
-import { hasAnyThreadSubagents } from "@t3tools/client-runtime/state/thread-subagents";
-import { quietThreadShellList } from "@t3tools/client-runtime/state/threads";
+import { translatableError } from "@aicodev/client-runtime/errors";
+import { hasAnyThreadSubagents } from "@aicodev/client-runtime/state/thread-subagents";
+import { quietThreadShellList } from "@aicodev/client-runtime/state/threads";
 
 const EMPTY_THREAD_REFS: ReadonlyArray<ScopedThreadRef> = Object.freeze([]);
 const EMPTY_VISIBLE_TURN_ITEMS: ReadonlyArray<OrchestrationV2ProjectedTurnItem> = Object.freeze([]);

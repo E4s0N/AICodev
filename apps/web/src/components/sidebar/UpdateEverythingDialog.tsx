@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@aicodev/contracts";
 import { Atom } from "effect/reactivity";
 import { ChevronRightIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
@@ -166,7 +166,8 @@ function UpdateEverythingDialogContent({
               </T>
             ) : (
               <>
-                T3 Code <span className="font-mono text-xs">{version}</span>
+                {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
+                AICodev <span className="font-mono text-xs">{version}</span>
               </>
             )}
             {version !== null && providerCount > 0 ? " · " : null}
@@ -206,7 +207,8 @@ function UpdateEverythingDialogContent({
                   <span role="columnheader">
                     <T>Machine</T>
                   </span>
-                  <span role="columnheader">T3 Code</span>
+                  {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
+                  <span role="columnheader">AICodev</span>
                   <span role="columnheader">
                     <T>Providers</T>
                   </span>

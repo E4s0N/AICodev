@@ -1,4 +1,4 @@
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import {
   ClientSettingsSchema,
   type ClientSettingsPatch,
@@ -14,16 +14,16 @@ import {
   ServerSettings,
   type T3ProjectFile,
   type ServerSettingsPatch,
-} from "@t3tools/contracts";
-import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
-import { resolveServerBackgroundActivitySettings } from "@t3tools/shared/backgroundActivitySettings";
+} from "@aicodev/contracts";
+import type { EnvironmentConnectionPhase } from "@aicodev/client-runtime/connection";
+import { resolveServerBackgroundActivitySettings } from "@aicodev/shared/backgroundActivitySettings";
 import {
   clearProjectSettingsOverrides,
   resolveProjectSettings,
   resolveWorktreeCleanup,
   type ProjectSettingSource,
-} from "@t3tools/shared/projectSettings";
-import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
+} from "@aicodev/shared/projectSettings";
+import { applyServerSettingsPatch } from "@aicodev/shared/serverSettings";
 import * as Equal from "effect/Equal";
 import * as Cause from "effect/Cause";
 import { Atom } from "effect/reactivity";
@@ -796,10 +796,10 @@ async function persistScopedSettingsPlan(
             resolveVersionMismatch(environment.serverVersion) === null
               ? m(
                   msg(
-                    "This setting no longer exists in the T3 Code version this environment runs.",
+                    "This setting no longer exists in the aicodev version this environment runs.",
                   ),
                 )
-              : m(msg("This environment does not support this setting. Update T3 Code on it.")),
+              : m(msg("This environment does not support this setting. Update aicodev on it.")),
         },
       ];
     }

@@ -2,7 +2,7 @@ import {
   suggestMcpServerName,
   type AgentMcpServer,
   type McpServerConfig,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { isAgentMcpServerInT3 } from "./toolsSettings.logic";

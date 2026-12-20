@@ -1,4 +1,4 @@
-import { idleCompactionModeLabel } from "@t3tools/client-runtime/contract-labels";
+import { idleCompactionModeLabel } from "@aicodev/client-runtime/contract-labels";
 import {
   DEFAULT_SERVER_SETTINGS,
   globalIdleCompaction,
@@ -8,7 +8,7 @@ import {
   resolveEnvironmentMachineKind,
   type ServerSettings,
   type WorktreeSubmodules,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { CheckIcon, ChevronRightIcon, LayersIcon } from "lucide-react";
 import * as Equal from "effect/Equal";
 import { mSource, msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
@@ -217,7 +217,7 @@ export function settingInheritanceLayers(
   if (fileBacked && target.projectId !== null) {
     layers.push({
       key: "t3.json",
-      label: "t3.json",
+      label: "aicodev.json",
       value:
         source === "t3.json"
           ? formatValue(key, pick(target.settings[key]), resolve)

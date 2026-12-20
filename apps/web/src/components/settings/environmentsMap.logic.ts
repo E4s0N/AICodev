@@ -1,15 +1,15 @@
 import type {
   ConnectionRouteKind,
   EnvironmentConnectionPhase,
-} from "@t3tools/client-runtime/connection";
-import { linkBackOffer } from "@t3tools/client-runtime/link-batch";
-import { peerLinkHealth, type PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
+} from "@aicodev/client-runtime/connection";
+import { linkBackOffer } from "@aicodev/client-runtime/link-batch";
+import { peerLinkHealth, type PeerLinkHealth } from "@aicodev/client-runtime/state/peerLinks";
 import {
   AuthMcpClientAccess,
   type EnvironmentId,
   type EnvironmentMachineKind,
   type PeerLinkSummary,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import type * as DateTime from "effect/DateTime";
 
 import { normalizeSearchText } from "~/lib/utils";

@@ -1,7 +1,7 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
 import { useRouter } from "@tanstack/react-router";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { ScopedProjectRef } from "@t3tools/contracts";
+import { squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
+import type { ScopedProjectRef } from "@aicodev/contracts";
 import { useMessages, msg } from "gt-react";
 
 import { useComposerDraftStore } from "../composerDraftStore";

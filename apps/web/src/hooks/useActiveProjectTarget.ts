@@ -1,5 +1,5 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
+import type { EnvironmentId, ScopedThreadRef } from "@aicodev/contracts";
 
 import { useProjects } from "~/state/entities";
 

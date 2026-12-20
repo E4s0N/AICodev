@@ -2,13 +2,13 @@ import {
   assistantCitationsToPlainText,
   collectAssistantCitations,
   splitsSurrogatePair,
-} from "@t3tools/shared/assistantCitations";
-import { GITHUB_ALERT_MARKER } from "@t3tools/shared/markdownGithubAlerts";
-import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
+} from "@aicodev/shared/assistantCitations";
+import { GITHUB_ALERT_MARKER } from "@aicodev/shared/markdownGithubAlerts";
+import { parseThreadLinkHref } from "@aicodev/shared/threadLinks";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
-} from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/shared/composerContextReferences";
 import type { Nodes } from "hast";
 
 import { renderCodexDirectivesForCopy } from "~/markdown/markdownText";

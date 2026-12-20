@@ -7,21 +7,21 @@ import {
 import wordsWasm from "@pierre/words/wasm";
 import { decodeHTML, decodeHTMLAttribute } from "entities";
 import { find, html as htmlSchema, svg as svgSchema } from "property-information";
-import { resolveCodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
-import { resolveCodexFileCitationLink } from "@t3tools/shared/codexFileCitations";
-import type { ReferenceAutolink } from "@t3tools/client-runtime/source-control-clients";
-import { expandGithubEmojiAliases } from "@t3tools/client-runtime/pull-request-markdown";
-import { resolveChangeRequestMediaUrl } from "@t3tools/client-runtime/pull-request-references";
-import { expandIndentedCodeTabs } from "@t3tools/shared/markdownListIndentation";
-import { taskListMarkerOffset } from "@t3tools/shared/markdownTaskEdits";
-import { GITHUB_ALERT_MARKER } from "@t3tools/shared/markdownGithubAlerts";
-import { isWindowsDrivePath } from "@t3tools/shared/path";
-import { absoluteFilePathMatches, escapeFileLinkDollars } from "@t3tools/shared/markdownLinks";
+import { resolveCodexArtifactTemplate } from "@aicodev/shared/codexArtifactTemplates";
+import { resolveCodexFileCitationLink } from "@aicodev/shared/codexFileCitations";
+import type { ReferenceAutolink } from "@aicodev/client-runtime/source-control-clients";
+import { expandGithubEmojiAliases } from "@aicodev/client-runtime/pull-request-markdown";
+import { resolveChangeRequestMediaUrl } from "@aicodev/client-runtime/pull-request-references";
+import { expandIndentedCodeTabs } from "@aicodev/shared/markdownListIndentation";
+import { taskListMarkerOffset } from "@aicodev/shared/markdownTaskEdits";
+import { GITHUB_ALERT_MARKER } from "@aicodev/shared/markdownGithubAlerts";
+import { isWindowsDrivePath } from "@aicodev/shared/path";
+import { absoluteFilePathMatches, escapeFileLinkDollars } from "@aicodev/shared/markdownLinks";
 import {
   rehypeNormalizeLocalFileLinks,
   rehypePreserveImageSourceMeta,
   sanitizeChatHast,
-} from "@t3tools/shared/markdownHast";
+} from "@aicodev/shared/markdownHast";
 
 import { rehypeChipPunctuation } from "../components/chat/markdownChipPunctuation";
 import { rehypeHeadingIds } from "../components/chat/markdownFragments";

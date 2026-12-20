@@ -5,15 +5,15 @@ import type {
   ProviderInstanceId,
   ServerProvider,
   ServerSettings,
-} from "@t3tools/contracts";
-import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+} from "@aicodev/contracts";
+import { resolveProviderInstanceDisplayName as agentName } from "@aicodev/client-runtime/state/provider-instance-display";
+import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
-import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
+} from "@aicodev/client-runtime/state/runtime";
+import { vendorCliInstallCommand } from "@aicodev/shared/vendorCliInstall";
 import type { Atom } from "effect/reactivity";
 import { type M, msg, T, useGT, useMessages } from "gt-react";
 import { CheckIcon, CopyIcon } from "lucide-react";

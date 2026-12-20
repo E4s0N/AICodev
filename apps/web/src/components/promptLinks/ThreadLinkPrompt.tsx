@@ -1,6 +1,6 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import { withoutPromptLinkParams } from "@t3tools/shared/promptLinks";
-import { parseThreadLinkPrompt } from "@t3tools/shared/promptLinksCopy";
+import type { ScopedThreadRef } from "@aicodev/contracts";
+import { withoutPromptLinkParams } from "@aicodev/shared/promptLinks";
+import { parseThreadLinkPrompt } from "@aicodev/shared/promptLinksCopy";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useMessages, msg } from "gt-react";
 import { useEffect } from "react";

@@ -4,10 +4,10 @@ import {
   type ResolvedKeybindingsConfig,
   type ScopedThreadRef,
   type ThreadId,
-} from "@t3tools/contracts";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import { projectScriptCwd, projectScriptRuntimeEnv } from "@t3tools/shared/projectScripts";
-import { resolveTerminalSessionLabel } from "@t3tools/shared/terminalLabelsCopy";
+} from "@aicodev/contracts";
+import { scopeProjectRef } from "@aicodev/client-runtime/environment";
+import { projectScriptCwd, projectScriptRuntimeEnv } from "@aicodev/shared/projectScripts";
+import { resolveTerminalSessionLabel } from "@aicodev/shared/terminalLabelsCopy";
 import { useMessages } from "gt-react";
 import { lazy, memo, Suspense, useEffect } from "react";
 import { useComposerDraftStore } from "../composerDraftStore";

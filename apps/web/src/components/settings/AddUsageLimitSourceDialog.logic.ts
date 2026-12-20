@@ -1,4 +1,4 @@
-import { type UnifiedSettings, UsageLimitSourceId } from "@t3tools/contracts";
+import { type UnifiedSettings, UsageLimitSourceId } from "@aicodev/contracts";
 
 export function sourceIdFromUrl(
   url: string,

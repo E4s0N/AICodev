@@ -1,4 +1,4 @@
-import { T3CHAT_PLAN_TUNNEL_LIMITS, type RelayT3ChatLink } from "@t3tools/contracts/relay";
+import { T3CHAT_PLAN_TUNNEL_LIMITS, type RelayT3ChatLink } from "@aicodev/contracts/relay";
 import { MessageSquareIcon } from "lucide-react";
 import { T, useGT, Var } from "gt-react";
 import type { ReactNode } from "react";
@@ -105,12 +105,12 @@ export function T3ChatUserProfilePage() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        t3.chat
+                        aicodev.cn
                       </a>
                       , then select Refresh.
                     </T>
                   ) : (
-                    gt`You confirm the link on t3.chat.`
+                    gt`You confirm the link on aicodev.cn.`
                   )}
                 </p>
               </div>

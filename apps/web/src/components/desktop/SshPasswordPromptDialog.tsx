@@ -1,6 +1,6 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { settlePromise } from "@t3tools/client-runtime/state/runtime";
-import type { DesktopSshPasswordPromptRequest } from "@t3tools/contracts";
+import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
+import { settlePromise } from "@aicodev/client-runtime/state/runtime";
+import type { DesktopSshPasswordPromptRequest } from "@aicodev/contracts";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { type M, msg, T, useGT, Var, useMessages } from "gt-react";
@@ -176,8 +176,8 @@ function ActiveSshPasswordPrompt({
               <code>
                 <Var>{target}</Var>
               </code>
-              . T3 Code passes your response to the local SSH process and keeps it in memory to
-              reuse for this host. T3 Code does not write it to disk.
+              . aicodev passes your response to the local SSH process and keeps it in memory to
+              reuse for this host. aicodev does not write it to disk.
             </T>
           </DialogDescription>
         </DialogHeader>

@@ -1,6 +1,6 @@
-import { maskMarkdownFrontmatter } from "@t3tools/shared/markdownFrontmatter";
-import { prepareMarkdownChunk, splitMarkdown } from "@t3tools/shared/markdownChunks";
-import { countThreadSearchOccurrences } from "@t3tools/shared/threadSearch";
+import { maskMarkdownFrontmatter } from "@aicodev/shared/markdownFrontmatter";
+import { prepareMarkdownChunk, splitMarkdown } from "@aicodev/shared/markdownChunks";
+import { countThreadSearchOccurrences } from "@aicodev/shared/threadSearch";
 import { expect, it } from "vite-plus/test";
 import { wordsHast } from "~/markdown/wordsHast";
 import {

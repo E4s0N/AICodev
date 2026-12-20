@@ -1,5 +1,5 @@
-import { UNFINISHED_DRIVE_PATH } from "@t3tools/shared/markdownLinks";
-import { parseUrl } from "@t3tools/shared/url";
+import { UNFINISHED_DRIVE_PATH } from "@aicodev/shared/markdownLinks";
+import { parseUrl } from "@aicodev/shared/url";
 
 import { markdownMathRanges, markdownTree } from "./markdown/wordsHast";
 
