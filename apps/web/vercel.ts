@@ -1,7 +1,7 @@
 import { matchers, routes, type Transform, type VercelConfig } from "@vercel/config/v1";
 
 const ROUTER_HOST = "app.aicodev.cn";
-const HOSTED_WEB_CHANNEL_COOKIE = "t3code_web_channel";
+const HOSTED_WEB_CHANNEL_COOKIE = "aicodev_web_channel";
 const LATEST_ORIGIN = "https://latest.app.aicodev.cn";
 const NIGHTLY_ORIGIN = "https://nightly.app.aicodev.cn";
 const CLEAN_CHANNEL_QUERY_TRANSFORMS = [

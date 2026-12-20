@@ -28,7 +28,7 @@ if (
     !IOS_BUNDLE_IDENTIFIER_PATTERN.test(personalTeamBundleIdentifier))
 ) {
   throw new Error(
-    "AICODEV_IOS_PERSONAL_TEAM_BUNDLE_ID must be a reverse-DNS identifier such as com.example.t3code when AICODEV_IOS_PERSONAL_TEAM=1.",
+    "AICODEV_IOS_PERSONAL_TEAM_BUNDLE_ID must be a reverse-DNS identifier such as com.example.aicodev when AICODEV_IOS_PERSONAL_TEAM=1.",
   );
 }
 

@@ -116,14 +116,14 @@ function createDesktopClerkBridge(tokenDirectory: string, isDevelopment: boolean
     },
   });
   // Clerk registers the renderer scheme as privileged, which drops the secure flag from our
-  // earlier registrations; re-registering keeps t3code-window-preview a secure context for
+  // earlier registrations; re-registering keeps aicodev-window-preview a secure context for
   // navigator.mediaDevices.
   ElectronProtocol.registerDesktopSchemePrivileges();
   return bridge;
 }
 
 // Matches devSupervisedLaunchFlag in apps/desktop/scripts/dev-electron.mjs.
-const DEV_SUPERVISED_LAUNCH_FLAG = "--t3code-dev-supervised";
+const DEV_SUPERVISED_LAUNCH_FLAG = "--aicodev-dev-supervised";
 
 /** @public */
 export const make = Effect.gen(function* () {

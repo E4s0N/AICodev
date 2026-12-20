@@ -35,7 +35,7 @@ import { toastManager } from "./ui/toast";
 // Separate keys so a count written by another tab can never undo a dismissal.
 const SENT_KEY = "aicodev:github-star-prompt:sent";
 const DISMISSED_KEY = "aicodev:github-star-prompt:dismissed";
-const REPOSITORY = "E4s0N/t3code";
+const REPOSITORY = "E4s0N/AICodev";
 const PROMPTS_BEFORE_ASKING = 5;
 const IDLE_MS = 30_000;
 // User-driven actions (send, navigate, type, scroll) start with one of these; touch fires pointerdown.

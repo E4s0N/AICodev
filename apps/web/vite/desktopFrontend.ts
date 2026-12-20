@@ -49,7 +49,7 @@ export function desktopFrontendPlugin(
   keyDirectory = NodePath.join(NodeOS.homedir(), ".aicodev", "frontend-keys"),
 ): Plugin {
   return {
-    name: "t3code:desktop-frontend",
+    name: "aicodev:desktop-frontend",
     apply: "serve",
     configureServer(server) {
       let identity: ReturnType<typeof worktreeKey> | undefined;

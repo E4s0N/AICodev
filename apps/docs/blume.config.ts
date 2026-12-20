@@ -34,7 +34,7 @@ export default defineConfig({
   description:
     "How to install, use, and run AICodev, the open-source control plane for coding agents.",
   logo: { image: "/logo.svg", text: "AICodev", href: "https://aicodev.cn" },
-  github: { owner: "E4s0N", repo: "t3code", dir: "apps/docs" },
+  github: { owner: "E4s0N", repo: "AICodev", dir: "apps/docs" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
   navigation: {
@@ -47,9 +47,9 @@ export default defineConfig({
   footer: {
     copyright: `© ${new Date().getFullYear()} AICodev · MIT licensed`,
     links: [
-      { label: "GitHub", href: "https://github.com/E4s0N/t3code" },
+      { label: "GitHub", href: "https://github.com/E4s0N/AICodev" },
       { label: "Download", href: "https://aicodev.cn/download" },
-      { label: "Mobile source", href: "https://github.com/E4s0N/t3code/tree/main/apps/mobile" },
+      { label: "Mobile source", href: "https://github.com/E4s0N/AICodev/tree/main/apps/mobile" },
       { label: "Terms", href: "https://aicodev.cn/terms-of-service" },
       { label: "Privacy", href: "https://aicodev.cn/privacy-policy" },
       { label: "Security", href: "https://aicodev.cn/security-policy" },

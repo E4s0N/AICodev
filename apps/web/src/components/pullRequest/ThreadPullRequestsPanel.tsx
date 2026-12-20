@@ -98,7 +98,7 @@ const SOURCE_LABELS: Record<ThreadPullRequestLink["source"], string | Msg> = {
   "stack-dismissed": msg({ context: "pull request link source" })`Dismissed`,
 };
 
-const SORT_STORAGE_KEY = "t3code.linkedPullRequestsSort";
+const SORT_STORAGE_KEY = "aicodev.linkedPullRequestsSort";
 const SortSchema = Schema.Literals(LINKED_PULL_REQUEST_SORTS);
 const [readySort, blockedSort, updatedSort] = SORT_OPTIONS;
 const LINKED_SORT_OPTIONS = [

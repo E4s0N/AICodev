@@ -2,7 +2,7 @@ import type { DesktopBridge, DesktopUpdateState } from "@aicodev/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "aicodev triage";
 const DOWNLOAD_URL = "https://aicodev.cn/download";
-const ISSUE_URL = "https://github.com/E4s0N/t3code/issues/new";
+const ISSUE_URL = "https://github.com/E4s0N/AICodev/issues/new";
 const LAST_FAILURE_KEY = "aicodev:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;

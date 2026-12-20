@@ -8,7 +8,7 @@ async function fetchGithubStars(): Promise<string> {
   if (Number.isInteger(releaseStars) && releaseStars > 0) return formatStars(releaseStars);
   const token = process.env.GITHUB_TOKEN;
   try {
-    const response = await fetch("https://api.github.com/repos/E4s0N/t3code", {
+    const response = await fetch("https://api.github.com/repos/E4s0N/AICodev", {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!response.ok) throw new Error(`GitHub API responded ${response.status}`);

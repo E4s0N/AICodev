@@ -35,33 +35,33 @@ describe("mergeLegacyLocalStorage", () => {
       "t3code:prompt-stash:v2": stash("a"),
       "t3.backgroundActivity.clientId": "v1-client",
     });
-    assert.equal(storage.getItem("t3code:theme"), "dark");
-    assert.equal(storage.getItem("t3code:prompt-stash:v2"), stash("a"));
+    assert.equal(storage.getItem("aicodev:theme"), "dark");
+    assert.equal(storage.getItem("aicodev:prompt-stash:v2"), stash("a"));
     assert.equal(storage.getItem("t3.backgroundActivity.clientId"), null);
   });
 
   it("keeps V2 values for plain keys", () => {
-    const storage = memoryStorage({ "t3code:theme": "light" });
+    const storage = memoryStorage({ "aicodev:theme": "light" });
     mergeLegacyLocalStorage(storage, { "t3code:theme": "dark" });
-    assert.equal(storage.getItem("t3code:theme"), "light");
+    assert.equal(storage.getItem("aicodev:theme"), "light");
   });
 
   it("adds V1 drafts for other threads and keeps V2's draft for the same thread", () => {
     const storage = memoryStorage({
-      "t3code:composer-drafts:v1": drafts(9, "env:shared", "v2 text"),
+      "aicodev:composer-drafts:v1": drafts(9, "env:shared", "v2 text"),
     });
     const legacy = JSON.parse(drafts(9, "env:shared", "v1 text"));
     legacy.state.draftsByThreadKey["env:old"] = { prompt: "v1 only" };
     mergeLegacyLocalStorage(storage, { "t3code:composer-drafts:v1": JSON.stringify(legacy) });
-    const merged = JSON.parse(storage.getItem("t3code:composer-drafts:v1")!);
+    const merged = JSON.parse(storage.getItem("aicodev:composer-drafts:v1")!);
     assert.equal(merged.state.draftsByThreadKey["env:shared"].prompt, "v2 text");
     assert.equal(merged.state.draftsByThreadKey["env:old"].prompt, "v1 only");
   });
 
   it("leaves V2 drafts alone when the stored shapes differ in version", () => {
     const current = drafts(10, "env:a", "v2");
-    const storage = memoryStorage({ "t3code:composer-drafts:v1": current });
+    const storage = memoryStorage({ "aicodev:composer-drafts:v1": current });
     mergeLegacyLocalStorage(storage, { "t3code:composer-drafts:v1": drafts(9, "env:b", "v1") });
-    assert.equal(storage.getItem("t3code:composer-drafts:v1"), current);
+    assert.equal(storage.getItem("aicodev:composer-drafts:v1"), current);
   });
 });

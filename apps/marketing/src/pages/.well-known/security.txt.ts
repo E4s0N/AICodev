@@ -8,7 +8,7 @@ const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 export const GET: APIRoute = () => {
   const body = [
-    "Contact: https://github.com/E4s0N/t3code/security",
+    "Contact: https://github.com/E4s0N/AICodev/security",
     `Policy: ${absoluteUrl("/security-policy")}`,
     `Canonical: ${absoluteUrl("/.well-known/security.txt")}`,
     "Preferred-Languages: en",

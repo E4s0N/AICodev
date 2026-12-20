@@ -173,8 +173,8 @@ const imageProps = {
         </div>
         <code class="cli-line cli-line--stable">curl -fsSL https://aicodev.cn/install.sh | sh</code>
         <code class="cli-line cli-line--stable">irm https://aicodev.cn/install.ps1 | iex</code>
-        <code class="cli-line cli-line--nightly">curl -fsSL https://aicodev.cn/install.sh | T3CODE_CHANNEL=nightly sh</code>
-        <code class="cli-line cli-line--nightly">$env:T3CODE_CHANNEL="nightly"; irm https://aicodev.cn/install.ps1 | iex</code>
+        <code class="cli-line cli-line--nightly">curl -fsSL https://aicodev.cn/install.sh | AICODEV_CHANNEL=nightly sh</code>
+        <code class="cli-line cli-line--nightly">$env:AICODEV_CHANNEL="nightly"; irm https://aicodev.cn/install.ps1 | iex</code>
         <p class="cli-note">{t.tryOnce}</p>
         <code class="cli-line cli-line--stable">npx @aicodev/cli@latest</code>
         <code class="cli-line cli-line--nightly">npx @aicodev/cli@nightly</code>

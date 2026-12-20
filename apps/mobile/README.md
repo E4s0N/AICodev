@@ -44,7 +44,7 @@ and reuses a matching client. Otherwise it installs the build for that fingerpri
 `~/.cache/aicodev/native-clients/artifacts`, then the shared task cache, and builds only when
 neither has it. A build runs in the `Mobile Dev Client` workflow (Blacksmith runners with warm
 Gradle and ccache state, and a macOS runner for iOS) when `gh` may dispatch workflows on
-`E4s0N/t3code` and HEAD is pushed; the helper waits for the client in the shared cache.
+`E4s0N/AICodev` and HEAD is pushed; the helper waits for the client in the shared cache.
 Otherwise, or when HEAD lacks your native edits or `T3_NATIVE_CLIENT_BUILD=local` is set, it builds
 on this machine. Main's client is built there on every native change, so most checkouts hit. One
 iOS simulator build serves every iPhone and iPad simulator, and one APK per ABI (x86_64 or
@@ -108,7 +108,7 @@ entitlement, and native Sign in with Apple entitlement; builds without this opt-
 
 ```bash
 AICODEV_IOS_PERSONAL_TEAM=1 \
-AICODEV_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.t3code.dev \
+AICODEV_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.aicodev.dev \
 vp run ios:dev
 ```
 
@@ -122,7 +122,7 @@ The Personal Team equivalent also needs a unique bundle identifier:
 
 ```bash
 AICODEV_IOS_PERSONAL_TEAM=1 \
-AICODEV_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.t3code \
+AICODEV_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.aicodev \
 vp run ios:release
 ```
 

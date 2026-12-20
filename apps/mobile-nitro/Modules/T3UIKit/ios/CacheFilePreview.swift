@@ -21,7 +21,7 @@ private final class PreviewItem: NSObject, QLPreviewItem {
   }
 }
 
-/// Quick Look over draft attachments in Caches/t3code, the root T3Platform's cache APIs use.
+/// Quick Look over draft attachments in Caches/aicodev, the root T3Platform's cache APIs use.
 private final class CacheFilePreview: NSObject, QLPreviewControllerDataSource,
   QLPreviewControllerDelegate
 {

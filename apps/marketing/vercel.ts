@@ -31,7 +31,7 @@ export const config: VercelConfig = {
   redirects: [
     {
       source: "/mobile",
-      destination: "https://github.com/E4s0N/t3code/tree/main/apps/mobile",
+      destination: "https://github.com/E4s0N/AICodev/tree/main/apps/mobile",
       permanent: false,
     },
     { source: "/app", destination: "/docs", permanent: false },

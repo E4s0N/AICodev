@@ -41,7 +41,7 @@ const RAW_SUFFIX = "?raw";
 
 // Pack runs Rolldown without Vite's asset pipeline, so `?raw` imports need a text loader.
 const rawText = (): Rolldown.Plugin => ({
-  name: "t3code:raw-text",
+  name: "aicodev:raw-text",
   async load(id) {
     if (!id.endsWith(RAW_SUFFIX)) return null;
     const source = await NodeFSP.readFile(id.slice(0, -RAW_SUFFIX.length), "utf8");
@@ -55,7 +55,7 @@ const rawText = (): Rolldown.Plugin => ({
  * that text is complete on its own.
  */
 const pageWorldFunction = (): Rolldown.Plugin => ({
-  name: "t3code:preview-page-world",
+  name: "aicodev:preview-page-world",
   async load(id) {
     if (!PAGE_WORLD_MODULE.test(id)) return null;
     const bundle = await Rolldown.rolldown({ input: id, platform: "browser" });

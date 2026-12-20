@@ -70,7 +70,7 @@ describe("ElectronProtocol", () => {
           readonly privileges: { readonly secure?: boolean };
         }>
       | undefined;
-    const windowPreview = schemes?.find((entry) => entry.scheme === "t3code-window-preview");
+    const windowPreview = schemes?.find((entry) => entry.scheme === "aicodev-window-preview");
     assert.isTrue(windowPreview?.privileges.secure);
   });
 
