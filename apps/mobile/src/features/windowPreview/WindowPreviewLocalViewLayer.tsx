@@ -4,6 +4,7 @@ import { View, type GestureResponderEvent, type LayoutChangeEvent } from "react-
 import {
   panWindowPreviewLocalView,
   zoomWindowPreviewLocalView,
+  windowPreviewTouchPoint,
   type WindowPreviewLayoutSize,
   type WindowPreviewLocalView,
   type WindowPreviewLocalViewport,
@@ -12,6 +13,7 @@ import {
 export interface WindowPreviewLocalViewLayerProps {
   readonly viewport: WindowPreviewLocalViewport | null;
   readonly view: WindowPreviewLocalView;
+  readonly rotatedHeight?: number;
   readonly accessibilityLabel: string;
   readonly onLayoutSize: (layout: WindowPreviewLayoutSize) => void;
   readonly onViewChange: (view: WindowPreviewLocalView) => void;
@@ -90,7 +92,7 @@ export function WindowPreviewLocalViewLayer(props: WindowPreviewLocalViewLayerPr
   const handleMove = (event: GestureResponderEvent) => {
     const currentViewport = viewportRef.current;
     if (currentViewport === null) return;
-    const touches = readTouches(event);
+    const touches = readTouches(event, props.rotatedHeight);
     if (touches.length === 0) return;
     const wantMode = touches.length >= 2 ? "pinch" : "pan";
     if (anchorRef.current === null || anchorRef.current.mode !== wantMode) {
@@ -141,7 +143,7 @@ export function WindowPreviewLocalViewLayer(props: WindowPreviewLocalViewLayerPr
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(event) => {
-        anchorRef.current = startGesture(readTouches(event));
+        anchorRef.current = startGesture(readTouches(event, props.rotatedHeight));
       }}
       onResponderMove={handleMove}
       onResponderRelease={() => {
@@ -155,6 +157,6 @@ export function WindowPreviewLocalViewLayer(props: WindowPreviewLocalViewLayerPr
   );
 }
 
-function readTouches(event: GestureResponderEvent): TouchPoint[] {
-  return event.nativeEvent.touches.map((touch) => ({ x: touch.pageX, y: touch.pageY }));
+function readTouches(event: GestureResponderEvent, rotatedHeight?: number): TouchPoint[] {
+  return event.nativeEvent.touches.map((touch) => windowPreviewTouchPoint(touch, rotatedHeight));
 }

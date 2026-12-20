@@ -8,18 +8,17 @@ import {
   windowPreviewReasonCopyKey,
   windowPreviewSourceLabel,
   type WindowPreviewMessageKey,
-} from "@t3tools/client-runtime/windowPreview/viewer";
-import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/windowPreview/viewer";
+import { EnvironmentId, ProjectId, ThreadId } from "@aicodev/contracts";
 import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useState, type ReactNode } from "react";
-import { ScrollView, TextInput, View } from "react-native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardStickyView, useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
-import { Chip } from "../../components/ui/Chip";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { GlassSurface } from "../../components/ui/GlassSurface";
 import { SheetCloseButton } from "../../components/ui/SheetHeader";
@@ -45,6 +44,7 @@ import {
   type WindowPreviewInputModifiers,
 } from "./windowPreviewControlGestures";
 import { useWindowPreviewViewer } from "./useWindowPreviewViewer";
+import { WindowPreviewHandle } from "./WindowPreviewHandle";
 import { WindowPreviewControlLayer } from "./WindowPreviewControlLayer";
 import { WindowPreviewLocalViewLayer } from "./WindowPreviewLocalViewLayer";
 import {
@@ -102,7 +102,12 @@ function WindowPreviewViewerScreen(props: {
   const gt = useGT();
   const m = useMessages();
   const locale = useFormattingLocale();
-  const insets = useSafeAreaInsets();
+  const safeArea = useSafeAreaInsets();
+  const [screen, setScreen] = useState<WindowPreviewLayoutSize | null>(null);
+  const [rotatedMedia, setRotatedMedia] = useState<string | null>(null);
+  const [mouseKey, setMouseKey] = useState<string | null>(null);
+  const [menuKey, setMenuKey] = useState<string | null>(null);
+  const [minimalKey, setMinimalKey] = useState<string | null>(null);
   const { themeVariables } = useAppearancePreferences();
   const environmentLabel =
     useEnvironments().presentationById.get(environmentId)?.entry.target.label ?? null;
@@ -135,11 +140,6 @@ function WindowPreviewViewerScreen(props: {
     foreground,
     onExit,
   });
-  useHardwareBack(true, () => {
-    exit();
-    return true;
-  });
-
   const [dragState, setDragState] = useState<{ key: string; value: boolean }>({
     key: "",
     value: false,
@@ -152,6 +152,8 @@ function WindowPreviewViewerScreen(props: {
     key: string;
     value: WindowPreviewInputModifiers;
   }>({ key: "", value: NO_WINDOW_PREVIEW_INPUT_MODIFIERS });
+  const keyboardHeight = useKeyboardState((keyboard) => keyboard.height);
+  const [inputPanelHeight, setInputPanelHeight] = useState(0);
   const [controlText, setControlText] = useState("");
   const [localViewSize, setLocalViewSize] = useState<WindowPreviewLayoutSize | null>(null);
   const [localViewState, setLocalViewState] = useState<{
@@ -230,15 +232,17 @@ function WindowPreviewViewerScreen(props: {
     !controlReleasing &&
     focused &&
     foreground;
+  const controlAvailable = canControl && session !== null && session.controlAllowed;
   const canRequestControl =
-    canControl &&
-    session !== null &&
-    session.controlAllowed &&
+    controlAvailable &&
     session.state === "viewing" &&
     controlLease === undefined &&
     (state.phase === "viewing" || state.phase === "connecting");
+  const virtualMouse = controlActive && controlKey !== null && mouseKey === controlKey;
   const dragMode =
-    controlActive && controlKey !== null && dragState.key === controlKey ? dragState.value : false;
+    controlActive && !virtualMouse && controlKey !== null && dragState.key === controlKey
+      ? dragState.value
+      : false;
   const keyboardOpen =
     controlActive && controlKey !== null && keyboardState.key === controlKey
       ? keyboardState.open
@@ -271,6 +275,10 @@ function WindowPreviewViewerScreen(props: {
       };
     });
   };
+  const toggleVirtualMouse = () => {
+    setDragMode(false);
+    setMouseKey(virtualMouse ? null : controlKey);
+  };
   const setKeyboardOpen = (update: boolean | ((previous: boolean) => boolean)) => {
     setKeyboardState((previous) => {
       const base =
@@ -282,11 +290,49 @@ function WindowPreviewViewerScreen(props: {
     });
   };
   const toggleKeyboard = () => {
+    if (!keyboardOpen) {
+      setDragMode(false);
+      setModifierState({ key: "", value: NO_WINDOW_PREVIEW_INPUT_MODIFIERS });
+    }
     setKeyboardOpen(!keyboardOpen);
     setControlText("");
   };
+  const submitControlText = (value: string) => {
+    const text = sanitizeWindowPreviewControlText(value);
+    if (text.length > 0 && sendInput({ kind: "text", text })) setControlText("");
+  };
   const geometryText = geometry === null ? null : formatWindowPreviewGeometry(geometry);
   const live = windowPreviewIsLive(state);
+  const canRotate =
+    media !== null && !keyboardOpen && screen !== null && screen.height > screen.width;
+  const rotated = canRotate && localViewKey !== null && rotatedMedia === localViewKey;
+  const rotatedHeight = rotated ? screen.width : undefined;
+  const insets = rotated
+    ? { top: safeArea.right, bottom: safeArea.left, left: safeArea.top, right: safeArea.bottom }
+    : safeArea;
+  const landscape = rotated || (screen !== null && screen.width > screen.height);
+  const toolbarKey = `${localViewKey}:${landscape}`;
+  const compact = landscape || minimalKey === toolbarKey;
+  const menuOpen = live && menuKey === toolbarKey;
+  const closeMenu = () => setMenuKey(null);
+  const openMenu = () => setMenuKey(toolbarKey);
+  const minimize = () => setMinimalKey(toolbarKey);
+  const rotate = () => {
+    closeMenu();
+    setRotatedMedia(rotated ? null : localViewKey);
+  };
+  const showKeyboard = () => {
+    closeMenu();
+    toggleKeyboard();
+  };
+  useHardwareBack(true, () => {
+    if (keyboardOpen) toggleKeyboard();
+    else if (menuOpen) closeMenu();
+    else if (rotated) rotate();
+    else if (live && compact && !landscape) setMinimalKey(null);
+    else exit();
+    return true;
+  });
   const firstFrameText =
     state.firstFrameAtMs === null ? null : formatWindowPreviewTime(state.firstFrameAtMs, locale);
   const lastFrameText =
@@ -550,50 +596,120 @@ function WindowPreviewViewerScreen(props: {
     }
   }
 
-  return (
-    <View className="flex-1" style={{ backgroundColor: themeVariables["--color-sheet-solid"] }}>
-      {media !== null ? (
-        <View
-          className="absolute inset-0"
-          style={{ backgroundColor: "#000", display: media.paused ? "none" : "flex" }}
-        >
-          <WindowPreviewStreamWebView
-            key={media.key}
-            ref={attachWebView}
-            epoch={media.epoch}
-            localView={localView}
-            onOffer={onOffer}
-            onFirstFrame={onFirstFrame}
-            onError={onError}
+  const modeLabel = controlActive ? m(windowPreviewLabels.controlActive) : readOnlyLabel;
+  const activeTools = [
+    virtualMouse ? m(windowPreviewLabels.virtualMouse) : null,
+    dragMode ? m(windowPreviewLabels.dragMode) : null,
+    modifiers.shiftKey ? m(windowPreviewLabels.modifierShift) : null,
+    modifiers.ctrlKey ? m(windowPreviewLabels.modifierControl) : null,
+  ]
+    .filter(Boolean)
+    .join(" + ");
+  const rotateButton = canRotate ? (
+    <ControlPill
+      icon={rotated ? "iphone" : "iphone.landscape"}
+      accessibilityLabel={m(windowPreviewLabels.rotatePreview)}
+      onPress={rotate}
+    />
+  ) : null;
+  const controlButton = canRequestControl ? (
+    <Button
+      size="compact"
+      tone="primary"
+      label={m(
+        controlRequesting
+          ? windowPreviewLabels.requestingControl
+          : windowPreviewLabels.requestControl,
+      )}
+      loading={controlRequesting}
+      disabled={controlRequesting || controlReleasing}
+      onPress={() => {
+        closeMenu();
+        requestControl();
+      }}
+    />
+  ) : null;
+  const dragButton = virtualMouse ? null : (
+    <Button
+      size="compact"
+      tone={dragMode ? "primary" : "secondary"}
+      label={m(dragMode ? windowPreviewLabels.dragModeActive : windowPreviewLabels.dragMode)}
+      onPress={() => setDragMode((value) => !value)}
+    />
+  );
+  const mouseButton = (
+    <ControlPill
+      icon="mouse"
+      accessibilityLabel={m(
+        virtualMouse ? windowPreviewLabels.virtualMouseOn : windowPreviewLabels.virtualMouse,
+      )}
+      variant={virtualMouse ? "primary" : "circle"}
+      onPress={toggleVirtualMouse}
+    />
+  );
+  const statusDot = (
+    <View
+      className={
+        controlActive
+          ? "size-2 rounded-full bg-adaptive-emerald-600-400"
+          : "size-2 rounded-full bg-foreground-muted"
+      }
+    />
+  );
+  const bottomSpacing = Math.max(insets.bottom, 12);
+  const content = (
+    <>
+      <View
+        pointerEvents="box-none"
+        className="absolute top-0 left-0 right-0"
+        style={{ bottom: keyboardOpen ? keyboardHeight + inputPanelHeight : 0 }}
+      >
+        {media !== null ? (
+          <View
+            className="absolute inset-0"
+            style={{ backgroundColor: "#000", display: media.paused ? "none" : "flex" }}
+          >
+            <WindowPreviewStreamWebView
+              key={media.key}
+              ref={attachWebView}
+              epoch={media.epoch}
+              localView={localView}
+              onOffer={onOffer}
+              onFirstFrame={onFirstFrame}
+              onError={onError}
+            />
+          </View>
+        ) : null}
+
+        {controlActive && geometry !== null ? (
+          <WindowPreviewControlLayer
+            key={`${geometry.widthPx}x${geometry.heightPx}:${rotated}:${virtualMouse}`}
+            virtualMouse={virtualMouse}
+            hideMouse={keyboardOpen}
+            rotatedHeight={rotatedHeight}
+            geometry={geometry}
+            dragMode={dragMode}
+            modifiers={modifiers}
+            viewTransform={localView}
+            accessibilityLabel={m(windowPreviewLabels.controlLayerLabel)}
+            onLayoutSize={updateLocalViewSize}
+            onViewChange={updateLocalView}
+            send={sendInput}
           />
-        </View>
-      ) : null}
+        ) : null}
 
-      {controlActive && geometry !== null ? (
-        <WindowPreviewControlLayer
-          key={`${geometry.widthPx}x${geometry.heightPx}`}
-          geometry={geometry}
-          dragMode={dragMode}
-          modifiers={modifiers}
-          viewTransform={localView}
-          accessibilityLabel={m(windowPreviewLabels.controlLayerLabel)}
-          onLayoutSize={updateLocalViewSize}
-          onViewChange={updateLocalView}
-          send={sendInput}
-        />
-      ) : null}
-
-      {live && geometry !== null && !controlActive ? (
-        <WindowPreviewLocalViewLayer
-          key={localViewKey ?? "local-view"}
-          viewport={localViewport}
-          view={localView}
-          accessibilityLabel={m(windowPreviewLabels.localViewLayerLabel)}
-          onLayoutSize={updateLocalViewSize}
-          onViewChange={updateLocalView}
-        />
-      ) : null}
-
+        {live && geometry !== null && !controlActive ? (
+          <WindowPreviewLocalViewLayer
+            key={`${localViewKey}:${rotated}`}
+            rotatedHeight={rotatedHeight}
+            viewport={localViewport}
+            view={localView}
+            accessibilityLabel={m(windowPreviewLabels.localViewLayerLabel)}
+            onLayoutSize={updateLocalViewSize}
+            onViewChange={updateLocalView}
+          />
+        ) : null}
+      </View>
       {center !== null ? (
         <ScrollView
           className="flex-1"
@@ -609,269 +725,419 @@ function WindowPreviewViewerScreen(props: {
         </ScrollView>
       ) : null}
 
-      <View
-        pointerEvents="box-none"
-        className="absolute left-0 right-0 top-0 px-3"
-        style={{ paddingTop: Math.max(insets.top, 12) }}
-      >
-        <GlassSurface className="flex-row items-center gap-1 p-1">
-          <SheetCloseButton
-            accessibilityLabel={m(windowPreviewLabels.exitPreview)}
-            onClose={exit}
-          />
-          <View className="min-w-0 flex-1 gap-0.5 px-1">
-            <AppText numberOfLines={1} className="font-t3-medium text-base text-foreground">
-              {displayTitle}
-            </AppText>
-            {topMeta.length > 0 ? (
-              <AppText numberOfLines={1} className="text-xs text-foreground-muted">
-                {topMeta}
-              </AppText>
-            ) : null}
-          </View>
-          <Chip
-            label={controlActive ? m(windowPreviewLabels.controlActive) : readOnlyLabel}
-            icon={controlActive ? "keyboard" : "eye"}
-            size="small"
-          />
-        </GlassSurface>
-      </View>
-
-      {live && geometry !== null ? (
+      {!live ? (
         <View
-          pointerEvents="box-none"
-          className="absolute right-3"
-          style={{ top: Math.max(insets.top, 12) + 64 }}
+          className="absolute left-3 right-3"
+          style={{
+            top: Math.max(insets.top, 12),
+            marginLeft: insets.left,
+            marginRight: insets.right,
+          }}
         >
-          <GlassSurface
-            accessibilityLabel={m(windowPreviewLabels.zoomControlsLabel)}
-            className="flex-row items-center gap-1 p-1"
-          >
-            <Button
-              size="compact"
-              tone={localView.scale === 1 ? "primary" : "secondary"}
-              label={m(windowPreviewLabels.fitWindow)}
-              onPress={resetLocalView}
+          <GlassSurface className="flex-row items-center gap-2 p-1">
+            <SheetCloseButton
+              accessibilityLabel={m(windowPreviewLabels.exitPreview)}
+              onClose={exit}
             />
-            <Button
-              size="compact"
-              tone="secondary"
-              label={m(windowPreviewLabels.actualSize)}
-              onPress={applyActualLocalView}
-              disabled={localViewport === null}
-            />
-            <AppText className="px-1 text-xs text-foreground-muted">
-              {`${Math.round(localView.scale * 100)}%`}
-            </AppText>
+            <View className="min-w-0 flex-1 pr-3">
+              <AppText numberOfLines={1} className="font-t3-medium text-base text-foreground">
+                {displayTitle}
+              </AppText>
+              {topMeta.length > 0 ? (
+                <AppText numberOfLines={1} className="text-xs text-foreground-muted">
+                  {topMeta}
+                </AppText>
+              ) : null}
+            </View>
           </GlassSurface>
         </View>
-      ) : null}
-
-      {live ? (
+      ) : keyboardOpen ? (
         <KeyboardStickyView
           className="absolute left-0 right-0 bottom-0"
           offset={{ closed: 0, opened: 0 }}
         >
           <View
-            pointerEvents="box-none"
-            className="px-3"
-            style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+            className="px-2"
+            style={{
+              paddingBottom: keyboardHeight > 0 ? 4 : bottomSpacing,
+              marginLeft: insets.left,
+              marginRight: insets.right,
+            }}
+            onLayout={(event) => setInputPanelHeight(event.nativeEvent.layout.height)}
           >
-            {controlActive ? (
-              <GlassSurface className="mb-2 gap-2 p-2">
-                <AppText numberOfLines={2} className="px-1 text-xs text-foreground-muted">
-                  {m(windowPreviewLabels.controlHint)}
-                </AppText>
-                <View className="flex-row flex-wrap items-center gap-2">
-                  <Button
-                    size="compact"
-                    tone={dragMode ? "primary" : "secondary"}
-                    label={m(
-                      dragMode ? windowPreviewLabels.dragModeActive : windowPreviewLabels.dragMode,
-                    )}
-                    onPress={() => setDragMode((value) => !value)}
-                    disabled={controlReleasing}
-                  />
-                  <Button
-                    size="compact"
-                    tone={modifiers.shiftKey ? "primary" : "secondary"}
-                    label={m(windowPreviewLabels.modifierShift)}
-                    accessibilityLabel={m(
-                      modifiers.shiftKey
-                        ? windowPreviewLabels.modifierShiftOn
-                        : windowPreviewLabels.modifierShift,
-                    )}
-                    onPress={() => toggleModifier("shiftKey")}
-                    disabled={controlReleasing}
-                  />
-                  <Button
-                    size="compact"
-                    tone={modifiers.ctrlKey ? "primary" : "secondary"}
-                    label={m(windowPreviewLabels.modifierControl)}
-                    accessibilityLabel={m(
-                      modifiers.ctrlKey
-                        ? windowPreviewLabels.modifierControlOn
-                        : windowPreviewLabels.modifierControl,
-                    )}
-                    onPress={() => toggleModifier("ctrlKey")}
-                    disabled={controlReleasing}
-                  />
-                  <Button
-                    size="compact"
-                    tone={keyboardOpen ? "primary" : "secondary"}
-                    label={m(windowPreviewLabels.keyboardMode)}
-                    icon="keyboard"
-                    onPress={toggleKeyboard}
-                    disabled={controlReleasing}
-                  />
-                  <Button
-                    size="compact"
-                    tone="danger"
-                    label={m(windowPreviewLabels.releaseControl)}
-                    onPress={releaseControl}
-                    disabled={controlReleasing}
-                    loading={controlReleasing}
-                  />
-                </View>
-                {keyboardOpen && !controlReleasing ? (
-                  <View className="gap-2">
-                    <View className="flex-row items-center gap-2">
-                      <View className="flex-1 justify-center rounded-xl border border-border bg-subtle px-3">
-                        <TextInput
-                          autoCapitalize="none"
-                          autoCorrect={false}
-                          autoFocus
-                          maxLength={64}
-                          value={controlText}
-                          onChangeText={(value) =>
-                            setControlText(sanitizeWindowPreviewControlText(value))
-                          }
-                          onSubmitEditing={() => {
-                            if (
-                              controlText.length > 0 &&
-                              sendInput({ kind: "text", text: controlText })
-                            ) {
-                              setControlText("");
-                            }
-                          }}
-                          placeholder={m(windowPreviewLabels.controlTextPlaceholder)}
-                          placeholderTextColor={themeVariables["--color-foreground-muted"]}
-                          accessibilityLabel={m(windowPreviewLabels.controlTextPlaceholder)}
-                          className="min-h-10 text-sm text-foreground"
-                        />
-                      </View>
-                      <Button
-                        size="compact"
-                        tone="primary"
-                        label={m(windowPreviewLabels.sendText)}
-                        disabled={controlText.length === 0}
-                        onPress={() => {
-                          if (
-                            controlText.length > 0 &&
-                            sendInput({ kind: "text", text: controlText })
-                          ) {
-                            setControlText("");
-                          }
-                        }}
-                      />
-                    </View>
-                    <View className="flex-row flex-wrap items-center gap-2">
-                      <Button
-                        size="compact"
-                        label={m(windowPreviewLabels.enterKey)}
-                        onPress={() => sendInput({ kind: "key", key: "enter" })}
-                      />
-                      <Button
-                        size="compact"
-                        label={m(windowPreviewLabels.backspaceKey)}
-                        onPress={() => sendInput({ kind: "key", key: "backspace" })}
-                      />
-                      <Button
-                        size="compact"
-                        label={m(windowPreviewLabels.tabKey)}
-                        onPress={() => sendInput({ kind: "key", key: "tab" })}
-                      />
-                      <Button
-                        size="compact"
-                        tone="text"
-                        label={m(windowPreviewLabels.closeKeyboard)}
-                        onPress={() => {
-                          setKeyboardOpen(false);
-                          setControlText("");
-                        }}
-                      />
-                    </View>
-                    <AppText className="px-1 text-xs text-foreground-muted">
-                      {m(windowPreviewLabels.controlTextHint)}
-                    </AppText>
-                  </View>
-                ) : null}
-                {controlFailureCopy !== null ? (
-                  <AppText className="px-1 text-xs text-foreground-muted">
-                    {controlFailureCopy.title}. {controlFailureCopy.detail}
-                  </AppText>
-                ) : null}
-              </GlassSurface>
-            ) : canRequestControl ? (
-              <GlassSurface className="mb-2 gap-2 p-2">
+            <GlassSurface className="gap-1 p-2">
+              <View className="gap-2">
                 <View className="flex-row items-center gap-2">
+                  <View className="flex-1 justify-center rounded-xl border border-border bg-subtle px-3">
+                    <TextInput
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoFocus
+                      submitBehavior="submit"
+                      returnKeyType="send"
+                      maxLength={64}
+                      value={controlText}
+                      onChangeText={(value) =>
+                        setControlText(sanitizeWindowPreviewControlText(value))
+                      }
+                      onSubmitEditing={(event) => submitControlText(event.nativeEvent.text)}
+                      placeholder={m(windowPreviewLabels.controlTextPlaceholder)}
+                      placeholderTextColor={themeVariables["--color-foreground-muted"]}
+                      accessibilityLabel={m(windowPreviewLabels.controlTextPlaceholder)}
+                      className="min-h-10 text-sm text-foreground"
+                    />
+                  </View>
                   <Button
                     size="compact"
                     tone="primary"
-                    label={m(
-                      controlRequesting
-                        ? windowPreviewLabels.requestingControl
-                        : windowPreviewLabels.requestControl,
-                    )}
-                    loading={controlRequesting}
-                    disabled={controlRequesting}
-                    onPress={requestControl}
+                    label={m(windowPreviewLabels.sendText)}
+                    disabled={controlText.length === 0}
+                    onPress={() => submitControlText(controlText)}
                   />
                 </View>
-                {controlFailureCopy !== null ? (
-                  <AppText className="px-1 text-xs text-foreground-muted">
-                    {controlFailureCopy.title}. {controlFailureCopy.detail}
-                  </AppText>
-                ) : null}
-              </GlassSurface>
-            ) : null}
-            <GlassSurface className="flex-row items-center gap-2 p-2">
-              <View className="min-w-0 flex-1 gap-0.5 px-1">
-                <View className="flex-row items-center gap-2">
-                  <View className="h-2 w-2 rounded-full bg-adaptive-emerald-600-400" />
-                  <AppText className="text-sm font-t3-medium text-foreground">
-                    {m(windowPreviewLabels.live)}
-                  </AppText>
-                  {approvedSourceLabel !== null ? (
-                    <AppText
-                      numberOfLines={1}
-                      className="min-w-0 flex-1 text-sm text-foreground-muted"
-                    >
-                      {approvedSourceLabel}
-                    </AppText>
-                  ) : null}
+                <View className="flex-row flex-wrap items-center justify-between gap-1">
+                  <Button
+                    size="compact"
+                    label={m(windowPreviewLabels.enterKey)}
+                    onPress={() => sendInput({ kind: "key", key: "enter" })}
+                  />
+                  <Button
+                    size="compact"
+                    label={m(windowPreviewLabels.backspaceKey)}
+                    onPress={() => sendInput({ kind: "key", key: "backspace" })}
+                  />
+                  <Button
+                    size="compact"
+                    label={m(windowPreviewLabels.tabKey)}
+                    onPress={() => sendInput({ kind: "key", key: "tab" })}
+                  />
+                  <ControlPill
+                    icon="chevron.down"
+                    accessibilityLabel={m(windowPreviewLabels.closeKeyboard)}
+                    onPress={toggleKeyboard}
+                  />
                 </View>
-                {liveMeta.length > 0 ? (
-                  <AppText numberOfLines={1} className="text-xs text-foreground-muted">
-                    {liveMeta}
+                <View className="gap-1">
+                  <AppText className="px-1 text-xs text-foreground-muted">
+                    {m(windowPreviewLabels.quickKeysLabel)}
                   </AppText>
-                ) : null}
-                {controlActive ? null : (
-                  <AppText numberOfLines={2} className="text-xs text-foreground-muted">
-                    {readOnlyHint}
-                  </AppText>
-                )}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerClassName="items-center gap-1.5"
+                  >
+                    {[
+                      {
+                        label: windowPreviewLabels.escapeKey,
+                        event: { kind: "key", key: "escape" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.deleteKey,
+                        event: { kind: "key", key: "delete" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.arrowLeftKey,
+                        event: { kind: "key", key: "arrowleft" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.arrowUpKey,
+                        event: { kind: "key", key: "arrowup" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.arrowDownKey,
+                        event: { kind: "key", key: "arrowdown" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.arrowRightKey,
+                        event: { kind: "key", key: "arrowright" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.homeKey,
+                        event: { kind: "key", key: "home" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.endKey,
+                        event: { kind: "key", key: "end" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.pageUpKey,
+                        event: { kind: "key", key: "pageup" } as const,
+                      },
+                      {
+                        label: windowPreviewLabels.pageDownKey,
+                        event: { kind: "key", key: "pagedown" } as const,
+                      },
+                    ].map((shortcut) => (
+                      <Button
+                        key={m(shortcut.label)}
+                        size="compact"
+                        label={m(shortcut.label)}
+                        onPress={() => sendInput(shortcut.event)}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
               </View>
-              <ControlPill
-                label={m(windowPreviewLabels.endPreview)}
-                icon="stop.fill"
-                variant="primary"
-                onPress={exit}
-              />
+              {controlFailureCopy ? (
+                <AppText className="text-xs text-foreground-muted">
+                  {controlFailureCopy.title}
+                </AppText>
+              ) : null}
             </GlassSurface>
           </View>
         </KeyboardStickyView>
+      ) : menuOpen ? (
+        <View
+          className="absolute inset-0 justify-end"
+          style={{
+            paddingTop: Math.max(insets.top, 12),
+            paddingBottom: bottomSpacing,
+            paddingLeft: insets.left + 12,
+            paddingRight: insets.right + 12,
+          }}
+        >
+          <Pressable
+            className="absolute inset-0 bg-black/25"
+            onPress={closeMenu}
+            accessibilityLabel={m(windowPreviewLabels.hideToolbar)}
+            accessibilityRole="button"
+          />
+          <GlassSurface
+            accessibilityViewIsModal
+            className="w-full max-w-[460px] shrink self-center p-3"
+          >
+            <View className="flex-row items-center gap-2 pb-2">
+              {statusDot}
+              <View className="min-w-0 flex-1">
+                <AppText numberOfLines={1} className="text-sm font-t3-medium text-foreground">
+                  {approvedSourceLabel ?? displayTitle}
+                </AppText>
+                <AppText numberOfLines={1} className="text-xs text-foreground-muted">
+                  {[modeLabel, liveMeta].filter(Boolean).join(" · ")}
+                </AppText>
+              </View>
+              {compact && !landscape ? (
+                <ControlPill
+                  icon="arrow.down.right.and.arrow.up.left"
+                  accessibilityLabel={m(windowPreviewLabels.showToolbar)}
+                  onPress={() => {
+                    setMinimalKey(null);
+                    closeMenu();
+                  }}
+                />
+              ) : null}
+              {rotateButton}
+              <ControlPill
+                icon="chevron.down"
+                accessibilityLabel={m(windowPreviewLabels.hideToolbar)}
+                onPress={closeMenu}
+              />
+            </View>
+            <ScrollView className="shrink" contentContainerClassName="gap-3 py-1" bounces={false}>
+              {controlActive ? (
+                <>
+                  <View className="flex-row flex-wrap items-center gap-2">
+                    <Button
+                      size="compact"
+                      tone="primary"
+                      label={m(windowPreviewLabels.keyboardMode)}
+                      icon="keyboard"
+                      onPress={showKeyboard}
+                    />
+                    <Button
+                      size="compact"
+                      tone={virtualMouse ? "primary" : "secondary"}
+                      label={m(windowPreviewLabels.virtualMouse)}
+                      accessibilityLabel={m(
+                        virtualMouse
+                          ? windowPreviewLabels.virtualMouseOn
+                          : windowPreviewLabels.virtualMouse,
+                      )}
+                      onPress={() => {
+                        toggleVirtualMouse();
+                        closeMenu();
+                      }}
+                    />
+                    {dragButton}
+                    <Button
+                      size="compact"
+                      tone={modifiers.shiftKey ? "primary" : "secondary"}
+                      label={m(windowPreviewLabels.modifierShift)}
+                      accessibilityLabel={m(
+                        modifiers.shiftKey
+                          ? windowPreviewLabels.modifierShiftOn
+                          : windowPreviewLabels.modifierShift,
+                      )}
+                      onPress={() => toggleModifier("shiftKey")}
+                    />
+                    <Button
+                      size="compact"
+                      tone={modifiers.ctrlKey ? "primary" : "secondary"}
+                      label={m(windowPreviewLabels.modifierControl)}
+                      accessibilityLabel={m(
+                        modifiers.ctrlKey
+                          ? windowPreviewLabels.modifierControlOn
+                          : windowPreviewLabels.modifierControl,
+                      )}
+                      onPress={() => toggleModifier("ctrlKey")}
+                    />
+                  </View>
+                  <AppText className="px-1 text-xs text-foreground-muted">
+                    {m(
+                      virtualMouse
+                        ? windowPreviewLabels.mouseHint
+                        : windowPreviewLabels.controlHint,
+                    )}
+                  </AppText>
+                </>
+              ) : (
+                (controlButton ?? (
+                  <AppText className="text-xs text-foreground-muted">{readOnlyHint}</AppText>
+                ))
+              )}
+              {controlFailureCopy ? (
+                <AppText className="px-1 text-xs text-foreground-muted">
+                  {controlFailureCopy.title}. {controlFailureCopy.detail}
+                </AppText>
+              ) : null}
+              <View
+                className="flex-row flex-wrap items-center gap-2 border-t border-border pt-3"
+                accessibilityLabel={m(windowPreviewLabels.zoomControlsLabel)}
+              >
+                <Button
+                  size="compact"
+                  tone={localView.scale === 1 ? "primary" : "secondary"}
+                  label={m(windowPreviewLabels.fitWindow)}
+                  onPress={() => {
+                    resetLocalView();
+                    closeMenu();
+                  }}
+                />
+                <Button
+                  size="compact"
+                  label={m(windowPreviewLabels.actualSize)}
+                  onPress={() => {
+                    applyActualLocalView();
+                    closeMenu();
+                  }}
+                  disabled={localViewport === null}
+                />
+                <AppText className="text-sm text-foreground-muted">
+                  {Math.round(localView.scale * 100)}%
+                </AppText>
+              </View>
+              <View className="flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                {controlActive ? (
+                  <Button
+                    size="compact"
+                    label={m(windowPreviewLabels.releaseControl)}
+                    onPress={() => {
+                      closeMenu();
+                      releaseControl();
+                    }}
+                  />
+                ) : null}
+                <Button
+                  size="compact"
+                  tone="danger"
+                  icon="stop.fill"
+                  label={m(windowPreviewLabels.endPreview)}
+                  onPress={exit}
+                />
+              </View>
+            </ScrollView>
+          </GlassSurface>
+        </View>
+      ) : compact ? null : (
+        <View
+          pointerEvents="box-none"
+          className="absolute left-3 right-3 items-center"
+          style={{ bottom: bottomSpacing, marginLeft: insets.left, marginRight: insets.right }}
+        >
+          <GlassSurface className="w-full max-w-[420px] flex-row items-center gap-1 p-1">
+            {controlButton ?? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={[modeLabel, activeTools].filter(Boolean).join(", ")}
+                onPress={openMenu}
+                className="min-h-11 min-w-0 flex-1 flex-row items-center gap-2 pl-3"
+              >
+                {statusDot}
+                <AppText
+                  numberOfLines={1}
+                  className="shrink text-sm font-t3-medium text-foreground"
+                >
+                  {activeTools || modeLabel}
+                </AppText>
+              </Pressable>
+            )}
+            {controlButton ? <View className="flex-1" /> : null}
+            {controlActive ? (
+              <>
+                {mouseButton}
+                <ControlPill
+                  icon="keyboard"
+                  accessibilityLabel={m(windowPreviewLabels.keyboardMode)}
+                  variant="primary"
+                  onPress={showKeyboard}
+                />
+              </>
+            ) : null}
+            {rotateButton}
+            <ControlPill
+              icon="arrow.up.left.and.arrow.down.right"
+              accessibilityLabel={m(windowPreviewLabels.hideToolbar)}
+              onPress={minimize}
+            />
+            <ControlPill
+              icon="ellipsis"
+              accessibilityLabel={m(windowPreviewLabels.showToolbar)}
+              onPress={openMenu}
+            />
+          </GlassSurface>
+        </View>
+      )}
+      {live && compact && !keyboardOpen && screen ? (
+        <WindowPreviewHandle
+          key={toolbarKey}
+          hidden={menuOpen}
+          label={m(windowPreviewLabels.showToolbar)}
+          tools={activeTools}
+          status={statusDot}
+          onOpen={openMenu}
+          rotatedHeight={rotatedHeight}
+          width={rotated ? screen.height : screen.width}
+          height={rotated ? screen.width : screen.height}
+          insets={insets}
+        />
       ) : null}
+    </>
+  );
+
+  return (
+    <View
+      className="flex-1"
+      style={{ backgroundColor: live ? "#000" : themeVariables["--color-sheet-solid"] }}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setScreen({ width: layout.width, height: layout.height })
+      }
+    >
+      <View
+        style={
+          rotated
+            ? {
+                position: "absolute",
+                width: screen.height,
+                height: screen.width,
+                left: (screen.width - screen.height) / 2,
+                top: (screen.height - screen.width) / 2,
+                transform: [{ rotate: "90deg" }],
+              }
+            : { flex: 1 }
+        }
+      >
+        {content}
+      </View>
     </View>
   );
 }

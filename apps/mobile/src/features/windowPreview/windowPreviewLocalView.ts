@@ -1,4 +1,4 @@
-import type { WindowPreviewGeometry } from "@t3tools/contracts";
+import type { WindowPreviewGeometry } from "@aicodev/contracts";
 
 export const WINDOW_PREVIEW_MIN_LOCAL_SCALE = 1;
 export const WINDOW_PREVIEW_MAX_LOCAL_SCALE = 4;
@@ -6,6 +6,16 @@ export const WINDOW_PREVIEW_MAX_LOCAL_SCALE = 4;
 export interface WindowPreviewLayoutSize {
   readonly width: number;
   readonly height: number;
+}
+
+// Responder page coordinates stay in the original screen axes after a clockwise turn.
+export function windowPreviewTouchPoint(
+  touch: { readonly pageX: number; readonly pageY: number },
+  rotatedHeight?: number,
+) {
+  return rotatedHeight === undefined
+    ? { x: touch.pageX, y: touch.pageY }
+    : { x: touch.pageY, y: rotatedHeight - touch.pageX };
 }
 
 /** Local-only zoom/pan of the received frame; it never changes remote geometry or control mapping. */

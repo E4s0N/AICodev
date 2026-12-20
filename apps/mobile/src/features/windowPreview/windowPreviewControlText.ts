@@ -1,4 +1,4 @@
-import { WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH } from "@t3tools/contracts";
+import { WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH } from "@aicodev/contracts";
 
 /**
  * Keeps committed device-keyboard text while dropping control characters that have dedicated

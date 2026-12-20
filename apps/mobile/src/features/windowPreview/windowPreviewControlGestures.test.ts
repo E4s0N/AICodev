@@ -1,4 +1,4 @@
-import type { WindowPreviewGeometry, WindowPreviewInputEvent } from "@t3tools/contracts";
+import type { WindowPreviewGeometry, WindowPreviewInputEvent } from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -9,10 +9,15 @@ import {
   WINDOW_PREVIEW_DOUBLE_TAP_MS,
   WINDOW_PREVIEW_HOVER_MOVE_INTERVAL_MS,
   WINDOW_PREVIEW_LONG_PRESS_MS,
+  WINDOW_PREVIEW_POINTER_DRAG_HOLD_MS,
   type WindowPreviewLayoutSize,
   type WindowPreviewTouchPoint,
 } from "./windowPreviewControlGestures";
-import { WINDOW_PREVIEW_FIT_VIEW, type WindowPreviewLocalView } from "./windowPreviewLocalView";
+import {
+  WINDOW_PREVIEW_FIT_VIEW,
+  windowPreviewTouchPoint,
+  type WindowPreviewLocalView,
+} from "./windowPreviewLocalView";
 
 const GEOMETRY: WindowPreviewGeometry = { version: 1, widthPx: 1000, heightPx: 500 };
 const touch = (x: number, y: number, id = 0): WindowPreviewTouchPoint => ({ x, y, id });
@@ -22,6 +27,7 @@ function makeHarness(
     readonly layout?: WindowPreviewLayoutSize;
     readonly geometry?: WindowPreviewGeometry;
     readonly dragMode?: boolean;
+    readonly virtualMouse?: boolean;
     readonly viewTransform?: WindowPreviewLocalView;
   } = {},
 ) {
@@ -36,6 +42,7 @@ function makeHarness(
   const events: WindowPreviewInputEvent[] = [];
   const gestures = createWindowPreviewControlGestures({
     getLayout: () => layout,
+    ...(options.virtualMouse ? { onCursorChange: () => {} } : {}),
     getGeometry: () => geometry,
     isDragMode: () => dragMode,
     getViewTransform: () => viewTransform,
@@ -93,6 +100,51 @@ function makeHarness(
 }
 
 describe("window preview control gestures", () => {
+  it("targets the cursor from the letterbox, including the final movement and physical buttons", () => {
+    const { gestures, events } = makeHarness({
+      virtualMouse: true,
+      layout: { width: 500, height: 500 },
+    });
+    gestures.grant([touch(10, 10)]);
+    gestures.move([touch(14, 10)]);
+    gestures.release(touch(15, 10), false);
+    gestures.click("primary");
+    gestures.click("primary");
+    gestures.click("secondary");
+    gestures.scroll(-2);
+    expect(events.slice(-4)).toEqual([
+      { kind: "pointer.tap", button: "primary", x: 0.51, y: 0.5 },
+      { kind: "pointer.tap", button: "primary", clickCount: 2, x: 0.51, y: 0.5 },
+      { kind: "pointer.tap", button: "secondary", x: 0.51, y: 0.5 },
+      { kind: "wheel", deltaY: -240, x: 0.51, y: 0.5 },
+    ]);
+  });
+  it("clips a virtual drag to the visible zoomed window and releases on cancellation", () => {
+    const { gestures, events } = makeHarness({
+      virtualMouse: true,
+      dragMode: true,
+      viewTransform: { scale: 2, offsetX: 0, offsetY: 0 },
+    });
+    gestures.grant([touch(900, 300)]);
+    gestures.move([touch(0, 0)]);
+    gestures.release(null, true);
+    gestures.clear();
+    expect(events).toEqual([
+      { kind: "pointer.down", x: 0.5, y: 0.5 },
+      { kind: "pointer.up", x: 0.25, y: 0.25 },
+    ]);
+  });
+  it("rejects a rotated letterbox tap and routes an off-center tap to the desktop", () => {
+    const layout = { width: 900, height: 400 };
+    const harness = makeHarness({ layout });
+    for (const pageY of [20, 250]) {
+      const point = { ...windowPreviewTouchPoint({ pageX: 100, pageY }, layout.height), id: 0 };
+      harness.gestures.grant([point]);
+      harness.gestures.release(point, false);
+    }
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.25, y: 0.75, button: "primary" }]);
+  });
+
   it("normalizes taps through the letterboxed content rect and rejects margins", () => {
     const layout = { width: 500, height: 500 };
     expect(normalizeWindowPreviewTouch(250, 250, layout, GEOMETRY)).toEqual({ x: 0.5, y: 0.5 });
@@ -324,6 +376,76 @@ describe("window preview control gestures", () => {
     harness.gestures.move([touch(500, 250)]);
     harness.gestures.release(touch(500, 250), false);
     expect(harness.events).toEqual([]);
+  });
+
+  it("presses and drags at the virtual cursor after holding without a separate drag mode", () => {
+    const harness = makeHarness({ virtualMouse: true });
+    harness.gestures.grant([touch(100, 100)]);
+    harness.advance(WINDOW_PREVIEW_POINTER_DRAG_HOLD_MS);
+    harness.gestures.move([touch(300, 125)]);
+    harness.advance(10);
+    harness.gestures.move([touch(350, 150)]);
+    harness.advance(23);
+    harness.gestures.move([touch(350, 175)]);
+    harness.gestures.release(touch(400, 175), false);
+    expect(
+      harness.events.map((event) => {
+        if (!("x" in event)) return event;
+        return {
+          ...event,
+          x: Math.round(event.x * 100) / 100,
+          y: Math.round(event.y * 100) / 100,
+        };
+      }),
+    ).toEqual([
+      { kind: "pointer.down", x: 0.5, y: 0.5 },
+      { kind: "pointer.move", x: 0.7, y: 0.55 },
+      { kind: "pointer.move", x: 0.75, y: 0.65 },
+      { kind: "pointer.up", x: 0.8, y: 0.65 },
+    ]);
+    expect(harness.hasPendingLongPress()).toBe(false);
+  });
+
+  it("keeps an immediate virtual-mouse slide as hover and a stationary hold as a tap", () => {
+    const harness = makeHarness({ virtualMouse: true });
+    harness.gestures.grant([touch(100, 100)]);
+    harness.advance(40);
+    harness.gestures.move([touch(300, 125)]);
+    harness.gestures.release(touch(300, 125), false);
+    expect(harness.events).toEqual([
+      { kind: "pointer.move", x: 0.7, y: 0.55 },
+      { kind: "pointer.move", x: 0.7, y: 0.55 },
+    ]);
+
+    harness.events.length = 0;
+    harness.gestures.grant([touch(100, 100)]);
+    harness.advance(WINDOW_PREVIEW_POINTER_DRAG_HOLD_MS + 30);
+    harness.gestures.release(touch(100, 100), false);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.7, y: 0.55, button: "primary" }]);
+  });
+
+  it("keeps right-click on a still long press instead of arming a pointer drag", () => {
+    const harness = makeHarness({ virtualMouse: true });
+    harness.gestures.grant([touch(100, 100)]);
+    harness.advance(WINDOW_PREVIEW_LONG_PRESS_MS);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.5, y: 0.5, button: "secondary" }]);
+    harness.gestures.move([touch(300, 125)]);
+    harness.gestures.release(touch(300, 125), false);
+    expect(harness.events).toEqual([{ kind: "pointer.tap", x: 0.5, y: 0.5, button: "secondary" }]);
+  });
+
+  it("releases a held virtual-mouse drag before switching to two-finger scrolling", () => {
+    const harness = makeHarness({ virtualMouse: true });
+    harness.gestures.grant([touch(300, 300, 0)]);
+    harness.advance(WINDOW_PREVIEW_POINTER_DRAG_HOLD_MS);
+    harness.gestures.move([touch(300, 280, 0)]);
+    harness.gestures.move([touch(300, 280, 0), touch(500, 280, 1)]);
+    expect(harness.events).toEqual([
+      { kind: "pointer.down", x: 0.5, y: 0.5 },
+      { kind: "pointer.move", x: 0.5, y: 0.46 },
+      { kind: "pointer.up", x: 0.5, y: 0.46 },
+    ]);
+    harness.gestures.release(touch(500, 280, 1), false);
   });
 
   it("converts a two-finger vertical swipe into stepped wheel input without a tap", () => {

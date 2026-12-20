@@ -1,6 +1,6 @@
-import type { WindowPreviewMessageKey } from "@t3tools/client-runtime/windowPreview/viewer";
-import { AuthDesktopPreviewViewScope } from "@t3tools/contracts";
-import { AUTH_SCOPE_OPTIONS } from "@t3tools/shared/authScopeOptions";
+import type { WindowPreviewMessageKey } from "@aicodev/client-runtime/windowPreview/viewer";
+import { AuthDesktopPreviewViewScope } from "@aicodev/contracts";
+import { AUTH_SCOPE_OPTIONS } from "@aicodev/shared/authScopeOptions";
 import { mSource, msg } from "gt-react-native";
 
 import type { MessageResolver } from "../../i18n/messages";
@@ -21,13 +21,13 @@ const COPY: Record<WindowPreviewMessageKey, WindowPreviewCopy> = {
   host_unavailable: {
     title: msg("Computer unavailable"),
     detail: msg(
-      "The desktop app isn't connected or has no window preview ready. Make sure T3 Code is open on your computer, then try again.",
+      "The desktop app isn't connected or has no window preview ready. Make sure aicodev is open on your computer, then try again.",
     ),
   },
   protocol_unsupported: {
-    title: msg("Update T3 Code on your computer"),
+    title: msg("Update aicodev on your computer"),
     detail: msg(
-      "The desktop app doesn't support this window preview version. Update T3 Code on your computer, then try again.",
+      "The desktop app doesn't support this window preview version. Update aicodev on your computer, then try again.",
     ),
   },
   protocol_error: {
@@ -73,7 +73,7 @@ const COPY: Record<WindowPreviewMessageKey, WindowPreviewCopy> = {
   media_unsupported: {
     title: msg("Video isn't supported here"),
     detail: msg(
-      "This device's viewer can't play the desktop video stream. Update T3 Code on this device, then try again.",
+      "This device's viewer can't play the desktop video stream. Update aicodev on this device, then try again.",
     ),
   },
   media_failed: {
@@ -162,6 +162,9 @@ const COPY: Record<WindowPreviewMessageKey, WindowPreviewCopy> = {
 
 export const windowPreviewLabels = {
   fallbackTitle: msg("Window preview"),
+  rotatePreview: msg("Rotate preview"),
+  hideToolbar: msg("Hide toolbar"),
+  showToolbar: msg("Show toolbar"),
   readOnly: msg("Read-only"),
   backToChat: msg("Back to chat"),
   cancelRequest: msg("Cancel request"),
@@ -188,12 +191,20 @@ export const windowPreviewLabels = {
   ),
   permissionTryAgain: msg("I've paired again"),
   readOnlyHint: msg("Read-only view. Controls aren't available."),
-  requestControl: msg("Request control"),
-  requestingControl: msg("Waiting for approval…"),
+  requestControl: msg("Start control"),
+  requestingControl: msg("Connecting…"),
   releaseControl: msg("Release control"),
   controlActive: msg("Controlling"),
   controlHint: msg(
     "Tap: click. Move: hover. Hold: right-click. Double-tap: double-click. Turn on Drag to drag. Two fingers scroll. Keep this screen open while controlling.",
+  ),
+  virtualMouse: msg("Virtual mouse"),
+  virtualMouseOn: msg("Virtual mouse on"),
+  mouseLeft: msg("Left button"),
+  mouseRight: msg("Right button"),
+  mouseWheel: msg("Scroll wheel"),
+  mouseHint: msg(
+    "Slide to move. Tap to click. Hold briefly, then slide to drag. Hold still to right-click. Use the buttons and wheel at the pointer.",
   ),
   dragMode: msg("Drag"),
   dragModeActive: msg("Drag on"),
@@ -207,6 +218,17 @@ export const windowPreviewLabels = {
   enterKey: msg("Enter"),
   backspaceKey: msg("Backspace"),
   tabKey: msg("Tab"),
+  quickKeysLabel: msg("Quick keys"),
+  escapeKey: msg({ context: "keyboard key" })`Esc`,
+  deleteKey: msg({ context: "keyboard key" })`Del`,
+  arrowLeftKey: msg({ context: "keyboard key" })`Left`,
+  arrowUpKey: msg({ context: "keyboard key" })`Up`,
+  arrowDownKey: msg({ context: "keyboard key" })`Down`,
+  arrowRightKey: msg({ context: "keyboard key" })`Right`,
+  homeKey: msg({ context: "keyboard key" })`Home`,
+  endKey: msg({ context: "keyboard key" })`End`,
+  pageUpKey: msg({ context: "keyboard key" })`PgUp`,
+  pageDownKey: msg({ context: "keyboard key" })`PgDn`,
   controlTextPlaceholder: msg("Type text to send"),
   controlTextHint: msg(
     "Uses your device keyboard and input method. Tap Send text to submit; Enter, Backspace and Tab use the buttons.",

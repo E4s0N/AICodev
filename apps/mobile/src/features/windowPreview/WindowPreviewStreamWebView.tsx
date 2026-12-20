@@ -1,4 +1,4 @@
-import windowPreviewStreamScript from "@t3tools/mobile-window-preview-stream";
+import windowPreviewStreamScript from "@aicodev/mobile-window-preview-stream";
 import {
   useEffect,
   forwardRef,

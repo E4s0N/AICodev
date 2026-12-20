@@ -20,14 +20,14 @@ import {
   type WindowPreviewPermission,
   type WindowPreviewViewerFailure,
   type WindowPreviewViewerState,
-} from "@t3tools/client-runtime/windowPreview/viewer";
+} from "@aicodev/client-runtime/windowPreview/viewer";
 import {
   isAtomCommandInterrupted,
   isAtomCommandOutcomeUnknown,
   runAtomCommand,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { sessionDeniesScope } from "@t3tools/client-runtime/state/session";
+} from "@aicodev/client-runtime/state/runtime";
+import { sessionDeniesScope } from "@aicodev/client-runtime/state/session";
 import {
   AuthDesktopPreviewControlScope,
   AuthDesktopPreviewViewScope,
@@ -41,7 +41,7 @@ import {
   type WindowPreviewSessionId,
   type WindowPreviewSignalInput,
   type WindowPreviewStreamEvent,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -116,7 +116,6 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const [controlReleasing, setControlReleasing] = useState(false);
   const controlReleasingRef = useRef(false);
   const [controlFailure, setControlFailure] = useState<WindowPreviewViewerFailure | null>(null);
-  const controlFailureRef = useRef<WindowPreviewViewerFailure | null>(null);
   const controlRequestTokenRef = useRef(0);
   const controlLeaseKeyRef = useRef<string | null>(null);
   const nextInputSeqRef = useRef(0);
@@ -189,14 +188,19 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
       leaseSession === null || leaseSession.control === undefined
         ? null
         : `${leaseSession.sessionId}:${leaseSession.epoch}:${leaseSession.control.controlLeaseId}`;
-    if (leaseKey !== controlLeaseKeyRef.current) {
+    const newAttempt = next.attempt !== previous.attempt;
+    if (newAttempt) {
+      controlRequestTokenRef.current += 1;
+      controlRequestingRef.current = false;
+      if (mountedRef.current) setControlRequesting(false);
+    }
+    if (newAttempt || leaseKey !== controlLeaseKeyRef.current) {
       const wasReleasing = controlReleasingRef.current;
       controlLeaseKeyRef.current = leaseKey;
       nextInputSeqRef.current = 0;
       controlReleasingRef.current = false;
       if (mountedRef.current) setControlReleasing(false);
-      if (leaseKey !== null) {
-        controlFailureRef.current = null;
+      if (newAttempt || leaseKey !== null) {
         if (mountedRef.current) setControlFailure(null);
       } else {
         const ended = windowPreviewControlEndedFailure({
@@ -205,7 +209,6 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
           releasing: wasReleasing,
         });
         if (ended !== null) {
-          controlFailureRef.current = ended;
           if (mountedRef.current) setControlFailure(ended);
         }
       }
@@ -239,7 +242,6 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     const token = ++controlRequestTokenRef.current;
     controlRequestingRef.current = true;
     setControlRequesting(true);
-    controlFailureRef.current = null;
     setControlFailure(null);
     void (async () => {
       const result = await runAtomCommand(
@@ -273,10 +275,29 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
       const failure: WindowPreviewViewerFailure = isAtomCommandOutcomeUnknown(result)
         ? { kind: "connection", reason: "dropped" }
         : classifyWindowPreviewError(squashAtomCommandFailure(result));
-      controlFailureRef.current = failure;
       if (mountedRef.current) setControlFailure(failure);
     })();
   };
+
+  const autoControlSession = useRef<string | null>(null);
+  const startControl = useEffectEvent(requestControl);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- acquire the remote lease once after the first frame, never on release or resume
+  useEffect(() => {
+    const session = state.session;
+    if (
+      !focused ||
+      !foreground ||
+      !canControl ||
+      state.phase !== "viewing" ||
+      state.firstFrameAtMs === null ||
+      session?.state !== "viewing" ||
+      !session.controlAllowed ||
+      autoControlSession.current === session.sessionId
+    )
+      return;
+    autoControlSession.current = session.sessionId;
+    if (session.control === undefined) startControl();
+  }, [focused, foreground, canControl, state.phase, state.firstFrameAtMs, state.session]);
 
   const releaseControl = () => {
     const current = stateRef.current;
@@ -340,7 +361,6 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
         const failure: WindowPreviewViewerFailure = isAtomCommandOutcomeUnknown(result)
           ? { kind: "connection", reason: "dropped" }
           : classifyWindowPreviewError(squashAtomCommandFailure(result));
-        controlFailureRef.current = failure;
         if (mountedRef.current) setControlFailure(failure);
       })
       .catch(() => undefined);
