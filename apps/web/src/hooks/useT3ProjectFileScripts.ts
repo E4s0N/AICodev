@@ -1,10 +1,11 @@
 import {
+  AICODEV_PROJECT_FILE_NAME,
   T3_PROJECT_FILE_NAME,
   type EnvironmentId,
   type T3ProjectFile,
   type T3ProjectFileScript,
-} from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+} from "@aicodev/contracts";
+import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
 
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";
 
@@ -21,10 +22,22 @@ export function useT3ProjectFileState(
   environmentId: EnvironmentId,
   cwd: string | null,
 ): T3ProjectFileState {
-  const query = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, cwd !== null);
+  const primary = useProjectFileQuery(
+    environmentId,
+    cwd ?? "",
+    AICODEV_PROJECT_FILE_NAME,
+    cwd !== null,
+  );
+  const tryLegacy =
+    cwd !== null && !primary.isPending && primary.data === null && primary.readError === null;
+  const legacy = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, tryLegacy);
+  const query = primary.data !== null || !tryLegacy ? primary : legacy;
   const contents = query.data && !query.data.truncated ? query.data.contents : null;
   const isPending = query.isPending;
-  const refresh = query.refresh;
+  const refresh = () => {
+    primary.refresh();
+    legacy.refresh();
+  };
   if (contents === null) {
     return {
       status: isPending ? "loading" : "missing",

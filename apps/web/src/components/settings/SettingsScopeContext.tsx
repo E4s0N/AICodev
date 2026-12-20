@@ -1,5 +1,5 @@
-import { type EnvironmentId, T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import { type EnvironmentId, PROJECT_FILE_NAMES, type T3ProjectFile } from "@aicodev/contracts";
+import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useMessages } from "gt-react";
@@ -30,18 +30,26 @@ const memberProjectFilesAtom = Atom.family((membersKey: string) => {
   return Atom.make((get) => {
     const files = new Map<string, T3ProjectFile | null>();
     for (const [environmentId, workspaceRoot, physicalProjectKey] of members) {
-      const result = get(
-        getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-      );
-      if (result.waiting) continue;
-      const data =
-        get(optimisticFileAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME))?.data ??
-        AsyncResult.getOrElse(result, () => null);
+      let data = null;
+      let pending = false;
+      for (const relativePath of PROJECT_FILE_NAMES) {
+        const result = get(getProjectFileQueryAtom(environmentId, workspaceRoot, relativePath));
+        if (result.waiting) {
+          pending = true;
+          break;
+        }
+        const candidate =
+          get(optimisticFileAtom(environmentId, workspaceRoot, relativePath))?.data ??
+          AsyncResult.getOrElse(result, () => null);
+        if (candidate !== null && candidate.exists !== false) {
+          data = candidate;
+          break;
+        }
+      }
+      if (pending) continue;
       files.set(
         physicalProjectKey,
-        data === null || data.exists === false || data.truncated
-          ? null
-          : parseT3ProjectFile(data.contents),
+        data === null || data.truncated ? null : parseT3ProjectFile(data.contents),
       );
     }
     return files;

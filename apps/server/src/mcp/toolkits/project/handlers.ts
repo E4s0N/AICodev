@@ -1,4 +1,5 @@
 import {
+  AICODEV_PROJECT_FILE_NAME,
   CommandId,
   type EnvironmentId,
   GitRefName,
@@ -11,10 +12,11 @@ import {
   ProjectId,
   type TaskFolderError,
   type Project as ProjectRecord,
+  PROJECT_FILE_NAMES,
   type RunId,
   type ServerProvider,
   T3_PROJECT_FILE_NAME,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import type { Tool } from "effect/ai";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -40,13 +42,13 @@ import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as DateTime from "effect/DateTime";
-import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
+import { resolveNewThreadModelSelection } from "@aicodev/shared/usageLimits";
 import {
   resolveProjectFileBackedSetting,
   resolveProjectSettings,
-} from "@t3tools/shared/projectSettings";
-import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+} from "@aicodev/shared/projectSettings";
+import { resolveProjectScripts } from "@aicodev/shared/projectScripts";
+import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
 import {
   providerOptionDescriptors,
   refuseAgentModePick,
@@ -139,19 +141,34 @@ const projectWorktreePath = Effect.fn("mcp.assertProjectWorktree")(function* (
   });
 });
 
-/** The composer falls back to the project's t3.json when no setting picks the mode. */
+/** The composer falls back to the project's aicodev.json when no setting picks the mode. */
 const projectFileThreadEnvMode = Effect.fn("mcp.projectFileThreadEnvMode")(function* (
   workspaceRoot: string,
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
-  const contents = yield* fileSystem
-    .readFileString(`${workspaceRoot}/${T3_PROJECT_FILE_NAME}`)
-    .pipe(Effect.orElseSucceed(() => null));
-  return resolveProjectFileBackedSetting(
-    "defaultThreadEnvMode",
-    null,
-    contents === null ? null : parseT3ProjectFile(contents),
-  ).value;
+  for (const fileName of PROJECT_FILE_NAMES) {
+    const contents = yield* fileSystem
+      .readFileString(`${workspaceRoot}/${fileName}`)
+      .pipe(Effect.orElseSucceed(() => null));
+    if (contents === null) continue;
+    if (
+      fileName === AICODEV_PROJECT_FILE_NAME &&
+      (yield* fileSystem
+        .exists(`${workspaceRoot}/${T3_PROJECT_FILE_NAME}`)
+        .pipe(Effect.orElseSucceed(() => false)))
+    ) {
+      yield* Effect.logWarning(
+        "Both aicodev.json and t3.json exist; using aicodev.json and ignoring t3.json.",
+        { workspaceRoot },
+      );
+    }
+    return resolveProjectFileBackedSetting(
+      "defaultThreadEnvMode",
+      null,
+      parseT3ProjectFile(contents),
+    ).value;
+  }
+  return resolveProjectFileBackedSetting("defaultThreadEnvMode", null, null).value;
 });
 
 // Anchored to the fatal line: other diagnostics, such as a dubious-ownership refusal, quote the path.
