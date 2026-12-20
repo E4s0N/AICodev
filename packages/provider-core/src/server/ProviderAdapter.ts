@@ -1,4 +1,4 @@
-import type { OrchestrationV2HistoricalMessage } from "@t3tools/contracts";
+import type { OrchestrationV2HistoricalMessage } from "@aicodev/contracts";
 import {
   type AgentFeedbackMode,
   ChatAttachment,
@@ -37,7 +37,7 @@ import {
   type ServerProviderAuth,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";
@@ -71,7 +71,7 @@ export const ProviderAdapterRuntimePolicy = Schema.Struct({
   sandboxPolicy: Schema.optional(Schema.Unknown),
   /**
    * The administrator's ceiling, when a managed policy sets one. `runtimeMode` is already under
-   * it; adapters use it to refuse native mode choices a user makes beside T3 Code's own.
+   * it; adapters use it to refuse native mode choices a user makes beside aicodev's own.
    */
   maxRuntimeMode: Schema.optional(RuntimeMode),
   workspace: Schema.optional(ProviderAdapterRuntimeWorkspace),
@@ -1078,4 +1078,4 @@ export class ProviderAdapter extends Context.Service<
       input: ProviderAdapterOpenSessionInput,
     ) => Effect.Effect<ProviderAdapterSessionRuntime, ProviderAdapterError, Scope.Scope>;
   }
->()("@t3tools/provider-core/server/ProviderAdapter") {}
+>()("@aicodev/provider-core/server/ProviderAdapter") {}

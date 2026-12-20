@@ -1,6 +1,6 @@
-import { ProviderInstanceId } from "@t3tools/contracts";
-import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import { ProviderInstanceId } from "@aicodev/contracts";
+import * as ProviderContinuationRequests from "@aicodev/provider-core/server/ProviderContinuationRequests";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

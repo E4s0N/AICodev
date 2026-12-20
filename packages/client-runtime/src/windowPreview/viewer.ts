@@ -8,7 +8,7 @@ import type {
   WindowPreviewSignalEvent,
   WindowPreviewUnavailableReason,
   WindowPreviewViewerSignal,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 
 /** Coarse permission state for the read-only window preview viewer. */
 export type WindowPreviewPermission = "granted" | "denied" | "unknown";

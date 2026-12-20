@@ -3,7 +3,7 @@ import {
   type HostPressure,
   HostPressureKind,
   hostPressureWarningKinds,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-i18n";
 
@@ -12,8 +12,8 @@ export function macOSMemoryMessage(
   formatBytes: (bytes: number) => string,
 ) {
   return memory.agentBytes === null
-    ? msg("macOS can include local agents and their tools in T3 Code’s memory total.")
-    : msg`Local agents and their tools use about ${{ usage: formatBytes(memory.agentBytes) }}. macOS can include this in T3 Code’s memory total.`;
+    ? msg("macOS can include local agents and their tools in aicodev’s memory total.")
+    : msg`Local agents and their tools use about ${{ usage: formatBytes(memory.agentBytes) }}. macOS can include this in aicodev’s memory total.`;
 }
 
 /** One machine's warning of one kind, hidden on this device. */

@@ -6,8 +6,8 @@ import type {
   OrchestrationV2TurnItem,
   ThreadId,
   ThreadPullRequestLink,
-} from "@t3tools/contracts";
-import { isOrchestrationV2WorkActive, RunId } from "@t3tools/contracts";
+} from "@aicodev/contracts";
+import { isOrchestrationV2WorkActive, RunId } from "@aicodev/contracts";
 import * as Predicate from "effect/Predicate";
 
 import { resolveT3McpToolId } from "./t3McpToolPresentation.ts";

@@ -39,8 +39,8 @@ import {
   type OrchestrationV2ProviderSession,
   type OrchestrationV2TurnItem,
   type ServerConfig as ServerConfigType,
-} from "@t3tools/contracts";
-import { MAX_SOCKET_ACK_WINDOW } from "@t3tools/shared/socketFrameParts";
+} from "@aicodev/contracts";
+import { MAX_SOCKET_ACK_WINDOW } from "@aicodev/shared/socketFrameParts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -94,8 +94,8 @@ const CLIENT_WIRE_CEILINGS = {
   "gitlab-linked-issue-reads": 2,
 } as const;
 
-const CLIENT_WIRE_REPORT_PATH_ENV = "T3CODE_CLIENT_WIRE_BENCHMARK_REPORT_PATH";
-const CLIENT_WIRE_RESULT_PATH_ENV = "T3CODE_CLIENT_WIRE_BENCHMARK_RESULT_PATH";
+const CLIENT_WIRE_REPORT_PATH_ENV = "AICODEV_CLIENT_WIRE_BENCHMARK_REPORT_PATH";
+const CLIENT_WIRE_RESULT_PATH_ENV = "AICODEV_CLIENT_WIRE_BENCHMARK_RESULT_PATH";
 
 const ENV_ID = EnvironmentId.make("environment-wire-efficiency");
 const PROJECT_ID = ProjectId.make("project-wire-efficiency");

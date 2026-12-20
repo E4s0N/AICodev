@@ -1,5 +1,5 @@
 {
-  "name": "@t3tools/source-control-definitions",
+  "name": "@aicodev/source-control-definitions",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,14 +9,14 @@
     }
   },
   "dependencies": {
-    "@t3tools/source-control-azure-devops": "workspace:*",
-    "@t3tools/source-control-bitbucket": "workspace:*",
-    "@t3tools/source-control-core": "workspace:*",
-    "@t3tools/source-control-cursor-origin": "workspace:*",
-    "@t3tools/source-control-forgejo": "workspace:*",
-    "@t3tools/source-control-gitcafe": "workspace:*",
-    "@t3tools/source-control-github": "workspace:*",
-    "@t3tools/source-control-gitlab": "workspace:*",
-    "@t3tools/source-control-tanstack-source": "workspace:*"
+    "@aicodev/source-control-azure-devops": "workspace:*",
+    "@aicodev/source-control-bitbucket": "workspace:*",
+    "@aicodev/source-control-core": "workspace:*",
+    "@aicodev/source-control-cursor-origin": "workspace:*",
+    "@aicodev/source-control-forgejo": "workspace:*",
+    "@aicodev/source-control-gitcafe": "workspace:*",
+    "@aicodev/source-control-github": "workspace:*",
+    "@aicodev/source-control-gitlab": "workspace:*",
+    "@aicodev/source-control-tanstack-source": "workspace:*"
   }
 }

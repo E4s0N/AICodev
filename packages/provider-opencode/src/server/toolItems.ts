@@ -1,20 +1,20 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
-import { parseGrepOutput } from "@t3tools/shared/grepOutput";
-import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import type { OrchestrationV2TurnItem } from "@aicodev/contracts";
+import { splitsSurrogatePair } from "@aicodev/shared/assistantCitations";
+import { parseGrepOutput } from "@aicodev/shared/grepOutput";
+import { HTML_RENDER_TOOL_NAME } from "@aicodev/shared/htmlRender";
+import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
 import {
   commandDescription,
   formatReadToolLabel,
   formatSearchToolLabel,
-} from "@t3tools/shared/toolActivity";
+} from "@aicodev/shared/toolActivity";
 import {
   MAX_TOOL_OUTPUT_IMAGES,
   readToolOutputImage,
   SEND_TO_USER_TOOL_NAME,
   sentMessageFromToolItem,
   type ToolOutputImage,
-} from "@t3tools/shared/toolOutput";
+} from "@aicodev/shared/toolOutput";
 
 export function openCodeToolOutput(
   output: string | undefined,

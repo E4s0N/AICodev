@@ -4,8 +4,8 @@ import type {
   DesktopSshEnvironmentTarget,
   EnvironmentId,
   ExecutionEnvironmentDescriptor,
-} from "@t3tools/contracts";
-import { resolveRemotePairingTarget } from "@t3tools/shared/remote";
+} from "@aicodev/contracts";
+import { resolveRemotePairingTarget } from "@aicodev/shared/remote";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -117,7 +117,7 @@ export class ConnectionOnboarding extends Context.Service<
       readonly environmentId: EnvironmentId;
     }) => Effect.Effect<boolean>;
   }
->()("@t3tools/client-runtime/connection/onboarding/ConnectionOnboarding") {}
+>()("@aicodev/client-runtime/connection/onboarding/ConnectionOnboarding") {}
 
 const resolvePairingTarget = Effect.fn("clientRuntime.connection.onboarding.resolvePairingTarget")(
   function* (input: PairingConnectionInput) {
@@ -304,7 +304,7 @@ const pairDirectlyConnection = Effect.fn("clientRuntime.connection.onboarding.pa
       }
       if (!supportsDirectPairing(prepared.descriptor)) {
         return yield* directPairingError(
-          msg("Update T3 Code on this environment to pair directly."),
+          msg("Update aicodev on this environment to pair directly."),
         );
       }
       return yield* executeConnectedEnvironmentHttpRequest({

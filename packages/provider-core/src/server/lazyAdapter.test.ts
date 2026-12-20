@@ -7,7 +7,7 @@ import {
   TextGenerationError,
   ThreadId,
   type OrchestrationV2ProviderCapabilities,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -25,7 +25,7 @@ import { turnScopedSelectionTransition } from "./selectionTransition.ts";
 import type { ProviderTextGeneration } from "./textGeneration.ts";
 
 class TestDependency extends Context.Service<TestDependency, { readonly label: string }>()(
-  "@t3tools/provider-core/server/lazyAdapter.test/TestDependency",
+  "@aicodev/provider-core/server/lazyAdapter.test/TestDependency",
 ) {}
 
 const DRIVER = ProviderDriverKind.make("codex");

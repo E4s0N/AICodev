@@ -1,4 +1,4 @@
-import type { EnvironmentId, OrchestrationV2ShellSnapshot, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, OrchestrationV2ShellSnapshot, ThreadId } from "@aicodev/contracts";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { AsyncResult, Atom } from "effect/reactivity";

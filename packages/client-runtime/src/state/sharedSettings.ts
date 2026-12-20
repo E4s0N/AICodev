@@ -3,7 +3,7 @@ import type {
   EnvironmentId,
   ProjectId,
   ServerSettings,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { msg } from "gt-i18n";
 import type { ProjectGroup } from "./projectGrouping.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
@@ -15,7 +15,7 @@ export function supportsSharedSettingsSync(environment: {
   return environment.connection.phase === "connected" && environment.serverConfig !== null;
 }
 
-export const T3_TOOLS_TITLE = msg("T3 Code tools");
+export const T3_TOOLS_TITLE = msg("aicodev tools");
 export const alwaysAllowedCount = (count: number) => msg`${{ count }} always allowed`;
 
 export function projectToolApprovals(

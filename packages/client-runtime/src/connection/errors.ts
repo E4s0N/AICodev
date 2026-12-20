@@ -2,8 +2,8 @@ import type {
   ClientConnectionMethod,
   EnvironmentAuthInvalidError,
   EnvironmentId,
-} from "@t3tools/contracts";
-import type { RelayProtectedError } from "@t3tools/contracts/relay";
+} from "@aicodev/contracts";
+import type { RelayProtectedError } from "@aicodev/contracts/relay";
 import type { ManagedRelayClientError } from "../relay/managedRelay.ts";
 import { msg } from "gt-i18n";
 import { dpopFailureText, relayProtectedErrorText } from "../relay/errorPresentation.ts";
@@ -54,7 +54,7 @@ export function environmentMismatchError(input: {
   return new ConnectionBlockedError({
     reason: "configuration",
     ...translatableDetail(
-      msg`This address now runs a different T3 Code install (${{ actual: input.actual }}, not ${{ expected: input.expected }}). Remove this connection and add it again.`,
+      msg`This address now runs a different aicodev install (${{ actual: input.actual }}, not ${{ expected: input.expected }}). Remove this connection and add it again.`,
     ),
   });
 }
@@ -159,7 +159,7 @@ function relayProtectedError(error: RelayProtectedError): ConnectionAttemptError
         detail,
         i18nMessage,
         traceId,
-        // The tunnel carried the request when T3 Code is what failed to answer.
+        // The tunnel carried the request when aicodev is what failed to answer.
         hop:
           endpointFailure === "origin_unreachable" || endpointFailure === "invalid_response"
             ? "server"

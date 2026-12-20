@@ -2,8 +2,8 @@ import {
   type ModelCapabilities,
   type ProviderOptionChoice,
   type ProviderOptionDescriptor,
-} from "@t3tools/contracts";
-import { createModelCapabilities } from "@t3tools/shared/model";
+} from "@aicodev/contracts";
+import { createModelCapabilities } from "@aicodev/shared/model";
 import * as Predicate from "effect/Predicate";
 import { PI_ANTHROPIC_FAST_MODE_MODELS } from "./mcpExtensionSource.ts";
 

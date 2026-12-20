@@ -9,8 +9,8 @@ import * as EffectAcpSchemaV1 from "effect-acp/schema-v1";
 import {
   deriveToolActivityPresentation,
   mergeToolActivityData,
-} from "@t3tools/shared/toolActivity";
-import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/t3McpToolPresentation";
+} from "@aicodev/shared/toolActivity";
+import { T3_MCP_TOOL_NAMES } from "@aicodev/shared/t3McpToolPresentation";
 import {
   acpChangedPathsOfToolCall,
   mergeAcpChangedPaths,
@@ -20,7 +20,7 @@ import type {
   OrchestrationV2ProviderThreadNativeMetadata,
   ThreadTokenUsageSnapshot,
   ToolLifecycleItemType,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -1269,7 +1269,7 @@ export function extractMcpToolCallIdentity(
   return undefined;
 }
 
-// The first `acp-mcp-call <T3 tool>` in a command. Heredoc bodies and comment lines are text the shell
+// The first `acp-mcp-call <aicodev tool>` in a command. Heredoc bodies and comment lines are text the shell
 // does not run, and other names (`grep "acp-mcp-call" notes.txt`) are mentions, not T3 calls.
 function acpMcpFallbackCall(command: string): AcpMcpToolCallIdentity | undefined {
   let heredocEnd: string | undefined;

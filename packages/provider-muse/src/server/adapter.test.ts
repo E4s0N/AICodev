@@ -13,14 +13,14 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@t3tools/contracts";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import type * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import type { ProviderUsageLimitsReport } from "@t3tools/provider-core/server/snapshot";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import { AgentScope } from "@t3tools/shared/AgentScope";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@aicodev/contracts";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import type * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
+import type * as ProviderContinuationRequests from "@aicodev/provider-core/server/ProviderContinuationRequests";
+import type { ProviderUsageLimitsReport } from "@aicodev/provider-core/server/snapshot";
+import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
+import { AgentScope } from "@aicodev/shared/AgentScope";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -161,7 +161,7 @@ describe("MuseAdapter", () => {
         });
         const turnInputJson = JSON.stringify((yield* fake.takeCall("turn/start")).params.input);
         assert.match(turnInputJson, /t3_feedback/);
-        assert.equal(turnInputJson.includes("## T3 Code browser"), browser);
+        assert.equal(turnInputJson.includes("## aicodev browser"), browser);
       }
     }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );

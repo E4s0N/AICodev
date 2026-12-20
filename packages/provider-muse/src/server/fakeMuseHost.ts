@@ -6,10 +6,10 @@ import {
   ProviderInstanceId,
   ProviderSessionId,
   ThreadId,
-} from "@t3tools/contracts";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@aicodev/contracts";
+import type * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
+import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";

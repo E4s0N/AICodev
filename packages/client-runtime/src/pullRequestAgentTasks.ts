@@ -4,8 +4,8 @@ import {
   type PullRequestContextMetadata,
   type PullRequestLinkedThreadsResult,
   type ReviewCommentContextRecord,
-} from "@t3tools/contracts";
-import { sanitizeComposerContextLabel } from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/contracts";
+import { sanitizeComposerContextLabel } from "@aicodev/shared/composerContextReferences";
 
 import { sourceControlClients, type ChangeRequestTerminology } from "./sourceControlClients.ts";
 

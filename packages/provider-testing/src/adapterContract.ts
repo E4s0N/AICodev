@@ -7,8 +7,8 @@ import {
   type ProviderUserInputAnswers,
   RunId,
   ThreadId,
-} from "@t3tools/contracts";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@aicodev/contracts";
+import * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

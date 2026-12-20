@@ -1,5 +1,5 @@
 {
-  "name": "@t3tools/secret-provider-definitions",
+  "name": "@aicodev/secret-provider-definitions",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,7 +9,7 @@
     }
   },
   "dependencies": {
-    "@t3tools/secret-provider-core": "workspace:*",
-    "@t3tools/secret-provider-onepassword": "workspace:*"
+    "@aicodev/secret-provider-core": "workspace:*",
+    "@aicodev/secret-provider-onepassword": "workspace:*"
   }
 }

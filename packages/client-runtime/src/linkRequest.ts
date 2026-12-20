@@ -9,8 +9,8 @@ import {
   type PeerLinkSummary,
   resolveEnvironmentMachineKind,
   type ServerConfig,
-} from "@t3tools/contracts";
-import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
+} from "@aicodev/contracts";
+import { isLocalLoopbackHost } from "@aicodev/shared/hostClassification";
 import * as Option from "effect/Option";
 
 import {
@@ -411,8 +411,8 @@ export function linkPairingNotice(
       };
     case "offline":
       return {
-        title: resolve(msg`${{ target }} is not online in T3 Code.`),
-        detail: resolve(msg("Start T3 Code there, then reconnect to link without a pairing code.")),
+        title: resolve(msg`${{ target }} is not online in aicodev.`),
+        detail: resolve(msg("Start aicodev there, then reconnect to link without a pairing code.")),
         reconnect: true,
       };
   }

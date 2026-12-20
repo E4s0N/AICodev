@@ -1,6 +1,6 @@
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type { T3McpToolSummaryAction } from "@t3tools/shared/t3McpToolPresentation";
+import type { T3McpToolSummaryAction } from "@aicodev/shared/t3McpToolPresentation";
 
 export interface T3ToolSummaryCall {
   readonly input: unknown;
@@ -1190,8 +1190,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Searched T3 tools ${{ count }} time`,
-                other: part`Searched T3 tools ${{ count }} times`,
+                one: part`Searched aicodev tools ${{ count }} time`,
+                other: part`Searched aicodev tools ${{ count }} times`,
               },
             )}`,
           )
@@ -1199,8 +1199,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Tried to search T3 tools ${{ count }} time`,
-                other: part`Tried to search T3 tools ${{ count }} times`,
+                one: part`Tried to search aicodev tools ${{ count }} time`,
+                other: part`Tried to search aicodev tools ${{ count }} times`,
               },
             )}`,
           );

@@ -263,6 +263,23 @@ const modifierFields = {
   ctrlKey: Schema.optionalKey(Schema.Boolean),
 };
 
+export const WindowPreviewKey = Schema.Literals([
+  "enter",
+  "backspace",
+  "tab",
+  "escape",
+  "delete",
+  "arrowup",
+  "arrowdown",
+  "arrowleft",
+  "arrowright",
+  "home",
+  "end",
+  "pageup",
+  "pagedown",
+]);
+export type WindowPreviewKey = typeof WindowPreviewKey.Type;
+
 export const WindowPreviewInputEvent = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("pointer.tap"),
@@ -308,7 +325,7 @@ export const WindowPreviewInputEvent = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("key"),
-    key: Schema.Literals(["enter", "backspace", "tab"]),
+    key: WindowPreviewKey,
   }),
 ]);
 export type WindowPreviewInputEvent = typeof WindowPreviewInputEvent.Type;
@@ -511,6 +528,7 @@ export const WindowPreviewHostRequestCommand = Schema.Struct({
     }),
   ),
   viewer: Schema.Struct({
+    canControl: Schema.optionalKey(Schema.Boolean),
     sessionId: AuthSessionId,
     label: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(120))),
   }),

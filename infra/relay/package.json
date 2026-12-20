@@ -1,5 +1,5 @@
 {
-  "name": "t3code-relay",
+  "name": "aicodev-relay",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,9 @@
     "test:live": "vp test run --config ../../vite.config.ts stories/LiveStage.e2e.test.ts"
   },
   "dependencies": {
+    "@aicodev/client-runtime": "workspace:*",
+    "@aicodev/contracts": "workspace:*",
+    "@aicodev/shared": "workspace:*",
     "@alchemy.run/aws": "catalog:",
     "@alchemy.run/axiom": "catalog:",
     "@alchemy.run/cloudflare": "catalog:",
@@ -25,9 +28,6 @@
     "@effect/sql-sqlite-do": "catalog:",
     "@noble/curves": "catalog:",
     "@noble/hashes": "catalog:",
-    "@t3tools/client-runtime": "workspace:*",
-    "@t3tools/contracts": "workspace:*",
-    "@t3tools/shared": "workspace:*",
     "alchemy": "catalog:",
     "drizzle-orm": "1.0.0-rc.5",
     "effect": "catalog:"

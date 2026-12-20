@@ -5,12 +5,12 @@ import {
   DEFAULT_SERVER_SETTINGS,
   ProviderInstanceId,
   type ServerProvider,
-} from "@t3tools/contracts";
-import { ACP_EMPTY_OPTION_VALUE } from "@t3tools/provider-acp/server/sessionConfig";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
-import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
+} from "@aicodev/contracts";
+import { ACP_EMPTY_OPTION_VALUE } from "@aicodev/provider-acp/server/sessionConfig";
+import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@aicodev/provider-core/server/ProviderEventLoggers";
+import * as TestProviderHost from "@aicodev/provider-testing/TestProviderHost";
 import { AcpRegistrySettings } from "../settings.ts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

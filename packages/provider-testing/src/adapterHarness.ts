@@ -20,10 +20,10 @@ import {
   type RuntimeMode,
   type ProviderInteractionMode,
   ThreadId,
-} from "@t3tools/contracts";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@aicodev/contracts";
+import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

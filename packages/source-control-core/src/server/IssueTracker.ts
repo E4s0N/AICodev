@@ -25,8 +25,8 @@ import type {
   IssueTrackerScope,
   IssueViewerPermissions,
   StandaloneIssueTrackerDescriptor,
-} from "@t3tools/contracts";
-import { IssueTrackerKind as IssueTrackerKindSchema } from "@t3tools/contracts";
+} from "@aicodev/contracts";
+import { IssueTrackerKind as IssueTrackerKindSchema } from "@aicodev/contracts";
 import type { IssueLink } from "../shared/definition.ts";
 
 /**

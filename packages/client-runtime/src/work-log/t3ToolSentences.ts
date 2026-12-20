@@ -2,7 +2,7 @@ import { msg, select, part, type Msg } from "gt-i18n";
 
 /**
  * Whole sentences for each T3 MCP tool row, keyed by the tool's labels from
- * `@t3tools/shared/t3McpToolPresentation`.
+ * `@aicodev/shared/t3McpToolPresentation`.
  */
 export interface T3ToolSentence {
   readonly detail: (values: { status: string }) => string | Msg;
@@ -604,29 +604,29 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Creating T3 threads",
-            completed: "Created T3 threads",
-            failed: "Failed to create T3 threads",
-            declined: "Declined to create T3 threads",
-            stopped: "Stopped creating T3 threads",
-            other: "Creating T3 threads",
+            inProgress: "Creating aicodev threads",
+            completed: "Created aicodev threads",
+            failed: "Failed to create aicodev threads",
+            declined: "Declined to create aicodev threads",
+            stopped: "Stopped creating aicodev threads",
+            other: "Creating aicodev threads",
           },
         )}`,
     },
   ],
   [
-    "Start\nStarting\nStarted\na T3 thread",
+    "Start\nStarting\nStarted\na aicodev thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Starting a T3 thread",
-            completed: "Started a T3 thread",
-            failed: "Failed to start a T3 thread",
-            declined: "Declined to start a T3 thread",
-            stopped: "Stopped starting a T3 thread",
-            other: "Starting a T3 thread",
+            inProgress: "Starting an aicodev thread",
+            completed: "Started an aicodev thread",
+            failed: "Failed to start an aicodev thread",
+            declined: "Declined to start an aicodev thread",
+            stopped: "Stopped starting an aicodev thread",
+            other: "Starting an aicodev thread",
           },
         )}`,
     },
@@ -638,63 +638,63 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Listing T3 threads",
-            completed: "Listed T3 threads",
-            failed: "Failed to list T3 threads",
-            declined: "Declined to list T3 threads",
-            stopped: "Stopped listing T3 threads",
-            other: "Listing T3 threads",
+            inProgress: "Listing aicodev threads",
+            completed: "Listed aicodev threads",
+            failed: "Failed to list aicodev threads",
+            declined: "Declined to list aicodev threads",
+            stopped: "Stopped listing aicodev threads",
+            other: "Listing aicodev threads",
           },
         )}`,
     },
   ],
   [
-    "Read\nReading\nRead\na T3 thread",
+    "Read\nReading\nRead\na aicodev thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Reading a T3 thread",
-            completed: "Read a T3 thread",
-            failed: "Failed to read a T3 thread",
-            declined: "Declined to read a T3 thread",
-            stopped: "Stopped reading a T3 thread",
-            other: "Reading a T3 thread",
+            inProgress: "Reading an aicodev thread",
+            completed: "Read an aicodev thread",
+            failed: "Failed to read an aicodev thread",
+            declined: "Declined to read an aicodev thread",
+            stopped: "Stopped reading an aicodev thread",
+            other: "Reading an aicodev thread",
           },
         )}`,
     },
   ],
   [
-    "Send\nSending\nSent\nto a T3 thread",
+    "Send\nSending\nSent\nto an aicodev thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Sending to a T3 thread",
-            completed: "Sent to a T3 thread",
-            failed: "Failed to send to a T3 thread",
-            declined: "Declined to send to a T3 thread",
-            stopped: "Stopped sending to a T3 thread",
-            other: "Sending to a T3 thread",
+            inProgress: "Sending to an aicodev thread",
+            completed: "Sent to an aicodev thread",
+            failed: "Failed to send to an aicodev thread",
+            declined: "Declined to send to an aicodev thread",
+            stopped: "Stopped sending to an aicodev thread",
+            other: "Sending to an aicodev thread",
           },
         )}`,
     },
   ],
   [
-    "Wait\nWaiting\nWaited\nfor a T3 thread",
+    "Wait\nWaiting\nWaited\nfor an aicodev thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Waiting for a T3 thread",
-            completed: "Waited for a T3 thread",
-            failed: "Failed to wait for a T3 thread",
-            declined: "Declined to wait for a T3 thread",
-            stopped: "Stopped waiting for a T3 thread",
-            other: "Waiting for a T3 thread",
+            inProgress: "Waiting for an aicodev thread",
+            completed: "Waited for an aicodev thread",
+            failed: "Failed to wait for an aicodev thread",
+            declined: "Declined to wait for an aicodev thread",
+            stopped: "Stopped waiting for an aicodev thread",
+            other: "Waiting for an aicodev thread",
           },
         )}`,
     },
@@ -734,18 +734,18 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Interrupt\nInterrupting\nRequested an interrupt of\na T3 thread",
+    "Interrupt\nInterrupting\nRequested an interrupt of\na aicodev thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Interrupting a T3 thread",
-            completed: "Requested an interrupt of a T3 thread",
-            failed: "Failed to interrupt a T3 thread",
-            declined: "Declined to interrupt a T3 thread",
-            stopped: "Stopped interrupting a T3 thread",
-            other: "Interrupting a T3 thread",
+            inProgress: "Interrupting an aicodev thread",
+            completed: "Requested an interrupt of an aicodev thread",
+            failed: "Failed to interrupt an aicodev thread",
+            declined: "Declined to interrupt an aicodev thread",
+            stopped: "Stopped interrupting an aicodev thread",
+            other: "Interrupting an aicodev thread",
           },
         )}`,
     },
@@ -1539,12 +1539,12 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Updating T3 thread metadata",
-            completed: "Updated T3 thread metadata",
-            failed: "Failed to update T3 thread metadata",
-            declined: "Declined to update T3 thread metadata",
-            stopped: "Stopped updating T3 thread metadata",
-            other: "Updating T3 thread metadata",
+            inProgress: "Updating aicodev thread metadata",
+            completed: "Updated aicodev thread metadata",
+            failed: "Failed to update aicodev thread metadata",
+            declined: "Declined to update aicodev thread metadata",
+            stopped: "Stopped updating aicodev thread metadata",
+            other: "Updating aicodev thread metadata",
           },
         )}`,
     },
@@ -2015,12 +2015,12 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Searching T3 tools",
-            completed: "Searched T3 tools",
-            failed: "Failed to search T3 tools",
-            declined: "Declined to search T3 tools",
-            stopped: "Stopped searching T3 tools",
-            other: "Searching T3 tools",
+            inProgress: "Searching aicodev tools",
+            completed: "Searched aicodev tools",
+            failed: "Failed to search aicodev tools",
+            declined: "Declined to search aicodev tools",
+            stopped: "Stopped searching aicodev tools",
+            other: "Searching aicodev tools",
           },
         )}`,
     },

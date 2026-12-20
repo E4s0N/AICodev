@@ -5,10 +5,10 @@ import type {
   ProviderApprovalPushHooks,
   ProviderInstanceId,
   ThreadId,
-} from "@t3tools/contracts";
-import type { HtmlRenderReference } from "@t3tools/shared/htmlRender";
-import { stableStringify } from "@t3tools/shared/relaySigning";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+} from "@aicodev/contracts";
+import type { HtmlRenderReference } from "@aicodev/shared/htmlRender";
+import { stableStringify } from "@aicodev/shared/relaySigning";
+import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -151,7 +151,7 @@ export class McpProviderSessions extends Context.Service<
     // counts for every request of the thread asking `message` that has none yet. For those
     // instances that answer, not the client's reply, is what T3 goes by.
     readonly showsApprovalRequests: (providerInstanceId: ProviderInstanceId) => Effect.Effect<void>;
-    // An adapter that recovers T3 tool results says so for its provider instance, so screenshot
+    // An adapter that recovers aicodev tool results says so for its provider instance, so screenshot
     // results are kept only where something will take them back out.
     readonly recoversToolResultImages: (
       providerInstanceId: ProviderInstanceId,
@@ -173,7 +173,7 @@ export class McpProviderSessions extends Context.Service<
       id: string,
     ) => Effect.Effect<KeptApprovalRequest | undefined>;
   }
->()("@t3tools/provider-core/server/McpProviderSessions") {}
+>()("@aicodev/provider-core/server/McpProviderSessions") {}
 
 interface PageInput {
   readonly html?: unknown;

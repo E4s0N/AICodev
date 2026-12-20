@@ -8,12 +8,12 @@ import {
   WS_METHODS,
   diffServerSettingsWire,
   type ServerConfig as ServerConfigType,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   DEFAULT_RESOLVED_KEYBINDINGS,
   KEYBINDINGS_DEFAULTS_DIGEST,
   compileResolvedKeybindingsConfig,
-} from "@t3tools/shared/keybindings";
+} from "@aicodev/shared/keybindings";
 import { describe, expect, it } from "@effect/vitest";
 
 import * as Story from "../testkit/story/Story.ts";
