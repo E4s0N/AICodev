@@ -1,5 +1,5 @@
-import { orderPinnedEnvironmentsFirst } from "@t3tools/client-runtime/state/presentation";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { orderPinnedEnvironmentsFirst } from "@aicodev/client-runtime/state/presentation";
+import type { EnvironmentId } from "@aicodev/contracts";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
 import { useFocusEffect } from "@react-navigation/native";

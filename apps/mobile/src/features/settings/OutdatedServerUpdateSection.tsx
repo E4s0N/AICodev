@@ -1,8 +1,8 @@
 import { useGT, useMessages } from "gt-react-native";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { serverUpdateFailureText } from "@aicodev/client-runtime/state/server";
+import { squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentId } from "@aicodev/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { useState } from "react";
 import { View } from "react-native";
@@ -58,7 +58,7 @@ export function OutdatedServerUpdateSection({
     if (busy || !release || !targetVersion) return;
     Dialog.alert(
       gt`Update ${{ environment: label }}?`,
-      gt`Install ${{ product: "T3 Code" }} ${{ version: targetVersion }}. ${{ product: "T3 Code" }} restarts on that machine and reconnects. Running threads may be interrupted.`,
+      gt`Install ${{ product: "aicodev" }} ${{ version: targetVersion }}. ${{ product: "aicodev" }} restarts on that machine and reconnects. Running threads may be interrupted.`,
       [
         { text: gt`Cancel`, style: "cancel" },
         {
@@ -77,7 +77,12 @@ export function OutdatedServerUpdateSection({
   }
 
   return (
-    <SettingsSection title="T3 Code">
+    <SettingsSection
+      title={
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+        "AICodev"
+      }
+    >
       <View className="gap-1 p-4">
         <Text className="text-base text-foreground">
           {release ? gt`Version ${{ version: release.fromVersion }}` : gt`Update required`}
@@ -93,7 +98,7 @@ export function OutdatedServerUpdateSection({
               ? release.targetVersion
                 ? gt`Version ${{ version: release.targetVersion }} is available.`
                 : gt`No newer version is available yet.`
-              : gt`This app needs a newer version of ${{ product: "T3 Code" }} on this machine.`}
+              : gt`This app needs a newer version of ${{ product: "aicodev" }} on this machine.`}
         </Text>
         {error || state.status === "failed" ? (
           <Text selectable accessibilityRole="alert" className="text-sm text-danger-foreground">

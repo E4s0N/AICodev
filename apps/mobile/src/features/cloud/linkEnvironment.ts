@@ -10,17 +10,17 @@ import {
   EnvironmentHttpForbiddenError,
   EnvironmentHttpInternalServerError,
   EnvironmentHttpUnauthorizedError,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   RelayOkResponse,
   type RelayEnvironmentLinkResponse as RelayEnvironmentLinkResponseType,
   type RelayManagedEndpointProviderKind,
-} from "@t3tools/contracts/relay";
-import { EnvironmentSupervisor } from "@t3tools/client-runtime/connection";
-import { findErrorTraceId } from "@t3tools/client-runtime/errors";
-import { ManagedRelay, relayRequestFailureDetail } from "@t3tools/client-runtime/relay";
+} from "@aicodev/contracts/relay";
+import { EnvironmentSupervisor } from "@aicodev/client-runtime/connection";
+import { findErrorTraceId } from "@aicodev/client-runtime/errors";
+import { ManagedRelay, relayRequestFailureDetail } from "@aicodev/client-runtime/relay";
 
-import { executeConnectedEnvironmentHttpRequest } from "@t3tools/client-runtime/state/environmentHttpAuth";
+import { executeConnectedEnvironmentHttpRequest } from "@aicodev/client-runtime/state/environmentHttpAuth";
 import { type M, getMessages, msg } from "gt-react-native";
 
 import * as MobileStorage from "../../persistence/mobile-storage";

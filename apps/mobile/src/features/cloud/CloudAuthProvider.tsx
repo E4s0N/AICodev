@@ -4,11 +4,11 @@ import { tokenCache } from "@clerk/expo/token-cache";
 import type { ReactNode } from "react";
 
 import { cloudAccountService, deactivateCloudRelayAccount } from "./cloudAccountService";
-import { resolveCloudPublicConfig } from "./publicConfig";
+import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./publicConfig";
 
 const cloudConfig = resolveCloudPublicConfig();
 // Build-time constant: null when this build has no cloud config.
-const publishableKey = cloudConfig.relay.url ? cloudConfig.clerk.publishableKey : null;
+const publishableKey = hasCloudPublicConfig() ? cloudConfig.clerk.publishableKey : null;
 
 if (publishableKey) {
   // The same native singleton ClerkProvider renders with, so the service

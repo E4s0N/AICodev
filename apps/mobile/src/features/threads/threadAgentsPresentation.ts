@@ -3,20 +3,20 @@ import {
   resolveSubagentMetadata,
   subagentCardDetail,
   subagentCardPreview,
-} from "@t3tools/client-runtime/state/subagent-display";
+} from "@aicodev/client-runtime/state/subagent-display";
 import {
   isActiveSubagentStatus,
   promptTitle,
   type RuntimeSubagent,
   type SubagentWorkflowGroup,
-} from "@t3tools/client-runtime/state/subagentRuntime";
-import { REASONING_EFFORT_OPTION_IDS } from "@t3tools/client-runtime/state/thread-execution";
+} from "@aicodev/client-runtime/state/subagentRuntime";
+import { REASONING_EFFORT_OPTION_IDS } from "@aicodev/client-runtime/state/thread-execution";
 import {
   orchestrationV2SubagentDisplayStatus,
   type OrchestrationV2Subagent,
   type ServerProvider,
-} from "@t3tools/contracts";
-import { resolveSelectableModel } from "@t3tools/shared/model";
+} from "@aicodev/contracts";
+import { resolveSelectableModel } from "@aicodev/shared/model";
 import { mSource, msg } from "gt-react-native";
 
 import type { MessageResolver } from "../../i18n/messages";

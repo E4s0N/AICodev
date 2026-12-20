@@ -1,5 +1,5 @@
-import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { settlePromise, squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import * as Dialog from "../components/ui/Dialog";
 import type { AttachPreviewFile, MediaActionsSource } from "../lib/mediaActionsSource";
 import { useNavigation } from "@react-navigation/native";
@@ -8,13 +8,13 @@ import { useMessages, msg, useGT } from "gt-react-native";
 import {
   formatFilePathForClipboard,
   type MediaActionId,
-} from "@t3tools/client-runtime/media-actions";
+} from "@aicodev/client-runtime/media-actions";
 import {
   AuthFilesystemReadScope,
   type EnvironmentId,
   sessionGrantsScope,
   type SessionGrantInput,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { normalizeNativeMarkdownUrl } from "../lib/markdownLinks";
 import { AsyncResult } from "effect/reactivity";
 import * as Haptics from "expo-haptics";
@@ -199,7 +199,7 @@ export function useMediaActions(
       }
       // The menu or viewer stays as it was, so Android says where the file went.
       if (Platform.OS === "android") {
-        const folder = libraryKind === "video" ? "Movies/T3 Code" : "Pictures/T3 Code";
+        const folder = libraryKind === "video" ? "Movies/aicodev" : "Pictures/aicodev";
         ToastAndroid.show(gt`Saved to ${{ folder }}`, ToastAndroid.SHORT);
       } else if (Platform.OS === "ios") {
         AccessibilityInfo.announceForAccessibility(m(msg("Saved to Photos")));

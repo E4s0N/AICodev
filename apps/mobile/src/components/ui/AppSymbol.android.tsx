@@ -60,6 +60,7 @@ import IconCursorText from "@tabler/icons-react-native/IconCursorText";
 import IconDatabase from "@tabler/icons-react-native/IconDatabase";
 import IconDeviceDesktop from "@tabler/icons-react-native/IconDeviceDesktop";
 import IconDeviceLaptop from "@tabler/icons-react-native/IconDeviceLaptop";
+import IconDeviceMobileRotated from "@tabler/icons-react-native/IconDeviceMobileRotated";
 import IconDeviceMobile from "@tabler/icons-react-native/IconDeviceMobile";
 import IconDots from "@tabler/icons-react-native/IconDots";
 import IconPlusMinus from "@tabler/icons-react-native/IconPlusMinus";
@@ -106,6 +107,7 @@ import IconMessageDots from "@tabler/icons-react-native/IconMessageDots";
 import IconMessagePlus from "@tabler/icons-react-native/IconMessagePlus";
 import IconMinus from "@tabler/icons-react-native/IconMinus";
 import IconMoon from "@tabler/icons-react-native/IconMoon";
+import IconMouse from "@tabler/icons-react-native/IconMouse";
 import IconNetwork from "@tabler/icons-react-native/IconNetwork";
 import IconPalette from "@tabler/icons-react-native/IconPalette";
 import IconPencil from "@tabler/icons-react-native/IconPencil";
@@ -230,6 +232,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "file.diff": IconFileDiff,
   ellipsis: IconDots,
   moon: IconMoon,
+  mouse: IconMouse,
   "ellipsis.circle": IconDotsCircleHorizontal,
   "envelope.badge": IconMail,
   "exclamationmark.triangle": IconAlertTriangle,
@@ -249,6 +252,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "info.circle": IconInfoCircle,
   internaldrive: IconDatabase,
   iphone: IconDeviceMobile,
+  "iphone.landscape": IconDeviceMobileRotated,
   keyboard: IconKeyboard,
   laptopcomputer: IconDeviceLaptop,
   link: IconLink,
@@ -342,7 +346,8 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
     | "git.issue"
     | "file.diff"
     | "robot"
-    | "user.exclamation",
+    | "user.exclamation"
+    | "mouse",
     Icon
   >
 >;
@@ -355,7 +360,8 @@ const SF_ICON_LOOKUP: Partial<
     | "git.issue"
     | "file.diff"
     | "robot"
-    | "user.exclamation",
+    | "user.exclamation"
+    | "mouse",
     Icon
   >
 > = ANDROID_ICON_BY_SF_SYMBOL;

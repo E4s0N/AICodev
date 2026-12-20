@@ -1,4 +1,4 @@
-import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
+import { createListedThreadGroupsCache } from "@aicodev/client-runtime/state/thread-groups";
 import { useGT, useMessages } from "gt-react-native";
 
 import { useContentTopInset } from "../../components/ui/useBarInset";
@@ -13,11 +13,11 @@ import { THREAD_LIST_ROW_LAYOUT } from "../threads/threadListAnimations";
 import {
   type EnvironmentProject,
   type EnvironmentThreadShell,
-} from "@t3tools/client-runtime/state/shell";
-import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
-import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
-import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
-import { type EnvironmentId, type SidebarProjectGroupingMode } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/shell";
+import { pickableProjectGroups } from "@aicodev/client-runtime/state/project-grouping";
+import { threadSearchMatchKey } from "@aicodev/client-runtime/state/thread-search";
+import type { ThreadSelectionState } from "@aicodev/client-runtime/state/thread-selection";
+import { type EnvironmentId, type SidebarProjectGroupingMode } from "@aicodev/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   use,

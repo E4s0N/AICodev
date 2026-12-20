@@ -3,9 +3,9 @@ import {
   linkableMachines,
   linkedEnvironmentNames,
   offersLinkedEnvironments,
-} from "@t3tools/client-runtime/link-request";
-import { createPeerLinkEnvironmentAtoms } from "@t3tools/client-runtime/state/peerLinks";
-import type { EnvironmentId } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/link-request";
+import { createPeerLinkEnvironmentAtoms } from "@aicodev/client-runtime/state/peerLinks";
+import type { EnvironmentId } from "@aicodev/contracts";
 import { Atom } from "effect/reactivity";
 import { useContext, useEffect, useEffectEvent, useMemo } from "react";
 

@@ -3,7 +3,7 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import type { Root, RootContent } from "mdast";
-import { inlineCodeFileLinkRegexFor } from "@t3tools/shared/markdownLinks";
+import { inlineCodeFileLinkRegexFor } from "@aicodev/shared/markdownLinks";
 import { ENRICHED_INLINE_FILE_LINK_REGEX } from "./enrichedLinkPresentation";
 import {
   markdownForNativeRendering,
@@ -33,14 +33,14 @@ describe("absolute paths in prose", () => {
   });
 
   it("links drive paths as written, except on a host that cannot open them", () => {
-    const markdown = String.raw`See C:\me\.t3\a.png and /home/a/b.ts.`;
+    const markdown = String.raw`See C:\me\.aicodev\a.png and /home/a/b.ts.`;
     const rewriteFor = (windowsDrivePaths: boolean | undefined) =>
       markdownWithInlineFileLinks(markdown, inlineCodeFileLinkRegexFor(windowsDrivePaths));
     expect(rewriteFor(undefined)).toBe(
-      String.raw`See [C:\\me\\.t3\\a.png](<C:\\me\\.t3\\a.png>) and [/home/a/b.ts](</home/a/b.ts>).`,
+      String.raw`See [C:\\me\\.aicodev\\a.png](<C:\\me\\.aicodev\\a.png>) and [/home/a/b.ts](</home/a/b.ts>).`,
     );
     expect(rewriteFor(false)).toBe(
-      String.raw`See C:\me\.t3\a.png and [/home/a/b.ts](</home/a/b.ts>).`,
+      String.raw`See C:\me\.aicodev\a.png and [/home/a/b.ts](</home/a/b.ts>).`,
     );
   });
 });

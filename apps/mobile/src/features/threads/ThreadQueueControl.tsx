@@ -1,27 +1,27 @@
 import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import { useAtomValue } from "@effect/atom-react";
 import {
   makeQueuedRunsAtom,
   queuedRunEditBlockedReason,
-} from "@t3tools/client-runtime/queued-run-edit";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+} from "@aicodev/client-runtime/queued-run-edit";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { queuedRunMoves } from "@t3tools/client-runtime/state/thread-workflows";
+} from "@aicodev/client-runtime/state/runtime";
+import { queuedRunMoves } from "@aicodev/client-runtime/state/thread-workflows";
 import {
   resolveUserMessagePresentation,
   withoutVoiceReferences,
-} from "@t3tools/client-runtime/user-message";
+} from "@aicodev/client-runtime/user-message";
 import {
   AuthOrchestrationOperateScope,
   type ChatAttachment,
   type EnvironmentId,
   type RunId,
   type ThreadId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { Atom } from "effect/reactivity";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
@@ -116,7 +116,7 @@ function QueuedRunSender(props: {
             label: senderShell?.title.trim() || linkedSender?.title.trim() || gt`Agent`,
           }
         : attribution === "t3code"
-          ? { icon: null, label: gt`Sent by T3 Code` }
+          ? { icon: null, label: gt`Sent by aicodev` }
           : null;
   if (sender === null) return null;
   return (
@@ -301,7 +301,7 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                 threadTitle: threadShell?.title ?? "",
                 projectTitle:
                   appAtomRegistry.get(environmentServerConfigsAtom).get(target.environmentId)
-                    ?.environment.label ?? "T3 Code",
+                    ?.environment.label ?? "aicodev",
               });
             }}
           />

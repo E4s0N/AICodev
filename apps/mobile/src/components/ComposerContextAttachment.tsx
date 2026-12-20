@@ -1,11 +1,11 @@
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import { useMessages, T, useGT } from "gt-react-native";
 
 import { Button } from "./ui/Button";
-import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { settlePromise, squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
 import { AsyncResult } from "effect/reactivity";
 import * as Dialog from "./ui/Dialog";
-import type { ComposerContextRecord, EnvironmentId } from "@t3tools/contracts";
+import type { ComposerContextRecord, EnvironmentId } from "@aicodev/contracts";
 import { Pressable, View } from "react-native";
 import { Image } from "expo-image";
 import { use, useEffect, useId, useRef, useState } from "react";

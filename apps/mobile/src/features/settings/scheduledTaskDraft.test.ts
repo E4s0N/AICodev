@@ -7,7 +7,7 @@ import {
   ScheduledTaskId,
   ThreadId,
   type ScheduledTask,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   changeDraftProject,
   editDraft,

@@ -14,7 +14,7 @@ import { ThreadCommandOutput, useCommandOutputStreaming } from "./thread-command
 import {
   getQuestionAnswerHistory,
   userInputRequestQuestions,
-} from "@t3tools/client-runtime/work-log/user-input";
+} from "@aicodev/client-runtime/work-log/user-input";
 import * as Haptics from "expo-haptics";
 import { T, useGT, useMessages, plural, part } from "gt-react-native";
 import { Image } from "expo-image";
@@ -54,28 +54,28 @@ import {
   type TurnItemId,
   MessageId,
   type ToolActivityIcon,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import * as DateTime from "effect/DateTime";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { workspacePreparationRetryRunIds } from "@t3tools/client-runtime/state/turn-item-presentation";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
+import { workspacePreparationRetryRunIds } from "@aicodev/client-runtime/state/turn-item-presentation";
 import { serverEnvironment } from "../../state/server";
 import { environmentThreadDetails, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
-import { commandNotificationLabel } from "@t3tools/shared/toolActivity";
-import { toolActivityFaviconUrl } from "@t3tools/shared/favicon";
-import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
+import { commandNotificationLabel } from "@aicodev/shared/toolActivity";
+import { toolActivityFaviconUrl } from "@aicodev/shared/favicon";
+import { isAgentMcpServerOff } from "@aicodev/shared/agentTools";
 import { useMarkdownCodeHighlight } from "./markdownCodeHighlightState";
 import { highlightCommand, type HighlightedLines, withTokenStarts } from "../../lib/highlights";
 import {
   commandHighlightLanguage,
   withVisibleControlCharacters,
-} from "@t3tools/client-runtime/work-log/command-label";
+} from "@aicodev/client-runtime/work-log/command-label";
 
 import { AppText as Text, type AppTextProps } from "../../components/ui/AppText";
-import { T3Wordmark } from "../../components/T3Wordmark";
+import { AicodevWordmark } from "../../components/AicodevWordmark";
 import { BrowserAppIcon } from "./BrowserAppIcon";
 import { useAppActive, useReduceMotionEnabled } from "../../lib/appState";
 import { cn } from "../../lib/cn";
@@ -88,7 +88,7 @@ import {
   type ThreadFeedStreamingTextSource,
   type WorkRowCopyRequest,
   workEntryRowLabel,
-} from "@t3tools/client-runtime/work-log/thread-feed";
+} from "@aicodev/client-runtime/work-log/thread-feed";
 import {
   isJsonToolText,
   threadReadTarget,
@@ -96,7 +96,7 @@ import {
   toolCallLines,
   turnItemOutputImages,
   turnItemOutputText,
-} from "@t3tools/client-runtime/work-log/item-detail";
+} from "@aicodev/client-runtime/work-log/item-detail";
 import { useTurnItemDetail } from "../../state/queries";
 import {
   resolveThreadWorkGroupInitialScroll,
@@ -107,8 +107,8 @@ import {
   toolGroupAction,
   type ToolGroupSummaryKind,
   workEntryViewedImagePath,
-} from "@t3tools/client-runtime/work-log/presentation";
-import { notificationChildThreadId } from "@t3tools/client-runtime/state/thread-execution";
+} from "@aicodev/client-runtime/work-log/presentation";
+import { notificationChildThreadId } from "@aicodev/client-runtime/state/thread-execution";
 import type { MarkdownImageRenderer } from "../../native/SelectableMarkdownText";
 import type { FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { FilePreviewGallery } from "../../components/ui/FilePreviewGallery";
@@ -157,7 +157,10 @@ function WorkLogIcon(props: {
   const colorClassName = props.highlighted ? "accent-foreground" : props.colorClassName;
   if (props.icon === "t3-code") {
     return (
-      <T3Wordmark height={10} {...(colorClassName ? { colorClassName } : { color: props.color })} />
+      <AicodevWordmark
+        height={10}
+        {...(colorClassName ? { colorClassName } : { color: props.color })}
+      />
     );
   }
   if (props.icon === "computer") {
@@ -1711,7 +1714,7 @@ export function ThreadWorkGroupToggle(props: {
   readonly summaryKind: ToolGroupSummaryKind;
   readonly summaryToolIcon?: "browser" | "device" | "t3-code" | "pull-request" | "brain";
   readonly themeAppearance: "light" | "dark";
-  readonly toolSurface?: import("@t3tools/contracts").ToolActivitySurface;
+  readonly toolSurface?: import("@aicodev/contracts").ToolActivitySurface;
   readonly toolIcon?: ToolActivityIcon;
   /** The group's tool source, for an icon T3 found that the provider didn't send. */
   readonly toolSourceKey?: string | undefined;

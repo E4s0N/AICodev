@@ -17,17 +17,17 @@ import {
   isRelayLearnedRoute,
   pendingRouteOrder,
   signsInThroughConnect,
-} from "@t3tools/client-runtime/connection";
-import { type EnvironmentId, sessionGrantsScope } from "@t3tools/contracts";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+} from "@aicodev/client-runtime/connection";
+import { type EnvironmentId, sessionGrantsScope } from "@aicodev/contracts";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/state/runtime";
 import {
   AUTH_SCOPE_OPTIONS,
   sessionPermissionsUnavailableMessage,
-} from "@t3tools/shared/authScopeOptions";
+} from "@aicodev/shared/authScopeOptions";
 import { AsyncResult } from "effect/reactivity";
 import * as Option from "effect/Option";
 import { useState } from "react";

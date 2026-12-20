@@ -6,13 +6,13 @@ import {
   threadSearchSubject,
   type EnvironmentThreadSearchMatch,
   type ShownOrder,
-} from "@t3tools/client-runtime/state/thread-search";
+} from "@aicodev/client-runtime/state/thread-search";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
-} from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
-import { foldSearchQuery, rankMessageMatches } from "@t3tools/shared/paletteSearch";
+} from "@aicodev/client-runtime/state/shell";
+import type { EnvironmentId, ProjectId } from "@aicodev/contracts";
+import { foldSearchQuery, rankMessageMatches } from "@aicodev/shared/paletteSearch";
 import { useMemo, useState } from "react";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";

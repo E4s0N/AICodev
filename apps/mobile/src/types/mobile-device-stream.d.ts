@@ -1,9 +1,9 @@
-declare module "@t3tools/mobile-device-stream" {
+declare module "@aicodev/mobile-device-stream" {
   const script: string;
   export default script;
 }
 
-declare module "@t3tools/mobile-window-stream" {
+declare module "@aicodev/mobile-window-stream" {
   const script: string;
   export default script;
 }

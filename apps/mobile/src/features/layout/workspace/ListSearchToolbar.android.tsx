@@ -61,7 +61,10 @@ export function ListSearchToolbar(props: {
   }, [searching, closeSearch, navigation, isTabActive, section]);
   return (
     <AppBar
-      title="T3 Code"
+      title={
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+        "AICodev"
+      }
       titleContent={
         <WorkspaceConnectionTitle
           grow

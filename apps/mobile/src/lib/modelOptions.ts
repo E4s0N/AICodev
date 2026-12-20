@@ -3,7 +3,7 @@ import {
   resolveProviderInstanceDisplayName,
   resolveProviderInstanceInitials,
   shouldShowInstanceBadge,
-} from "@t3tools/client-runtime/state/provider-instance-display";
+} from "@aicodev/client-runtime/state/provider-instance-display";
 import { msg, type M, mSource } from "gt-react-native";
 
 import type {
@@ -12,16 +12,16 @@ import type {
   ProjectId,
   RuntimeMode,
   ServerConfig as T3ServerConfig,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   isManagedDriverAllowed,
   isProviderDriverKind,
   resolveReportedProviderEnabled,
-} from "@t3tools/contracts";
-import { normalizeSelectionOptions } from "@t3tools/shared/model";
-import { resolveModelShortName } from "@t3tools/client-runtime/provider-clients";
-import { resolveProvidersForCwd } from "@t3tools/client-runtime/providerSkills";
-import { resolveUnstartedThreadModelSelection } from "@t3tools/client-runtime/state/unstarted-thread-model";
+} from "@aicodev/contracts";
+import { normalizeSelectionOptions } from "@aicodev/shared/model";
+import { resolveModelShortName } from "@aicodev/client-runtime/provider-clients";
+import { resolveProvidersForCwd } from "@aicodev/client-runtime/providerSkills";
+import { resolveUnstartedThreadModelSelection } from "@aicodev/client-runtime/state/unstarted-thread-model";
 
 /** The contracts `disallowedProviderMessage` English, as translatable sentences. */
 function disallowedProviderText(m: M, organization: string | undefined, label: string): string {

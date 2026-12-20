@@ -1,4 +1,4 @@
-import script from "@t3tools/mobile-window-stream";
+import script from "@aicodev/mobile-window-stream";
 import { registerDevMenuItems } from "expo-dev-client";
 import { useEffect, useState } from "react";
 import { AppState, Modal } from "react-native";

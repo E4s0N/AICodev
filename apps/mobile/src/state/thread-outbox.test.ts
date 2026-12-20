@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import { EnvironmentNotRegisteredError } from "@t3tools/client-runtime/connection";
-import { isTransportConnectionErrorMessage } from "@t3tools/client-runtime/errors";
-import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
+import { EnvironmentNotRegisteredError } from "@aicodev/client-runtime/connection";
+import { isTransportConnectionErrorMessage } from "@aicodev/client-runtime/errors";
+import { EnvironmentRpcUnavailableError } from "@aicodev/client-runtime/rpc";
 import {
   CommandId,
   EnvironmentAuthorizationError,
@@ -11,7 +11,7 @@ import {
   ProjectId,
   ProviderInstanceId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { mSource } from "gt-react-native";
 import { AtomRegistry } from "effect/reactivity";
 import * as RpcClientError from "effect/rpc/RpcClientError";

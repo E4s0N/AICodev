@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { missingWorkspacePath, type EnvironmentId } from "@t3tools/contracts";
+import { scopeProjectRef } from "@aicodev/client-runtime/environment";
+import type { EnvironmentThreadShell } from "@aicodev/client-runtime/state/shell";
+import { missingWorkspacePath, type EnvironmentId } from "@aicodev/contracts";
 
 import { useProject } from "../../state/entities";
 import { filesystemEnvironment } from "../../state/filesystem";

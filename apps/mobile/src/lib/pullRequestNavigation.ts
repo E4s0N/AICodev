@@ -1,8 +1,8 @@
-import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
-import { resolveChangeRequestLinkTarget } from "@t3tools/client-runtime/change-request-links";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { EnvironmentId, ProjectId, type IssueRef } from "@t3tools/contracts";
+import { parsePullRequestAnchor } from "@aicodev/shared/pullRequestAnchor";
+import { resolveChangeRequestLinkTarget } from "@aicodev/client-runtime/change-request-links";
+import { sourceControlClients } from "@aicodev/client-runtime/source-control-clients";
+import type { EnvironmentProject } from "@aicodev/client-runtime/state/shell";
+import { EnvironmentId, ProjectId, type IssueRef } from "@aicodev/contracts";
 
 /** The PullRequest route for a change request link from a project, or null for the browser. */
 export function nativePullRequestDestination(

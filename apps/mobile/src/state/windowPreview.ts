@@ -1,4 +1,4 @@
-import { createWindowPreviewEnvironmentAtoms } from "@t3tools/client-runtime/state/windowPreview";
+import { createWindowPreviewEnvironmentAtoms } from "@aicodev/client-runtime/state/windowPreview";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 

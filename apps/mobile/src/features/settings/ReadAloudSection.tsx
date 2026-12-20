@@ -15,7 +15,7 @@ import {
   type ReadAloudSettings,
   type SpeechSynthesisCatalog,
   WORD_TIMING_MODEL_ID,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   cancelSpeechSynthesisModelDownload,
   downloadSpeechSynthesisModel,
@@ -24,7 +24,7 @@ import {
   isSpeechModelBusyError,
   removeSpeechSynthesisModel,
   setCloudSpeechKey,
-} from "@t3tools/client-runtime/voice-input";
+} from "@aicodev/client-runtime/voice-input";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { saveMobilePreferences } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -326,7 +326,7 @@ export function ReadAloudSection() {
                   ? readAloudController.stop()
                   : void readAloudController.start(
                       "preview",
-                      gt`This is T3 Code. Your agent’s response is ready to read aloud.`,
+                      gt`This is aicodev. Your agent’s response is ready to read aloud.`,
                       settings,
                     )
               }

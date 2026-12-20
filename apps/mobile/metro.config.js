@@ -33,15 +33,15 @@ config.resolver = {
       : config.resolver?.blockList
         ? [config.resolver.blockList]
         : []),
-    new RegExp(`${escapedWorkspaceRoot}[/\\\\]\\.t3[/\\\\].*`),
+    new RegExp(`${escapedWorkspaceRoot}[/\\\\]\\.aicodev[/\\\\].*`),
   ],
   extraNodeModules: {
     ...config.resolver?.extraNodeModules,
-    "@t3tools/mobile-third-party-licenses": generatedLicenseModuleRoot,
-    "@t3tools/mobile-device-stream": generatedDeviceStreamRoot,
-    "@t3tools/mobile-preview-stream": generatedPreviewStreamRoot,
-    "@t3tools/mobile-window-stream": path.join(__dirname, ".generated", "window-stream"),
-    "@t3tools/mobile-window-preview-stream": generatedWindowPreviewStreamRoot,
+    "@aicodev/mobile-third-party-licenses": generatedLicenseModuleRoot,
+    "@aicodev/mobile-device-stream": generatedDeviceStreamRoot,
+    "@aicodev/mobile-preview-stream": generatedPreviewStreamRoot,
+    "@aicodev/mobile-window-stream": path.join(__dirname, ".generated", "window-stream"),
+    "@aicodev/mobile-window-preview-stream": generatedWindowPreviewStreamRoot,
   },
 };
 
