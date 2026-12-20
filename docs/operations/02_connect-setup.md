@@ -38,11 +38,11 @@ Enable Clerk's Native API, add `aicodev-dev://app/` and `aicodev://app/` to the 
 
 In Clerk **Native applications > Allowlist for mobile SSO redirect**, allow each variant's callback:
 
-| Variant     | Callback                                      |
-| ----------- | --------------------------------------------- |
-| Development | `clerk://cn.aicodev.desktop.dev.callback`     |
-| Preview     | `clerk://cn.aicodev.desktop.preview.callback` |
-| Production  | `clerk://cn.aicodev.desktop.callback`         |
+| Variant     | Callback                                     |
+| ----------- | -------------------------------------------- |
+| Development | `clerk://cn.aicodev.mobile.dev.callback`     |
+| Preview     | `clerk://cn.aicodev.mobile.preview.callback` |
+| Production  | `clerk://cn.aicodev.mobile.callback`         |
 
 ### Restricting sign-ups
 
@@ -58,7 +58,7 @@ Each deletion whose `user.deleted` event carries the user's primary email addres
 
 The relay sends Android push notifications directly via FCM HTTP v1 (no Expo Push account required):
 
-1. Register each Android package (`cn.aicodev.desktop.{dev,preview}` / `cn.aicodev.desktop`) in Firebase and download `google-services.json`.
+1. Register each Android package (`cn.aicodev.mobile.{dev,preview}` / `cn.aicodev.mobile`) in Firebase and download `google-services.json`.
 2. Pass `AICODEV_ANDROID_GOOGLE_SERVICES_FILE=/abs/path/google-services.json` when prebuilding/building locally or as an EAS file variable (available to fingerprint generation as well).
 3. Enable the FCM API and store the Firebase service-account JSON only in the relay's `FCM_SERVICE_ACCOUNT` secret (never in EAS app env or the repo). Set `APNS_ENABLED=false` for an Android-only relay stage.
 4. For local smoke/watch verification without deploying a relay, use `vp run push:android:smoke` and `vp run push:android:watch` from `infra/relay`.

@@ -361,7 +361,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "E4s0N/t3code" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "E4s0N/AICodev" } }),
         ),
       ),
     ),
@@ -411,7 +411,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "E4s0N/t3code" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "E4s0N/AICodev" } }),
         ),
       ),
     ),
@@ -894,7 +894,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
   it("derives macOS passkey signing configuration from the Clerk publishable key", () => {
     const configuration = resolveMacPasskeySigningConfiguration({
       AICODEV_APPLE_TEAM_ID: "abc1234567",
-      AICODEV_MACOS_PROVISIONING_PROFILE: "/tmp/t3code.provisionprofile",
+      AICODEV_MACOS_PROVISIONING_PROFILE: "/tmp/aicodev.provisionprofile",
       AICODEV_CLERK_PUBLISHABLE_KEY: `pk_test_${btoa("example.clerk.accounts.dev$")}`,
     });
 
@@ -902,14 +902,14 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       appId: "cn.aicodev.desktop",
       teamId: "ABC1234567",
       rpDomains: ["example.clerk.accounts.dev"],
-      provisioningProfilePath: "/tmp/t3code.provisionprofile",
+      provisioningProfilePath: "/tmp/aicodev.provisionprofile",
     });
   });
 
   it("normalizes explicit macOS passkey RP domains and renders required entitlements", () => {
     const configuration = resolveMacPasskeySigningConfiguration({
       AICODEV_APPLE_TEAM_ID: "ABC1234567",
-      AICODEV_MACOS_PROVISIONING_PROFILE: "/tmp/t3code.provisionprofile",
+      AICODEV_MACOS_PROVISIONING_PROFILE: "/tmp/aicodev.provisionprofile",
       AICODEV_CLERK_PASSKEY_RP_DOMAINS:
         " Clerk.Example.com,example.clerk.accounts.dev,clerk.example.com ",
     });

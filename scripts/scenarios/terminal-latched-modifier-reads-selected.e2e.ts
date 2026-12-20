@@ -17,7 +17,7 @@ test(
       environmentId(`http://${MOBILE.host}:${MOBILE.serverPort}`),
     );
     await device.openLink(`aicodev-dev://threads/${environment}/${threadId}/terminal`, {
-      app: "cn.aicodev.desktop.dev",
+      app: "cn.aicodev.mobile.dev",
     });
     await device.alert("accept").catch(() => {});
 

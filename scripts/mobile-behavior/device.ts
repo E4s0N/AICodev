@@ -30,7 +30,7 @@ export class DeviceError extends Schema.TaggedError<DeviceError>()("DeviceError"
   cause: Schema.optional(Schema.Defect()),
 }) {}
 
-export const APP_ID = "cn.aicodev.desktop.dev";
+export const APP_ID = "cn.aicodev.mobile.dev";
 export const SCHEME = "aicodev-dev";
 
 export interface ProbeState {

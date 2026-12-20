@@ -36,11 +36,11 @@ If `t3` reports a server is already running, connect with `aicodev pair` or pass
 
 ### Intel Macs
 
-There is no standalone `t3` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/E4s0N/t3code/blob/main/docs/operations/00_development.md#first-checkout)):
+There is no standalone `t3` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/E4s0N/AICodev/blob/main/docs/operations/00_development.md#first-checkout)):
 
 ```bash
-git clone https://github.com/E4s0N/t3code
-cd t3code && vp i && vp run build:desktop
+git clone https://github.com/E4s0N/AICodev
+cd AICodev && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
@@ -63,9 +63,9 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Build the [mobile client](https://github.com/E4s0N/t3code/tree/main/apps/mobile) from source. The mobile app connects to a server on another machine via [remote access](./remote-access.md).
+Build the [mobile client](https://github.com/E4s0N/AICodev/tree/main/apps/mobile) from source. The mobile app connects to a server on another machine via [remote access](./remote-access.md).
 
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/E4s0N/t3code/releases?q=android-beta-).
+- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/E4s0N/AICodev/releases?q=android-beta-).
 - If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
 
 ## Providers

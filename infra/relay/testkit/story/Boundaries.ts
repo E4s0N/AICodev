@@ -880,7 +880,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
       teamId: "TESTTEAM12",
       keyId: "TESTKEY123",
       privateKey: Redacted.make(keys.apnsPrivateKey),
-      bundleId: "cn.aicodev.desktop.dev",
+      bundleId: "cn.aicodev.mobile.dev",
       environment: "sandbox",
     },
     fcmServiceAccount: Redacted.make(keys.fcmServiceAccountJson),

@@ -53,7 +53,7 @@ jobs:
   # without it and checks the variable itself.
   resolve_commit:
     name: Resolve release commit
-    if: github.repository == 'E4s0N/t3code' && (github.event_name != 'schedule' || vars.PAUSE_NIGHTLY != 'true')
+    if: github.repository == 'E4s0N/AICodev' && (github.event_name != 'schedule' || vars.PAUSE_NIGHTLY != 'true')
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 5
     outputs:
@@ -303,7 +303,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config build-essential
 
       - name: Test
-        run: vp run --parallel --concurrency-limit 4 --filter '!aicodev' --filter '!@aicodev/monorepo' --filter '!@aicodev/web' test
+        run: vp run --parallel --concurrency-limit 4 --filter '!@aicodev/cli' --filter '!@aicodev/monorepo' --filter '!@aicodev/web' test
 
   # Web browser tests time out when they share a runner with the other package
   # suites: Chromium gets too little CPU and diff workers miss their 10s start budget.
@@ -628,7 +628,7 @@ jobs:
       # other repositories report "dev" telemetry.
       - name: Build JS bundle
         env:
-          AICODEV_TELEMETRY_CHANNEL: ${{ github.repository == 'E4s0N/t3code' && needs.preflight.outputs.release_channel || 'dev' }}
+          AICODEV_TELEMETRY_CHANNEL: ${{ github.repository == 'E4s0N/AICodev' && needs.preflight.outputs.release_channel || 'dev' }}
         run: vp run ${{ steps.bundle_build.outputs.script }}
 
       # Upload only the expected hidden file, without opting all build outputs into hidden uploads.
@@ -891,7 +891,7 @@ jobs:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           mkdir -p "$RUNNER_TEMP/nitro-android"
-          cp "$APK" "$RUNNER_TEMP/nitro-android/t3code-nitro-android-$VERSION.apk"
+          cp "$APK" "$RUNNER_TEMP/nitro-android/aicodev-nitro-android-$VERSION.apk"
 
       - name: Upload the APK
         if: steps.build.outcome == 'success'
@@ -967,7 +967,7 @@ jobs:
         timeout-minutes: 5
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          PACKAGE_NAME: cn.aicodev.desktop
+          PACKAGE_NAME: cn.aicodev.mobile
           APK_OUTPUT_DIR: ${{ runner.temp }}/android-apk
         run: |
           if [ -n "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" ]; then
@@ -1110,7 +1110,7 @@ jobs:
           > [!WARNING]
           > **This is a preview build. Do not install it unless you know exactly why you are here.**
           >
-          > Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, are never offered as updates, and are not supported. If you want aicodev, install the [latest release](https://github.com/E4s0N/t3code/releases/latest) or a nightly instead.
+          > Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, are never offered as updates, and are not supported. If you want aicodev, install the [latest release](https://github.com/E4s0N/AICodev/releases/latest) or a nightly instead.
 
           Built from `${{ needs.preflight.outputs.ref }}`.
           EOF
@@ -1166,7 +1166,7 @@ jobs:
   update_feed:
     name: Check the update feed
     needs: [preflight, release]
-    if: ${{ !cancelled() && github.repository == 'E4s0N/t3code' && ((github.event_name == 'schedule' && vars.PAUSE_NIGHTLY != 'true') || needs.preflight.outputs.release_channel == 'nightly') }}
+    if: ${{ !cancelled() && github.repository == 'E4s0N/AICodev' && ((github.event_name == 'schedule' && vars.PAUSE_NIGHTLY != 'true') || needs.preflight.outputs.release_channel == 'nightly') }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
@@ -1563,7 +1563,7 @@ jobs:
           github_stars="$(
             curl --fail --silent --show-error --retry 3 \
               --header "Authorization: Bearer $GITHUB_TOKEN" \
-              "https://api.github.com/repos/E4s0N/t3code" \
+              "https://api.github.com/repos/E4s0N/AICodev" \
               | jq --exit-status '.stargazers_count'
           )"
 

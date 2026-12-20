@@ -25,7 +25,7 @@ jobs:
   plan_prod:
     name: Plan production relay
     # A manual run from another branch would deploy that branch to production.
-    if: github.repository == 'E4s0N/t3code' && github.ref == 'refs/heads/main'
+    if: github.repository == 'E4s0N/AICodev' && github.ref == 'refs/heads/main'
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
@@ -198,7 +198,7 @@ jobs:
     needs: [plan_prod, verify_staging]
     if: >-
       always() &&
-      github.repository == 'E4s0N/t3code' &&
+      github.repository == 'E4s0N/AICodev' &&
       github.ref == 'refs/heads/main' &&
       needs.plan_prod.result == 'success' &&
       (needs.verify_staging.result == 'success' || needs.verify_staging.result == 'skipped')

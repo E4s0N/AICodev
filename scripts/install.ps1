@@ -16,7 +16,7 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "E4s0N/t3code"
+$repo = "E4s0N/AICodev"
 $baseUrl = if ($env:AICODEV_RELEASE_BASE_URL) { $env:AICODEV_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
 $t3Home = if ($env:AICODEV_HOME) { $env:AICODEV_HOME } else { Join-Path $HOME ".aicodev" }
 $binDir = if ($env:AICODEV_INSTALL_BIN_DIR) { $env:AICODEV_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }

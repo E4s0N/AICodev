@@ -18,13 +18,13 @@ concurrency:
 jobs:
   mirror:
     name: Mirror beta APK
-    if: github.repository == 'E4s0N/t3code'
+    if: github.repository == 'E4s0N/AICodev'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: write
     env:
-      PACKAGE_NAME: cn.aicodev.desktop
+      PACKAGE_NAME: cn.aicodev.mobile
     steps:
       - id: credentials
         name: Check for Play credentials

@@ -146,7 +146,7 @@ const clientApps = {
     directory: "apps/mobile",
     packageName: "@aicodev/mobile",
     bundleId: { ios: "cn.aicodev.mobile.dev", android: "cn.aicodev.mobile.dev" },
-    artifactNames: { ios: "T3CodeDev.app", android: "app-debug.apk" },
+    artifactNames: { ios: "AICodevDev.app", android: "app-debug.apk" },
     variant: "development",
     install: "vp run mobile:install",
     next: "start Metro with vp run dev:client",
@@ -805,9 +805,9 @@ const buildExpo = Effect.fn("nativeClient.buildExpo")(function* (
     [
       "xcodebuild",
       "-workspace",
-      path.join(app, "ios/T3CodeDev.xcworkspace"),
+      path.join(app, "ios/AICodevDev.xcworkspace"),
       "-scheme",
-      "T3CodeDev",
+      "AICodevDev",
       ...simulatorBuild,
       "-derivedDataPath",
       output,
@@ -1026,7 +1026,7 @@ const buildOnBlacksmith = Effect.fn("nativeClient.buildOnBlacksmith")(
       yield* Console.error("gh is not installed, so Blacksmith cannot build this client.");
       return false;
     }
-    const repository = environment.T3_NATIVE_CLIENT_REPOSITORY ?? "E4s0N/t3code";
+    const repository = environment.T3_NATIVE_CLIENT_REPOSITORY ?? "E4s0N/AICodev";
     const { repo } = yield* roots;
     const sha = yield* command("git", ["rev-parse", "HEAD"], false, repo);
     const pushed = yield* command(

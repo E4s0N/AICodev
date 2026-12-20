@@ -23,7 +23,7 @@ Nothing. You pay your own model/agent providers. T3 Connect is free for up to 3 
 
 ## Can I fork or redistribute AICodev?
 
-Yes. AICodev is an independent fork of T3 Code. The [MIT License](https://github.com/E4s0N/t3code/blob/main/LICENSE) covers the upstream source code. The [upstream trademark policy](https://github.com/E4s0N/t3code/blob/main/TRADEMARK.md) explains which names and artwork belong to T3 Tools, Inc.
+Yes. AICodev is an independent fork of T3 Code. The [MIT License](https://github.com/E4s0N/AICodev/blob/main/LICENSE) covers the upstream source code. The [upstream trademark policy](https://github.com/E4s0N/AICodev/blob/main/TRADEMARK.md) explains which names and artwork belong to T3 Tools, Inc.
 
 ## Can I connect more than 3 machines with T3 Connect?
 

@@ -61,12 +61,12 @@ test("Mobile Usage formats costs in German", IOS, async ({ t3, app, screen, devi
   await app.clearState().catch(() => {});
   await t3.open();
   await screen.getByText("demo", { exact: false }).first().waitFor({ timeout: 120_000 });
-  await device.openLink("aicodev-dev://settings/language", { app: "cn.aicodev.desktop.dev" });
+  await device.openLink("aicodev-dev://settings/language", { app: "cn.aicodev.mobile.dev" });
   await device.alert("accept").catch(() => {});
   await screen.getByLabel("Deutsch", { exact: true }).tap();
   await screen.getByText("Sprache", { exact: true }).first().waitFor();
   await device.openLink("aicodev-dev://settings/usage?tab=usage", {
-    app: "cn.aicodev.desktop.dev",
+    app: "cn.aicodev.mobile.dev",
   });
   await device.alert("accept").catch(() => {});
   const cost = screen.getByText(/^(?:\$0\.02|0,02\s?\$)\*$/);

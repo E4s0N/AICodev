@@ -2,7 +2,7 @@
 
 An independent, unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code). Not affiliated with, endorsed by, or maintained by T3 Tools, Inc. See [TRADEMARK.md](TRADEMARK.md) for AICodev branding and fork guidance.
 
-[Website](https://aicodev.cn) · [Documentation](https://aicodev.cn/docs) · [Releases](https://github.com/E4s0N/t3code/releases)
+[Website](https://aicodev.cn) · [Documentation](https://aicodev.cn/docs) · [Releases](https://github.com/E4s0N/AICodev/releases)
 
 ![AICodev](assets/prod/logo.svg)
 
@@ -68,7 +68,7 @@ We wanted something performant, remote-ready, and truly open. If we ever go the 
 We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
 
 - Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/E4s0N/t3code/discussions/categories/ideas).
+- Put feature requests in [Ideas](https://github.com/E4s0N/AICodev/discussions/categories/ideas).
 - Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
 
 ## License

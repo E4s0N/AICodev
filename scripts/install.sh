@@ -17,7 +17,7 @@
 # instead of fetching the release again.
 set -eu
 
-repo="E4s0N/t3code"
+repo="E4s0N/AICodev"
 base_url="${AICODEV_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 t3_home="${AICODEV_HOME:-$HOME/.aicodev}"
 case "$t3_home" in

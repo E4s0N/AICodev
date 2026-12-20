@@ -6,7 +6,7 @@
 
 ## 当前进度与范围
 
-工作区已完成首轮品牌替换，包括小写 `aicodev`、无星双环图标、官网和文档链接。官网目标域名为 `aicodev.cn`，桌面端和 CLI 的发布源已指向 `E4s0N/t3code`。这些改动尚未发布，安装包、域名部署和各端实机表现仍需验证。
+工作区已完成首轮品牌替换，包括小写 `aicodev`、无星双环图标、官网和文档链接。官网目标域名为 `aicodev.cn`，桌面端和 CLI 的发布源已指向 `E4s0N/AICodev`。这些改动尚未发布，安装包、域名部署和各端实机表现仍需验证。
 
 第一阶段交付独立的本地版，保留局域网、直连和 Tailscale。第二阶段按需上线账号、托管 Web 和公网中继。两阶段分别验收，云服务不阻塞本地版发布。下列新标识和子域名均为建议值，尚未确认注册或部署。
 
@@ -24,15 +24,15 @@
 
 ### 2. 分离数据和应用身份
 
-| 对象                 | 当前值                                                      | 拟迁移到                                           |
-| -------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| 用户主目录           | `~/.aicodev`                                                | `~/.aicodev`                                       |
-| Electron 配置目录    | `t3code-v2`、`t3code-dev`                                   | `aicodev`、`aicodev-dev`                           |
-| Web 存储             | `t3code:client-settings:v1`、`t3code:connection-runtime` 等 | `aicodev:` 前缀，保留版本号                        |
-| 桌面应用标识         | `com.t3tools.t3code`、`com.t3tools.T3Code`                  | `cn.aicodev.desktop`                               |
-| Expo iOS 和 Android  | `com.t3tools.t3code`                                        | `cn.aicodev.mobile`                                |
-| Nitro iOS 和 Android | `cn.aicodev.nitro`                                          | `cn.aicodev.nitro`                                 |
-| 深度链接             | `t3code://`、`t3code-dev://`、`t3nitro://`                  | `aicodev://`、`aicodev-dev://`、`aicodev-nitro://` |
+| 对象                 | 当前值                                                        | 拟迁移到                                           |
+| -------------------- | ------------------------------------------------------------- | -------------------------------------------------- |
+| 用户主目录           | `~/.aicodev`                                                  | `~/.aicodev`                                       |
+| Electron 配置目录    | `t3code-v2`、`t3code-dev`                                     | `aicodev`、`aicodev-dev`                           |
+| Web 存储             | `aicodev:client-settings:v1`、`aicodev:connection-runtime` 等 | `aicodev:` 前缀，保留版本号                        |
+| 桌面应用标识         | `com.t3tools.t3code`、`com.t3tools.T3Code`                    | `cn.aicodev.desktop`                               |
+| Expo iOS 和 Android  | `com.t3tools.t3code`                                          | `cn.aicodev.mobile`                                |
+| Nitro iOS 和 Android | `cn.aicodev.nitro`                                            | `cn.aicodev.nitro`                                 |
+| 深度链接             | `t3code://`、`t3code-dev://`、`t3nitro://`                    | `aicodev://`、`aicodev-dev://`、`aicodev-nitro://` |
 
 - [x] 同步修改 [桌面路径](../../apps/desktop/src/app/DesktopStatePaths.ts)、[Electron 配置目录](../../apps/desktop/src/app/DesktopUserData.ts)、[服务端路径](../../apps/server/src/config.ts) 和开发工作树路径。隔离数据库、附件、设置、日志、密钥、缓存、工作树和工作流。检查旧版自动导入逻辑，避免启动时写入原目录。
 - [x] 同步处理移动端安全存储、系统凭据库、后台服务、单实例锁、端口占用和运行时发现。禁止通过旧环境变量或服务发现自动连接原版实例。
@@ -98,9 +98,10 @@
 - 重新生成 `apps/web`、`apps/mobile`（含 Nitro）与 `apps/desktop` 的翻译目录并通过根目录 `i18n:check`。官网安装脚本副本已由源脚本重新同步。
 - 已通过的定向验证包括：服务端 `T3ProjectFileLoader.test.ts`、`publicConfig.test.ts`、`FeedbackReport.test.ts`，Web 云配置/托管配对/项目配置/设置搜索测试，共享 `promptLinks`、`desktopAppControl`、`t3ProjectFile` 测试，桌面身份/用户目录/后端配置/Electron 协议测试，以及 `vp run check --fix` 对 server、packages、desktop、web、mobile、mobile-nitro 修改源的检查。`build-npm-launcher.test.ts` 在 Windows 的适用用例通过，`install.test.ts` 由平台条件跳过。
 - 未完成：正式签名包与干净环境安装、Linux/macOS 原生辅助程序实机验证、Windows 服务/单实例及真实浏览器与移动设备的端到端验收、无云配置正式构建的网络抓包。部分 Windows 本地测试因无法创建符号链接/命名管道或后台进程文件占用而不可判定，不能据此宣称对应平台验收通过。
-- 保留的旧标识仅限兼容读取、历史记录解析、第三方/上游仓库坐标及内部工具规则，例如 `t3.json` 回退、`t3code://` 旧深度链接、`t3-thread://v2` 线程链接、历史 MCP 工具名、`E4s0N/t3code` 发布仓库、`t3code/*` lint 规则和 `t3code` 第三方归属字符串。MCP 工具名未直接替换，以免破坏历史记录与自动化调用。
+- 保留的旧标识仅限兼容读取、历史记录解析、第三方/上游仓库坐标及内部工具规则，例如 `t3.json` 回退、`t3code://` 旧深度链接、`t3-thread://v2` 线程链接、历史 MCP 工具名、`E4s0N/AICodev` 发布仓库、`t3code/*` lint 规则和 `t3code` 第三方归属字符串。MCP 工具名未直接替换，以免破坏历史记录与自动化调用。
 - 第二轮域名与 Logo 清理已将生产配置、官网/文档/安全与商标页面、Relay 邮件模板与默认账号地址、指标脚本、测试夹具和发布工作流中的旧域名迁移到 `aicodev.cn` 及其子域名，并将根项目配置改为 `aicodev.json`。打包图标源文件、Web/移动端字标组件与原生图片资源改用 `aicodev` 文件名；重新制作了移动端深色启动页/Nitro 欢迎图，替换了官网、README 和文档中带 “T3 Code” 旧字标的截图（局部修图，非重新截取），并删除了未使用的旧概念图。Android 模块 group、Nitro Kotlin 源目录、KDE/Niri D-Bus 路径与标识、原生日志/队列标签以及移动端测试脚本中的应用 ID 和深度链接一并迁移到 `cn.aicodev.*` / `aicodev`。
 - 域名残留审计目前只剩宿主链接兼容解析的 4 处故意保留引用（`packages/shared` 的两个解析器及各自测试），用于继续打开迁移前已分享的链接；新生成的链接均使用 `app.aicodev.cn`。`t3` 线程协议、历史 MCP 工具名、内部模块名和第三方署名不属于对外域名/Logo，继续保留。
 - 修复 Android 冷启动红屏：`expo-observe` 的原生模块在启动时强制读取 `extra.eas.projectId`，移除上游 Expo 项目 ID 后仍被静态导入并初始化。现已移除该依赖、JS 导入和 `eas.observe` 配置，崩溃上报入口暂时关闭；待自有 EAS 项目和凭据配置完成后再启用。重新执行开发版 Android prebuild、Gradle debug 构建并安装到 `emulator-5554`，冷启动进入“Add environment”页面，未再出现 `Project ID is required` 或 HostFunction 异常。
 - 将原生客户端本地缓存、日志目录和相关构建脚本从 `~/.cache/t3code` 改为 `~/.cache/aicodev`，同时更新测试、文档、场景与 iOS source map 临时文件路径；本机已有缓存已移动到新目录。新的构建日志输出到 `C:\Users\tk\.cache\aicodev\native-clients\logs`。
 - 展示名称统一为 `AICodev`：官网和文档站的标题、导航与正文，桌面/Web/移动端及 Nitro 的应用显示名、窗口标题、清单和原生字符串，以及 README、商标、安全文档和用户文档中的展示文案。官网构建产物的标题与导航已核对为 `AICodev`。桌面安装包、AppImage、WSL 运行时和 CLI 发布包的文件名前缀改为 `AICodev-`，同步更新下载器、安装脚本、更新清单、AUR 配方和测试夹具；域名、包名、CLI 命令、环境变量、应用 ID、协议、存储键和内部可执行文件名保持原样。
+- 2026-12-21 追加审计：将 GitHub 仓库守卫、安装/更新地址、桌面更新 feed、CI/发布包过滤和文档链接统一到 `E4s0N/AICodev`；修复 `.env.example` 与官网的 `AICODEV_*` 变量、Web 启动主题脚本和其余 Web 存储键、npm 发布元数据的 `aicodev` 字段、移动端场景/工作流误用的桌面 App ID、服务与遥测名称、受管策略路径与模板，以及新生成的 PR 分支前缀。VCS 项目配置读写优先 `.aicodev/vcs.json`，继续回退读取旧 `.t3code/vcs.json`。仍需保留的 `t3code` 仅限旧深链、历史归属与 MCP 解析、旧 `t3.json`/`.t3code` 兼容读取、peer-link OAuth 标识、内部 lint 规则与类型名，以及部分测试夹具；云端资源名和 AUR 包名仍待正式发布方案决定。

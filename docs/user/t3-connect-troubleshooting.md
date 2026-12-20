@@ -77,7 +77,7 @@ After fixing a permanent error, restart the host (`aicodev service restart` or r
 
 ## Report a problem
 
-Open an issue on [GitHub](https://github.com/E4s0N/t3code/issues) with:
+Open an issue on [GitHub](https://github.com/E4s0N/AICodev/issues) with:
 
 - **Copy diagnostics** from the environment's **Details**
 - Output of `aicodev connect status` on the host

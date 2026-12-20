@@ -48,7 +48,7 @@ const config = {
 } satisfies RelayConfiguration.RelayConfiguration["Service"];
 const input = {
   token: "device-token",
-  packageName: "cn.aicodev.desktop.dev",
+  packageName: "cn.aicodev.mobile.dev",
   data: { t3_kind: "agent_activity", active: "true" },
   alert: false,
 };

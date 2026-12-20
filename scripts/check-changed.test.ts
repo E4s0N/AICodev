@@ -107,6 +107,17 @@ describe("check:changed", () => {
     // A script-only change still builds the app it opens.
     assert.isTrue(decide(["scripts/smoke-desktop-app.ts"], packages, false).outputs.build);
   });
+
+  it("routes server work to the renamed @aicodev/cli package", () => {
+    const packages = readWorkspace();
+    const changed = decide(["apps/server/src/config.ts"], packages, false);
+    assert.include(changed.affected, "@aicodev/cli");
+    assert.isTrue(changed.outputs.test_server);
+
+    const mainPush = decide([], packages, true);
+    assert.include(mainPush.affected, "@aicodev/cli");
+    assert.isTrue(mainPush.outputs.test_server);
+  });
 });
 
 // Hooks export GIT_DIR and GIT_INDEX_FILE, and user config or the default

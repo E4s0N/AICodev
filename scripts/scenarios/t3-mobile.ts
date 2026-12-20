@@ -11,7 +11,7 @@ import { APP_DIR, MOBILE, MOBILE_T3_HOME } from "../e2e.config.ts";
 import { run, ScenarioError } from "./shell.ts";
 import { makeState, runPromise, type T3State } from "./t3.ts";
 
-const APP_ID = "cn.aicodev.desktop.dev";
+const APP_ID = "cn.aicodev.mobile.dev";
 const SCHEME = "aicodev-dev";
 
 export interface MobileT3 extends T3State {
@@ -36,7 +36,7 @@ const devClientPath = Effect.gen(function* () {
     yield* HostProcess.HomeDirectory,
     ".cache/aicodev/native-clients/artifacts/ios/development",
     fingerprint,
-    "T3CodeDev.app",
+    "AICodevDev.app",
   );
 });
 

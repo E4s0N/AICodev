@@ -27,7 +27,7 @@ You may fork, modify, self-host, and redistribute the MIT-licensed source code. 
 The official AICodev channels are:
 
 - Websites: [aicodev.cn](https://aicodev.cn) and [app.aicodev.cn](https://app.aicodev.cn)
-- Source repository and releases: [github.com/E4s0N/t3code](https://github.com/E4s0N/t3code)
+- Source repository and releases: [github.com/E4s0N/AICodev](https://github.com/E4s0N/AICodev)
 - CLI package: [`@aicodev/cli` on npm](https://www.npmjs.com/package/@aicodev/cli)
 
 Mobile builds and other packages are official only when published from the source repository above.
