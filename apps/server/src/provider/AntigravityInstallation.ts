@@ -1,18 +1,18 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Effect has no incremental digest or free-space query.
-import { collectUint8StreamText } from "@t3tools/provider-core/server/collectStreamText";
-import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
+import { collectUint8StreamText } from "@aicodev/provider-core/server/collectStreamText";
+import { expandHomePath } from "@aicodev/provider-core/server/pathExpansion";
 import * as ModelManifest from "./ModelManifest.ts";
-import { cliArchiveTarCommand } from "@t3tools/shared/cliRelease";
-import { compareSemverVersions } from "@t3tools/shared/semver";
+import { cliArchiveTarCommand } from "@aicodev/shared/cliRelease";
+import { compareSemverVersions } from "@aicodev/shared/semver";
 import {
   ProviderDriverKind,
   TrimmedNonEmptyString,
   type ProviderInstallState,
   type ServerProviderCompatibilityAdvisory,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@t3tools/shared/nodeRuntime";
-import { resolveCommandPath, resolveSpawnCommand } from "@t3tools/shared/shell";
+} from "@aicodev/contracts";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@aicodev/shared/nodeRuntime";
+import { resolveCommandPath, resolveSpawnCommand } from "@aicodev/shared/shell";
 import * as Clock from "effect/Clock";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -145,7 +145,7 @@ interface AntigravityInstallationService {
 export class AntigravityInstallation extends Context.Service<
   AntigravityInstallation,
   AntigravityInstallationService
->()("t3/provider/AntigravityInstallation") {
+>()("@aicodev/cli/provider/AntigravityInstallation") {
   static readonly layer = Layer.effect(
     AntigravityInstallation,
     Effect.gen(function* () {
@@ -571,7 +571,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
         legacyVersion: Option.getOrUndefined(decodeInstallVersion(record.version)),
         error: installationError(
           "resolve",
-          `Antigravity ${record.version} predates the Antigravity CLI and no longer works with this T3 Code release. Update it in Antigravity setup.`,
+          `Antigravity ${record.version} predates the Antigravity CLI and no longer works with this aicodev release. Update it in Antigravity setup.`,
         ),
       };
     }
@@ -809,7 +809,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
       if (yield* isWithdrawn(installed.version))
         return yield* installationError(
           "resolve",
-          `Antigravity ${installed.version} no longer works with this T3 Code release. Update it in Antigravity setup.`,
+          `Antigravity ${installed.version} no longer works with this aicodev release. Update it in Antigravity setup.`,
         );
       return installed;
     },

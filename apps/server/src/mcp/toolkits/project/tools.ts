@@ -25,7 +25,7 @@ import {
   SourceControlCloneRepositoryResult,
   OrchestratorMcpThreadImportInput,
   OrchestratorMcpThreadImportResult,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as FileSystem from "effect/FileSystem";
 import * as DocumentText from "../../../provider/DocumentText.ts";
 import * as ServerConfig from "../../../config.ts";
@@ -234,7 +234,7 @@ const ThreadLaunchTool = Tool.make("t3_thread_launch", {
 const ThreadImportTool = Tool.make("t3_thread_import", {
   ...shared,
   description:
-    "Create a thread here that continues a conversation handed off from another T3 Code environment. `messages` become its history; `continuationPrompt` starts its first run. A retry with the same `source` returns the same thread.",
+    "Create a thread here that continues a conversation handed off from another aicodev environment. `messages` become its history; `continuationPrompt` starts its first run. A retry with the same `source` returns the same thread.",
   parameters: OrchestratorMcpThreadImportInput,
   success: OrchestratorMcpThreadImportResult,
   dependencies: [

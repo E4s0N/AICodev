@@ -16,7 +16,7 @@ import {
   type ThreadHandoffProjectChoice,
   type ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -116,7 +116,7 @@ export class ThreadHandoff extends Context.Service<
     /** Settles one thread's move now: what the follower does when its turn ends. */
     readonly settle: (threadId: ThreadId) => Effect.Effect<void>;
   }
->()("t3/peer/handoff/ThreadHandoff") {}
+>()("@aicodev/cli/peer/handoff/ThreadHandoff") {}
 
 const STILL_FENCED =
   "This thread arrived over a limited link. Its user here makes it a normal thread before it can move on.";
@@ -150,7 +150,7 @@ const fromRemote = (cause: OrchestratorMcpFailure) =>
   new ThreadHandoffError({
     reason: "failed",
     message: refusesArgument(cause, "subagentBranches")
-      ? "Update T3 Code on the other machine before moving a thread with subagent branches."
+      ? "Update aicodev on the other machine before moving a thread with subagent branches."
       : cause.message,
     cause,
   });
@@ -976,7 +976,7 @@ const make = Effect.gen(function* () {
       if (scope.thread === undefined) {
         return yield* new ThreadHandoffError({
           reason: "refused",
-          message: "Only an agent running in a T3 thread can ask to move it.",
+          message: "Only an agent running in an aicodev thread can ask to move it.",
         });
       }
       const threadId = scope.thread.threadId;

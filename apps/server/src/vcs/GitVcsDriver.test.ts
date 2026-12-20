@@ -23,8 +23,8 @@ import {
   type VcsError,
   VcsProcessExitError,
   VcsProcessTimeoutError,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@aicodev/contracts";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as ServerConfig from "../config.ts";
 import { gitCommandDuration, gitCommandsTotal } from "../observability/Metrics.ts";
 import * as ProcessLauncher from "../process/ProcessLauncher.ts";

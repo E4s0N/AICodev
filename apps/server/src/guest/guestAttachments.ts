@@ -1,11 +1,11 @@
 import {
   GUEST_MESSAGE_MAX_ATTACHMENT_BYTES,
   GUEST_MESSAGE_MAX_ATTACHMENTS,
-} from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
-import { imageMimeType } from "@t3tools/shared/image";
-import { markdownDestinationHostPath } from "@t3tools/shared/markdownLinks";
-import { isAbsolutePath, isNetworkPath } from "@t3tools/shared/path";
+} from "@aicodev/contracts";
+import { splitsSurrogatePair } from "@aicodev/shared/assistantCitations";
+import { imageMimeType } from "@aicodev/shared/image";
+import { markdownDestinationHostPath } from "@aicodev/shared/markdownLinks";
+import { isAbsolutePath, isNetworkPath } from "@aicodev/shared/path";
 
 /** A file from a guest's message request, saved by the multipart parser to a temporary path. */
 export interface GuestUpload {

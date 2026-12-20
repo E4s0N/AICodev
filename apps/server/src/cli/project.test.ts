@@ -1,5 +1,5 @@
-import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
-import { DEFAULT_SIGNAL_EXPORT } from "@t3tools/shared/observability";
+import * as OtelEnvironment from "@aicodev/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT } from "@aicodev/shared/observability";
 // oxlint-disable effecttsgo/node-builtin-import -- CLI integration uses temporary Node paths.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -15,9 +15,9 @@ import {
   ThreadId,
   type OrchestrationV2AppThread,
   type ProjectId,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as NetService from "@t3tools/shared/Net";
+} from "@aicodev/contracts";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import * as NetService from "@aicodev/shared/Net";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -124,9 +124,9 @@ it.effect(
   "adds, renames, and removes projects, and tracks folders on add, through the V2 project CLI domain",
   () =>
     Effect.gen(function* () {
-      const baseDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-cli-"));
+      const baseDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-cli-"));
       const workspaceRoot = NodeFS.mkdtempSync(
-        NodePath.join(NodeOS.tmpdir(), "t3-v2-project-workspace-"),
+        NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-workspace-"),
       );
 
       yield* runCli(["project", "add", workspaceRoot, "--title", "Alpha", "--base-dir", baseDir]);
@@ -140,8 +140,12 @@ it.effect(
       yield* runCli(["project", "remove", added?.id ?? "", "--base-dir", baseDir]);
       assert.deepEqual((yield* readProjects(baseDir)).projects, []);
 
-      const shared = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-shared-"));
-      const liveBaseDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-live-"));
+      const shared = NodeFS.mkdtempSync(
+        NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-shared-"),
+      );
+      const liveBaseDir = NodeFS.mkdtempSync(
+        NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-live-"),
+      );
       yield* persistServerRuntimeState({
         path: NodePath.join(liveBaseDir, "userdata", "server-runtime.json"),
         state: yield* makePersistedServerRuntimeState({
@@ -191,11 +195,13 @@ it.effect(
       assert.equal(liveRequests, 0);
 
       // Repositories inside the folder are found; `--track` adds one from outside it.
-      const homeShared = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-home-"));
+      const homeShared = NodeFS.mkdtempSync(
+        NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-home-"),
+      );
       NodeFS.mkdirSync(NodePath.join(workspaceRoot, "api", ".git"), { recursive: true });
       NodeFS.mkdirSync(NodePath.join(workspaceRoot, "notes"));
       // Names are cut to 128 UTF-16 units, never between the halves of an emoji.
-      const named = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-names-"));
+      const named = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-names-"));
       const straddling = NodePath.join(named, `${"a".repeat(127)}🚀`);
       const fitting = NodePath.join(named, `${"b".repeat(126)}🚀`);
       const padded = NodePath.join(named, `${" ".repeat(127)}🚀`);
@@ -230,9 +236,9 @@ it.effect(
 
 it.effect("renames and removes a project added through a symlink by its real folder", () =>
   Effect.gen(function* () {
-    const baseDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-cli-"));
+    const baseDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-cli-"));
     const realRoot = NodeFS.realpathSync(
-      NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-v2-project-real-")),
+      NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "aicodev-v2-project-real-")),
     );
     const linkRoot = `${realRoot}-link`;
     const otherLinkRoot = `${realRoot}-other-link`;
@@ -263,7 +269,7 @@ it.effect("renames and removes a project added through a symlink by its real fol
 it.effect("does not send a token to whatever took over a dead server's port", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-dead-project-cli-" });
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-dead-project-cli-" });
     const baseDir = NodePath.join(root, "state");
     const workspaceRoot = NodePath.join(root, "workspace");
     yield* fs.makeDirectory(workspaceRoot);
@@ -327,7 +333,7 @@ it.effect("tells the user to pass --force when a live server refuses a nonempty 
 
 const makeProjectLookupFixture = Effect.fn("ProjectCliTest.makeProjectLookupFixture")(function* () {
   const fs = yield* FileSystem.FileSystem;
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-v2-project-lookup-" });
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-v2-project-lookup-" });
   const baseDir = NodePath.join(root, "state");
   const workspaceRoot = NodePath.join(root, "workspace");
   yield* fs.makeDirectory(workspaceRoot);

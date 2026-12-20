@@ -4,9 +4,9 @@ import {
   PullRequestComment,
   ThreadId,
   ThreadPullRequestWatch,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { assert, describe, it } from "@effect/vitest";
-import { offerablePromptSuggestion } from "@t3tools/provider-core/server/promptSuggestion";
+import { offerablePromptSuggestion } from "@aicodev/provider-core/server/promptSuggestion";
 
 import {
   PULL_REQUEST_WATCH_WAKE_LIMIT,

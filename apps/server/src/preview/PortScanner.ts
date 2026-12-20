@@ -5,11 +5,11 @@ import {
   ThreadId,
   type DiscoveredLocalServer,
   type PreviewStopLocalServerInput,
-} from "@t3tools/contracts";
-import { signalProcessGroup } from "@t3tools/provider-core/server/processGroup";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { windowsSystem32Path } from "@t3tools/shared/windowsSystem";
-import { isLoopbackHost, LSOF_LOCAL_HOST_TOKENS } from "@t3tools/shared/preview";
+} from "@aicodev/contracts";
+import { signalProcessGroup } from "@aicodev/provider-core/server/processGroup";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { windowsSystem32Path } from "@aicodev/shared/windowsSystem";
+import { isLoopbackHost, LSOF_LOCAL_HOST_TOKENS } from "@aicodev/shared/preview";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -35,7 +35,7 @@ import { withoutParentSpan } from "../serverActivation.ts";
 
 export const ProcessGroupSignaler = Context.Reference<
   (pgid: number, signal: "SIGTERM" | "SIGKILL") => void
->("t3/preview/PortScanner/ProcessGroupSignaler", {
+>("@aicodev/cli/preview/PortScanner/ProcessGroupSignaler", {
   defaultValue: () => signalProcessGroup,
 });
 
@@ -84,20 +84,20 @@ export class PortDiscovery extends Context.Service<
      */
     readonly hasAgentServerForThreads: (threadIds: ReadonlySet<ThreadId>) => Effect.Effect<boolean>;
   }
->()("t3/preview/PortScanner/PortDiscovery") {}
+>()("@aicodev/cli/preview/PortScanner/PortDiscovery") {}
 
 /**
  * Agents launch with this set to their thread, and every job they start inherits it, so a
  * server stays attributed after its launching shell exits or the agent settles.
  */
-export const AGENT_THREAD_ENV = "T3CODE_THREAD_ID";
+export const AGENT_THREAD_ENV = "AICODEV_THREAD_ID";
 
 /**
  * Set next to the thread on a stdio MCP server an agent CLI starts outside its own process group.
  * Whatever the server launches inherits it, in its group or not, so only a group leader the CLI
  * started is the server itself. Windows has no groups: there it is what an unmarked CLI started.
  */
-export const AGENT_MCP_SERVER_ENV = "T3CODE_MCP_SERVER";
+export const AGENT_MCP_SERVER_ENV = "AICODEV_MCP_SERVER";
 
 export interface AgentCommandStopWatcher {
   /** The variable the CLI sets on each command it starts, naming that command. */
@@ -108,7 +108,7 @@ export interface AgentCommandStopWatcher {
 }
 
 /** `0` turns off listener discovery; configured preview URLs are still probed. */
-const PORT_DISCOVERY_ENV = "T3CODE_PORT_DISCOVERY";
+const PORT_DISCOVERY_ENV = "AICODEV_PORT_DISCOVERY";
 
 const POLL_INTERVAL = Duration.seconds(3);
 const LSOF_TIMEOUT_MS = 5_000;

@@ -18,7 +18,7 @@ import {
   ThreadId,
   type ThreadPullRequestLink,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -821,7 +821,7 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
             thread: undefined,
             client: {
               sessionId: "laptop",
-              label: "T3 Code · laptop",
+              label: "aicodev · laptop",
               access: "auto",
               linked: true,
             },

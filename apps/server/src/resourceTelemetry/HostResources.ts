@@ -8,16 +8,16 @@ import type {
   HostPressureLevel,
   HostPressureSevereSince,
   HostResourcesSnapshot,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   CALM_HOST_PRESSURE,
   HOST_PRESSURE_KINDS,
   hostPressureRanking,
   ThreadId,
-} from "@t3tools/contracts";
-import * as AgentScope from "@t3tools/shared/AgentScope";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
+} from "@aicodev/contracts";
+import * as AgentScope from "@aicodev/shared/AgentScope";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { windowsPowerShellPath } from "@aicodev/shared/windowsSystem";
 import * as Cache from "effect/Cache";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -48,7 +48,7 @@ export class HostResources extends Context.Service<
     /** The latest pressure, sampling once when nobody listens. */
     readonly readPressure: Effect.Effect<HostPressure>;
   }
->()("t3/resourceTelemetry/HostResources") {}
+>()("@aicodev/cli/resourceTelemetry/HostResources") {}
 
 interface HostCpuSample {
   readonly times: {
@@ -460,7 +460,7 @@ const prefersMountCandidate = (
 /**
  * Local storage mounts from Linux `/proc/self/mountinfo`, deduplicated across bind mounts and
  * btrfs subvolumes. Matches `t3Dirs` before deduplicating so a bind mount such as
- * `~/.t3 -> /work/.t3` maps back to `/work`.
+ * `~/.aicodev -> /work/.aicodev` maps back to `/work`.
  */
 export function parseLinuxMounts(
   mountInfo: string,
@@ -875,7 +875,7 @@ const make = Effect.fn("makeHostResources")(function* () {
 
   const resolvedStorageDirs = new Map<string, string>();
 
-  // Resolve symlinked storage dirs (e.g. `~/.t3 -> /work/.t3`) once per discovery TTL before matching mounts.
+  // Resolve symlinked storage dirs (e.g. `~/.aicodev -> /work/.aicodev`) once per discovery TTL before matching mounts.
   const resolveStorageDir = (directory: string) =>
     Effect.promise<string | null>(() => {
       if (

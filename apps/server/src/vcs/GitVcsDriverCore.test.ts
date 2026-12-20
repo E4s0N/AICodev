@@ -6,8 +6,8 @@ import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { AGENT_OOM_SCORE_ADJ } from "@t3tools/shared/AgentScope";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import { AGENT_OOM_SCORE_ADJ } from "@aicodev/shared/AgentScope";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import { assert, it, describe } from "@effect/vitest";
 import { afterAll, vi } from "vite-plus/test";
 import * as Cause from "effect/Cause";
@@ -43,8 +43,8 @@ import {
   type ReviewDiffFileContentsInput,
   type ReviewDiffPreviewResult,
   type WorktreeSubmodules,
-} from "@t3tools/contracts";
-import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
+} from "@aicodev/contracts";
+import { symlinksSupported } from "@aicodev/shared/testing/symlinks";
 import * as ServerConfig from "../config.ts";
 import { isNonRepositoryGitStderr, makeGitVcsDriverCore } from "./GitVcsDriverCore.ts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
@@ -7279,7 +7279,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
               SSH_ASKPASS: "ssh-askpass",
               SSH_ASKPASS_REQUIRE: "force",
               T3_TEST_SSH_ASKPASS_LOG: sshLogPath,
-              T3CODE_GIT_PRESERVE_ASKPASS: preserveAskpass ? "1" : "0",
+              AICODEV_GIT_PRESERVE_ASKPASS: preserveAskpass ? "1" : "0",
             }),
           );
         }),

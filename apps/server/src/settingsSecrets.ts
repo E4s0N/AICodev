@@ -14,14 +14,14 @@ import {
   type UsageLimitSourceId,
   isSecretReference,
   secretSettingsFields,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Predicate from "effect/Predicate";
-import { acpRegistryClient } from "@t3tools/provider-acp-registry/client";
-import { cursorClient } from "@t3tools/provider-cursor/client";
-import { kiroClient } from "@t3tools/provider-kiro/client";
-import { museClient } from "@t3tools/provider-muse/client";
-import { openCodeClient } from "@t3tools/provider-opencode/client";
-import { piClient } from "@t3tools/provider-pi/client";
+import { acpRegistryClient } from "@aicodev/provider-acp-registry/client";
+import { cursorClient } from "@aicodev/provider-cursor/client";
+import { kiroClient } from "@aicodev/provider-kiro/client";
+import { museClient } from "@aicodev/provider-muse/client";
+import { openCodeClient } from "@aicodev/provider-opencode/client";
+import { piClient } from "@aicodev/provider-pi/client";
 import {
   readSecretFieldValues,
   SOURCE_CONTROL_HOST_SECRET_FIELDS,

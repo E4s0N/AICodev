@@ -18,8 +18,8 @@ import {
   type ServerProvider,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@aicodev/contracts";
+import type * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -651,7 +651,7 @@ it.effect("scrubs the caller's private values and sends only the event contract"
           },
         ],
       ]);
-      // Not a T3 tool or command, so filed under general: the agent's word for it is not sent.
+      // Not an aicodev tool or command, so filed under general: the agent's word for it is not sent.
       yield* feedback.submit({ ...input, subject: "agent-device" }, { source: "cli" });
       expect((yield* Ref.get(events))[1]).toEqual([
         "agent.feedback",
@@ -664,7 +664,7 @@ it.effect("scrubs the caller's private values and sends only the event contract"
         },
       ]);
       yield* feedback.submit({ ...input, subject: "mcp__t3_code__t3_thread_read" }, fromThread);
-      // Codex's second server, for T3 tools kept out of Code Mode, in both of its forms.
+      // Codex's second server, for aicodev tools kept out of Code Mode, in both of its forms.
       for (const subject of [
         "t3-code-direct.t3_thread_read",
         "mcp__t3-code-direct__t3_thread_read",

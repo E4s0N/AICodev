@@ -5,13 +5,13 @@ import {
   type CodexSettings,
   type ProviderInstallState,
   type ServerProvider,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   createProviderVersionAdvisory,
   makeManualOnlyProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilities,
-} from "@t3tools/provider-core/server/maintenanceResolver";
-import type { ProviderMaintenanceManagedAction } from "@t3tools/provider-core/server/maintenance";
+} from "@aicodev/provider-core/server/maintenanceResolver";
+import type { ProviderMaintenanceManagedAction } from "@aicodev/provider-core/server/maintenance";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -20,13 +20,13 @@ import * as Stream from "effect/Stream";
 import * as Option from "effect/Option";
 import { ChildProcessSpawner } from "effect/process";
 import { makeCodexTextGeneration } from "../../textGeneration/CodexTextGeneration.ts";
-import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+import * as ProviderHost from "@aicodev/provider-core/server/ProviderHost";
 import { chatGptModels } from "../CodexChatGptModels.ts";
 import { makeCodexManagedRuntime } from "../CodexManagedRuntime.ts";
 import { CodexInstallationError, type CodexExecutable } from "../CodexInstallation.ts";
 import { ProviderDriverError } from "../Errors.ts";
-import { makeLazyProviderAdapter } from "@t3tools/provider-core/server/lazyAdapter";
-import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import { makeLazyProviderAdapter } from "@aicodev/provider-core/server/lazyAdapter";
+import { turnScopedSelectionTransition } from "@aicodev/provider-core/server/selectionTransition";
 import {
   codexViewedIdlePolicy,
   CodexProviderCapabilities,
@@ -36,14 +36,14 @@ import {
   makePendingCodexProvider,
   probeCodexSkillsForCwd,
 } from "../CodexProvider.ts";
-import { makeManagedServerProvider } from "@t3tools/provider-core/server/managedProvider";
-import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
+import { makeManagedServerProvider } from "@aicodev/provider-core/server/managedProvider";
+import { mergeProviderInstanceEnvironment } from "@aicodev/provider-core/server/instanceEnvironment";
 import {
   type ProviderDriverCreateInput,
   type ProviderInstance,
-} from "@t3tools/provider-core/server/driver";
+} from "@aicodev/provider-core/server/driver";
 import { codexContinuationIdentity } from "./CodexHomeLayout.ts";
-import { withInstanceIdentity } from "@t3tools/provider-core/server/instanceIdentity";
+import { withInstanceIdentity } from "@aicodev/provider-core/server/instanceIdentity";
 import { HttpClient } from "effect/http";
 const DRIVER = ProviderDriverKind.make("codex");
 const INSTALLING_PHASES: ReadonlySet<ProviderInstallState["phase"]> = new Set([
@@ -203,7 +203,7 @@ export const makeManagedCodexProvider = Effect.fn("makeManagedCodexProvider")(fu
       unavailable: {
         reason: "unsupported" as const,
         message:
-          "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
+          "aicodev cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
       },
       externalUsage: { label: "ChatGPT usage", url: "https://chatgpt.com/#settings/Usage" },
     };

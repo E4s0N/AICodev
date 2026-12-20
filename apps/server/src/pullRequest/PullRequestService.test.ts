@@ -1,4 +1,4 @@
-import { SourceControlProviderKind } from "@t3tools/contracts";
+import { SourceControlProviderKind } from "@aicodev/contracts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, expect, it } from "@effect/vitest";
@@ -17,23 +17,23 @@ import type {
   OrchestrationProjectShell,
   PullRequestReviewCapabilities,
   PullRequestReviewerCapabilities,
-} from "@t3tools/contracts";
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
-import { ProjectId, PullRequestOperationError } from "@t3tools/contracts";
+} from "@aicodev/contracts";
+import { DEFAULT_SERVER_SETTINGS } from "@aicodev/contracts/settings";
+import { ProjectId, PullRequestOperationError } from "@aicodev/contracts";
 
-import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
-import { driver as bitbucketDriver } from "@t3tools/source-control-bitbucket/server/driver";
-import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
-import * as TestSourceControlHost from "@t3tools/source-control-testing/TestSourceControlHost";
+import * as FeatureFlags from "@aicodev/shared/FeatureFlags";
+import { driver as bitbucketDriver } from "@aicodev/source-control-bitbucket/server/driver";
+import * as SourceControlRateLimit from "@aicodev/source-control-core/server/SourceControlRateLimit";
+import * as TestSourceControlHost from "@aicodev/source-control-testing/TestSourceControlHost";
 import {
   fakePullRequestProvider,
   fakeSourceControlProvider,
-} from "@t3tools/source-control-testing/fakeSourceControlDriver";
+} from "@aicodev/source-control-testing/fakeSourceControlDriver";
 import {
   PullRequestProviderError,
   type ProviderChangeRequest,
   type PullRequestProviderApi,
-} from "@t3tools/source-control-core/server/PullRequestProvider";
+} from "@aicodev/source-control-core/server/PullRequestProvider";
 import { makePullRequestServiceHarness } from "../../testkit/PullRequestServiceHarness.ts";
 import { resolveTarget } from "./pullRequestTarget.ts";
 

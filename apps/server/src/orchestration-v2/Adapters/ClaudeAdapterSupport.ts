@@ -16,14 +16,14 @@ import {
   type OrchestrationV2ProviderCapabilities,
   type OrchestrationV2ProviderSession,
   type ThreadId,
-} from "@t3tools/contracts";
-import type * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import type * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
-import { parseCliArgs } from "@t3tools/shared/cliArgs";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { fromLenientJson } from "@t3tools/shared/schemaJson";
+} from "@aicodev/contracts";
+import type * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
+import type * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import { expandHomePath } from "@aicodev/provider-core/server/pathExpansion";
+import * as ProviderEventLoggers from "@aicodev/provider-core/server/ProviderEventLoggers";
+import { parseCliArgs } from "@aicodev/shared/cliArgs";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { fromLenientJson } from "@aicodev/shared/schemaJson";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
@@ -312,7 +312,7 @@ export interface ClaudeAgentSdkQueryRunnerShape {
 export class ClaudeAgentSdkQueryRunner extends Context.Service<
   ClaudeAgentSdkQueryRunner,
   ClaudeAgentSdkQueryRunnerShape
->()("t3/orchestration-v2/Adapters/ClaudeAdapterSupport/ClaudeAgentSdkQueryRunner") {}
+>()("@aicodev/cli/orchestration-v2/Adapters/ClaudeAdapterSupport/ClaudeAgentSdkQueryRunner") {}
 
 export type ClaudeQueryRunnerLayerEnv =
   | ChildProcessSpawner.ChildProcessSpawner

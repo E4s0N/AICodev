@@ -11,8 +11,8 @@ import * as KnownWorkspaces from "./KnownWorkspaces.ts";
 import * as WorkspaceEntries from "./WorkspaceEntries.ts";
 import * as WorkspaceFileSystem from "./WorkspaceFileSystem.ts";
 import * as WorkspacePaths from "./WorkspacePaths.ts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { symlinksSupported } from "@aicodev/shared/testing/symlinks";
 
 const whitespaceFilePaths =
   HostProcess.Platform.defaultValue() === "win32"

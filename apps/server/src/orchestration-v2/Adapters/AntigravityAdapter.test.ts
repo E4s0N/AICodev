@@ -18,9 +18,9 @@ import {
   RunId,
   type RuntimeMode,
   ThreadId,
-} from "@t3tools/contracts";
-import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
-import { makeAcpAdapter, type AcpAdapterFlavor } from "@t3tools/provider-acp/server/adapter";
+} from "@aicodev/contracts";
+import type * as AcpSessionRuntime from "@aicodev/provider-acp/server/AcpSessionRuntime";
+import { makeAcpAdapter, type AcpAdapterFlavor } from "@aicodev/provider-acp/server/adapter";
 import {
   acpRequestError,
   acpTransportError,
@@ -29,21 +29,21 @@ import {
   type FakeAcpRuntimeAttachment,
   type FakeAcpRuntimeController,
   type FakeAcpRuntimeOptions,
-} from "@t3tools/provider-acp/testing";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import type * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import { resolveSelfInvocation } from "@t3tools/shared/nodeRuntime";
+} from "@aicodev/provider-acp/testing";
+import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
+import type * as ProviderContinuationRequests from "@aicodev/provider-core/server/ProviderContinuationRequests";
+import * as ProviderHost from "@aicodev/provider-core/server/ProviderHost";
+import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
+import { resolveSelfInvocation } from "@aicodev/shared/nodeRuntime";
 import {
   compactDynamicToolOutput,
   htmlRenderFromToolItem,
   previewRecordingIdFromToolItem,
   sentMessageFromToolItem,
   toolOutputImages,
-} from "@t3tools/shared/toolOutput";
+} from "@aicodev/shared/toolOutput";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -1341,10 +1341,10 @@ describe("AntigravityAdapter silent prompts", () => {
             yield* ctrl.emitSessionUpdate(
               normalizeAntigravitySessionUpdate({
                 sessionId: SESSION_ID,
-                update: u.msg("The README describes T3 Code."),
+                update: u.msg("The README describes aicodev."),
               }).update,
             );
-            yield* profile.appendStep(15, 3, "The README describes T3 Code.");
+            yield* profile.appendStep(15, 3, "The README describes aicodev.");
             yield* Deferred.succeed(replied, undefined);
             return yield* Effect.never;
           }),

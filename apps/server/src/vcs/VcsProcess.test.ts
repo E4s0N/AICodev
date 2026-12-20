@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -16,7 +16,7 @@ import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 import { ChildProcessSpawner } from "effect/process";
 
-import { VcsProcessExitError, VcsProcessSpawnError } from "@t3tools/contracts";
+import { VcsProcessExitError, VcsProcessSpawnError } from "@aicodev/contracts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as VcsProcess from "./VcsProcess.ts";
 
@@ -149,9 +149,9 @@ describe("VcsProcess.run", () => {
       }),
   );
 
-  it("stops Git discovery at the T3 home and keeps the user's own ceilings", () => {
-    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.t3", "linux")).toEqual({
-      GIT_CEILING_DIRECTORIES: "/home/me/.t3",
+  it("stops Git discovery at the aicodev home and keeps the user's own ceilings", () => {
+    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.aicodev", "linux")).toEqual({
+      GIT_CEILING_DIRECTORIES: "/home/me/.aicodev",
     });
     expect(
       VcsProcess.ceilingDirectoriesEnv({ GIT_CEILING_DIRECTORIES: "D:\\work" }, "C:\\t3", "win32"),

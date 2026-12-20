@@ -1,5 +1,5 @@
-import { ProviderDriverKind } from "@t3tools/contracts";
-import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import { ProviderDriverKind } from "@aicodev/contracts";
+import type * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
 
 export type CodexSteerUpdate = Extract<
   ProviderAdapter.ProviderAdapterEvent,

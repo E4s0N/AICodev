@@ -1,9 +1,9 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import type { ThreadId } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as NetService from "@t3tools/shared/Net";
+import type { ThreadId } from "@aicodev/contracts";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import * as NetService from "@aicodev/shared/Net";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -20,7 +20,7 @@ import * as PreviewBrowserHost from "../preview/PreviewBrowserHost.ts";
 import { browserCommand, openBrowserUrl } from "./browser.ts";
 
 const USERNS_RESTRICTION = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns";
-const BROWSER_ROOT = "/home/me/.t3/tools/chrome-headless-shell";
+const BROWSER_ROOT = "/home/me/.aicodev/tools/chrome-headless-shell";
 const BROWSER = `${BROWSER_ROOT}/linux64/154/chrome-headless-shell`;
 
 const notFound = (method: string, path: string) =>
@@ -105,7 +105,7 @@ const runSetupAsRoot = (input: {
     yield* Command.runWith(browserCommand, { version: packageJson.version })([
       "setup",
       "--base-dir",
-      "/home/me/.t3",
+      "/home/me/.aicodev",
     ]);
     return {
       output: (yield* TestConsole.logLines).join("\n"),
@@ -143,7 +143,7 @@ it.effect.each([
     written: PreviewBrowserHost.APPARMOR_PROFILE,
     said: "Wrote and loaded",
   },
-])("t3 browser setup as root $label", (input) =>
+])("aicodev browser setup as root $label", (input) =>
   Effect.gen(function* () {
     const result = yield* runSetupAsRoot({ profile: input.profile });
     expect(result.loads).toEqual([LOAD]);
@@ -155,7 +155,7 @@ it.effect.each([
 
 const OAUTH_URL = "https://github.com/login/device?code=AB&next=/";
 const inThread = (url: string) =>
-  `Opened in T3 Code's browser. If the page does not load, use this URL: ${url}`;
+  `Opened in aicodev's browser. If the page does not load, use this URL: ${url}`;
 const onHost = (url: string) =>
   `Opened in this host's default browser. If no page opens, use this URL: ${url}`;
 const nowhere = (url: string) => `No browser could open the page. Use this URL: ${url}`;
@@ -163,7 +163,7 @@ const nowhere = (url: string) => `No browser could open the page. Use this URL: 
 it.effect.each([
   {
     label: "opens a web page in the terminal's thread",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { AICODEV_THREAD_ID: "thread-1", BROWSER: "/aicodev/bin/aicodev-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,
@@ -171,7 +171,7 @@ it.effect.each([
   },
   {
     label: "opens on this host when the server says links open there",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { AICODEV_THREAD_ID: "thread-1", BROWSER: "/aicodev/bin/aicodev-browser" },
     url: OAUTH_URL,
     thread: "system" as const,
     hostFails: false,
@@ -179,7 +179,7 @@ it.effect.each([
   },
   {
     label: "opens on this host when T3 cannot",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser", Browser: "x" },
+    env: { AICODEV_THREAD_ID: "thread-1", BROWSER: "/aicodev/bin/aicodev-browser", Browser: "x" },
     url: OAUTH_URL,
     thread: "fails" as const,
     hostFails: false,
@@ -187,7 +187,7 @@ it.effect.each([
   },
   {
     label: "opens on this host outside a thread's terminal",
-    env: { BROWSER: "/t3/bin/t3-browser" },
+    env: { BROWSER: "/aicodev/bin/aicodev-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,
@@ -195,7 +195,7 @@ it.effect.each([
   },
   ...["file:///tmp/report.html", "javascript:alert(1)", "example.com"].map((url) => ({
     label: `leaves ${url} to this host`,
-    env: { T3CODE_THREAD_ID: "thread-1" },
+    env: { AICODEV_THREAD_ID: "thread-1" },
     url,
     thread: "app" as const,
     hostFails: false,
@@ -203,13 +203,13 @@ it.effect.each([
   })),
   {
     label: "prints the URL when no browser can open it",
-    env: { T3CODE_THREAD_ID: "thread-1" },
+    env: { AICODEV_THREAD_ID: "thread-1" },
     url: OAUTH_URL,
     thread: "fails" as const,
     hostFails: true,
     expected: { thread: [OAUTH_URL], host: [OAUTH_URL], printed: [nowhere(OAUTH_URL)] },
   },
-])("t3 browser open $label", (input) =>
+])("aicodev browser open $label", (input) =>
   Effect.gen(function* () {
     const thread: Array<string> = [];
     const host: Array<string> = [];

@@ -3,7 +3,7 @@ import type {
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
   ScheduledTaskId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 
 import { cancelledBeforeStart } from "./RestartBackgroundNote.ts";
 

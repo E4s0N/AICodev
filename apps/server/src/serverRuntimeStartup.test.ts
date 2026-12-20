@@ -11,10 +11,10 @@ import {
   ProviderInstanceId,
   TrimmedNonEmptyString,
   VcsProcessSpawnError,
-} from "@t3tools/contracts";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import * as TestSourceControlHost from "@t3tools/source-control-testing/TestSourceControlHost";
+} from "@aicodev/contracts";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import * as ProviderContinuationRequests from "@aicodev/provider-core/server/ProviderContinuationRequests";
+import * as TestSourceControlHost from "@aicodev/source-control-testing/TestSourceControlHost";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";

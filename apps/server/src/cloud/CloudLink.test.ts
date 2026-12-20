@@ -1,7 +1,7 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's Crypto has no generateKeyPairSync.
 import * as NodeCrypto from "node:crypto";
-import { EnvironmentId } from "@t3tools/contracts";
-import { RELAY_MINT_REQUEST_TYP, signRelayJwt } from "@t3tools/shared/relayJwt";
+import { EnvironmentId } from "@aicodev/contracts";
+import { RELAY_MINT_REQUEST_TYP, signRelayJwt } from "@aicodev/shared/relayJwt";
 import { assert, it } from "@effect/vitest";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -132,7 +132,7 @@ const withService = <A, E>(
     const connectCredentialRequests: Array<
       Parameters<EnvironmentAuth.EnvironmentAuth["Service"]["issueConnectCredential"]>[0]
     > = [];
-    const layerBase = makeBaseLayer("t3-cloud-link-");
+    const layerBase = makeBaseLayer("aicodev-cloud-link-");
     const layerRealSecrets = ServerSecretStore.layer.pipe(
       Layer.tap((context) => {
         const store = Context.get(context, ServerSecretStore.ServerSecretStore);
@@ -308,7 +308,7 @@ it.effect("mints a T3 Connect credential under the host's device approval settin
         typ: RELAY_MINT_REQUEST_TYP,
         payload: {
           iss: "https://relay.test",
-          aud: "t3-env:environment-1",
+          aud: "aicodev-env:environment-1",
           sub: "cloud-user-1",
           // Longer than a file name can be, and not one: the marker is named by a digest.
           jti: "../mint-jti-1".padEnd(300, "x"),
@@ -337,7 +337,7 @@ it.effect("unlinks on startup and refuses to link when the policy turns Connect 
   Effect.gen(function* () {
     const appliedConfigs: Array<unknown> = [];
     const layerBase = makeBaseLayer(
-      "t3-cloud-link-policy-",
+      "aicodev-cloud-link-policy-",
       ManagedPolicy.layerTest({
         schemaVersion: 1,
         organization: "Example Corp",
@@ -419,7 +419,7 @@ it.effect("clears and cancels pending host enrollment on unlink and skips stale 
         Effect.gen(function* () {
           seenUrls.push(url);
           if (url.endsWith("/link")) {
-            // Simulate CLI `t3 connect unlink` removing the request while `/link` is in flight.
+            // Simulate CLI `aicodev connect unlink` removing the request while `/link` is in flight.
             yield* secrets.remove(CLOUD_HOST_REQUEST_SECRET);
             return Response.json({
               ok: true,

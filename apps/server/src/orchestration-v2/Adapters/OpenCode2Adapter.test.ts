@@ -20,24 +20,24 @@ import {
   type OrchestrationV2ProviderThread,
   type OrchestrationV2ProviderTurn,
   type ProviderReplayEntry,
-} from "@t3tools/contracts";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+} from "@aicodev/contracts";
+import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import * as ProviderContinuationRequests from "@aicodev/provider-core/server/ProviderContinuationRequests";
+import { buildRuntimeInstructions } from "@aicodev/provider-core/server/runtimeInstructions";
 import {
   OPENCODE_2_STILL_STOPPING,
   OPENCODE_PROVIDER,
   t3McpServerName,
-} from "@t3tools/provider-opencode/testing";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import { makeProviderReplayGate } from "@t3tools/provider-testing/replayGate";
-import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/t3McpToolPresentation";
+} from "@aicodev/provider-opencode/testing";
+import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
+import { makeProviderReplayGate } from "@aicodev/provider-testing/replayGate";
+import { T3_MCP_TOOL_NAMES } from "@aicodev/shared/t3McpToolPresentation";
 import {
   htmlRenderFromToolItem,
   sentMessageFromToolItem,
   toolOutputImages,
-} from "@t3tools/shared/toolOutput";
+} from "@aicodev/shared/toolOutput";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -1780,7 +1780,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       assert.equal(ended.status, "failed");
       assert.equal(
         ended.failure?.message,
-        "OpenCode is waiting on a request T3 Code couldn't answer.",
+        "OpenCode is waiting on a request aicodev couldn't answer.",
       );
       assert.equal(response._tag, s.outcome);
     }),

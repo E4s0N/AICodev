@@ -7,17 +7,17 @@ import {
   type ModelSelection,
   type ProviderUserInputAnswers,
   type RuntimeMode,
-} from "@t3tools/contracts";
-import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
-import * as AcpRegistrySupport from "@t3tools/provider-acp-registry/server/AcpRegistrySupport";
-import { AcpRegistryAdapterDriver } from "@t3tools/provider-acp-registry/server";
-import { AcpRegistryDriver } from "@t3tools/provider-acp-registry/server/driver";
+} from "@aicodev/contracts";
+import * as AcpRegistryRuntimeCoordinator from "@aicodev/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
+import * as AcpRegistrySupport from "@aicodev/provider-acp-registry/server/AcpRegistrySupport";
+import { AcpRegistryAdapterDriver } from "@aicodev/provider-acp-registry/server";
+import { AcpRegistryDriver } from "@aicodev/provider-acp-registry/server/driver";
 import {
   ACP_REGISTRY_PROVIDER,
   makeAcpRegistryAdapter,
   type AcpRegistryLiveConfiguration,
-} from "@t3tools/provider-acp-registry/testing";
-import { ACP_SESSION_MODE_OPTION_ID } from "@t3tools/provider-acp/server/sessionConfig";
+} from "@aicodev/provider-acp-registry/testing";
+import { ACP_SESSION_MODE_OPTION_ID } from "@aicodev/provider-acp/server/sessionConfig";
 import {
   acpRequestError,
   acpTransportError,
@@ -26,17 +26,17 @@ import {
   type FakeAcpRuntimeAttachment,
   type FakeAcpRuntimeController,
   type FakeAcpRuntimeOptions,
-} from "@t3tools/provider-acp/testing";
-import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import { t3AcpPromptWithInstructions } from "@t3tools/provider-core/server/orchestrationInstructions";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
-import type { ProviderContinuationRequest } from "@t3tools/provider-core/server/ProviderContinuationRequests";
-import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
-import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import { resolveSelfInvocation, selfInvocationArgs } from "@t3tools/shared/nodeRuntime";
-import { pendingBackgroundTurnItems } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
+} from "@aicodev/provider-acp/testing";
+import { makeProviderFailure } from "@aicodev/provider-core/server/failure";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import { t3AcpPromptWithInstructions } from "@aicodev/provider-core/server/orchestrationInstructions";
+import * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
+import type { ProviderContinuationRequest } from "@aicodev/provider-core/server/ProviderContinuationRequests";
+import * as ProviderEventLoggers from "@aicodev/provider-core/server/ProviderEventLoggers";
+import { buildRuntimeInstructions } from "@aicodev/provider-core/server/runtimeInstructions";
+import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
+import { resolveSelfInvocation, selfInvocationArgs } from "@aicodev/shared/nodeRuntime";
+import { pendingBackgroundTurnItems } from "@aicodev/shared/orchestrationV2PendingBackgroundWork";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -1047,7 +1047,7 @@ describe("AcpRegistryAdapter", () => {
       );
       assert.deepEqual(copilot.loadActivation?.mcpServers, stdio("Bearer rotated-token", false));
       assert.equal(
-        copilot.initial.processEnvironment?.T3CODE_THREAD_ID,
+        copilot.initial.processEnvironment?.AICODEV_THREAD_ID,
         "thread-acp-registry-mcp-transport",
       );
       assert.equal(copilot.initial.processEnvironment?.T3_ACP_MCP_ENDPOINT, endpoint);

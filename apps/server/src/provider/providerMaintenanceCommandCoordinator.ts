@@ -3,7 +3,7 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import * as KeyedLock from "@t3tools/shared/KeyedLock";
+import * as KeyedLock from "@aicodev/shared/KeyedLock";
 import { check, lock } from "proper-lockfile";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
@@ -110,7 +110,7 @@ export const workLease = Effect.fn("providerMaintenanceCommandCoordinator.workLe
 });
 
 /**
- * Whether any T3 server on this machine, this one included, holds a live work lease. A missing
+ * Whether any aicodev server on this machine, this one included, holds a live work lease. A missing
  * directory means none has published work; a lease or directory that cannot be read counts as work.
  */
 export const machineHasWork = (directory = lockDirectory()) =>

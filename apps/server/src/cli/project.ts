@@ -7,10 +7,10 @@ import {
   type ProjectMutation,
   type ProjectSnapshot,
   ProjectId,
-} from "@t3tools/contracts";
-import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { normalizeFileMetadataPath } from "@t3tools/shared/path";
+} from "@aicodev/contracts";
+import { expandHomePath } from "@aicodev/provider-core/server/pathExpansion";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { normalizeFileMetadataPath } from "@aicodev/shared/path";
 import * as Console from "effect/Console";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

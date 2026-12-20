@@ -5,11 +5,11 @@ import {
   RelayHostRequestStatus,
   RelayProtectedError,
   type RelayHostRequestReported,
-} from "@t3tools/contracts/relay";
-import { hostKeyThumbprint, maskHostRequestAddress } from "@t3tools/shared/hostRequest";
-import { normalizeRelayIssuer, RELAY_HOST_REQUEST_TYP } from "@t3tools/shared/relayJwt";
-import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@aicodev/contracts/relay";
+import { hostKeyThumbprint, maskHostRequestAddress } from "@aicodev/shared/hostRequest";
+import { normalizeRelayIssuer, RELAY_HOST_REQUEST_TYP } from "@aicodev/shared/relayJwt";
+import { withRelayClientTracing } from "@aicodev/shared/relayTracing";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -27,12 +27,12 @@ import { EnvironmentSigningKey } from "./environmentKeys.ts";
 import { acquireServiceSelectionLock } from "./serviceSelectionLock.ts";
 
 /**
- * `t3 connect --for`: the CLI files a request and exits. The background server polls it with
+ * `aicodev connect --for`: the CLI files a request and exits. The background server polls it with
  * proofs signed by the environment key and, once a signed-in device approves, links through the
  * normal link flow exactly once. See docs/internals/06_t3-connect.md.
  */
 
-const RETRY_HINT = "Run `t3 connect --for <email>` to ask again.";
+const RETRY_HINT = "Run `aicodev connect --for <email>` to ask again.";
 
 /** `failed` is local only: the approval was spent but this machine did not finish linking. */
 export const LocalHostRequestStatus = Schema.Union([
@@ -213,7 +213,7 @@ const signHostProof = Effect.fn("cloud.host_enrollment.sign_proof")(function* (
     .sign({
       typ: RELAY_HOST_REQUEST_TYP,
       payload: {
-        iss: `t3-env:${environmentId}`,
+        iss: `aicodev-env:${environmentId}`,
         aud: normalizeRelayIssuer(relayUrl),
         sub: environmentId,
         jti: yield* random.uuidV4(),

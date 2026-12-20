@@ -12,12 +12,12 @@ import {
   type RuntimeMode,
   type RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
-import { AcpScript, makeAcpContractDriver } from "@t3tools/provider-acp/testing";
-import * as AdapterContract from "@t3tools/provider-testing/adapterContract";
-import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
-import { resolveSelfInvocation } from "@t3tools/shared/nodeRuntime";
-import { htmlRenderFromToolItem } from "@t3tools/shared/toolOutput";
+} from "@aicodev/contracts";
+import { AcpScript, makeAcpContractDriver } from "@aicodev/provider-acp/testing";
+import * as AdapterContract from "@aicodev/provider-testing/adapterContract";
+import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
+import { resolveSelfInvocation } from "@aicodev/shared/nodeRuntime";
+import { htmlRenderFromToolItem } from "@aicodev/shared/toolOutput";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -33,8 +33,8 @@ import * as TestClock from "effect/testing/TestClock";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
-import type * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import type * as AcpSessionRuntime from "@aicodev/provider-acp/server/AcpSessionRuntime";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
 import {
   ProviderAdapterTurnStartError,
   type ProviderAdapterError,
@@ -42,7 +42,7 @@ import {
   type ProviderAdapterTurnInput,
   ProviderCompactionUnsupportedError,
   ProviderAdapterRuntimePolicy,
-} from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@aicodev/provider-core/server/ProviderAdapter";
 import {
   decodeAcpReplayTranscript,
   makeAcpReplayCompletenessAssertion,
@@ -51,16 +51,16 @@ import {
 import {
   makeProviderReplayGate,
   type ProviderReplayGate,
-} from "@t3tools/provider-testing/replayGate";
-import { readProviderReplayTranscript } from "@t3tools/provider-testing/replayTranscript";
-import { KiroSettings } from "@t3tools/provider-kiro/settings";
+} from "@aicodev/provider-testing/replayGate";
+import { readProviderReplayTranscript } from "@aicodev/provider-testing/replayTranscript";
+import { KiroSettings } from "@aicodev/provider-kiro/settings";
 import {
   KIRO_PROVIDER,
   kiroApprovalOptions,
   kiroAutopilotValue,
   kiroPermissionDisposition,
   makeKiroAdapter,
-} from "@t3tools/provider-kiro/testing";
+} from "@aicodev/provider-kiro/testing";
 
 const testLayer = AdapterHarness.testLayer();
 

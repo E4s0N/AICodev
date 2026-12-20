@@ -1,10 +1,10 @@
-import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
+import * as AcpRegistryRuntimeCoordinator from "@aicodev/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import {
   defaultProviderContinuationIdentity,
   type ProviderInstance,
-} from "@t3tools/provider-core/server/driver";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@t3tools/provider-core/server/maintenanceResolver";
-import { fromRunner } from "@t3tools/provider-core/server/textGenerationOperations";
+} from "@aicodev/provider-core/server/driver";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@aicodev/provider-core/server/maintenanceResolver";
+import { fromRunner } from "@aicodev/provider-core/server/textGenerationOperations";
 import { assert, it } from "@effect/vitest";
 import {
   AcpRegistryOperationError,
@@ -18,7 +18,7 @@ import {
   ThreadId,
   type OrchestrationV2DomainEvent,
   type ServerProvider,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -357,7 +357,7 @@ it.effect(
           })
           .pipe(Effect.flip);
         assert.strictEqual(ownershipRefusal._tag, "AcpRegistryOperationError");
-        assert.include(ownershipRefusal.message, "Delete the imported T3 thread");
+        assert.include(ownershipRefusal.message, "Delete the imported aicodev thread");
         assert.deepEqual(deleted, []);
 
         const unownedDeletion = yield* acpSessions.deleteSession({

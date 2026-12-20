@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { CommandAvailability, WindowsShellEnvironment } from "@t3tools/shared/shell";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { CommandAvailability, WindowsShellEnvironment } from "@aicodev/shared/shell";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 
@@ -17,7 +17,7 @@ it.effect("hydrates PATH when the desktop handoff is absent", () =>
       Effect.provideService(HostProcess.Environment, env),
       Effect.provideService(PosixShellProbeExecFile, () => {
         calls += 1;
-        return "__T3CODE_ENV_PATH_START__\n/opt/tools/bin\n__T3CODE_ENV_PATH_END__\n";
+        return "__AICODEV_ENV_PATH_START__\n/opt/tools/bin\n__AICODEV_ENV_PATH_END__\n";
       }),
       Effect.provide(NodeServices.layer),
     );
@@ -50,7 +50,7 @@ it.effect("falls back to existing CLI dirs when probes return no PATH", () =>
       {
         localBin: true,
         inherited: () => "/usr/bin",
-        probe: "__T3CODE_ENV_PATH_START__\n/opt/tools/bin\n__T3CODE_ENV_PATH_END__\n",
+        probe: "__AICODEV_ENV_PATH_START__\n/opt/tools/bin\n__AICODEV_ENV_PATH_END__\n",
         expected: () => "/opt/tools/bin:/usr/bin",
       },
     ];
@@ -89,7 +89,7 @@ it.effect("waits longer for a login shell that times out at startup", () =>
         if (options.timeout < 8_000) {
           throw Object.assign(new Error(`spawnSync ${file} ETIMEDOUT`), { code: "ETIMEDOUT" });
         }
-        return "__T3CODE_ENV_PATH_START__\n/opt/tools/bin\n__T3CODE_ENV_PATH_END__\n";
+        return "__AICODEV_ENV_PATH_START__\n/opt/tools/bin\n__AICODEV_ENV_PATH_END__\n";
       }),
       Effect.provide(NodeServices.layer),
     );

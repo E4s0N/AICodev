@@ -1,8 +1,8 @@
-import type { ThreadId } from "@t3tools/contracts";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { safeDecodeURIComponent } from "@t3tools/shared/markdownLinks";
-import { isNetworkPath } from "@t3tools/shared/path";
+import type { ThreadId } from "@aicodev/contracts";
+import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import { safeDecodeURIComponent } from "@aicodev/shared/markdownLinks";
+import { isNetworkPath } from "@aicodev/shared/path";
 import {
   clampHtmlRenderHeight,
   HTML_RENDER_COLUMN_WIDTH,
@@ -13,12 +13,12 @@ import {
   htmlRenderThemeFragment,
   injectHtmlRenderBootstrap,
   type HtmlRenderReference,
-} from "@t3tools/shared/htmlRender";
+} from "@aicodev/shared/htmlRender";
 import {
   T3_CODE_DARK_THEME_COLORS,
   T3_CODE_LIGHT_THEME_COLORS,
   type ThemeAppearance,
-} from "@t3tools/shared/themePalettes";
+} from "@aicodev/shared/themePalettes";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -263,7 +263,7 @@ export class HtmlRender extends Context.Service<
       | HeadlessChrome.HtmlRenderBrowserError
     >;
   }
->()("t3/htmlRender/HtmlRender") {}
+>()("@aicodev/cli/htmlRender/HtmlRender") {}
 
 const IMAGE_MIME_TYPES: Record<string, string> = {
   png: "image/png",

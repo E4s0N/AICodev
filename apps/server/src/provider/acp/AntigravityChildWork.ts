@@ -8,12 +8,12 @@ import * as NodeURL from "node:url";
 import type {
   OrchestrationV2NativeChildStep,
   OrchestrationV2NativeChildWork,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import type {
   AcpPromptBackgroundActivity,
   AcpSubagentTranscriptEntry,
-} from "@t3tools/provider-acp/server/adapter";
-import type { AcpToolCallState } from "@t3tools/provider-acp/server/runtimeModel";
+} from "@aicodev/provider-acp/server/adapter";
+import type { AcpToolCallState } from "@aicodev/provider-acp/server/runtimeModel";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

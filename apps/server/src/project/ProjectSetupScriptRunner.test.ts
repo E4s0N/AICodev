@@ -4,10 +4,10 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import { ProjectId, type TerminalEvent, type TerminalSessionSnapshot } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as PtyAdapter from "@t3tools/shared/PtyAdapter";
-import { SpawnExecutableResolution } from "@t3tools/shared/shell";
+import { ProjectId, type TerminalEvent, type TerminalSessionSnapshot } from "@aicodev/contracts";
+import * as HostProcess from "@aicodev/shared/HostProcess";
+import * as PtyAdapter from "@aicodev/shared/PtyAdapter";
+import { SpawnExecutableResolution } from "@aicodev/shared/shell";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -20,7 +20,7 @@ import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { TestClock } from "effect/testing";
 
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
+import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
 import * as ServerConfig from "../config.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
 import * as EffectOutbox from "../orchestration-v2/EffectOutbox.ts";
@@ -111,7 +111,7 @@ const makeHarness = Effect.fn(function* (options: {
   const tempRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-setup-runner-" });
   const logsDir = path.join(tempRoot, "logs");
   const projectRoot = path.join(tempRoot, "repo");
-  const worktreePath = path.join(projectRoot, ".t3", "worktrees", "feature");
+  const worktreePath = path.join(projectRoot, ".aicodev", "worktrees", "feature");
   yield* fs.makeDirectory(worktreePath, { recursive: true });
 
   const listeners = new Set<(event: TerminalEvent) => Effect.Effect<void>>();

@@ -1,7 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as NetService from "@t3tools/shared/Net";
+import * as NetService from "@aicodev/shared/Net";
 import * as Effect from "effect/Effect";
 import type { Command } from "effect/cli";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -53,7 +53,7 @@ it.effect("runCliWith renders full subcommand help for `t3 --help true service`"
     yield* runCliWith(["--help", "true", "service"], { version: "0.0.0" });
     const output = (yield* TestConsole.logLines).map(String).join("\n");
 
-    assert.include(output, "t3 service");
+    assert.include(output, "aicodev service");
     assert.include(output, "install");
     assert.include(output, "status");
   }).pipe(Effect.provide(Layer.merge(CliTestLayer, Layer.fresh(TestConsole.layer)))),
