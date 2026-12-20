@@ -1,5 +1,5 @@
 import * as NodeStream from "@effect/platform-node/NodeStream";
-import { WindowPreviewHostCommand, WindowPreviewHostEvent } from "@t3tools/contracts";
+import { WindowPreviewHostCommand, WindowPreviewHostEvent } from "@aicodev/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Ndjson from "effect/encoding/Ndjson";
@@ -39,7 +39,7 @@ export class WindowPreviewHostChannel extends Context.Service<
       command: WindowPreviewHostCommand,
     ) => Effect.Effect<void, WindowPreviewHostChannelError>;
   }
->()("t3/windowPreview/WindowPreviewHostChannel") {}
+>()("@aicodev/cli/windowPreview/WindowPreviewHostChannel") {}
 
 const decodeEvent = Schema.decodeUnknownEffect(WindowPreviewHostEvent);
 const encodeCommand = Schema.encodeEffect(Schema.fromJsonString(WindowPreviewHostCommand));

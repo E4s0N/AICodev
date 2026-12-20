@@ -1,4 +1,4 @@
-import type { WindowPreviewInputEvent } from "@t3tools/contracts";
+import type { WindowPreviewInputEvent } from "@aicodev/contracts";
 
 import type { WindowPreviewProcessIdentity } from "./WindowPreviewReplacement.ts";
 
@@ -17,9 +17,13 @@ export interface WindowPreviewSource {
 
 export type WindowPreviewWindowVisibility = "visible" | "hidden" | "gone" | "unknown";
 
-export interface WindowPreviewCaptureAuthorization {
+export interface WindowPreviewCaptureAuthorization extends Pick<
+  WindowPreviewSource,
+  "processId" | "processStartTimeMs" | "processPath"
+> {
   readonly sourceId: string;
   readonly sourceName: string;
+  readonly keepRendering?: boolean;
 }
 
 export interface WindowPreviewWindowIpc {
@@ -27,14 +31,6 @@ export interface WindowPreviewWindowIpc {
   readonly handle: (channel: string, handler: (raw: unknown) => Promise<unknown>) => void;
   /** Listeners only run for the preview window's trusted main frame. */
   readonly on: (channel: string, listener: (raw: unknown) => void) => void;
-}
-
-export interface WindowPreviewControlPrompt {
-  readonly title: string;
-  readonly message: string;
-  readonly detail: string;
-  readonly allowLabel: string;
-  readonly denyLabel: string;
 }
 
 export interface WindowPreviewWindowPort {
@@ -45,13 +41,12 @@ export interface WindowPreviewWindowPort {
   readonly onClosed: (listener: () => void) => void;
   readonly onRenderGone: (listener: () => void) => void;
   readonly showSharing: (title: string) => void;
-  /** Local trusted confirmation for a remote control request; absent means deny. */
-  readonly confirmControl?: (prompt: WindowPreviewControlPrompt) => Promise<boolean>;
   readonly destroy: () => void;
   readonly isDestroyed: () => boolean;
 }
 
 export interface OpenWindowPreviewOptions {
+  readonly onDesktopPause: (paused: boolean) => void;
   readonly title: string;
   readonly preloadPath: string;
   readonly partition: string;
@@ -72,12 +67,14 @@ export type WindowPreviewControlGateFailure =
 
 export interface WindowPreviewControlGate {
   readonly supported: boolean;
+  readonly canRenderOffscreen?: boolean;
   readonly ready: boolean;
   readonly reason?: WindowPreviewControlGateFailure;
 }
 
 export type WindowPreviewControlInputRejection =
   | WindowPreviewControlGateFailure
+  | "control_expired"
   | "invalid_event"
   | "injection_failed";
 
@@ -88,6 +85,7 @@ export type WindowPreviewControlInputResult =
 export interface WindowPreviewHostPort {
   readonly listSources: (options: {
     readonly thumbnails: boolean;
+    readonly includeMinimized?: boolean;
   }) => Promise<ReadonlyArray<WindowPreviewSource> | null>;
   readonly ownMediaSourceIds: () => ReadonlySet<string>;
   /**
@@ -104,16 +102,18 @@ export interface WindowPreviewHostPort {
   ) => Promise<ReadonlyArray<WindowPreviewProcessIdentity> | null>;
   /** Opens a web preview in the computer's default browser and returns its window source id. */
   readonly openWebPreviewWindow?: (url: string) => Promise<string | null>;
-  /** Resolves the Wails/WebView2 child window and checks foreground/visibility gates. */
-  readonly controlGate?: (sourceId: string) => Promise<WindowPreviewControlGate>;
+  /** Resolves the Wails/WebView2 child window and checks identity and visibility. */
+  readonly controlGate?: (
+    target: WindowPreviewCaptureAuthorization,
+  ) => Promise<WindowPreviewControlGate>;
   /** Delivers one ordered event to the approved target without system-level input. */
   readonly injectControlInput?: (
-    sourceId: string,
+    target: WindowPreviewCaptureAuthorization,
     event: WindowPreviewInputEvent,
+    expiresAtMs: number,
+    isCancelled: () => boolean,
   ) => Promise<WindowPreviewControlInputResult>;
   /** Releases any pointer button held by the last delivered input. */
-  readonly cancelControlInput?: (sourceId: string) => Promise<void>;
-  /** Brings the locally approved target back after our confirmation dialog took foreground. */
-  readonly activateControlTarget?: (sourceId: string) => Promise<boolean>;
+  readonly cancelControlInput?: (target: WindowPreviewCaptureAuthorization) => Promise<void>;
   readonly openWindow: (options: OpenWindowPreviewOptions) => WindowPreviewWindowPort;
 }

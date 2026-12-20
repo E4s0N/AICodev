@@ -1,4 +1,4 @@
-import { ProjectId, type ThreadId } from "@t3tools/contracts";
+import { ProjectId, type ThreadId } from "@aicodev/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -37,7 +37,7 @@ export class WindowPreviewTargets extends Context.Service<
       ProjectStore.ProjectStoreV2Error | ProjectionStore.ProjectionStoreV2Error
     >;
   }
->()("t3/windowPreview/WindowPreviewTargets") {}
+>()("@aicodev/cli/windowPreview/WindowPreviewTargets") {}
 
 const titleForHost = (value: string) => value.slice(0, 200);
 

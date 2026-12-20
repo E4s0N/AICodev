@@ -63,6 +63,7 @@ const subscribe = <T>(
 
 const hostBridge: WindowPreviewHostBridge = {
   ready: () => invoke<WindowPreviewInit>(WINDOW_PREVIEW_IPC.ready),
+  approvalReady: () => send(WINDOW_PREVIEW_IPC.approvalReady),
   listWindows: () =>
     invoke<ReadonlyArray<WindowPreviewWindowCandidate>>(WINDOW_PREVIEW_IPC.listWindows),
   select: (token: string) => {
@@ -94,6 +95,18 @@ const hostBridge: WindowPreviewHostBridge = {
   captureEnded: () => {
     send(WINDOW_PREVIEW_IPC.captureEnded);
   },
+  onControlActive: (listener) =>
+    subscribe(
+      WINDOW_PREVIEW_IPC.controlActive,
+      (value) => (typeof value === "boolean" ? value : null),
+      listener,
+    ),
+  onCapturePaused: (listener) =>
+    subscribe(
+      WINDOW_PREVIEW_IPC.capturePaused,
+      (value) => (typeof value === "boolean" ? value : null),
+      listener,
+    ),
   onOffer: (listener) => subscribe(WINDOW_PREVIEW_IPC.offer, parseOffer, listener),
   onIce: (listener) => subscribe(WINDOW_PREVIEW_IPC.viewerIce, parseViewerIce, listener),
 };

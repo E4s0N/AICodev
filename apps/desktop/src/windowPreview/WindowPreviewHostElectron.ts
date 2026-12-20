@@ -5,8 +5,9 @@ import * as NodeChildProcess from "node:child_process";
 import {
   BrowserWindow,
   desktopCapturer,
-  dialog,
+  WebContentsView,
   nativeTheme,
+  powerMonitor,
   shell,
   session as ElectronSession,
   type DesktopCapturerSource,
@@ -17,25 +18,31 @@ import {
   type WebContents,
 } from "electron";
 
-import type { WindowPreviewInputEvent } from "@t3tools/contracts";
+import type { WindowPreviewInputEvent } from "@aicodev/contracts";
 
 import {
-  activateWindowsForeground,
   loadWindowsForegroundApi,
   type WindowsForegroundApi,
 } from "../electron/WindowsForeground.ts";
-import { windowPreviewTextInputUnits } from "./WindowPreviewTextInput.ts";
+import {
+  windowPreviewKeyDownLParam,
+  windowPreviewKeyStrokes,
+  windowPreviewKeyUpLParam,
+} from "./WindowPreviewKeyboardInput.ts";
+import { deliverWindowPreviewText } from "./WindowPreviewTextInput.ts";
 import type {
   OpenWindowPreviewOptions,
+  WindowPreviewCaptureAuthorization,
   WindowPreviewControlGate,
   WindowPreviewControlInputResult,
-  WindowPreviewControlPrompt,
+  WindowPreviewControlInputRejection,
   WindowPreviewHostPort,
   WindowPreviewSource,
   WindowPreviewWindowVisibility,
   WindowPreviewWindowPort,
 } from "./WindowPreviewHostPort.ts";
 import { WINDOW_PREVIEW_PAGE_URL, WINDOW_PREVIEW_SCHEME } from "./WindowPreviewHostScheme.ts";
+import { WINDOW_PREVIEW_IPC } from "./WindowPreviewIpc.ts";
 import {
   collectWindowsProcessAncestorIds,
   parseWindowsProcessParentTable,
@@ -49,7 +56,7 @@ import {
 } from "./WindowPreviewWheelTargeting.ts";
 
 const APPROVAL_WINDOW_SIZE = { width: 880, height: 700 } as const;
-const SHARING_WINDOW_SIZE = { width: 420, height: 340 } as const;
+const SHARING_WINDOW_SIZE = { width: 360, height: 82 } as const;
 const THUMBNAIL_SIZE = { width: 256, height: 144 } as const;
 const MAX_IMAGE_DATA_URL_LENGTH = 512 * 1024;
 const WEB_PREVIEW_WINDOW_WAIT_MS = 12_000;
@@ -100,13 +107,12 @@ const windowHandleForSource = (sourceId: string): bigint | null => {
 };
 
 const sourceWithProcess = (
-  source: DesktopCapturerSource,
+  preview: WindowPreviewSource,
   windowsApi: WindowsForegroundApi | null,
 ): WindowPreviewSource => {
-  const preview = toPreviewSource(source);
   if (windowsApi === null) return preview;
   try {
-    const handle = windowHandleForSource(source.id);
+    const handle = windowHandleForSource(preview.id);
     if (handle === null) return preview;
     const { processId } = windowsApi.getWindowThreadAndProcessId(handle);
     if (processId <= 0) return preview;
@@ -161,17 +167,20 @@ const WM_RBUTTONUP = 0x0205;
 const WM_MOUSEWHEEL = 0x020a;
 const WM_KEYDOWN = 0x0100;
 const WM_KEYUP = 0x0101;
+const WM_SETFOCUS = 0x0007;
+const WM_KILLFOCUS = 0x0008;
 const WM_CHAR = 0x0102;
 const MK_SHIFT = 0x0004;
 const MK_CONTROL = 0x0008;
 
 interface HeldPointer {
+  readonly child: bigint;
   readonly button: "primary" | "secondary";
   readonly x: number;
   readonly y: number;
 }
 
-type HeldPointerState = { current: HeldPointer | null };
+type ControlInputState = { current: HeldPointer | null; backgroundFocus: bigint | null };
 
 const pointLParam = (x: number, y: number): bigint =>
   (BigInt(y & 0xffff) << 16n) | BigInt(x & 0xffff);
@@ -181,15 +190,6 @@ const modifierKeyState = (event: {
 }): bigint =>
   (event.shiftKey === true ? BigInt(MK_SHIFT) : 0n) |
   (event.ctrlKey === true ? BigInt(MK_CONTROL) : 0n);
-
-const keyEvents: Record<
-  "enter" | "backspace" | "tab",
-  { readonly virtualKey: number; readonly scanCode: number }
-> = {
-  enter: { virtualKey: 0x0d, scanCode: 0x1c },
-  backspace: { virtualKey: 0x08, scanCode: 0x0e },
-  tab: { virtualKey: 0x09, scanCode: 0x0f },
-};
 
 const findWebViewInputChild = (
   targetHandle: bigint,
@@ -241,24 +241,61 @@ const findWebViewTapChild = (
   return widget;
 };
 
+const ownsTargetWindow = (
+  api: WindowsForegroundApi,
+  handle: bigint,
+  target: WindowPreviewCaptureAuthorization,
+) =>
+  target.processId !== undefined &&
+  target.processStartTimeMs !== undefined &&
+  api.getWindowThreadAndProcessId(handle).processId === target.processId &&
+  api.getProcessCreationTimeMs(target.processId) === target.processStartTimeMs;
+
+const isWailsWindow = (api: WindowsForegroundApi, handle: bigint) =>
+  api.getWindowClassName(handle) === "WailsWebviewWindow" &&
+  api.isWindowVisible(handle) &&
+  !api.isWindowCloaked(handle);
+
+const minimizedWailsSources = (
+  api: WindowsForegroundApi,
+  known: ReadonlyMap<string, DesktopCapturerSource>,
+) => {
+  const result: WindowPreviewSource[] = [];
+  let handle = 0n;
+  for (let i = 0; i < 128; i++) {
+    handle = api.findTopLevelWindow(handle, "WailsWebviewWindow");
+    if (!handle) break;
+    const id = `window:${handle}:0`;
+    if (!known.has(id) && api.isWindowMinimized(handle) && isWailsWindow(api, handle)) {
+      result.push(sourceWithProcess({ id, name: api.getWindowText(handle) }, api));
+    }
+  }
+  return result;
+};
+
 const readControlGate = (
-  sourceId: string,
+  target: WindowPreviewCaptureAuthorization,
   windowsApi: WindowsForegroundApi | null,
+  expectedChild?: bigint,
 ): WindowPreviewControlGate => {
   if (windowsApi === null) {
     return { supported: false, ready: false, reason: "unsupported_target" };
   }
-  const handle = windowHandleForSource(sourceId);
-  if (handle === null) return { supported: false, ready: false, reason: "unsupported_target" };
-  if (!windowsApi.isWindow(handle))
+  const handle = windowHandleForSource(target.sourceId);
+  if (handle === null || target.processId === undefined || target.processStartTimeMs === undefined)
+    return { supported: false, ready: false, reason: "unsupported_target" };
+  if (!windowsApi.isWindow(handle) || !ownsTargetWindow(windowsApi, handle, target))
     return { supported: false, ready: false, reason: "target_closed" };
   const child = findWebViewInputChild(handle, windowsApi);
-  if (child === null) return { supported: false, ready: false, reason: "unsupported_target" };
+  if (child === null || (expectedChild !== undefined && child !== expectedChild))
+    return { supported: false, ready: false, reason: "unsupported_target" };
   if (windowsApi.isWindowMinimized(handle) || !windowsApi.isWindowVisible(handle)) {
-    return { supported: true, ready: false, reason: "target_hidden" };
-  }
-  if (windowsApi.getForegroundWindow() !== handle) {
-    return { supported: true, ready: false, reason: "not_foreground" };
+    return {
+      supported: true,
+      ready: false,
+      reason: "target_hidden",
+      canRenderOffscreen: windowsApi.isWindowMinimized(handle) && isWailsWindow(windowsApi, handle),
+    };
   }
   const size = windowsApi.getClientSize(child);
   if (size === undefined || size.width <= 0 || size.height <= 0) {
@@ -270,11 +307,12 @@ const readControlGate = (
 const releaseHeldPointer = (
   windowsApi: WindowsForegroundApi,
   child: bigint,
-  held: HeldPointerState,
+  held: ControlInputState,
 ): void => {
   const pointer = held.current;
   if (pointer === null) return;
   held.current = null;
+  if (child !== pointer.child) return;
   const lParam = pointLParam(pointer.x, pointer.y);
   windowsApi.postMessage(child, WM_MOUSEMOVE, BigInt(pointer.button === "primary" ? 1 : 2), lParam);
   windowsApi.postMessage(
@@ -287,28 +325,48 @@ const releaseHeldPointer = (
 
 const deliverControlInput = async (
   windowsApi: WindowsForegroundApi,
-  sourceId: string,
+  target: WindowPreviewCaptureAuthorization,
   event: WindowPreviewInputEvent,
-  held: HeldPointerState,
+  held: ControlInputState,
+  expiresAtMs: number,
+  isCancelled: () => boolean,
   isScreenPointOccluded?: (x: number, y: number) => boolean,
 ): Promise<WindowPreviewControlInputResult> => {
-  const gate = readControlGate(sourceId, windowsApi);
+  if (isCancelled()) return { accepted: false, reason: "injection_failed" };
+  if (Date.now() >= expiresAtMs) return { accepted: false, reason: "control_expired" };
+  const gate = readControlGate(target, windowsApi);
   if (!gate.supported || !gate.ready) {
     return {
       accepted: false,
       reason: gate.reason ?? "unsupported_target",
     };
   }
-  const handle = windowHandleForSource(sourceId);
+  const handle = windowHandleForSource(target.sourceId);
   if (handle === null) return { accepted: false, reason: "unsupported_target" };
   const child = findWebViewInputChild(handle, windowsApi);
   if (child === null) return { accepted: false, reason: "unsupported_target" };
+  if (held.current !== null && held.current.child !== child) {
+    held.current = null;
+    return { accepted: false, reason: "target_closed" };
+  }
   const size = windowsApi.getClientSize(child);
   if (size === undefined || size.width <= 0 || size.height <= 0) {
     return { accepted: false, reason: "unsupported_target" };
   }
+  const recheck = (): WindowPreviewControlInputRejection | undefined => {
+    if (isCancelled()) return "injection_failed";
+    if (Date.now() >= expiresAtMs) return "control_expired";
+    const current = readControlGate(target, windowsApi, child);
+    return current.supported && current.ready
+      ? undefined
+      : (current.reason ?? "unsupported_target");
+  };
   const post = (message: number, wParam: bigint, lParam: bigint): boolean =>
     windowsApi.postMessage(child, message, wParam, lParam);
+  // Key/button releases must survive focus loss but never follow a replacement WebView.
+  const canRelease = () =>
+    ownsTargetWindow(windowsApi, handle, target) &&
+    findWebViewInputChild(handle, windowsApi) === child;
   const point = (x: number, y: number): { x: number; y: number } | null => {
     return pointInSize(size, x, y);
   };
@@ -326,6 +384,22 @@ const deliverControlInput = async (
     };
   };
 
+  // WebView2 drops character messages after blur. Notify only its child widget,
+  // without activating the top-level window or moving the system cursor.
+  if (
+    event.kind === "pointer.tap" ||
+    event.kind === "pointer.down" ||
+    event.kind === "text" ||
+    event.kind === "key"
+  ) {
+    if (windowsApi.getForegroundWindow() !== handle) {
+      if (!post(WM_SETFOCUS, 0n, 0n)) return { accepted: false, reason: "injection_failed" };
+      held.backgroundFocus = child;
+    } else {
+      held.backgroundFocus = null;
+    }
+  }
+
   switch (event.kind) {
     case "pointer.tap": {
       // Primary taps target Chrome_RenderWidgetHostHWND: its double-click message
@@ -341,6 +415,14 @@ const deliverControlInput = async (
         windowsApi.postMessage(tapChild, message, wParam, lParamValue);
       postTap(WM_MOUSEMOVE, modifierKeys, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
+      const reason = recheck();
+      if (reason) return { accepted: false, reason };
+      if (
+        event.button === "primary" &&
+        (findWebViewTapChild(handle, windowsApi) ?? child) !== tapChild
+      ) {
+        return { accepted: false, reason: "unsupported_target" };
+      }
       // Posted taps need the native double-click message for Chromium to emit dblclick.
       const doubleClick = event.button === "primary" && event.clickCount === 2;
       postTap(
@@ -353,6 +435,13 @@ const deliverControlInput = async (
         lParam,
       );
       await delay(40);
+      if (
+        !canRelease() ||
+        (event.button === "primary" &&
+          (findWebViewTapChild(handle, windowsApi) ?? child) !== tapChild)
+      ) {
+        return { accepted: false, reason: "target_closed" };
+      }
       postTap(event.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, modifierKeys, lParam);
       return { accepted: true };
     }
@@ -364,8 +453,10 @@ const deliverControlInput = async (
       const modifierKeys = modifierKeyState(event);
       post(WM_MOUSEMOVE, modifierKeys, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
+      const reason = recheck();
+      if (reason) return { accepted: false, reason };
       post(WM_LBUTTONDOWN, 1n | modifierKeys, lParam);
-      held.current = { button: "primary", x: position.x, y: position.y };
+      held.current = { child, button: "primary", x: position.x, y: position.y };
       return { accepted: true };
     }
     case "pointer.move": {
@@ -384,11 +475,13 @@ const deliverControlInput = async (
     case "pointer.up": {
       const position = point(event.x, event.y);
       if (position === null) return { accepted: false, reason: "invalid_event" };
-      const pointer = held.current ?? { button: "primary" as const, x: position.x, y: position.y };
+      const pointer = held.current;
+      if (pointer === null) return { accepted: true };
       const lParam = pointLParam(position.x, position.y);
       const modifierKeys = modifierKeyState(event);
       post(WM_MOUSEMOVE, (pointer.button === "primary" ? 1n : 2n) | modifierKeys, lParam);
       await delay(INPUT_MESSAGE_DELAY_MS);
+      if (!canRelease()) return { accepted: false, reason: "target_closed" };
       post(pointer.button === "primary" ? WM_LBUTTONUP : WM_RBUTTONUP, modifierKeys, lParam);
       held.current = null;
       return { accepted: true };
@@ -420,26 +513,107 @@ const deliverControlInput = async (
       return { accepted: true };
     }
     case "text": {
-      const units = windowPreviewTextInputUnits(event.text);
-      if (units === null) return { accepted: false, reason: "invalid_event" };
-      for (const code of units) {
-        post(WM_CHAR, BigInt(code), 1n);
-        await delay(INPUT_MESSAGE_DELAY_MS);
-      }
-      return { accepted: true };
+      return deliverWindowPreviewText(
+        event.text,
+        recheck,
+        (code) => post(WM_CHAR, BigInt(code), 1n),
+        () => delay(INPUT_MESSAGE_DELAY_MS),
+      );
     }
     case "key": {
-      const key = keyEvents[event.key];
-      const down = BigInt(1 + (key.scanCode << 16));
-      const up = BigInt((0xc0000001 | (key.scanCode << 16)) >>> 0);
-      post(WM_KEYDOWN, BigInt(key.virtualKey), down);
+      const key = windowPreviewKeyStrokes[event.key];
+      const down = windowPreviewKeyDownLParam(key);
+      const up = windowPreviewKeyUpLParam(key);
+      if (!post(WM_KEYDOWN, BigInt(key.virtualKey), down))
+        return { accepted: false, reason: "injection_failed" };
       await delay(INPUT_MESSAGE_DELAY_MS);
-      post(WM_CHAR, BigInt(key.virtualKey), down);
-      await delay(INPUT_MESSAGE_DELAY_MS);
-      post(WM_KEYUP, BigInt(key.virtualKey), up);
+      const reason = recheck();
+      if (reason) {
+        if (canRelease()) post(WM_KEYUP, BigInt(key.virtualKey), up);
+        return { accepted: false, reason };
+      }
+      if (key.character) {
+        if (!post(WM_CHAR, BigInt(key.virtualKey), down)) {
+          if (canRelease()) post(WM_KEYUP, BigInt(key.virtualKey), up);
+          return { accepted: false, reason: "injection_failed" };
+        }
+        await delay(INPUT_MESSAGE_DELAY_MS);
+        if (!canRelease()) return { accepted: false, reason: "target_closed" };
+      }
+      if (!post(WM_KEYUP, BigInt(key.virtualKey), up))
+        return { accepted: false, reason: "injection_failed" };
       return { accepted: true };
     }
   }
+};
+
+// WebView2 suspends rendering in iconic windows. Only move an authorized window
+// after minimization, and give it back when the local user selects it.
+const monitorPlacement = (
+  api: WindowsForegroundApi,
+  target: WindowPreviewCaptureAuthorization,
+  handle: bigint,
+) => {
+  let saved: Buffer | undefined;
+  let parkedX: number | undefined;
+  const owns = () =>
+    api.isWindow(handle) &&
+    ownsTargetWindow(api, handle, target) &&
+    api.getWindowClassName(handle) === "WailsWebviewWindow";
+  const restore = () => {
+    if (!saved || !owns()) return;
+    const foreground = api.getForegroundWindow() === handle;
+    if (!api.isWindowVisible(handle)) {
+      api.restorePlacement(handle, saved, "hidden");
+    } else if (
+      api.isWindowMinimized(handle) ||
+      api.getWindowRect(handle)?.x === parkedX ||
+      parkedX === undefined
+    ) {
+      api.restorePlacement(handle, saved, foreground ? "normal" : "minimized");
+    }
+    saved = undefined;
+    parkedX = undefined;
+  };
+  const sync = () => {
+    if (saved) {
+      if (
+        api.getForegroundWindow() === handle ||
+        !api.isWindowVisible(handle) ||
+        (!api.isWindowMinimized(handle) && api.getWindowRect(handle)?.x !== parkedX)
+      ) {
+        restore();
+        return;
+      }
+    }
+    if (
+      !api.isWindowMinimized(handle) ||
+      !owns() ||
+      !isWailsWindow(api, handle) ||
+      findWebViewInputChild(handle, api) === null
+    )
+      return;
+    saved ??= api.getWindowPlacement(handle);
+    if (!saved) return;
+    parkedX = undefined;
+    if (!api.restorePlacement(handle, saved, "normal")) {
+      restore();
+      return;
+    }
+    parkedX = api.moveOffscreen(handle);
+    if (parkedX === undefined || api.getWindowRect(handle)?.x !== parkedX) {
+      parkedX = undefined;
+      restore();
+    }
+  };
+  return {
+    sync,
+    restore,
+    owns,
+    syncIfMinimized: () => {
+      if (api.isWindowMinimized(handle)) sync();
+    },
+  };
 };
 
 const isMainFrameEvent = (
@@ -448,23 +622,19 @@ const isMainFrameEvent = (
 ): boolean => event.sender === contents && event.senderFrame === contents.mainFrame;
 
 const openPreviewWindow = (
+  main: BrowserWindow,
   options: OpenWindowPreviewOptions,
   rawSources: ReadonlyMap<string, DesktopCapturerSource>,
   pageState: { html: string },
   ensurePreviewProtocol: (session: Session) => void,
+  placementState: { refresh?: () => void },
+  startPlacement: (
+    target: WindowPreviewCaptureAuthorization,
+  ) => Promise<ReturnType<typeof monitorPlacement> | undefined>,
 ): WindowPreviewWindowPort => {
   const captureSession = ElectronSession.fromPartition(options.partition);
   ensurePreviewProtocol(captureSession);
-  const window = new BrowserWindow({
-    width: APPROVAL_WINDOW_SIZE.width,
-    height: APPROVAL_WINDOW_SIZE.height,
-    minWidth: 640,
-    minHeight: 520,
-    center: true,
-    show: false,
-    autoHideMenuBar: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#111418" : "#f6f7f9",
-    title: options.title,
+  const view = new WebContentsView({
     webPreferences: {
       session: captureSession,
       preload: options.preloadPath,
@@ -475,15 +645,86 @@ const openPreviewWindow = (
       backgroundThrottling: false,
     },
   });
-  window.removeMenu();
-  // The host owns the approval/sharing window title; the page must not overwrite it with its brand.
-  window.on("page-title-updated", (event) => event.preventDefault());
-  const contents = window.webContents;
+  const contents = view.webContents;
+  view.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#111418" : "#f6f7f9");
+  view.setBorderRadius(12);
+  view.setVisible(false);
+  main.contentView.addChildView(view);
+  let sharing = false;
+  const layout = () => {
+    if (main.isDestroyed() || contents.isDestroyed()) return;
+    const bounds = main.getContentBounds();
+    const size = sharing ? SHARING_WINDOW_SIZE : APPROVAL_WINDOW_SIZE;
+    const width = Math.max(1, Math.min(size.width, bounds.width - 24));
+    const height = Math.max(1, Math.min(size.height, bounds.height - 64));
+    view.setBounds({
+      x: sharing ? bounds.width - width - 12 : Math.floor((bounds.width - width) / 2),
+      y: sharing ? 48 : Math.max(48, Math.floor((bounds.height - height) / 2)),
+      width,
+      height,
+    });
+  };
+  let placement: ReturnType<typeof monitorPlacement> | undefined;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const refresh = () => {
+    if (!locked && !suspended) placement?.syncIfMinimized();
+  };
+  const stopPlacement = () => {
+    if (placementState.refresh === refresh) delete placementState.refresh;
+    clearInterval(timer);
+    placement?.restore();
+    placement = undefined;
+  };
+  const destroy = () => {
+    stopPlacement();
+    if (!main.isDestroyed()) main.contentView.removeChildView(view);
+    if (!contents.isDestroyed()) contents.close();
+  };
+  main.on("resize", layout);
+  main.once("closed", destroy);
+  layout();
+  let locked = powerMonitor.getSystemIdleState(1) === "locked";
+  let suspended = false;
+  const lock = () => {
+    locked = true;
+    placement?.restore();
+    options.onDesktopPause(true);
+  };
+  const unlock = () => {
+    locked = false;
+    options.onDesktopPause(suspended);
+  };
+  const suspend = () => {
+    suspended = true;
+    placement?.restore();
+    options.onDesktopPause(true);
+  };
+  const resume = () => {
+    suspended = false;
+    locked ||= powerMonitor.getSystemIdleState(1) === "locked";
+    options.onDesktopPause(locked);
+  };
+  powerMonitor.on("lock-screen", lock);
+  powerMonitor.on("unlock-screen", unlock);
+  powerMonitor.on("suspend", suspend);
+  powerMonitor.on("resume", resume);
+  contents.once("destroyed", () => {
+    stopPlacement();
+    main.off("resize", layout);
+    main.off("closed", destroy);
+    powerMonitor.off("lock-screen", lock);
+    powerMonitor.off("unlock-screen", unlock);
+    powerMonitor.off("suspend", suspend);
+    powerMonitor.off("resume", resume);
+  });
   contents.setWindowOpenHandler(() => ({ action: "deny" }));
   contents.on("will-navigate", (event) => event.preventDefault());
   contents.on("will-attach-webview", (event) => event.preventDefault());
-  window.once("ready-to-show", () => {
-    if (!window.isDestroyed() && !window.isVisible()) window.show();
+  contents.ipc.on(WINDOW_PREVIEW_IPC.approvalReady, (event) => {
+    if (!isMainFrameEvent(event, contents) || sharing || main.isDestroyed()) return;
+    if (options.allowCaptureWithoutUserGesture?.()) return;
+    view.setVisible(true);
+    if (!main.isVisible() || main.isMinimized()) main.showInactive();
   });
   captureSession.setPermissionRequestHandler((sender, permission, respond, details) => {
     respond(
@@ -518,16 +759,49 @@ const openPreviewWindow = (
           reply(null);
           return;
         }
+        stopPlacement();
+        if (authorization.keepRendering) {
+          const next = await startPlacement(authorization);
+          if (contents.isDestroyed() || main.isDestroyed() || locked || suspended) {
+            reply(null);
+            return;
+          }
+          if (next) {
+            placement = next;
+            placementState.refresh = refresh;
+            placement.sync();
+            timer = setInterval(() => {
+              if (!locked && !suspended) placement?.sync();
+            }, 200);
+            if (!rawSources.has(authorization.sourceId)) {
+              const sources = await desktopCapturer.getSources({
+                types: ["window"],
+                thumbnailSize: { width: 0, height: 0 },
+              });
+              const match = sources.find(
+                (source) =>
+                  source.id === authorization.sourceId && source.name === authorization.sourceName,
+              );
+              if (match && placement === next && next.owns() && !locked && !suspended) {
+                reply(match);
+                return;
+              }
+              stopPlacement();
+              reply(null);
+              return;
+            }
+          }
+        }
         // The controller re-enumerated and matched this exact window just before returning it.
         const source = rawSources.get(authorization.sourceId);
-        reply(
-          source !== undefined &&
-            source.name === authorization.sourceName &&
-            source.id.startsWith("window:")
-            ? source
-            : null,
-        );
+        if (source && source.name === authorization.sourceName && source.id.startsWith("window:")) {
+          reply(source);
+          return;
+        }
+        stopPlacement();
+        reply(null);
       } catch {
+        stopPlacement();
         reply(null);
       }
     })();
@@ -536,7 +810,7 @@ const openPreviewWindow = (
   return {
     get mediaSourceId() {
       try {
-        return window.getMediaSourceId();
+        return main.getMediaSourceId();
       } catch {
         return "";
       }
@@ -558,64 +832,39 @@ const openPreviewWindow = (
       },
     },
     send: (channel, payload) => {
-      if (!window.isDestroyed()) contents.send(channel, payload);
+      if (!contents.isDestroyed()) contents.send(channel, payload);
     },
     loadHtml: (html) => {
+      if (locked || suspended) return Promise.reject(new Error("Desktop is unavailable."));
       pageState.html = html;
-      return window.loadURL(WINDOW_PREVIEW_PAGE_URL);
+      return contents.loadURL(WINDOW_PREVIEW_PAGE_URL);
     },
     onClosed: (listener) => {
-      window.on("closed", listener);
+      contents.on("destroyed", listener);
     },
     onRenderGone: (listener) => {
       contents.on("render-process-gone", listener);
     },
-    showSharing: (title) => {
-      if (window.isDestroyed()) return;
-      // The approval window enforces a larger minimum; relax it before shrinking into the bar.
-      window.setMinimumSize(SHARING_WINDOW_SIZE.width, SHARING_WINDOW_SIZE.height);
-      // Resize while still resizable; Windows ignores programmatic shrinks on locked windows.
-      window.setSize(SHARING_WINDOW_SIZE.width, SHARING_WINDOW_SIZE.height);
-      window.center();
-      window.setResizable(false);
-      window.setMaximizable(false);
-      window.setFullScreenable(false);
-      window.setAlwaysOnTop(true);
-      window.setTitle(title);
-      if (!window.isVisible()) window.show();
+    showSharing: () => {
+      if (contents.isDestroyed() || main.isDestroyed()) return;
+      sharing = true;
+      layout();
+      view.setVisible(true);
     },
-    confirmControl: async (prompt: WindowPreviewControlPrompt) => {
-      if (window.isDestroyed()) return false;
-      try {
-        const result = await dialog.showMessageBox(window, {
-          type: "question",
-          title: prompt.title,
-          message: prompt.message,
-          detail: prompt.detail,
-          buttons: [prompt.allowLabel, prompt.denyLabel],
-          defaultId: 1,
-          cancelId: 1,
-          noLink: true,
-        });
-        return result.response === 0;
-      } catch {
-        return false;
-      }
-    },
-    destroy: () => {
-      if (!window.isDestroyed()) window.destroy();
-    },
-    isDestroyed: () => window.isDestroyed(),
+    destroy,
+    isDestroyed: () => contents.isDestroyed(),
   };
 };
 
 export const makeElectronWindowPreviewHostPort = (
   platform: NodeJS.Platform,
+  getMain: () => BrowserWindow | undefined,
 ): WindowPreviewHostPort => {
+  const placementState: { refresh?: () => void } = {};
   const rawSources = new Map<string, DesktopCapturerSource>();
   const pageState = { html: "" };
   let protocolSession: Session | null = null;
-  const heldPointer: HeldPointerState = { current: null };
+  const heldPointer: ControlInputState = { current: null, backgroundFocus: null };
   let controlWindowsApiPromise: Promise<WindowsForegroundApi | null> | undefined;
   const getControlWindowsApi = (): Promise<WindowsForegroundApi | null> => {
     if (platform !== "win32") return Promise.resolve(null);
@@ -668,7 +917,7 @@ export const makeElectronWindowPreviewHostPort = (
       readonly height: number;
     }> = [];
     for (const window of BrowserWindow.getAllWindows()) {
-      // Only always-on-top own windows can cover the foreground target. The main T3 Code window
+      // Only always-on-top own windows can cover the foreground target. The main aicodev window
       // is normally behind the shared Wails window and must not be treated as an occluder.
       if (window.isDestroyed() || !window.isVisible() || !window.isAlwaysOnTop()) continue;
       try {
@@ -717,8 +966,12 @@ export const makeElectronWindowPreviewHostPort = (
     return windows;
   };
 
-  const listSources = async (thumbnails: boolean): Promise<WindowPreviewSource[] | null> => {
+  const listSources = async (
+    thumbnails: boolean,
+    includeMinimized = false,
+  ): Promise<WindowPreviewSource[] | null> => {
     try {
+      placementState.refresh?.();
       const sources = await desktopCapturer.getSources(
         thumbnails
           ? { types: ["window"], thumbnailSize: THUMBNAIL_SIZE, fetchWindowIcons: true }
@@ -734,7 +987,12 @@ export const makeElectronWindowPreviewHostPort = (
           windowsApi = null;
         }
       }
-      return sources.map((source) => sourceWithProcess(source, windowsApi));
+      const previews = sources.map((source) =>
+        sourceWithProcess(toPreviewSource(source), windowsApi),
+      );
+      if (includeMinimized && windowsApi)
+        previews.push(...minimizedWailsSources(windowsApi, rawSources));
+      return previews;
     } catch {
       return null;
     }
@@ -806,61 +1064,96 @@ export const makeElectronWindowPreviewHostPort = (
   };
 
   return {
-    listSources: async ({ thumbnails }) => listSources(thumbnails),
+    listSources: async ({ thumbnails, includeMinimized }) =>
+      listSources(thumbnails, includeMinimized),
     ownMediaSourceIds,
     windowVisibility: (sourceId) => readWindowVisibility(sourceId, platform),
     processAncestry,
     openWebPreviewWindow,
-    controlGate: async (sourceId) => readControlGate(sourceId, await getControlWindowsApi()),
-    injectControlInput: async (sourceId, event) => {
+    controlGate: async (target) => {
+      const api = await getControlWindowsApi();
+      placementState.refresh?.();
+      return readControlGate(target, api);
+    },
+    injectControlInput: async (target, event, expiresAtMs, isCancelled) => {
       const windowsApi = await getControlWindowsApi();
       if (windowsApi === null) return { accepted: false, reason: "unsupported_target" };
-      const ownRects = ownVisibleWindowRects(windowsApi, sourceId);
-      const targetHandle = windowHandleForSource(sourceId);
+      placementState.refresh?.();
+      const ownRects = ownVisibleWindowRects(windowsApi, target.sourceId);
+      const targetHandle = windowHandleForSource(target.sourceId);
       let zOrderWindows: ReadonlyArray<WindowPreviewZOrderWindow> | null = null;
-      return deliverControlInput(windowsApi, sourceId, event, heldPointer, (x, y) => {
-        if (targetHandle !== null) {
-          zOrderWindows ??= topLevelWindowsThroughTarget(windowsApi, targetHandle);
-          const higherWindowOccluded = isWheelPointOccludedByHigherWindow({
-            targetHandle,
-            point: { x, y },
-            windows: zOrderWindows,
-          });
-          if (higherWindowOccluded !== null) return higherWindowOccluded;
-        }
-        return ownRects.some(
-          (rect) =>
-            x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
-        );
-      });
+      return deliverControlInput(
+        windowsApi,
+        target,
+        event,
+        heldPointer,
+        expiresAtMs,
+        isCancelled,
+        (x, y) => {
+          if (targetHandle !== null) {
+            zOrderWindows ??= topLevelWindowsThroughTarget(windowsApi, targetHandle);
+            const higherWindowOccluded = isWheelPointOccludedByHigherWindow({
+              targetHandle,
+              point: { x, y },
+              windows: zOrderWindows,
+            });
+            if (higherWindowOccluded !== null) return higherWindowOccluded;
+          }
+          return ownRects.some(
+            (rect) =>
+              x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
+          );
+        },
+      );
     },
-    cancelControlInput: async (sourceId) => {
+    cancelControlInput: async (target) => {
       const windowsApi = await getControlWindowsApi();
-      if (windowsApi === null || heldPointer.current === null) {
+      const backgroundFocus = heldPointer.backgroundFocus;
+      heldPointer.backgroundFocus = null;
+      if (windowsApi === null || (heldPointer.current === null && backgroundFocus === null)) {
         heldPointer.current = null;
         return;
       }
-      const handle = windowHandleForSource(sourceId);
-      if (handle !== null && windowsApi.isWindow(handle)) {
+      const handle = windowHandleForSource(target.sourceId);
+      if (
+        handle !== null &&
+        windowsApi.isWindow(handle) &&
+        ownsTargetWindow(windowsApi, handle, target)
+      ) {
         const child = findWebViewInputChild(handle, windowsApi);
-        if (child !== null) releaseHeldPointer(windowsApi, child, heldPointer);
+        if (child !== null) {
+          releaseHeldPointer(windowsApi, child, heldPointer);
+          if (child === backgroundFocus && windowsApi.getForegroundWindow() !== handle) {
+            windowsApi.postMessage(child, WM_KILLFOCUS, 0n, 0n);
+          }
+        }
       }
       heldPointer.current = null;
     },
-    activateControlTarget: async (sourceId) => {
-      const handle = windowHandleForSource(sourceId);
-      const windowsApi = await getControlWindowsApi();
-      if (handle === null || windowsApi === null || !windowsApi.isWindow(handle)) return false;
-      const handleBuffer = Buffer.alloc(8);
-      handleBuffer.writeBigUInt64LE(handle);
-      try {
-        await activateWindowsForeground(handleBuffer);
-      } catch {
-        return false;
-      }
-      return windowsApi.getForegroundWindow() === handle;
+    openWindow: (options) => {
+      const main = getMain();
+      if (!main || main.isDestroyed()) throw new Error("Main window unavailable");
+      return openPreviewWindow(
+        main,
+        options,
+        rawSources,
+        pageState,
+        ensurePreviewProtocol,
+        placementState,
+        async (target) => {
+          const api = await getControlWindowsApi();
+          const handle = windowHandleForSource(target.sourceId);
+          if (
+            !api ||
+            !handle ||
+            !isWailsWindow(api, handle) ||
+            !ownsTargetWindow(api, handle, target) ||
+            findWebViewInputChild(handle, api) === null
+          )
+            return undefined;
+          return monitorPlacement(api, target, handle);
+        },
+      );
     },
-    openWindow: (options) =>
-      openPreviewWindow(options, rawSources, pageState, ensurePreviewProtocol),
   };
 };

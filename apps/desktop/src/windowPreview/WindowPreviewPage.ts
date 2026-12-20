@@ -389,27 +389,6 @@ export function buildWindowPreviewPageHtml(): string {
         background: var(--danger-soft);
         filter: brightness(1.04);
       }
-      .sharing {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        width: 100%;
-        height: 100vh;
-        min-height: 240px;
-        padding: 12px 14px;
-        overflow: auto;
-      }
-      .sharing-header {
-        flex: 0 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        min-width: 0;
-      }
-      .sharing-header .brand-row {
-        flex: 1 1 auto;
-      }
       .badge {
         flex: 0 0 auto;
         padding: 2px 8px;
@@ -421,66 +400,6 @@ export function buildWindowPreviewPageHtml(): string {
         border-radius: 999px;
         overflow-wrap: anywhere;
       }
-      .sharing-heading {
-        flex: 0 0 auto;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 4px 8px;
-        margin: 0;
-        font-size: 16px;
-        line-height: 1.25;
-        overflow-wrap: anywhere;
-      }
-      .sharing-heading:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-        border-radius: 4px;
-      }
-      .sharing-target {
-        min-width: 0;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--fg-muted);
-        overflow-wrap: anywhere;
-      }
-      .sharing-description {
-        flex: 0 0 auto;
-        margin: 0;
-        font-size: 12px;
-        line-height: 1.35;
-        color: var(--fg-muted);
-        overflow-wrap: anywhere;
-      }
-      .preview-wrap {
-        flex: 1 1 auto;
-        display: grid;
-        place-items: center;
-        min-height: 64px;
-        background: var(--video-bg);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        overflow: hidden;
-      }
-      .preview-video {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        background: var(--video-bg);
-      }
-      .sharing-status {
-        flex: 0 0 auto;
-        min-height: 16px;
-      }
-      .sharing-alert {
-        flex: 0 0 auto;
-      }
-      .sharing-footer {
-        flex: 0 0 auto;
-        display: flex;
-        justify-content: flex-end;
-      }
       .size-probe {
         position: fixed;
         top: -10px;
@@ -490,6 +409,26 @@ export function buildWindowPreviewPageHtml(): string {
         opacity: 0;
         pointer-events: none;
       }
+      .sharing {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-rows: 30px 26px;
+        gap: 4px 10px;
+        height:100vh; overflow:auto;
+        padding:10px 12px;
+        border:1px solid var(--border);
+        border-radius:12px;
+        align-items:center;
+      }
+      .sharing-header { display: contents; }
+      .sharing-header .brand-row { min-width: 0; }
+      .sharing-header .brand { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sharing-heading { margin:0; min-width:0; outline:none; }
+      .sharing-target { display:block; font-size:13px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+      .sharing-description, .preview-wrap, #sharing-heading-text, .sharing-status {display:none}
+      .sharing-footer { display:flex; margin:0; padding:0; border:0; justify-content:flex-end; }
+      .sharing-footer .button { min-height:22px; padding:2px 6px; font-size:11px; }
+      .badge[data-active="true"] {color:var(--danger);}
     </style>
   </head>
   <body>

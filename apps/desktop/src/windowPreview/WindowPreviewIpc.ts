@@ -2,11 +2,12 @@ import type {
   WindowPreviewHostSignalRejectReason,
   WindowPreviewMode,
   WindowPreviewSessionId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 
 /** Narrow IPC surface for the desktop-owned approval and capture window. */
 export const WINDOW_PREVIEW_IPC = {
   ready: "window-preview:ready",
+  approvalReady: "window-preview:approval-ready",
   listWindows: "window-preview:list-windows",
   select: "window-preview:select",
   deny: "window-preview:deny",
@@ -18,6 +19,8 @@ export const WINDOW_PREVIEW_IPC = {
   stop: "window-preview:stop",
   forget: "window-preview:forget",
   captureEnded: "window-preview:capture-ended",
+  controlActive: "window-preview:control-active",
+  capturePaused: "window-preview:capture-paused",
   offer: "window-preview:offer",
   viewerIce: "window-preview:viewer-ice",
 } as const;
@@ -53,6 +56,7 @@ export interface WindowPreviewPageStrings {
   readonly deny: string;
   readonly startingCapture: string;
   readonly captureFailed: string;
+  readonly controlBadge: string;
   readonly readOnlyBadge: string;
   readonly sharingHeading: string;
   readonly sharingDescription: string;
@@ -73,6 +77,7 @@ export interface WindowPreviewInit {
   readonly candidates: ReadonlyArray<WindowPreviewWindowCandidate>;
   readonly selectedToken?: string;
   readonly autoApprove?: boolean;
+  readonly projectControl?: boolean;
   readonly strings: WindowPreviewPageStrings;
 }
 
@@ -117,6 +122,7 @@ export interface WindowPreviewHostStateInput {
 
 export interface WindowPreviewHostBridge {
   readonly ready: () => Promise<WindowPreviewInit>;
+  readonly approvalReady: () => void;
   readonly listWindows: () => Promise<ReadonlyArray<WindowPreviewWindowCandidate>>;
   readonly select: (token: string) => void;
   readonly deny: () => void;
@@ -128,6 +134,8 @@ export interface WindowPreviewHostBridge {
   readonly stop: () => void;
   readonly forget: () => void;
   readonly captureEnded: () => void;
+  readonly onControlActive: (listener: (active: boolean) => void) => () => void;
+  readonly onCapturePaused: (listener: (paused: boolean) => void) => () => void;
   readonly onOffer: (listener: (offer: WindowPreviewOffer) => void) => () => void;
   readonly onIce: (listener: (ice: WindowPreviewViewerIce) => void) => () => void;
 }

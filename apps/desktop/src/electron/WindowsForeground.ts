@@ -16,9 +16,17 @@ export interface WindowsForegroundApi {
   readonly isWindow: (windowHandle: bigint) => boolean;
   readonly isWindowVisible: (windowHandle: bigint) => boolean;
   readonly isWindowMinimized: (windowHandle: bigint) => boolean;
+  readonly getWindowPlacement: (handle: bigint) => Buffer | undefined;
+  readonly restorePlacement: (
+    handle: bigint,
+    placement: Buffer,
+    mode: "normal" | "minimized" | "hidden",
+  ) => boolean;
+  readonly moveOffscreen: (handle: bigint) => number | undefined;
   readonly isWindowCloaked: (windowHandle: bigint) => boolean;
   readonly getTopWindow: (windowHandle: bigint) => bigint;
   readonly getNextWindow: (windowHandle: bigint) => bigint;
+  readonly findTopLevelWindow: (after: bigint, className: string) => bigint;
   readonly firstChildWindow: (parentHandle: bigint, afterHandle: bigint) => bigint;
   readonly getClientSize: (
     windowHandle: bigint,
@@ -200,6 +208,59 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
           paramsType: [DataType.BigInt],
           paramsValue: [windowHandle],
         }),
+      getWindowPlacement: (handle) => {
+        // WINDOWPLACEMENT contains only 32-bit fields, including on Win64.
+        const placement = Buffer.alloc(44);
+        placement.writeUInt32LE(placement.length);
+        return load({
+          library: user32,
+          funcName: "GetWindowPlacement",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt, DataType.U8Array],
+          paramsValue: [handle, placement],
+        })
+          ? placement
+          : undefined;
+      },
+      restorePlacement: (handle, placement, mode) => {
+        const next = Buffer.from(placement);
+        next.writeUInt32LE(mode === "minimized" ? 7 : mode === "hidden" ? 0 : 4, 8); // SW_SHOWMINNOACTIVE / SW_SHOWNOACTIVATE
+        return load({
+          library: user32,
+          funcName: "SetWindowPlacement",
+          retType: DataType.Boolean,
+          paramsType: [DataType.BigInt, DataType.U8Array],
+          paramsValue: [handle, next],
+        });
+      },
+      moveOffscreen: (handle) => {
+        const metric = (index: number) =>
+          load({
+            library: user32,
+            funcName: "GetSystemMetrics",
+            retType: DataType.I32,
+            paramsType: [DataType.I32],
+            paramsValue: [index],
+          });
+        const x = metric(76) + metric(78) + 32; // SM_XVIRTUALSCREEN + SM_CXVIRTUALSCREEN
+        return load({
+          library: user32,
+          funcName: "SetWindowPos",
+          retType: DataType.Boolean,
+          paramsType: [
+            DataType.BigInt,
+            DataType.BigInt,
+            DataType.I32,
+            DataType.I32,
+            DataType.I32,
+            DataType.I32,
+            DataType.U32,
+          ],
+          paramsValue: [handle, 1n, x, 0, 0, 0, 0x211], // HWND_BOTTOM, NOSIZE | NOACTIVATE | NOOWNERZORDER
+        })
+          ? x
+          : undefined;
+      },
       isWindowCloaked: (windowHandle) => {
         const value = Buffer.alloc(4);
         const hresult = load({
@@ -226,6 +287,14 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
           retType: DataType.BigInt,
           paramsType: [DataType.BigInt, DataType.U32],
           paramsValue: [windowHandle, 2],
+        }) as bigint,
+      findTopLevelWindow: (after, className) =>
+        load({
+          library: user32,
+          funcName: "FindWindowExW",
+          retType: DataType.BigInt,
+          paramsType: [DataType.BigInt, DataType.BigInt, DataType.U8Array, DataType.BigInt],
+          paramsValue: [0n, after, Buffer.from(className + "\0", "utf16le"), 0n],
         }) as bigint,
       firstChildWindow: (parentHandle, afterHandle) =>
         load({
@@ -381,7 +450,7 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
 export async function activateWindowsForeground(handleBuffer: Buffer): Promise<void> {
   const api = await loadWindowsForegroundApi();
   if (activateWindowsForegroundWithApi(handleBuffer, api)) return;
-  throw new Error("Windows refused to activate the T3 Code window.");
+  throw new Error("Windows refused to activate the aicodev window.");
 }
 
 export async function isWindowsShellHostedForeground(): Promise<boolean> {

@@ -1,6 +1,6 @@
+import { ElectronWindow } from "../electron/ElectronWindow.ts";
 import {
   WINDOW_PREVIEW_CONTROL_LEASE_MS,
-  WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS,
   WINDOW_PREVIEW_MAX_ICE_BYTES,
   WINDOW_PREVIEW_MAX_SDP_BYTES,
   WINDOW_PREVIEW_PROTOCOL_VERSION,
@@ -14,8 +14,8 @@ import {
   type WindowPreviewInput,
   type WindowPreviewSessionId,
   type ThreadId,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+} from "@aicodev/contracts";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -31,7 +31,6 @@ import * as Stream from "effect/Stream";
 
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import {
-  windowPreviewControlPrompt,
   windowPreviewPageStrings,
   windowPreviewRequestTitle,
   windowPreviewSharingTitle,
@@ -48,6 +47,7 @@ import type {
   WindowPreviewCaptureAuthorization,
   WindowPreviewControlGate,
   WindowPreviewControlInputResult,
+  WindowPreviewControlInputRejection,
   WindowPreviewHostPort,
   WindowPreviewSource,
   WindowPreviewWindowPort,
@@ -85,7 +85,7 @@ export class WindowPreviewHost extends Context.Service<
     readonly events: Stream.Stream<Uint8Array>;
     readonly handleCommandLine: (line: string) => Effect.Effect<void>;
   }
->()("@t3tools/desktop/windowPreview/WindowPreviewHost") {}
+>()("@aicodev/desktop/windowPreview/WindowPreviewHost") {}
 
 const MAX_CANDIDATES = 40;
 const LIVENESS_INTERVAL = Duration.seconds(2);
@@ -136,9 +136,20 @@ interface CandidateBinding {
   readonly iconDataUrl?: string;
 }
 
+const sameWindowProcess = (
+  expected: Pick<WindowPreviewSource, "processId" | "processPath" | "processStartTimeMs">,
+  actual: WindowPreviewSource,
+) =>
+  (expected.processId === undefined || expected.processId === actual.processId) &&
+  (expected.processStartTimeMs === undefined ||
+    expected.processStartTimeMs === actual.processStartTimeMs) &&
+  (expected.processPath === undefined ||
+    (actual.processPath !== undefined &&
+      normalizeWindowPreviewProcessPath(expected.processPath) ===
+        normalizeWindowPreviewProcessPath(actual.processPath)));
+
 interface CaptureState {
-  readonly sourceId: string;
-  readonly sourceName: string;
+  readonly target: WindowPreviewCaptureAuthorization;
   readonly epoch: number;
   geometry: WindowPreviewCaptureSize;
   signalSeq: number;
@@ -146,7 +157,6 @@ interface CaptureState {
   hidden: boolean;
   controlAllowed: boolean;
   control: HostControlLease | null;
-  pendingControl: PendingControlState | null;
   readonly replacementLineage?: WindowPreviewProcessLineage;
 }
 
@@ -160,12 +170,6 @@ interface HostControlLease {
   lastInputSeq: number;
 }
 
-interface PendingControlState {
-  readonly token: string;
-  readonly epoch: number;
-  readonly geometryVersion: number;
-}
-
 interface HostSession {
   readonly sessionId: WindowPreviewSessionId;
   readonly projectId: string;
@@ -176,6 +180,7 @@ interface HostSession {
   readonly previewUrls: ReadonlyArray<string>;
   readonly mode: WindowPreviewMode;
   readonly viewerLabel: string;
+  readonly canControl: boolean;
   readonly candidates: Map<string, CandidateBinding>;
   phase: HostSessionPhase;
   window: WindowPreviewWindowPort | null;
@@ -185,9 +190,11 @@ interface HostSession {
   grantedSource: WindowPreviewCaptureAuthorization | null;
   capture: CaptureState | null;
   autoApproved: boolean;
+  projectControl: boolean;
   targetKind: WindowPreviewGrantKind | undefined;
   targetPreviewUrl: string | undefined;
   closingByHost: boolean;
+  desktopPaused: boolean;
 }
 
 interface FinishOptions {
@@ -298,8 +305,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 
   const listSources = (
     thumbnails: boolean,
+    includeMinimized = false,
   ): Effect.Effect<ReadonlyArray<WindowPreviewSource> | null> =>
-    Effect.promise(() => port.listSources({ thumbnails }));
+    Effect.promise(() => port.listSources({ thumbnails, includeMinimized }));
 
   const buildCandidates = Effect.fn("WindowPreviewHost.buildCandidates")(function* (
     session: HostSession,
@@ -408,7 +416,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
   const cancelHeldControlInput = (capture: CaptureState): Effect.Effect<void> => {
     const cancel = port.cancelControlInput;
     if (cancel === undefined) return Effect.void;
-    return Effect.promise(() => cancel(capture.sourceId)).pipe(Effect.ignore);
+    return Effect.promise(() => cancel(capture.target)).pipe(Effect.ignore);
   };
 
   const revokeControlLocked = Effect.fn("WindowPreviewHost.revokeControl")(function* (
@@ -420,6 +428,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     const lease = capture.control;
     if (lease === null) return;
     capture.control = null;
+    session.window?.send(WINDOW_PREVIEW_IPC.controlActive, false);
     const expiry = lease.expiry;
     lease.expiry = null;
     if (interruptExpiry && expiry !== null) yield* Fiber.interrupt(expiry).pipe(Effect.ignore);
@@ -429,21 +438,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       sessionId: session.sessionId,
       epoch: lease.epoch,
       controlLeaseId: lease.controlLeaseId,
-      reason,
-    });
-  });
-
-  const denyPendingControlLocked = Effect.fn("WindowPreviewHost.denyPendingControl")(function* (
-    session: HostSession,
-    capture: CaptureState,
-    reason: WindowPreviewControlEndReason,
-  ) {
-    if (capture.pendingControl === null) return;
-    capture.pendingControl = null;
-    yield* emit({
-      type: "controlEnded",
-      sessionId: session.sessionId,
-      epoch: capture.epoch,
       reason,
     });
   });
@@ -484,7 +478,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       }
       if (capture.control !== null) yield* cancelHeldControlInput(capture);
       capture.control = null;
-      capture.pendingControl = null;
     }
     session.capture = null;
     session.grantedSource = null;
@@ -557,7 +550,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           }
           if (capture.control !== null) yield* cancelHeldControlInput(capture);
           capture.control = null;
-          capture.pendingControl = null;
         }
         session.capture = null;
         session.grantedSource = null;
@@ -584,7 +576,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           }
           if (capture.control !== null) yield* cancelHeldControlInput(capture);
           capture.control = null;
-          capture.pendingControl = null;
         }
         session.window = null;
         session.capture = null;
@@ -598,6 +589,24 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       }),
     );
 
+  const pauseCaptureLocked = Effect.fn("WindowPreviewHost.pauseCapture")(function* (
+    session: HostSession,
+    capture: CaptureState,
+  ) {
+    if (active !== session || session.capture !== capture || capture.hidden) return;
+    capture.hidden = true;
+    session.window?.send(WINDOW_PREVIEW_IPC.capturePaused, true);
+    yield* revokeControlLocked(session, capture, "target_hidden", true);
+    yield* emit({
+      type: "state",
+      sessionId: session.sessionId,
+      epoch: capture.epoch,
+      state: "paused",
+      reason: "window_hidden",
+      geometry: capture.geometry,
+    });
+  });
+
   const startLiveness = (session: HostSession): Fiber.Fiber<void> =>
     runFork(
       Effect.gen(function* () {
@@ -607,13 +616,16 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             Effect.sync(() => captureStateFor(session)),
           );
           if (currentCapture === null) return;
+          if (session.desktopPaused) continue;
           const sources = yield* listSources(false);
           if (sources === null) continue;
-          const sourcePresent = sources.some((source) => source.id === currentCapture.sourceId);
+          const source = sources.find(
+            (candidate) => candidate.id === currentCapture.target.sourceId,
+          );
           const windowVisibility = yield* Effect.promise(() =>
             port.windowVisibility === undefined
               ? Promise.resolve(undefined)
-              : port.windowVisibility(currentCapture.sourceId),
+              : port.windowVisibility(currentCapture.target.sourceId),
           ).pipe(
             Effect.catchCause(() =>
               Effect.logWarning("Window preview target visibility could not be read.").pipe(
@@ -621,12 +633,15 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               ),
             ),
           );
-          const visibility = resolveCaptureVisibility(sourcePresent, windowVisibility);
+          const visibility =
+            source !== undefined && !sameWindowProcess(currentCapture.target, source)
+              ? "gone"
+              : resolveCaptureVisibility(source !== undefined, windowVisibility);
           const activeControl = currentCapture.control !== null;
           const readControlGate = port.controlGate;
           const controlGate =
             activeControl && readControlGate !== undefined
-              ? yield* Effect.promise(() => readControlGate(currentCapture.sourceId)).pipe(
+              ? yield* Effect.promise(() => readControlGate(currentCapture.target)).pipe(
                   Effect.catchCause(() =>
                     Effect.logWarning("Window preview control gate could not be read.").pipe(
                       Effect.as(undefined),
@@ -637,6 +652,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           const finished = yield* mutex.withPermits(1)(
             Effect.gen(function* () {
               if (active !== session || session.capture !== currentCapture) return false;
+              if (session.desktopPaused) return false;
               if (visibility === "gone") {
                 // A window that disappears from the enumerator and no longer exists is gone; clear
                 // the page and end the session instead of leaving the viewer on a stale last frame.
@@ -654,18 +670,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
                 return true;
               }
               if (visibility === "hidden") {
-                yield* denyPendingControlLocked(session, currentCapture, "target_hidden");
-                yield* revokeControlLocked(session, currentCapture, "target_hidden", true);
-                if (currentCapture.hidden) return false;
-                currentCapture.hidden = true;
-                yield* emit({
-                  type: "state",
-                  sessionId: session.sessionId,
-                  epoch: currentCapture.epoch,
-                  state: "paused",
-                  reason: "window_hidden",
-                  geometry: currentCapture.geometry,
-                });
+                yield* pauseCaptureLocked(session, currentCapture);
                 return false;
               }
               if (
@@ -673,25 +678,13 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
                 controlGate !== undefined &&
                 !controlGate.ready
               ) {
-                const reason: WindowPreviewControlEndReason =
-                  controlGate.reason === "not_foreground"
-                    ? "focus_lost"
-                    : controlGate.reason === "target_hidden"
-                      ? "target_hidden"
-                      : controlGate.reason === "target_closed"
-                        ? "target_closed"
-                        : "control_unavailable";
+                const reason = controlEndReasonForFailure(controlGate.reason);
                 yield* revokeControlLocked(session, currentCapture, reason, true);
               }
               if (!currentCapture.hidden) return false;
               currentCapture.hidden = false;
-              yield* emit({
-                type: "state",
-                sessionId: session.sessionId,
-                epoch: currentCapture.epoch,
-                state: "viewing",
-                geometry: currentCapture.geometry,
-              });
+              // Only the capture page knows whether the track is unmuted and the peer connected.
+              session.window?.send(WINDOW_PREVIEW_IPC.capturePaused, false);
               return false;
             }),
           );
@@ -720,7 +713,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           const binding = session.candidates.get(session.selectedToken);
           if (binding === undefined) return null;
           session.capturePending = true;
-          const sources = yield* listSources(false);
+          const sources = yield* listSources(false, session.canControl);
           if (sources === null) {
             session.capturePending = false;
             return null;
@@ -730,6 +723,8 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             session.window !== window ||
             session.phase !== "approval" ||
             session.captureGranted ||
+            session.desktopPaused ||
+            session.closingByHost ||
             session.selectedToken !== binding.token
           ) {
             session.capturePending = false;
@@ -739,6 +734,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             (candidate) =>
               candidate.id === binding.sourceId &&
               candidate.name === binding.title &&
+              sameWindowProcess(binding, candidate) &&
               candidate.id.startsWith("window:"),
           );
           if (source === undefined) {
@@ -747,7 +743,16 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           }
           session.capturePending = false;
           session.captureGranted = true;
-          session.grantedSource = { sourceId: source.id, sourceName: source.name };
+          session.grantedSource = {
+            sourceId: source.id,
+            sourceName: source.name,
+            ...(session.canControl && session.targetKind !== "web" ? { keepRendering: true } : {}),
+            ...(source.processId === undefined ? {} : { processId: source.processId }),
+            ...(source.processStartTimeMs === undefined
+              ? {}
+              : { processStartTimeMs: source.processStartTimeMs }),
+            ...(source.processPath === undefined ? {} : { processPath: source.processPath }),
+          };
           return session.grantedSource;
         }),
       )
@@ -791,6 +796,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           },
           candidates,
           ...(session.selectedToken === undefined ? {} : { selectedToken: session.selectedToken }),
+          ...(session.projectControl ? { projectControl: true } : {}),
           ...(session.autoApproved ? { autoApprove: true } : {}),
           strings,
         } satisfies WindowPreviewInit;
@@ -860,13 +866,13 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           return yield* Effect.die("The captured window reported an invalid size.");
         }
         const label = friendlyWindowLabel(session.grantedSource.sourceName, session.projectTitle);
-        const sourceId = session.grantedSource.sourceId;
-        yield* rememberSelectedGrant(session);
+        const target = session.grantedSource;
+        if (!session.autoApproved) yield* rememberSelectedGrant(session);
         const readControlGate = port.controlGate;
         const controlGate =
           readControlGate === undefined
             ? undefined
-            : yield* Effect.promise(() => readControlGate(sourceId)).pipe(
+            : yield* Effect.promise(() => readControlGate(target)).pipe(
                 Effect.catchCause(() =>
                   Effect.logWarning("Window preview control capability could not be read.").pipe(
                     Effect.as(undefined),
@@ -874,15 +880,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
                 ),
               );
         const controlAllowed = controlGate?.supported === true && session.targetKind !== "web";
-        const selectedBinding =
-          session.selectedToken === undefined
-            ? undefined
-            : session.candidates.get(session.selectedToken);
         let replacementLineage: WindowPreviewProcessLineage | undefined;
         const readAncestry = port.processAncestry;
-        const processId = selectedBinding?.processId;
-        const processPath = selectedBinding?.processPath;
-        const processStartTimeMs = selectedBinding?.processStartTimeMs;
+        const { processId, processPath, processStartTimeMs } = target;
         if (
           session.targetKind === "binary" &&
           readAncestry !== undefined &&
@@ -904,9 +904,11 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             };
           }
         }
+        if (session.closingByHost || session.desktopPaused || window.isDestroyed()) {
+          return yield* Effect.die("The window preview closed during capture setup.");
+        }
         const capture: CaptureState = {
-          sourceId,
-          sourceName: session.grantedSource.sourceName,
+          target,
           epoch: WINDOW_PREVIEW_PROTOCOL_VERSION,
           geometry: size,
           signalSeq: -1,
@@ -914,7 +916,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           hidden: false,
           controlAllowed,
           control: null,
-          pendingControl: null,
           ...(replacementLineage === undefined ? {} : { replacementLineage }),
         };
         session.phase = "capturing";
@@ -1042,11 +1043,11 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             current.heightPx !== input.geometry.heightPx;
           session.capture.geometry = input.geometry;
         }
+        if (session.capture.hidden || session.desktopPaused) return;
         if (input.state === "paused" || geometryChanged) {
           const reason: WindowPreviewControlEndReason = geometryChanged
             ? "geometry_changed"
             : "target_hidden";
-          yield* denyPendingControlLocked(session, session.capture, reason);
           yield* revokeControlLocked(session, session.capture, reason, true);
         }
         yield* emit({
@@ -1060,10 +1061,12 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       }),
     );
 
-  const controlEndReasonForGate = (
-    gate: WindowPreviewControlGate | undefined,
+  const controlEndReasonForFailure = (
+    reason: WindowPreviewControlInputRejection | undefined,
   ): WindowPreviewControlEndReason => {
-    switch (gate?.reason) {
+    switch (reason) {
+      case "control_expired":
+        return "control_expired";
       case "not_foreground":
         return "focus_lost";
       case "target_hidden":
@@ -1076,11 +1079,11 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
   };
 
   const readControlGateSafe = (
-    sourceId: string,
+    target: WindowPreviewCaptureAuthorization,
   ): Effect.Effect<WindowPreviewControlGate | undefined> => {
     const read = port.controlGate;
     if (read === undefined) return Effect.undefined;
-    return Effect.promise(() => read(sourceId)).pipe(
+    return Effect.promise(() => read(target)).pipe(
       Effect.catchCause(() =>
         Effect.logWarning("Window preview control gate could not be read.").pipe(
           Effect.as(undefined),
@@ -1089,85 +1092,56 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     );
   };
 
-  const promptForControl = Effect.fn("WindowPreviewHost.promptForControl")(function* (
+  const handleRequestControl = Effect.fn("WindowPreviewHost.handleRequestControl")(function* (
     session: HostSession,
-    window: WindowPreviewWindowPort,
-    capture: CaptureState,
-    pending: PendingControlState,
+    command: Extract<WindowPreviewHostCommand, { readonly type: "requestControl" }>,
   ) {
-    const confirm = window.confirmControl;
-    const decision:
-      | { readonly kind: "answer"; readonly approved: boolean }
-      | {
-          readonly kind: "timeout";
-        } =
-      confirm === undefined
-        ? { kind: "answer", approved: false }
-        : yield* Effect.raceFirst(
-            Effect.promise(() => confirm(windowPreviewControlPrompt(session.viewerLabel))).pipe(
-              Effect.catchCause(() => Effect.succeed(false)),
-              Effect.map((approved) => ({ kind: "answer" as const, approved })),
-            ),
-            Effect.sleep(Duration.millis(WINDOW_PREVIEW_CONTROL_REQUEST_TIMEOUT_MS)).pipe(
-              Effect.as({ kind: "timeout" as const }),
-            ),
-          );
-    let gate =
-      decision.kind === "answer" && decision.approved
-        ? yield* readControlGateSafe(capture.sourceId)
-        : undefined;
-    if (
-      decision.kind === "answer" &&
-      decision.approved &&
-      gate !== undefined &&
-      gate.supported &&
-      !gate.ready &&
-      gate.reason === "not_foreground"
-    ) {
-      const activate = port.activateControlTarget;
-      if (activate !== undefined) {
-        const activated = yield* Effect.promise(() => activate(capture.sourceId)).pipe(
-          Effect.catchCause(() =>
-            Effect.logWarning("Window preview control target could not be activated.").pipe(
-              Effect.as(false),
-            ),
-          ),
-        );
-        if (activated) {
-          gate = yield* readControlGateSafe(capture.sourceId);
-        }
-      }
-    }
     yield* mutex.withPermits(1)(
       Effect.gen(function* () {
-        if (active !== session || session.capture !== capture) return;
-        if (capture.pendingControl?.token !== pending.token) return;
-        if (decision.kind === "timeout") {
-          yield* denyPendingControlLocked(session, capture, "control_timeout");
+        if (active !== session || session.window === null || session.capture === null) {
+          return undefined;
+        }
+        const capture = session.capture;
+        if (command.epoch !== capture.epoch) return undefined;
+        if (capture.control !== null) return undefined;
+        if (
+          !capture.controlAllowed ||
+          session.desktopPaused ||
+          capture.hidden ||
+          session.closingByHost
+        ) {
+          yield* emit({
+            type: "controlEnded",
+            sessionId: session.sessionId,
+            epoch: capture.epoch,
+            reason: "control_unavailable",
+          });
+          return undefined;
+        }
+        const gate = yield* readControlGateSafe(capture.target);
+        if (!gate?.supported || !gate.ready || session.closingByHost || session.desktopPaused) {
+          yield* emit({
+            type: "controlEnded",
+            sessionId: session.sessionId,
+            epoch: capture.epoch,
+            reason: controlEndReasonForFailure(gate?.reason),
+          });
           return;
         }
-        if (!decision.approved) {
-          yield* denyPendingControlLocked(session, capture, "control_denied");
-          return;
-        }
-        if (gate === undefined || !gate.supported || !gate.ready) {
-          yield* denyPendingControlLocked(session, capture, controlEndReasonForGate(gate));
-          return;
-        }
-        capture.pendingControl = null;
         const now = yield* DateTime.now;
         const expiresAt = DateTime.add(now, { milliseconds: WINDOW_PREVIEW_CONTROL_LEASE_MS });
         const leaseUuid = yield* secureRandom.uuidV4();
         const lease: HostControlLease = {
           controlLeaseId: WindowPreviewControlLeaseId.make(leaseUuid),
           epoch: capture.epoch,
-          geometryVersion: pending.geometryVersion,
+          geometryVersion: command.geometryVersion,
           expiresAt,
           expiresAtMs: DateTime.toEpochMillis(expiresAt),
           expiry: null,
           lastInputSeq: -1,
         };
         capture.control = lease;
+        session.window.send(WINDOW_PREVIEW_IPC.controlActive, true);
         yield* emit({
           type: "control",
           sessionId: session.sessionId,
@@ -1181,40 +1155,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     );
   });
 
-  const handleRequestControl = Effect.fn("WindowPreviewHost.handleRequestControl")(function* (
-    session: HostSession,
-    command: Extract<WindowPreviewHostCommand, { readonly type: "requestControl" }>,
-  ) {
-    const pending = yield* mutex.withPermits(1)(
-      Effect.gen(function* () {
-        if (active !== session || session.window === null || session.capture === null) {
-          return undefined;
-        }
-        const capture = session.capture;
-        if (command.epoch !== capture.epoch) return undefined;
-        if (capture.control !== null || capture.pendingControl !== null) return undefined;
-        if (!capture.controlAllowed) {
-          yield* emit({
-            type: "controlEnded",
-            sessionId: session.sessionId,
-            epoch: capture.epoch,
-            reason: "control_unavailable",
-          });
-          return undefined;
-        }
-        const pendingControl: PendingControlState = {
-          token: yield* secureRandom.uuidV4(),
-          epoch: command.epoch,
-          geometryVersion: command.geometryVersion,
-        };
-        capture.pendingControl = pendingControl;
-        return { window: session.window, capture, pendingControl };
-      }),
-    );
-    if (pending === undefined) return;
-    runSafe(promptForControl(session, pending.window, pending.capture, pending.pendingControl));
-  });
-
   const handleReleaseControl = (
     session: HostSession,
     command: Extract<WindowPreviewHostCommand, { readonly type: "releaseControl" }>,
@@ -1224,7 +1164,6 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         if (active !== session || session.capture === null) return;
         const capture = session.capture;
         if (command.epoch !== capture.epoch) return;
-        yield* denyPendingControlLocked(session, capture, command.reason);
         const lease = capture.control;
         if (lease === null) return;
         if (
@@ -1248,6 +1187,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         const lease = capture.control;
         const input: WindowPreviewInput = command.input;
         if (
+          session.closingByHost ||
+          session.desktopPaused ||
+          capture.hidden ||
           lease === null ||
           input.sessionId !== session.sessionId ||
           input.epoch !== lease.epoch ||
@@ -1267,20 +1209,20 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         const result: WindowPreviewControlInputResult =
           deliver === undefined
             ? { accepted: false, reason: "unsupported_target" }
-            : yield* Effect.promise(() => deliver(capture.sourceId, input.event)).pipe(
+            : yield* Effect.promise((signal) =>
+                deliver(
+                  capture.target,
+                  input.event,
+                  lease.expiresAtMs,
+                  () => signal.aborted || session.closingByHost || session.desktopPaused,
+                ),
+              ).pipe(
                 Effect.catchCause(() =>
                   Effect.succeed({ accepted: false, reason: "injection_failed" } as const),
                 ),
               );
-        if (result.accepted) return;
-        const reason: WindowPreviewControlEndReason =
-          result.reason === "not_foreground"
-            ? "focus_lost"
-            : result.reason === "target_hidden"
-              ? "target_hidden"
-              : result.reason === "target_closed"
-                ? "target_closed"
-                : "control_unavailable";
+        if (result.accepted || session.closingByHost || session.desktopPaused) return;
+        const reason = controlEndReasonForFailure(result.reason);
         yield* revokeControlLocked(session, capture, reason, true);
       }),
     );
@@ -1370,6 +1312,12 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       }),
     );
 
+  // An input may hold the mutex across many WM_CHAR messages. Stop it before queuing cleanup.
+  const closeLocally = (session: HostSession, cleanup: Effect.Effect<void>) => {
+    session.closingByHost = true;
+    runSafe(cleanup);
+  };
+
   const registerIpc = (session: HostSession, window: WindowPreviewWindowPort): void => {
     const invoke = (channel: string, handler: (raw: unknown) => Promise<unknown>) => {
       window.ipc.handle(channel, handler);
@@ -1402,19 +1350,29 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       runSafe(handleState(session, window, raw));
     });
     listen(WINDOW_PREVIEW_IPC.stop, () => {
-      runSafe(handleStop(session, window));
+      closeLocally(session, handleStop(session, window));
     });
     listen(WINDOW_PREVIEW_IPC.forget, () => {
-      runSafe(handleForget(session, window));
+      closeLocally(session, handleForget(session, window));
     });
     listen(WINDOW_PREVIEW_IPC.captureEnded, () => {
-      runSafe(handleCaptureEnded(session, window));
+      closeLocally(session, handleCaptureEnded(session, window));
     });
   };
 
   const openApprovalWindow = (session: HostSession): void => {
     let window: WindowPreviewWindowPort | undefined;
     window = port.openWindow({
+      onDesktopPause: (paused) => {
+        if (active !== session || session.desktopPaused === paused) return;
+        session.desktopPaused = paused;
+        if (!paused) return;
+        if (session.capture === null) {
+          session.window?.destroy();
+          return;
+        }
+        runSafe(mutex.withPermits(1)(pauseCaptureLocked(session, session.capture)));
+      },
       title: windowPreviewRequestTitle(),
       preloadPath: options.preloadPath,
       partition: CAPTURE_SESSION_PARTITION,
@@ -1426,10 +1384,10 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     });
     session.window = window;
     window.onRenderGone(() => {
-      runSafe(handleWindowClosed(session));
+      closeLocally(session, handleWindowClosed(session));
     });
     window.onClosed(() => {
-      runSafe(handleWindowClosed(session));
+      closeLocally(session, handleWindowClosed(session));
     });
     registerIpc(session, window);
     void window.loadHtml(options.pageHtml()).catch((error) => {
@@ -1479,6 +1437,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           workspaceRoots,
           previewUrls,
           mode: "view",
+          canControl: command.viewer.canControl === true,
           viewerLabel: viewerLabel.length > 0 ? viewerLabel : strings.viewerFallback,
           candidates: new Map(),
           phase: "approval",
@@ -1489,9 +1448,11 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           grantedSource: null,
           capture: null,
           autoApproved: false,
+          projectControl: false,
           targetKind: undefined,
           targetPreviewUrl: undefined,
           closingByHost: false,
+          desktopPaused: false,
         };
         active = session;
         const failNoSurface = Effect.gen(function* () {
@@ -1520,7 +1481,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               }).pipe(Effect.ignoreCause),
             ),
           );
-        const sources = yield* listSources(true);
+        const sources = yield* listSources(true, session.canControl);
         if (sources === null) {
           yield* failNoSurface;
           return;
@@ -1661,11 +1622,23 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               return;
             }
           } else if (artifactWindows.length === 1) {
-            const binaryWindow = artifactWindows[0];
+            const binaryWindow = artifactWindows[0]!;
+            const remembered = rememberMatches(binaryWindow);
             if (
-              binaryWindow === undefined ||
-              !choose(binaryWindow, "binary", undefined, rememberMatches(binaryWindow))
+              !remembered &&
+              command.viewer.canControl === true &&
+              binaryWindow.processStartTimeMs !== undefined &&
+              binaryWindow.processId !== undefined
             ) {
+              const gate = yield* readControlGateSafe({
+                ...binaryWindow,
+                sourceId: binaryWindow.id,
+                sourceName: binaryWindow.name,
+              });
+              session.projectControl =
+                gate?.supported === true && (gate.ready || gate.canRenderOffscreen === true);
+            }
+            if (!choose(binaryWindow, "binary", undefined, remembered || session.projectControl)) {
               yield* failNoSurface;
               return;
             }
@@ -1791,12 +1764,12 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         return;
       case "requestControl": {
         const session = active;
-        if (session !== null) yield* handleRequestControl(session, command);
+        if (session?.sessionId === command.sessionId) yield* handleRequestControl(session, command);
         return;
       }
       case "releaseControl": {
         const session = active;
-        if (session !== null) yield* handleReleaseControl(session, command);
+        if (session?.sessionId === command.sessionId) yield* handleReleaseControl(session, command);
         return;
       }
       case "input": {
@@ -1835,13 +1808,18 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const platform = yield* HostProcess.Platform;
-  return yield* makeWithPort(makeElectronWindowPreviewHostPort(platform), {
-    preloadPath: environment.windowPreviewPreloadPath,
-    pageHtml: buildWindowPreviewPageHtml,
-    grants: makeFileWindowPreviewGrantStore(
-      environment.path.join(environment.stateDir, "window-preview-grants.json"),
-    ),
-  });
+  const windows = yield* ElectronWindow;
+  const runSync = Effect.runSyncWith(yield* Effect.context<never>());
+  return yield* makeWithPort(
+    makeElectronWindowPreviewHostPort(platform, () => Option.getOrUndefined(runSync(windows.main))),
+    {
+      preloadPath: environment.windowPreviewPreloadPath,
+      pageHtml: buildWindowPreviewPageHtml,
+      grants: makeFileWindowPreviewGrantStore(
+        environment.path.join(environment.stateDir, "window-preview-grants.json"),
+      ),
+    },
+  );
 });
 
 export const layer = Layer.effect(WindowPreviewHost, make);

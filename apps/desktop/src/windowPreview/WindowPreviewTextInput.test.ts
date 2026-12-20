@@ -1,7 +1,28 @@
-import { WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH } from "@t3tools/contracts";
+import { WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH } from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { windowPreviewTextInputUnits } from "./WindowPreviewTextInput.ts";
+import { deliverWindowPreviewText, windowPreviewTextInputUnits } from "./WindowPreviewTextInput.ts";
+
+it.each(["not_foreground", "control_expired", "target_hidden", "unsupported_target"] as const)(
+  "stops committed text on %s without splitting an emoji",
+  async (reason) => {
+    const sent: number[] = [];
+    let interrupted = false;
+    const result = await deliverWindowPreviewText(
+      "😀secret",
+      () => (interrupted ? reason : undefined),
+      (unit) => {
+        sent.push(unit);
+        return true;
+      },
+      async () => {
+        interrupted = true;
+      },
+    );
+    expect(result).toEqual({ accepted: false, reason });
+    expect(sent).toEqual([0xd83d, 0xde00]);
+  },
+);
 
 describe("windowPreviewTextInputUnits", () => {
   it("maps printable ASCII to single UTF-16 units", () => {

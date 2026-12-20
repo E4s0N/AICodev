@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import { EventId, ProjectId, ThreadId } from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import { EventId, ProjectId, ThreadId } from "@aicodev/contracts";
+import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

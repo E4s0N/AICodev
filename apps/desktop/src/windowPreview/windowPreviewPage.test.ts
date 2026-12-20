@@ -1,4 +1,4 @@
-import type { WindowPreviewSessionId } from "@t3tools/contracts";
+import type { WindowPreviewSessionId } from "@aicodev/contracts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type {
@@ -33,6 +33,7 @@ const STRINGS = {
   deny: "s.deny",
   startingCapture: "s.startingCapture",
   captureFailed: "s.captureFailed",
+  controlBadge: "s.controlBadge",
   readOnlyBadge: "s.readOnlyBadge",
   sharingHeading: "s.sharingHeading",
   sharingDescription: "s.sharingDescription",
@@ -74,6 +75,7 @@ const ANSWER_SDP = [
 ].join("\r\n");
 
 interface Listeners {
+  paused: ((paused: boolean) => void) | null;
   offer: ((offer: WindowPreviewOffer) => void) | null;
   ice: ((ice: WindowPreviewViewerIce) => void) | null;
 }
@@ -104,9 +106,10 @@ const flushPromises = async () => {
 };
 
 const createBridge = (init: WindowPreviewInit) => {
-  const listeners: Listeners = { offer: null, ice: null };
+  const listeners: Listeners = { offer: null, ice: null, paused: null };
   const mocks = {
     ready: vi.fn(async () => init),
+    approvalReady: vi.fn(),
     listWindows: vi.fn(
       async (): Promise<ReadonlyArray<WindowPreviewWindowCandidate>> => init.candidates,
     ),
@@ -125,6 +128,13 @@ const createBridge = (init: WindowPreviewInit) => {
     stop: vi.fn(() => {}),
     forget: vi.fn(() => {}),
     captureEnded: vi.fn(() => {}),
+    onControlActive: vi.fn(() => () => {}),
+    onCapturePaused: vi.fn((listener: (paused: boolean) => void) => {
+      listeners.paused = listener;
+      return () => {
+        listeners.paused = null;
+      };
+    }),
     onOffer: vi.fn((listener: (offer: WindowPreviewOffer) => void) => {
       listeners.offer = listener;
       return () => {
@@ -190,6 +200,7 @@ const createCapture = (options: { readonly width?: number; readonly height?: num
     kind: "video",
     readyState: "live",
     muted: false,
+    enabled: true,
     stop: vi.fn(() => {}),
     getSettings: vi.fn(() => ({
       width: options.width ?? 1024,
@@ -435,9 +446,21 @@ describe("window preview page", () => {
       .replace(/<script>[\s\S]*?<\/script>/u, "")
       .replace(/<style>[\s\S]*?<\/style>/u, "");
     expect(withoutScriptOrStyle.replace(/<[^>]*>/gu, "").trim()).toBe("");
-    for (const copy of ['"T3 Code"', '"Allow"', '"Deny"', '"Capture failed"', '"Stop sharing"']) {
+    for (const copy of ['"aicodev"', '"Allow"', '"Deny"', '"Capture failed"', '"Stop sharing"']) {
       expect(script).not.toContain(copy);
     }
+  });
+
+  it("closes without showing a blank approval window if initialization fails", async () => {
+    const { bridge, mocks } = createBridge(createInit());
+    const close = vi.spyOn(window, "close").mockImplementation(() => {});
+    mocks.ready.mockRejectedValueOnce(new Error("Request ended"));
+    mountPage(bridge);
+    await flushPromises();
+
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(mocks.approvalReady).not.toHaveBeenCalled();
+    expect(byId("approval-view").hidden).toBe(true);
   });
 
   it("renders the approval request, selects a window, and clears selection when refreshing", async () => {
@@ -446,6 +469,7 @@ describe("window preview page", () => {
     await flushPromises();
 
     expect(mocks.ready).toHaveBeenCalledTimes(1);
+    expect(mocks.approvalReady).toHaveBeenCalledTimes(1);
     expect(mocks.onOffer).toHaveBeenCalledTimes(1);
     expect(mocks.onIce).toHaveBeenCalledTimes(1);
     expect(byId("approval-view").hidden).toBe(false);
@@ -659,7 +683,7 @@ describe("window preview page", () => {
     await flushPromises();
     expect(byId("approval-view").hidden).toBe(true);
     expect(byId("sharing-view").hidden).toBe(false);
-    expect(byId("sharing-brand").textContent).toBe(STRINGS.brand);
+    expect(byId("sharing-brand").textContent).toBe(baseRequest().viewerLabel);
     expect(byId("readonly-badge").textContent).toBe(STRINGS.readOnlyBadge);
     expect(byId("sharing-heading-text").textContent).toBe(STRINGS.sharingHeading);
     expect(byId("sharing-target").hidden).toBe(false);
@@ -897,6 +921,23 @@ describe("window preview page", () => {
     expect(byId("sharing-status").textContent).toBe("");
     expect(capture.track.stop).toHaveBeenCalledTimes(1);
     expect(pc.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables the outgoing track until the desktop resumes and waits for unmute before reporting live", async () => {
+    const { listeners, mocks, capture, pc } = await connectSharing();
+    pc.emitConnectionState("connected");
+    listeners.paused?.(true);
+    expect(capture.track.enabled).toBe(false);
+    expect(byId("sharing-status").textContent).toBe(STRINGS.paused);
+    mocks.state.mockClear();
+    pc.emitConnectionState("connected");
+    capture.track.onmute?.();
+    expect(mocks.state).not.toHaveBeenCalled();
+    listeners.paused?.(false);
+    expect(capture.track.enabled).toBe(true);
+    expect(mocks.state).toHaveBeenLastCalledWith(expect.objectContaining({ state: "paused" }));
+    capture.track.onunmute?.();
+    expect(mocks.state).toHaveBeenLastCalledWith(expect.objectContaining({ state: "viewing" }));
   });
 
   it("reports window mute and geometry changes, and stops sharing with Escape", async () => {

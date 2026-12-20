@@ -5,13 +5,11 @@ import type { WindowPreviewPageStrings } from "./WindowPreviewIpc.ts";
 
 /** Copy for the desktop-owned approval and capture window, resolved in the active UI language. */
 export const windowPreviewPageStrings = (): WindowPreviewPageStrings => ({
-  brand: "T3 Code",
+  brand: "AICodev",
   requestEyebrow: m(msg("Window preview request")),
-  requestHeading: m(msg("A paired device wants to view a window on this computer.")),
+  requestHeading: m(msg("Share a window with a paired device?")),
   requestDescription: m(
-    msg(
-      "Choose one window to share. Only that window is captured, and only while you keep sharing.",
-    ),
+    msg("Devices with control permission can also click and type in supported windows."),
   ),
   projectLabel: m(msg("Project")),
   threadLabel: m(msg("Thread")),
@@ -20,7 +18,7 @@ export const windowPreviewPageStrings = (): WindowPreviewPageStrings => ({
   refresh: m(msg("Refresh")),
   loadingWindows: m(msg("Looking for windows…")),
   noWindows: m(msg("No shareable windows. Open the window you want to share, then refresh.")),
-  allow: m(msg("Allow read-only view")),
+  allow: m(msg("Share window")),
   deny: m(msg("Deny")),
   startingCapture: m(msg("Starting capture…")),
   captureFailed: m(
@@ -28,6 +26,7 @@ export const windowPreviewPageStrings = (): WindowPreviewPageStrings => ({
       "Could not capture that window. It may have closed or become unavailable. Choose another window.",
     ),
   ),
+  controlBadge: m(msg("Remote control")),
   readOnlyBadge: m(msg("Read-only")),
   sharingHeading: m(msg("Sharing this window")),
   sharingDescription: m(msg("Only this window is captured. Stop sharing at any time.")),
@@ -45,15 +44,3 @@ export const windowPreviewPageStrings = (): WindowPreviewPageStrings => ({
 
 export const windowPreviewRequestTitle = () => m(msg("Window preview request"));
 export const windowPreviewSharingTitle = (label: string) => m(msg`Sharing ${{ label }}`);
-
-export const windowPreviewControlPrompt = (viewerLabel: string) => ({
-  title: m(msg("Allow remote control?")),
-  message: m(msg`Allow ${{ device: viewerLabel }} to control this window?`),
-  detail: m(
-    msg(
-      "The paired device can click, scroll, drag and type in this window for up to 5 minutes. Control stops after 5 minutes, if you stop sharing, or if this window loses focus or another window opens.",
-    ),
-  ),
-  allowLabel: m(msg("Allow control")),
-  denyLabel: m(msg("Deny")),
-});

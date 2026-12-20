@@ -18,7 +18,7 @@ import {
   type WindowPreviewInput,
   type WindowPreviewSessionId,
   type WindowPreviewStreamEvent,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { expect, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";

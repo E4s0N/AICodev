@@ -27,6 +27,7 @@
     "deny",
     "startingCapture",
     "captureFailed",
+    "controlBadge",
     "readOnlyBadge",
     "sharingHeading",
     "sharingDescription",
@@ -85,6 +86,9 @@
 
   let offOffer = null;
   let offIce = null;
+  let offControlActive = null;
+  let offCapturePaused = null;
+  let capturePaused = false;
   let initialized = false;
   let disposed = false;
   let terminal = false;
@@ -316,7 +320,6 @@
     dom.refreshButton.textContent = strings.refresh;
     dom.allowButton.textContent = strings.allow;
     dom.denyButton.textContent = strings.deny;
-    dom.sharingBrand.textContent = strings.brand;
     dom.readOnlyBadge.textContent = strings.readOnlyBadge;
     dom.sharingHeadingText.textContent = strings.sharingHeading;
     dom.sharingDescription.textContent = strings.sharingDescription;
@@ -333,6 +336,8 @@
     dom.threadRow.hidden = request.threadTitle.length === 0;
     dom.requesterLabel.textContent = strings.requesterLabel;
     dom.requesterValue.textContent = request.viewerLabel || strings.viewerFallback;
+    dom.sharingBrand.textContent = dom.requesterValue.textContent;
+    dom.sharingBrand.title = dom.requesterValue.textContent;
   };
 
   const updateApprovalControls = () => {
@@ -471,7 +476,15 @@
   };
 
   const reportState = (state, reason) => {
-    if (!sharingActive || terminal || disposed || captureEpoch === undefined || !geometry) return;
+    if (
+      capturePaused ||
+      !sharingActive ||
+      terminal ||
+      disposed ||
+      captureEpoch === undefined ||
+      !geometry
+    )
+      return;
     const key = `${state}|${reason ?? ""}|${geometry.widthPx}x${geometry.heightPx}`;
     if (key === lastStateKey) return;
     lastStateKey = key;
@@ -495,12 +508,23 @@
 
   const applySharingStatus = () => {
     if (!sharingActive || terminal || disposed) return;
-    if (trackMuted || phase === "paused") {
+    if (capturePaused || trackMuted || phase === "paused") {
       setSharingStatus(strings.paused);
     } else if (phase === "connected") {
       setSharingStatus(strings.connected);
     } else {
       setSharingStatus(strings.waitingViewer);
+    }
+  };
+
+  const handleCapturePaused = (paused) => {
+    if (disposed || terminal || paused === capturePaused) return;
+    capturePaused = paused;
+    if (capturedTrack) capturedTrack.enabled = !paused;
+    applySharingStatus();
+    if (!paused && sharingActive) {
+      lastStateKey = "";
+      reportConnectionState();
     }
   };
 
@@ -721,6 +745,7 @@
   const enterSharing = (stream, track, ready, size) => {
     capturedStream = stream;
     capturedTrack = track;
+    track.enabled = !capturePaused;
     captureEpoch = ready.epoch;
     geometry = { widthPx: size.widthPx, heightPx: size.heightPx };
     phase = "waiting";
@@ -752,7 +777,7 @@
     setApprovalStatus("");
     clearApprovalAlert();
     clearSharingAlert();
-    setSharingStatus(strings.waitingViewer);
+    applySharingStatus();
     updateSharingControls();
     focusElement(dom.sharingHeading);
 
@@ -954,6 +979,12 @@
       offOffer();
       offOffer = null;
     }
+    offControlActive?.();
+    offControlActive = null;
+    if (offCapturePaused) {
+      offCapturePaused();
+      offCapturePaused = null;
+    }
     if (offIce) {
       offIce();
       offIce = null;
@@ -970,12 +1001,7 @@
   };
 
   const initialize = async () => {
-    let init;
-    try {
-      init = await host.ready();
-    } catch {
-      return;
-    }
+    const init = await host.ready();
     if (disposed) return;
     const source = isRecord(init) ? init : {};
     strings = normalizeStrings(source.strings);
@@ -997,13 +1023,21 @@
         ? source.selectedToken
         : null;
     renderCandidates(true);
+    dom.forgetButton.hidden = source.projectControl === true;
+    host.approvalReady();
     if (source.autoApprove === true && selectedToken !== null) {
       beginCapture();
     }
   };
 
-  if (!host || typeof host !== "object" || typeof host.ready !== "function") return;
-  if (Object.values(dom).some((element) => element === null)) return;
+  if (
+    !host ||
+    typeof host.ready !== "function" ||
+    Object.values(dom).some((element) => element === null)
+  ) {
+    window.close();
+    return;
+  }
 
   dom.allowButton.addEventListener("click", beginCapture);
   dom.denyButton.addEventListener("click", requestDeny);
@@ -1015,7 +1049,15 @@
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("pagehide", onPageHide);
   window.addEventListener("unload", onUnload);
+  offControlActive = host.onControlActive((active) => {
+    if (disposed || !strings) return;
+    dom.readOnlyBadge.textContent = active ? strings.controlBadge : strings.readOnlyBadge;
+    dom.readOnlyBadge.dataset.active = String(active);
+  });
+  offCapturePaused = host.onCapturePaused(handleCapturePaused);
   if (typeof host.onOffer === "function") offOffer = host.onOffer(handleOffer);
   if (typeof host.onIce === "function") offIce = host.onIce(handleIce);
-  void initialize();
+  void initialize().catch(() => {
+    if (!disposed) window.close();
+  });
 })();

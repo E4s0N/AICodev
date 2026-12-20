@@ -40,7 +40,7 @@ import {
   type WindowPreviewSubscribeInput,
   type WindowPreviewUnavailableReason,
   type WindowPreviewViewerSignal,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -129,6 +129,7 @@ interface ServiceState {
 }
 
 export interface WindowPreviewRequestOptions {
+  readonly canControl?: boolean;
   readonly viewerLabel?: string;
 }
 
@@ -170,7 +171,7 @@ export class WindowPreviewService extends Context.Service<
     /** Best-effort cleanup when a viewer socket closes or its session is revoked. */
     readonly disconnectViewer: (viewerSessionId: AuthSessionId) => Effect.Effect<void>;
   }
->()("t3/windowPreview/WindowPreviewService") {}
+>()("@aicodev/cli/windowPreview/WindowPreviewService") {}
 
 const fail = (reason: WindowPreviewErrorReason, sessionId?: WindowPreviewSessionId) =>
   Effect.fail(
@@ -1027,6 +1028,7 @@ const make = Effect.gen(function* () {
               }),
           viewer: {
             sessionId: viewerSessionId,
+            ...(options?.canControl === true ? { canControl: true } : {}),
             ...(viewerLabel === undefined ? {} : { label: viewerLabel }),
           },
         };
