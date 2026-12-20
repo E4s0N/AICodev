@@ -193,6 +193,7 @@
   "f5d52ecc6e4e824d": ["Logga in på ", ["product"], " för att se agenter"],
   "48e19f09d546191b": ["Kunde inte nå ", ["product"]],
   "46031a631d8ffd36": "Läser in agenter…",
+  "7ac75c28dcb898f7": "Be en agent i aicodev att skapa en widget",
   "715f10c75e69c6df": "Konto",
   "018f9e5edf0f7b0a": ["Öppna ", ["app"], " för att uppdatera"],
   "b41df0905d0e909e": "Ingen sessionsgräns rapporterades",
@@ -281,12 +282,12 @@
     ["reason"],
     " Du kan fortfarande använda den strömmade webbläsaren för den här fliken."
   ],
-  "dfeb121b3d5b58c6": ["Uppdatera T3 Code på ", ["environment"]],
+  "3a7ee86cdb480a41": ["Uppdatera aicodev på ", ["environment"]],
   "75468727bc97f171": ["Inte ansluten till ", ["environment"]],
   "ef0966762e0bc8a2": ["Kan inte nå ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "76b608714451d7cb": [
     ["environment"],
-    " kör en version av T3 Code som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
+    " kör en version av aicodev som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
   ],
   "e0024a2eaf9b5531": [
     "Sidor på localhost i ",
@@ -343,13 +344,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "f5b4975886aaeda6": [
     ["device"],
     " anslöt via ",
     ["product"],
-    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på den datorn."
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i aicodev på den datorn."
   ],
-  "c8b9648b261cadc6": [
+  "38a0e3278e86f038": [
     [
       "count",
       "plural",
@@ -360,15 +361,15 @@
     ],
     " anslöt via ",
     ["product"],
-    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på den datorn."
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i aicodev på den datorn."
   ],
-  "264a434905bff2fe": [
+  "1243d535f397b7cd": [
     ["device"],
     " anslöt via ",
     ["product"],
-    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i T3 Code på varje dator."
+    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i aicodev på varje dator."
   ],
-  "6d9f3fb9c7f97392": [
+  "9af38984db3d0347": [
     [
       "count",
       "plural",
@@ -379,7 +380,7 @@
     ],
     " anslöt via ",
     ["product"],
-    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i T3 Code på varje dator."
+    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i aicodev på varje dator."
   ],
   "1b724aa461039271": "Neka",
   "24cb27df6ff1c9fc": "Godkänn",
@@ -456,6 +457,7 @@
   "803b8be95bc84f86": ["Sparad i ", ["folder"]],
   "adf5b34fa8c2558e": "Kunde inte spara videon",
   "5d9ec13a4496fad2": "Kunde inte spara bilden",
+  "66221f80b4b40595": "Tillåt aicodev att lägga till bilder i Inställningar.",
   "02a856cd05be1a3a": "Dela",
   "a2abf7c762846f68": "Bild",
   "0b303b3ba7026e1f": "Filer",
@@ -637,9 +639,9 @@
   "20de429f218cecde": [["name"], " är överbelastad"],
   "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
-  "54088d2b7b56b87b": [
+  "b2238d4efaee7649": [
     ["free"],
-    " kvar där T3 Code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+    " kvar där aicodev sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
   ],
   "79c1175191d93fb9": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
   "a6932d527b6e3772": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
@@ -812,6 +814,7 @@
   "a8fc51f0b2663813": "Snoozad tråd",
   "01d4c303ea0528cd": "Lossad tråd",
   "c9d86f68f5e2e61f": "Ångra",
+  "f56c4a8c051e3d39": "Det tog för lång tid, så aicodev gjorde det inte. Försök igen.",
   "dd633616606eb095": "Sök etiketter",
   "fc859072a76ba3d6": "Sök personer",
   "07c70cd83e3aa30c": "Kunde inte läsa in etiketter",
@@ -889,7 +892,7 @@
   "06f372b474ad4cc7": "Miljön är offline",
   "d499607681259951": "Anslut igen för att läsa in ärenden.",
   "9d4dd7d1d3c2c1bf": "Ärenden är inte tillgängliga",
-  "129754340233135d": "Uppdatera miljöns T3 Code-server för att bläddra bland ärenden.",
+  "dd9fecbabc787795": "Uppdatera miljöns aicodev-server för att bläddra bland ärenden.",
   "a20baba0c6f9c47f": "Anslut en miljö",
   "6302509a41c43566": "Lägg till en miljö i Inställningar för att bläddra bland dess ärenden.",
   "ee07a37a7d4fa36f": "Nästa sida misslyckades.",
@@ -2413,10 +2416,10 @@
   "67b629d0f2dcabdb": "När jag ber om det",
   "0c642bfe7530bfda": "När du ber om det visas en kort rapport som du kan godkänna och skicka.",
   "7649181bd2173f19": "Automatisk",
-  "1c3550ca6f3e631a": "Agenter rapporterar även problem med T3 Code som de själva stöter på.",
+  "204e9e9b45214f30": "Agenter rapporterar även problem med aicodev som de själva stöter på.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Snabb utcheckning av worktree",
-  "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
+  "fe2e8dc38d57b130": "På en Mac klonas nya worktrees från en utcheckning som cachas i aicodev-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
   "bfe8496c33b2169d": "Komprimering i bakgrunden",
   "6bcab932555ed08c": "Rapporter skickas till T3-teamet. En rapport du ber om visas för dig först i ett kort med en översikt över de senaste omgångarna. Slå på Ta med konversationen där för att lägga till meddelandena från de omgångar rapporten gäller.",
   "e16a9dad2a2b646f": "Anslut en miljö för att prova dess betafunktioner.",
@@ -3310,6 +3313,7 @@
   "a51bc05af73b61af": ["Ange ", ["provider"], "-konfigurationsmappen som kontot är inloggat med."],
   "5b811fe10c8da6b8": "Inte tillgängligt än",
   "fc230b458d2e6847": ["Ingen ", ["channel"], "-version hittades."],
+  "78df58cc2dc1674f": "Be en agent om en widget, till exempel ”en widget med mina öppna PR:er”. Lägg sedan till aicodev-widgeten på hemskärmen och välj den.",
   "eef2e73fa6620cea": "fäst av markdown-forken",
   "5da8957fc626070a": ["inkluderad i ", ["module"]],
   "eb98e651a49c646d": "bundled native library",
@@ -3633,7 +3637,6 @@
   "08ace06c89b1257e": "Slutför inloggningen",
   "702686f194689cec": "Fråga inte igen",
   "688280f8a1e75025": "Stäng av",
-  "6a8ce5846e51d3bd": ["Stäng av ", ["server"], " för agenter i T3 Code"],
   "2f534072153fe558": "Avstängd",
   "a10f79215faceff5": [["preview"], ", avstängd"],
   "9fe86c1eda93d28b": ["Bilden är inte tillgänglig. ", ["detail"]],
@@ -3657,7 +3660,7 @@
   "6d49600afc9dede2": "Inga meddelanden väntar i kön.",
   "509a461bc24d0107": "Bilagor",
   "7ac271fd763812bc": "Köat meddelande",
-  "202218c66cf95127": "Skickat av T3 Code",
+  "13184502ad76cbf0": "Skickat av aicodev",
   "79dc8f0e03d92a29": "Redigeras",
   "a4a5a4c55a65e00d": ["Åtgärder för köat meddelande ", ["number"]],
   "30acc752519ca54c": "Skicka nu",
@@ -4474,10 +4477,10 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "1c0b60942485e277": [["organization"], " hanterar uppdateringar av T3 Code."],
-  "3790963245580be2": [
+  "6077b0c2f6bf36ed": [["organization"], " hanterar uppdateringar av aicodev."],
+  "6ccf39a4f8b699c6": [
     ["organization"],
-    " hanterar uppdateringar av T3 Code. Bara stabila versioner kan installeras."
+    " hanterar uppdateringar av aicodev. Bara stabila versioner kan installeras."
   ],
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
@@ -4508,12 +4511,12 @@
     ["organization"],
     " tillåter inte projekts layoutkommandon för worktrees."
   ],
-  "b13dfb8a465528df": [
+  "66fec511bcfe1b2c": [
     "Förbered kontexten medan agenten arbetar med ",
     ["providers"],
     ". För ",
     ["openCode"],
-    " börjar ändringarna gälla nästa gång T3 Code startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+    " börjar ändringarna gälla nästa gång aicodev startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
   ],
   "5d32a2f2dc3fa825": "Använd standard",
   "9166fb07e13f1ba7": "När du kommer tillbaka",
@@ -4522,7 +4525,7 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "5ca851d41763ed6e": "Ge T3 Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "1d3f5466e8b170b8": "Ge aicodev Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -4674,11 +4677,11 @@
   "883d489d2c10e9c0": ["Godkänd för ", ["machine"]],
   "9438f05ee269d191": "Avböjd",
   "d507ee6caf81d7fd": "Stängd",
-  "127f416f5b8ac336": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för T3 Code.",
-  "0720c6a62e83b5b4": [
+  "13f1bd2f1b028764": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för aicodev.",
+  "1f922660eba729c2": [
     "Lokala agenter och deras verktyg använder cirka ",
     ["usage"],
-    ". macOS kan räkna in detta i minnesanvändningen för T3 Code."
+    ". macOS kan räkna in detta i minnesanvändningen för aicodev."
   ],
   "cd1f04ec5213bc69": ["stängde det här som ", ["reason"]],
   "37e7b53aa3d58048": "stängde det här",
@@ -7171,23 +7174,23 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
-    "Den här klienten kräver en nyare server. Uppdatera T3 Code på ",
+  "3e8428c70f81d58d": [
+    "Den här klienten kräver en nyare server. Uppdatera aicodev på ",
     ["host"],
     " för att ansluta."
   ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
-  "48914c27b7c236c1": [["host"], " kör en äldre T3 Code"],
+  "5156ce1c53e89ea5": [["host"], " kör en äldre aicodev"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
   "a74cb03733de05dd": "T3 Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
   "57dea97fc7fb406f": ["T3 Connect är inte aktiverat för ", ["host"]],
   "ec84381209552a7a": ["Tunneln för ", ["host"], " är offline"],
-  "ff7dd3aab2eb7853": ["Tunneln fungerar, men T3 Code på ", ["host"], " svarade inte"],
-  "d5e292bd317ce0f5": ["T3 Code på ", ["host"], " skickade ett oväntat svar"],
+  "bce5c3eb1286daa0": ["Tunneln fungerar, men aicodev på ", ["host"], " svarade inte"],
+  "aed091319fae46de": ["aicodev på ", ["host"], " skickade ett oväntat svar"],
   "1eaee247ae41504e": ["Tunneladressen för ", ["host"], " kunde inte slås upp"],
   "e10f24b8aaffb6cc": ["Den säkra anslutningen till tunneln för ", ["host"], " misslyckades"],
   "89afd6fd3f7e1da0": ["Tunneln för ", ["host"], " nekade anslutningen"],
@@ -7197,16 +7200,9 @@
   "c987a6d0235cc6c4": "Den här enheten når inte T3 Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
-  "51ae508ed80acee6": ["T3 Code på ", ["host"], " godtog inte den här enheten"],
-  "0bdc021cb93821d7": ["T3 Code på ", ["host"], " svarade inte"],
-  "bb54c41bcdcd711b": [
-    "Öppna Inställningar > Delning och åtkomst på ",
-    ["host"],
-    " eller kör `t3 connect status`."
-  ],
-  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. T3 Code återansluter av sig själv.",
-  "6c121f1343c70355": "Vänta en stund. T3 Code försöker igen av sig själv.",
-  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om T3 Code på den här enheten.",
+  "6d29f483139dea50": "Anslut den här enheten till internet. aicodev återansluter av sig själv.",
+  "d93f4dd60427cdf9": "Vänta en stund. aicodev försöker igen av sig själv.",
+  "e47bdafd7ed93e6c": "Om den fortsätter att vänta, läs in igen eller starta om aicodev på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     ["host"],
@@ -7219,14 +7215,14 @@
     ["host"],
     " och godkänn den här enheten."
   ],
-  "f3e316ff9ac84c8f": [
-    "Eller kör `t3 auth connect-device approve ",
+  "38a7df0ddfb81ddc": [
+    "Or run `aicodev auth connect-device approve ",
     ["code"],
-    "` på ",
+    "` on ",
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Uppdatera T3 Code på ", ["host"], "."],
+  "4e995eda9c934983": ["Uppdatera aicodev på ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
     ["host"],
@@ -7238,18 +7234,18 @@
     ["host"],
     " och aktivera T3 Connect."
   ],
-  "5aa542d96a0586e4": "Vänta en minut. T3 Code försöker igen av sig själv.",
-  "da20a85d67fc4a71": "Vänta några minuter. T3 Code försöker igen av sig själv.",
+  "c69767d14d986c37": "Vänta en minut. aicodev försöker igen av sig själv.",
+  "2d319a063592482c": "Vänta några minuter. aicodev försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "22c061bbf746d551": ["Se till att ", ["host"], " är vaken och att T3 Code körs på den."],
+  "9d5bbc2303b0cd3e": ["Se till att ", ["host"], " är vaken och att aicodev körs på den."],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     ["host"],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
-  "3819e28f9f4791d8": ["Öppna eller starta om T3 Code på ", ["host"], "."],
+  "a093b3e18cb1edca": ["Öppna eller starta om aicodev på ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
-  "66be29976146fa46": "Starta om T3 Code på den här enheten.",
+  "7cf48c9373f7a0c0": "Starta om aicodev på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     ["host"],
@@ -7267,10 +7263,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Se till att T3 Code körs på ", ["host"], "."],
+  "974d89ac92ffe226": ["Se till att aicodev körs på ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code på ", ["host"]],
+  "4809b1a820cace8f": ["aicodev på ", ["host"]],
   "19525502f7f9d83d": "Orsak",
   "142615b813f083e3": "HTTP-status",
   "5097e97ca9105f0b": "Försök",
@@ -7288,8 +7284,8 @@
     ["connectionId"],
     " är inte tillgänglig."
   ],
-  "14c3786a3f156c23": [
-    "Den här adressen kör nu en annan T3 Code-installation (",
+  "8432bb17ef08b9c4": [
+    "Den här adressen kör nu en annan aicodev-installation (",
     ["actual"],
     ", inte ",
     ["expected"],
@@ -7316,7 +7312,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["T3 Code på ", ["host"], " var för upptagen för att svara."],
+  "2b516ea49e4df1a2": ["aicodev på ", ["host"], " var för upptagen för att svara."],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
@@ -7326,12 +7322,12 @@
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
-  "b621c5f18bf15dbe": [
-    "Uppdatera T3 Code på ",
+  "9a9502c9f67e9300": [
+    "Uppdatera aicodev på ",
     ["host"],
     " manuellt; det kan inte uppdatera sig självt."
   ],
-  "eb5348123c451d7e": [["host"], " kom inte tillbaka med en kompatibel version av T3 Code."],
+  "46a47093e5fb6831": [["host"], " kom inte tillbaka med en kompatibel version av aicodev."],
   "967e098b5f1cd486": "Tillgänglig",
   "e5178e2feb17b236": "Ansluter...",
   "fc6c336587b4276a": "Väntar på godkännande på värden",
@@ -7461,7 +7457,7 @@
   "95690dfe04bff138": ["Reläet råkade ut för ett internt fel (", ["reason"], ")."],
   "451052f59781a678": "Reläet fick timeout innan begäran var klar (HTTP 504). Försök igen om några minuter. Om det fortsätter att misslyckas, kopiera spårnings-ID:t när du rapporterar det.",
   "cd1b7f7fe4209f60": ["Reläet returnerade en oväntad HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta T3 Code på den datorn och uppdatera till den senaste versionen för att återansluta.",
+  "37a241c2463b328a": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta aicodev på den datorn och uppdatera till den senaste versionen för att återansluta.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -7583,7 +7579,7 @@
   "805d4132c9755233": "Versionerna har inte kontrollerats. Återanslut värden och kontrollera versionerna.",
   "ee8f10f9673d9aa2": "Uppdatering väntar. Nödvändiga verktyg installeras automatiskt nästa gång de används. Värden behöver nätverksåtkomst; en äldre installation används inte som reserv.",
   "97ecf466ac79272d": "Nödvändiga verktyg installeras automatiskt när de behövs. Att kontrollera versioner installerar eller startar ingenting.",
-  "6f99299bcc321604": "Den här miljöns T3-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
+  "82e9f80db5a6caaf": "Den här miljöns aicodev-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
   "eb6ece736b73c30b": "Ingen DPoP-signerare finns för att auktorisera miljöbegäran.",
   "1cc3606699b32265": "Kunde inte skapa auktoriseringsbeviset för miljöbegäran.",
   "b99d23b1147d1483": "Ingen auktoriseringstjänst för reläet finns för miljöbegäran.",
@@ -7829,32 +7825,31 @@
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "ff56417bdb195448": ["Miljö: ", ["environment"]],
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
-  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
-  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
+  "17f02397e25cfa91": "De trådarna och eventuella arkiverade trådar tas bort från aicodev. Leverantörssessioner behålls.",
+  "12dfd7181c0a16cd": "Eventuella arkiverade trådar tas bort från aicodev. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
-  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T3 Code igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
   "bc5b3e98befaf0e5": ["Miljön ", ["environmentId"], " är offline."],
   "a73d2c3ed489108b": ["Miljön ", ["environmentId"], " är blockerad."],
   "c1600e511e771dce": ["Miljön ", ["environmentId"], " är inte ansluten."],
-  "90164b8a5bf68c9f": [
-    "Kunde inte bekräfta att servern startade igen på t3@",
+  "2efba533da056b98": [
+    "Could not confirm that the server resumed on @aicodev/cli@",
     ["version"],
-    ". Anslut igen för att kontrollera resultatet av uppdateringen."
+    ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "Uppdateringen till t3@",
+  "cd610f508d3a555c": [
+    "The @aicodev/cli@",
     ["version"],
-    " avslutades innan servern godkände omstarten."
+    " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "Skrivbordsappen startade igen utan att installera den förberedda uppdateringen.",
-  "a39fc2719a7760d6": ["Uppdateringen till t3@", ["version"], " genomfördes."],
-  "94a4108f41bb9fa7": ["Uppdateringen till t3@", ["version"], " återställdes."],
-  "b0e78051d0f50f7d": ["Uppdateringen till t3@", ["version"], " misslyckades."],
+  "a1e2a4cc42dfe683": ["The @aicodev/cli@", ["version"], " update committed."],
+  "995e01bc978a0dac": ["The @aicodev/cli@", ["version"], " update rolled-back."],
+  "618ddebdf41a65f7": ["The @aicodev/cli@", ["version"], " update failed."],
   "271334d88b8554f9": "Serveruppdateringen misslyckades.",
   "65a0c52354e19a48": [
     "Den här ",
@@ -7896,7 +7891,7 @@
     " igen."
   ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
-  "806f44c2bf6a1aa6": "T3 Code-verktyg",
+  "d6dfd6740b704f65": "aicodev-verktyg",
   "4794fd5ae2302a97": ["Alltid tillåtna: ", ["count"]],
   "7d58eea9b7b3617b": "Kunde inte synkronisera miljöns data.",
   "1f18ce565b54190e": [
@@ -8011,7 +8006,13 @@
   "82aeb2358dc16045": ["Väntar på ", ["groups"]],
   "1bd9dfcadea4c554": ["Kör ", ["groups"]],
   "5caab9cd43475707": ["Väntar på dig · ", ["kind"]],
-  "ece450a743ee54dc": ["Väntar på dig · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Väntar på dig · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Behöver dig",
   "94d9357656f20c22": ["Väntar på dig · ", ["tasks"]],
   "d0a56145cb89b208": "Väntar på en subagent",
@@ -8072,7 +8073,7 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
-  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. T3 Code kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
+  "39102cf00041b93c": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. aicodev kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8859,87 +8860,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "7349bc672e185c24": [
     [
       "status",
       "select",
       {
-        "completed": "Skapade T3-trådar",
-        "declined": "Avböjde att skapa T3-trådar",
-        "failed": "Kunde inte skapa T3-trådar",
-        "inProgress": "Skapar T3-trådar",
-        "other": "Skapar T3-trådar",
-        "stopped": "Slutade skapa T3-trådar"
+        "completed": "Skapade aicodev-trådar",
+        "declined": "Avböjde att skapa aicodev-trådar",
+        "failed": "Kunde inte skapa aicodev-trådar",
+        "inProgress": "Skapar aicodev-trådar",
+        "other": "Skapar aicodev-trådar",
+        "stopped": "Slutade skapa aicodev-trådar"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "27fdebd97dd60a1f": [
     [
       "status",
       "select",
       {
-        "completed": "Startade en T3-tråd",
-        "declined": "Avböjde att starta en T3-tråd",
-        "failed": "Kunde inte starta en T3-tråd",
-        "inProgress": "Startar en T3-tråd",
-        "other": "Startar en T3-tråd",
-        "stopped": "Slutade starta en T3-tråd"
+        "completed": "Startade en aicodev-tråd",
+        "declined": "Avböjde att starta en aicodev-tråd",
+        "failed": "Kunde inte starta en aicodev-tråd",
+        "inProgress": "Startar en aicodev-tråd",
+        "other": "Startar en aicodev-tråd",
+        "stopped": "Slutade starta en aicodev-tråd"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "bb8c94cc7fd38ff1": [
     [
       "status",
       "select",
       {
-        "completed": "Listade T3-trådar",
-        "declined": "Avböjde att lista T3-trådar",
-        "failed": "Kunde inte lista T3-trådar",
-        "inProgress": "Listar T3-trådar",
-        "other": "Listar T3-trådar",
-        "stopped": "Slutade lista T3-trådar"
+        "completed": "Listade aicodev-trådar",
+        "declined": "Avböjde att lista aicodev-trådar",
+        "failed": "Kunde inte lista aicodev-trådar",
+        "inProgress": "Listar aicodev-trådar",
+        "other": "Listar aicodev-trådar",
+        "stopped": "Slutade lista aicodev-trådar"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "a2e7e6bf5992ddb1": [
     [
       "status",
       "select",
       {
-        "completed": "Läste en T3-tråd",
-        "declined": "Avböjde att läsa en T3-tråd",
-        "failed": "Kunde inte läsa en T3-tråd",
-        "inProgress": "Läser en T3-tråd",
-        "other": "Läser en T3-tråd",
-        "stopped": "Slutade läsa en T3-tråd"
+        "completed": "Läste en aicodev-tråd",
+        "declined": "Avböjde att läsa en aicodev-tråd",
+        "failed": "Kunde inte läsa en aicodev-tråd",
+        "inProgress": "Läser en aicodev-tråd",
+        "other": "Läser en aicodev-tråd",
+        "stopped": "Slutade läsa en aicodev-tråd"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "c2101964a076de37": [
     [
       "status",
       "select",
       {
-        "completed": "Skickade till en T3-tråd",
-        "declined": "Avböjde att skicka till en T3-tråd",
-        "failed": "Kunde inte skicka till en T3-tråd",
-        "inProgress": "Skickar till en T3-tråd",
-        "other": "Skickar till en T3-tråd",
-        "stopped": "Slutade skicka till en T3-tråd"
+        "completed": "Skickade till en aicodev-tråd",
+        "declined": "Avböjde att skicka till en aicodev-tråd",
+        "failed": "Kunde inte skicka till en aicodev-tråd",
+        "inProgress": "Skickar till en aicodev-tråd",
+        "other": "Skickar till en aicodev-tråd",
+        "stopped": "Slutade skicka till en aicodev-tråd"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "e3010873f66b553b": [
     [
       "status",
       "select",
       {
-        "completed": "Väntade på en T3-tråd",
-        "declined": "Avböjde att vänta på en T3-tråd",
-        "failed": "Kunde inte vänta på en T3-tråd",
-        "inProgress": "Väntar på en T3-tråd",
-        "other": "Väntar på en T3-tråd",
-        "stopped": "Slutade vänta på en T3-tråd"
+        "completed": "Väntade på en aicodev-tråd",
+        "declined": "Avböjde att vänta på en aicodev-tråd",
+        "failed": "Kunde inte vänta på en aicodev-tråd",
+        "inProgress": "Väntar på en aicodev-tråd",
+        "other": "Väntar på en aicodev-tråd",
+        "stopped": "Slutade vänta på en aicodev-tråd"
       }
     ]
   ],
@@ -8971,17 +8972,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "6731ae616fb45fb4": [
     [
       "status",
       "select",
       {
-        "completed": "Begärde avbrott av en T3-tråd",
-        "declined": "Avböjde att avbryta en T3-tråd",
-        "failed": "Kunde inte avbryta en T3-tråd",
-        "inProgress": "Avbryter en T3-tråd",
-        "other": "Avbryter en T3-tråd",
-        "stopped": "Slutade försöka avbryta en T3-tråd"
+        "completed": "Begärde avbrott av en aicodev-tråd",
+        "declined": "Avböjde att avbryta en aicodev-tråd",
+        "failed": "Kunde inte avbryta en aicodev-tråd",
+        "inProgress": "Avbryter en aicodev-tråd",
+        "other": "Avbryter en aicodev-tråd",
+        "stopped": "Slutade försöka avbryta en aicodev-tråd"
       }
     ]
   ],
@@ -9629,17 +9630,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "ad0f81eb09c85d2b": [
     [
       "status",
       "select",
       {
-        "completed": "Uppdaterade T3-trådens metadata",
-        "declined": "Avböjde att uppdatera T3-trådens metadata",
-        "failed": "Kunde inte uppdatera T3-trådens metadata",
-        "inProgress": "Uppdaterar T3-trådens metadata",
-        "other": "Uppdaterar T3-trådens metadata",
-        "stopped": "Slutade uppdatera T3-trådens metadata"
+        "completed": "Uppdaterade aicodev-trådens metadata",
+        "declined": "Avböjde att uppdatera aicodev-trådens metadata",
+        "failed": "Kunde inte uppdatera aicodev-trådens metadata",
+        "inProgress": "Uppdaterar aicodev-trådens metadata",
+        "other": "Uppdaterar aicodev-trådens metadata",
+        "stopped": "Slutade uppdatera aicodev-trådens metadata"
       }
     ]
   ],
@@ -10113,15 +10114,15 @@
   "b6696b946a92478c": [["name"], " (installation, när klar)"],
   "28876a1af0f91aaf": [["name"], " (installation)"],
   "88cabe9d3d76aa3c": [["name"], " (när klar)"],
-  "1d532ae8b2574e59": [
+  "acd80e61ab0e4d58": [
     "Den här prompten är längre än ",
     ["maxLength"],
-    " tecken, så T3 Code öppnade den inte."
+    " tecken, så aicodev öppnade den inte."
   ],
-  "6c259b0d84925fb1": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. T3 Code öppnade den inte.",
-  "5ce2e1997e265e92": "Den här länken pekar på en pull request som T3 Code inte kan läsa.",
+  "6439db704ebe3ba3": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. aicodev öppnade den inte.",
+  "2be131c4750e5c2b": "Den här länken pekar på en pull request som aicodev inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
-  "a1c2c8fb58478ef7": "Den här länken pekar på ett repo som T3 Code inte kan läsa.",
+  "507a007f23b22da0": "Den här länken pekar på ett repo som aicodev inte kan läsa.",
   "f6dd82054d2c8b75": [
     "När du stoppar skickar ",
     ["environment"],
@@ -10170,15 +10171,15 @@
   "40c8e225eed10ca7": "Uppdatera en schemalagd uppgift",
   "0e50139ae52e8574": "Ta bort en schemalagd uppgift",
   "426e688beafeafb5": "Be om en hemlighet",
-  "65c6ae1b8c479bd9": "Skapa T3-trådar",
-  "0bf893cf81f4d690": "Starta en T3-tråd",
-  "991645bf3b64de7e": "Lista T3-trådar",
-  "fd3ad10da61be23e": "Läs en T3-tråd",
-  "a4ec28193a956093": "Skicka till en T3-tråd",
-  "aff5dac41c1f2c66": "Vänta på en T3-tråd",
+  "6fde303c579032cc": "Skapa aicodev-trådar",
+  "81cb179cef608fd3": "Starta en aicodev-tråd",
+  "624813ee5d6bf9a0": "Lista aicodev-trådar",
+  "8ab9b397996745cd": "Läs en aicodev-tråd",
+  "563f68cb424ccfc6": "Skicka till en aicodev-tråd",
+  "0a3c2a623f65df58": "Vänta på en aicodev-tråd",
   "6c0f36e93d8e8707": "Stoppa ett arbetsflöde",
   "ad9eee7524568002": "Uppdatera bakgrundsväntan",
-  "19b48fcc52328f1a": "Avbryt en T3-tråd",
+  "815082a1d7214106": "Avbryt en aicodev-tråd",
   "c2df5bdda884d8bc": "Lämna över tråden till en git-worktree",
   "d27ed5407327d529": "Hämta trådens worktree-status",
   "fc504215ae399b8d": "Hämta förhandsvisningswebbläsarens status",
@@ -10225,7 +10226,7 @@
   "b8f026420851a65e": "Sök i trådinnehåll",
   "5f92fd5ae0997594": "Läs trådöverföringar",
   "51dba0dc3fafe4af": "Organisera en tråd",
-  "aabc7679b1936396": "Uppdatera T3-trådens metadata",
+  "b50575394ab08da6": "Uppdatera aicodev-trådens metadata",
   "bfe15d7f26aa7012": "Lista arbetsytans grenar",
   "509b376752a0aaac": "Lista förhandsvisningsflikar",
   "289a225a6b746ff3": "Stäng en förhandsvisningsflik",
@@ -10371,7 +10372,7 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Förhandsversion",
   "72204cfcf2944f48": "Mobil kontrollyta för dina aktiva kodmiljöer",
-  "4dff75c6cde64b6e": "T3 Code, trådar",
+  "0b591658613f78a6": "aicodev, trådar",
   "fef8fba3d31d6e90": ["Försök ladda upp ", ["name"], " igen"],
   "c487d01b5d9e8bf4": ["Laddar upp ", ["name"], ", ", ["percent"], " %"],
   "b7fc3c8b11777d62": ["Öppna ", ["name"]],
@@ -11059,7 +11060,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
   "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
   "380ac33a4ff9f22e": "Läser in miljöer",
   "5db99c0d6e154509": "Anslutningar på den här enheten hanteras i Inställningar.",
@@ -11077,6 +11077,7 @@
       }
     ]
   ],
+  "321602de7bcf5ccc": "Hjälper aicodev-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om aicodev > Diagnostik.",
   "8895876176426e1e": "DPoP-nyckelns koordinat är inte 32 kanoniska byte.",
   "f45d8b49e274c62e": "Den genererade offentliga DPoP-nyckeln är inte en okomprimerad P-256-punkt.",
   "ca1fe70966326619": "Kunde inte generera DPoP-nyckelparet.",
@@ -11106,10 +11107,10 @@
   "ce40c21be0818962": "Kopierar spårnings-id:t",
   "c084c4ddc415080e": ["Kopiera spårnings-id ", ["traceId"]],
   "5cfe84c84ebab779": ["Anslut till ", ["environment"]],
-  "063bcb497a48e505": [
-    "Skapa en parkopplingskod på ",
+  "bd5e8157c1b33f3f": [
+    "Create a pairing code on ",
     ["environment"],
-    ", i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här."
+    ", in its Settings → Sharing & access or with `aicodev auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Skanna QR-kod",
   "5aecefdf7630f733": "Tryck för att skanna",
@@ -11219,14 +11220,14 @@
   "7464b878a45eda77": "Poster om krascher vid start sparas bara i App Store- och TestFlight-versioner.",
   "b769ecfb64585798": "Kraschrapporter",
   "dc7bb245682702c3": "Skicka kraschrapporter",
-  "e98d7b1583b5057c": [
+  "2d8b42a925ae8281": [
     "När appen ansluter till en dator via ",
     ["product"],
-    " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
+    " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till aicodev-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
   ],
   "93eb8ae0bf209025": "Läser kraschloggen…",
   "4429ccae147b2b2f": "Klistra in rapporten i ett GitHub-ärende. Den innehåller appversionen, JavaScript-felmeddelandet och komponentstacken. Felmeddelanden kan citera värden från appen, så läs igenom den innan du delar den.",
-  "58df920ec2681250": "När appen kraschar eller stöter på ett fel skickas felmeddelandet, stackspårningen, appversionen samt enhetsmodell och OS-version till T3 Code-teamet. Varje start skickar också starttider. Rapporterna har ett slumpmässigt id för den här installationen.",
+  "211fa880402a64f7": "När appen kraschar eller stöter på ett fel skickas felmeddelandet, stackspårningen, appversionen samt enhetsmodell och OS-version till aicodev-teamet. Varje start skickar också starttider. Rapporterna har ett slumpmässigt id för den här installationen.",
   "1dd993097b000338": "Kunde inte visa diffen",
   "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
   "6303d25312581389": "Försök med diffen igen",
@@ -12472,6 +12473,7 @@
     }
   ],
   "22061afc7cad5f74": "Adressen till sidan som webbläsaren öppnade",
+  "f19d09ced38d34a4": ["Stäng av ", ["server"], " för agenter i aicodev"],
   "8aecbd38f1facf71": "Godkänn åtkomsten i webbläsaren. Den öppnar sedan en sida som kanske inte laddas: kopiera sidans adress och klistra in den här.",
   "4740c38b2edd194d": "Endast läsning. De här subagenterna kan inte ta emot meddelanden.",
   "5a0125dd9241cdec": "Läser in…",
@@ -13053,7 +13055,7 @@
   ],
   "1f8486f9b5a75976": "Kunde inte spara användningsåtkomst",
   "411d9136c9e0dae3": "Visa agenternas användning?",
-  "b8621dc367f22530": "T3 Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
+  "bc16fb87213560e4": "aicodev läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "16d1331d666983ae": "Du kan ändra detta för varje agent under Inställningar → Leverantörer på webben eller i skrivbordsappen.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Tillåt",
@@ -13205,7 +13207,7 @@
   "7b24d6356be51736": "Starta diktering",
   "6cd19936ba9f9f89": "Försök diktera igen",
   "136e886dfbe5951a": "Röstinspelaren är inte redo. Försök igen.",
-  "8aa3e3ac3bbc5255": "Uppdatera T3 Code för att transkribera i en miljö.",
+  "55ff7462712b202a": "Uppdatera aicodev för att transkribera i en miljö.",
   "60fbd9ca94b40a70": ["Skäl för ", ["title"]],
   "5609160185fd6322": [
     "frågade",
@@ -13520,7 +13522,14 @@
   "9f93cd2411723c4a": "Tryck länge på en tråd. Välj ”Mer” → ”Lägg till i grupp” eller ”Mer” → ”Grupp” om tråden redan ingår i en grupp. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "3842b7c563d94e76": "Tryck länge på en tråd. Öppna ”Mer” och sedan ”Organisera” om det visas. Välj ”Lägg till i grupp” eller ”Flytta till grupp”. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " tråd"], "other": [["shown"], " trådar"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " tråd"],
+        "other": [["shown"], " trådar"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Visar gruppens trådar.",
@@ -13547,10 +13556,17 @@
   "d026e4c5624bd14c": ["Fäst ", ["title"]],
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
-  "2c0262f6931c8c4d": ["T3 Code på ", ["host"], " tog inte emot den här enhetens inloggning"],
+  "57d1c11ff417c3c3": ["aicodev på ", ["host"], " tog inte emot den här enhetens inloggning"],
   "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
-  "133b5b6c6db541b9": ["T3 Code på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
+  "97cfc09184a4d2b4": ["aicodev på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
   "99764ff16fb386f2": ["Den här enheten har inte behörighet att komma åt ", ["host"]],
+  "be9d5ee044ff5770": ["aicodev på ", ["host"], " godtog inte den här enheten"],
+  "0aa1b9ad48b91e9d": ["aicodev på ", ["host"], " svarade inte"],
+  "2a470e5a37754ca4": [
+    "On ",
+    ["host"],
+    ", check Settings > Sharing & access or run `aicodev connect status`."
+  ],
   "f121312ffb55e385": [
     "Den här enhetens session på ",
     ["host"],
@@ -13602,8 +13618,8 @@
     ["host"],
     " som ger de behörigheter som behövs."
   ],
-  "a424fe10a4cfed9d": [
-    "T3 Code på ",
+  "3abbda392980f9a6": [
+    "aicodev på ",
     ["host"],
     " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
   ],
@@ -13612,6 +13628,7 @@
   "3db2fe8775c0c11c": "Miljösessionen har återkallats.",
   "dfed99393c514126": "Den här miljösessionen har gått ut. Uppdatera sidan eller parkoppla den här enheten igen.",
   "e86e515f1ecc08b7": "Den här miljösessionen har återkallats. Parkoppla den här enheten igen för att återställa åtkomsten.",
+  "688cae9d78040185": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna aicodev igen.",
   "efe351f7ec99eea8": "Det gick inte att läsa upp det här svaret.",
   "15dd6ee655517763": "Det gick inte att återuppta uppläsningen.",
   "a64fc1719e73c34e": "Läs upp härifrån",
@@ -13681,7 +13698,7 @@
   "06159fe223ae0433": "Hoppa över kodblock",
   "95be9183d2878d55": "Stoppa förhandsvisningen",
   "92d17671e6a4dff8": "Spela upp förhandsvisning",
-  "184c28e16922152d": "Det här är T3 Code. Agentens svar är redo att läsas upp.",
+  "e1b7c59209079dc5": "Det här är aicodev. Agentens svar är redo att läsas upp.",
   "8ed56457c94b3078": "Körs på den valda miljön, så svar läses upp utan att lämna den.",
   "635dac88b4f0e978": ["Avbryt nedladdningen av ", ["name"]],
   "f3df412f1662e110": [["percent"], " % nedladdat"],
@@ -13911,12 +13928,10 @@
   "3191668c53a48a74": "Stoppa videoinspelning",
   "b3e9819921187846": "Det gick inte att öppna kameran.",
   "ee904ce2d9eb12e8": "Det gick inte att läsa in den här bilden.",
-  "3b4425712658dc07": "Tillåt T3 Code att lägga till bilder i Inställningar.",
   "9cbfb8fc9be6b579": ["Bevakar pull requests ", ["references"]],
   "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
   "a00650204a67f954": "Bara en adress som T3 Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
-  "19ec7f443ee94399": "Uppdatera T3 Code i den här miljön för att parkoppla direkt.",
   "2f27f3ecb9bf8c15": ["Miljön kunde inte utfärda en parkopplingskod: ", ["cause"]],
   "fdf05ae83a79abfe": "Den här miljön är inte längre sparad.",
   "515cd49a93147b17": "Den här enheten kunde inte signera parkopplingsbegäran.",
@@ -13924,6 +13939,7 @@
   "ef47854ab3206640": "Parkopplar…",
   "38d7dab5d4d934bd": "Parkoppla direkt",
   "4d46008614db6682": "Anslut till den här miljön via T3 Connect innan du parkopplar direkt.",
+  "e495b380581f7b7b": "Uppdatera aicodev i den här miljön för att parkoppla direkt.",
   "392aee0f679754d8": "Du loggade ut från T3 Connect under parkopplingen.",
   "7277ba8fdbec9bf4": "parkopplad direkt",
   "e5b172ccc7d67441": "Parkopplad direkt",
@@ -14049,8 +14065,8 @@
   "36f90da0385c22bf": ["Ansluter till ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " har inte godkänt den här enheten än."],
   "9a0dec0467a9d35e": ["Kunde inte ansluta till ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " är inte online i T3 Code."],
-  "8b02d3cdb4d6ac64": "Starta T3 Code där och återanslut sedan för att länka utan parkopplingskod.",
+  "fe9c0a24e3d51110": [["target"], " är inte online i aicodev."],
+  "5361d268b9906bc0": "Starta aicodev där och återanslut sedan för att länka utan parkopplingskod.",
   "652e3e4292197762": "Bara när en tråd behöver dig",
   "c484a6192b725afd": "Godkännanden, frågor och fel. Avslutade turer förblir tysta.",
   "733b1f24386eec96": "Det gick inte att uppdatera aviseringar",
@@ -14124,6 +14140,26 @@
       }
     ]
   ],
+  "ace74fc2673dfe38": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sökte bland aicodev-verktyg ", ["count"], " gång"],
+        "other": ["Sökte bland aicodev-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "e76dad137935ecd3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte söka bland aicodev-verktyg ", ["count"], " gång"],
+        "other": ["Försökte söka bland aicodev-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -14138,45 +14174,23 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Sökte bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Sökte bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte söka bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Försökte söka bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
+  "be9ee149e29c8c8d": [
     [
       "status",
       "select",
       {
-        "completed": "Sökte bland T3-verktyg",
-        "declined": "Avböjde att söka bland T3-verktyg",
-        "failed": "Kunde inte söka bland T3-verktyg",
-        "inProgress": "Söker bland T3-verktyg",
-        "other": "Söker bland T3-verktyg",
-        "stopped": "Slutade söka bland T3-verktyg"
+        "completed": "Sökte bland aicodev-verktyg",
+        "declined": "Avböjde att söka bland aicodev-verktyg",
+        "failed": "Kunde inte söka bland aicodev-verktyg",
+        "inProgress": "Söker bland aicodev-verktyg",
+        "other": "Söker bland aicodev-verktyg",
+        "stopped": "Slutade söka bland aicodev-verktyg"
       }
     ]
   ],
-  "5743338afcf5b9ca": "Be en agent i T3 Code att skapa en widget",
   "16c8e9fab922a117": "Den här widgeten har tagits bort",
   "78ec8705c8d14b46": "Uppdaterad {time}",
   "90edb9eecfedfd91": "Widgetar på hemskärmen",
-  "ae51556a21bc11d2": "Be en agent om en widget, till exempel ”en widget med mina öppna PR:er”. Lägg sedan till T3 Code-widgeten på hemskärmen och välj den.",
   "c543325e531ea56f": "Anslutningen bröts innan widgetarna lästes in.",
   "4d7489f5c0d58939": "Servern i den här miljön har inte stöd för widgetar på hemskärmen än.",
   "1a6d5148c6afc7b2": "Läser in widgetar…",
@@ -14248,29 +14262,28 @@
   "25bccb6a4e3571f5": "Tråden lästes inte in. Kontrollera att dess miljö är ansluten.",
   "159da61a487ae4d0": ["Skickat till ", ["title"], "."],
   "200b4b8a0e780bff": "Projektet lästes inte in. Kontrollera att dess miljö är ansluten.",
+  "b3a0aa2a642607fe": "aicodev kunde inte läsa projektets brancher. Försök igen.",
   "bde35a67a94a3e42": ["Chatt sparad i ", ["project"], ". Den startar när miljön ansluter."],
   "6310de4b0aa9e385": ["Chatt startad i ", ["project"], "."],
   "af14d98ea14638ce": ["Startade ", ["title"], "."],
-  "96443cf98fb8d972": "T3 Code kunde inte göra det.",
-  "d1ff4e050cceab22": "Det tog för lång tid, så T3 Code gjorde det inte. Försök igen.",
-  "62fbb03140bb2a52": "T3 Code kunde inte läsa projektets brancher. Försök igen.",
+  "c30583ecb7ace264": "aicodev kunde inte göra det.",
   "f4b11cba3f95acdb": "Hemskärmswidget",
   "3de27c47288a73e8": "Läser in widget…",
   "79660b93d914e497": "Den här widgeten har tagits bort.",
   "c9dfe145a351c5d0": "Hemskärmswidget",
   "2c8c9a369371dbc7": "Hemskärmswidgetar stöds inte i den här appen.",
   "6759f4c70136add9": "Lägg till på hemskärmen",
-  "24efeff49e81ac53": [
-    "Håll fingret på en tom plats på hemskärmen, tryck på Redigera och sedan Lägg till widget. Sök efter T3 Code och lägg till Custom Widget. Håll sedan fingret på den, tryck på Redigera widget och välj ”",
+  "c643c075ad1dafb0": [
+    "Håll fingret på en tom plats på hemskärmen, tryck på Widgetar och lägg till Custom Widget från aicodev. Välj sedan ”",
+    ["title"],
+    "”."
+  ],
+  "968cadb7a32add84": [
+    "Håll fingret på en tom plats på hemskärmen, tryck på Redigera och sedan Lägg till widget. Sök efter aicodev och lägg till Custom Widget. Håll sedan fingret på den, tryck på Redigera widget och välj ”",
     ["title"],
     "”."
   ],
   "4db0f99622091c2c": "Den här widgeten kunde inte läsas in. Kontrollera att dess miljö är ansluten.",
-  "443675ffe9650859": [
-    "Håll fingret på en tom plats på hemskärmen, tryck på Widgetar och lägg till Custom Widget från T3 Code. Välj sedan ”",
-    ["title"],
-    "”."
-  ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "184a922d82984a2b": "Färdighetens instruktioner skulle göra meddelandet för långt att skicka. Korta ner utkastet eller välj en kortare färdighet.",
   "0a0aefcbfebac904": [["hop"], " · Misslyckades"],
@@ -14285,9 +14298,9 @@
   "9cb1b20dc7b96370": "Window preview needs permission",
   "09a9ebd5aa587224": "This connection doesn't include the View desktop windows permission. Pair this device again with a new link that enables View desktop windows, then try again.",
   "57c10e93b88bd579": "Computer unavailable",
-  "1cc2e14a77dac3ae": "The desktop app isn't connected or has no window preview ready. Make sure T3 Code is open on your computer, then try again.",
-  "2b9683265b12fabf": "Update T3 Code on your computer",
-  "44b3bf04b409f274": "The desktop app doesn't support this window preview version. Update T3 Code on your computer, then try again.",
+  "a427f75a89d97a77": "The desktop app isn't connected or has no window preview ready. Make sure aicodev is open on your computer, then try again.",
+  "d078a22d4bcf2ba3": "Update aicodev on your computer",
+  "04237742f18e7f91": "The desktop app doesn't support this window preview version. Update aicodev on your computer, then try again.",
   "f2423990747d2b95": "Preview connection error",
   "cb34f8f69804a1a3": "The desktop app sent an invalid preview message. Try again.",
   "d0a0f115551e1ec2": "Another device is viewing",
@@ -14306,7 +14319,7 @@
   "0861d7e4af335134": "Connection dropped",
   "bd5eada85e32b136": "The connection dropped before the preview finished. Try again.",
   "5d54c7572bdfc66a": "Video isn't supported here",
-  "3f011161853f90df": "This device's viewer can't play the desktop video stream. Update T3 Code on this device, then try again.",
+  "12c69e50908c915b": "This device's viewer can't play the desktop video stream. Update aicodev on this device, then try again.",
   "c1847718d8a5ddd6": "The desktop video stream could not be played. Try again.",
   "4268ded75268d824": "Something went wrong",
   "9327418ce59e29af": "The window preview couldn't be completed. Try again.",
@@ -14352,6 +14365,7 @@
   "31e51b3b10c7888a": "You can check the permissions a connection has under Your permissions in the environment's settings.",
   "d3b016a55d3d3bd8": "I've paired again",
   "f7ad1ba19a5e9485": "Read-only view. Controls aren't available.",
+  "e8bfb024bb6386b3": "Börja styra",
   "f5b9e339d8d20e5c": ["Live since ", ["time"]],
   "a67a124c9d1d107a": ["Last frame ", ["time"]],
   "a997bf429638b553": [
@@ -14371,10 +14385,17 @@
   "5c0352d679aa3131": "The control lease ended. Request control again to continue.",
   "f4bfa3493aea0f15": "Control input wasn't delivered",
   "7ae5fd4a00d4d13d": "The computer couldn't deliver that input. Request control again.",
-  "9c4635d1feedd4c3": "Request control",
-  "55deb73d09aefc3a": "Waiting for approval…",
+  "f2e2466b32a17116": "Rotera förhandsvisning",
+  "80c1472f96c9e4b8": "Dölj verktygsfältet",
+  "b17de6b522fabeac": "Visa verktygsfältet",
   "80e53f4de3a42b4f": "Controlling",
   "3894698c3eafa6c5": "Tap: click. Move: hover. Hold: right-click. Double-tap: double-click. Turn on Drag to drag. Two fingers scroll. Keep this screen open while controlling.",
+  "84768a24e183376e": "Virtuell mus",
+  "8a1471dd25b48404": "Virtual mouse on",
+  "037450eb759b9278": "Vänster",
+  "d3c74cc4a7abba0a": "Höger",
+  "e59fef26fca0a013": "Rullhjul",
+  "8c995eaaea8eca56": "Slide to move. Tap to click. Hold briefly, then slide to drag. Hold still to right-click. Use the buttons and wheel at the pointer.",
   "b67a6f71373fd708": "Drag",
   "7546e8fbd18190ea": "Drag on",
   "80bf3ae714fbb9d3": "Shift",
@@ -14386,6 +14407,17 @@
   "b94d5352033cb61f": "Enter",
   "9f8ff17dba6b4f99": "Backspace",
   "5d369496caeb8965": "Tab",
+  "16d00f6cb6db8fa3": "Quick keys",
+  "d34fddcc79c2b580": "Esc",
+  "1b3a133a8ba9074c": "Del",
+  "2fa41492ef4ef39e": "Left",
+  "c31994c91a519cb8": "Up",
+  "4a00622494cb1a30": "Down",
+  "5b3903a5c01e1dc8": "Right",
+  "bebc3d8656be7210": "Home",
+  "3fd77304e9d0d1f1": "End",
+  "e42a234cd8c32c5b": "PgUp",
+  "12ad6c9934e27dab": "PgDn",
   "9edfef5556b4a268": "Remote window controls",
   "3209db2d77f23810": "Fit to window",
   "7a842f1d9a9e687d": "Window preview zoom",

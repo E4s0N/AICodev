@@ -193,6 +193,7 @@
   "f5d52ecc6e4e824d": ["Entre no ", ["product"], " para ver os agentes"],
   "48e19f09d546191b": ["Não foi possível acessar o ", ["product"]],
   "46031a631d8ffd36": "Carregando agentes…",
+  "7ac75c28dcb898f7": "Peça a um agente no aicodev para criar um widget",
   "715f10c75e69c6df": "Conta",
   "018f9e5edf0f7b0a": ["Abra o ", ["app"], " para atualizar"],
   "b41df0905d0e909e": "Nenhum limite de sessão informado",
@@ -278,12 +279,12 @@
   "82bcca755b3375da": "O túnel de pré-visualização está desativado lá, então seus servidores locais só abrem no navegador transmitido.",
   "02149a5e94cf92b9": "Este dispositivo não consegue abrir páginas de localhost",
   "01e9eeba94f16e47": [["reason"], " Você ainda pode usar o navegador transmitido para esta aba."],
-  "dfeb121b3d5b58c6": ["Atualize o T3 Code em ", ["environment"]],
+  "3a7ee86cdb480a41": ["Atualize o aicodev em ", ["environment"]],
   "75468727bc97f171": ["Sem conexão com ", ["environment"]],
   "ef0966762e0bc8a2": ["Não é possível acessar ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "76b608714451d7cb": [
     ["environment"],
-    " executa uma versão do T3 Code que não consegue abrir as páginas de localhost dele neste dispositivo. Atualize-o lá e tente novamente."
+    " executa uma versão do aicodev que não consegue abrir as páginas de localhost dele neste dispositivo. Atualize-o lá e tente novamente."
   ],
   "e0024a2eaf9b5531": [
     "As páginas do localhost de ",
@@ -340,13 +341,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "f5b4975886aaeda6": [
     ["device"],
     " se conectou pelo ",
     ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no T3 Code desse computador."
+    ". Se não foi você, remova-o em Configurações → Acesso no aicodev desse computador."
   ],
-  "c8b9648b261cadc6": [
+  "38a0e3278e86f038": [
     [
       "count",
       "plural",
@@ -357,15 +358,15 @@
     ],
     " pelo ",
     ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no T3 Code desse computador."
+    ". Se não foi você, remova-os em Configurações → Acesso no aicodev desse computador."
   ],
-  "264a434905bff2fe": [
+  "1243d535f397b7cd": [
     ["device"],
     " se conectou pelo ",
     ["product"],
-    ". Se não foi você, remova-o em Configurações → Acesso no T3 Code de cada computador."
+    ". Se não foi você, remova-o em Configurações → Acesso no aicodev de cada computador."
   ],
-  "6d9f3fb9c7f97392": [
+  "9af38984db3d0347": [
     [
       "count",
       "plural",
@@ -376,7 +377,7 @@
     ],
     " pelo ",
     ["product"],
-    ". Se não foi você, remova-os em Configurações → Acesso no T3 Code de cada computador."
+    ". Se não foi você, remova-os em Configurações → Acesso no aicodev de cada computador."
   ],
   "1b724aa461039271": "Negar",
   "24cb27df6ff1c9fc": "Aprovar",
@@ -453,6 +454,7 @@
   "803b8be95bc84f86": ["Salvo em ", ["folder"]],
   "adf5b34fa8c2558e": "Não foi possível salvar o vídeo",
   "5d9ec13a4496fad2": "Não foi possível salvar a imagem",
+  "66221f80b4b40595": "Permita que o aicodev adicione fotos nos Ajustes.",
   "02a856cd05be1a3a": "Compartilhar",
   "a2abf7c762846f68": "Imagem",
   "0b303b3ba7026e1f": "Arquivos",
@@ -634,10 +636,10 @@
   "20de429f218cecde": [["name"], " está sobrecarregado"],
   "cc68f10e6c5a1150": "Os agentes ficam esperando enquanto o sistema libera memória, então podem parar de responder. Parar o maior agente ajuda os demais.",
   "86bfd4007360f1b2": "Os agentes falham quando o disco enche. Remova os worktrees de que você não precisa mais.",
-  "54088d2b7b56b87b": [
+  "b2238d4efaee7649": [
     "Restam ",
     ["free"],
-    " onde o T3 Code guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
+    " onde o aicodev guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
   ],
   "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
   "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
@@ -818,6 +820,7 @@
   "a8fc51f0b2663813": "Thread adiada",
   "01d4c303ea0528cd": "Thread desafixada",
   "c9d86f68f5e2e61f": "Desfazer",
+  "f56c4a8c051e3d39": "Demorou demais, então o aicodev não fez isso. Tente de novo.",
   "dd633616606eb095": "Pesquisar rótulos",
   "fc859072a76ba3d6": "Pesquisar pessoas",
   "07c70cd83e3aa30c": "Não foi possível carregar os rótulos",
@@ -895,7 +898,7 @@
   "06f372b474ad4cc7": "Ambiente offline",
   "d499607681259951": "Reconecte para carregar as issues.",
   "9d4dd7d1d3c2c1bf": "Issues indisponíveis",
-  "129754340233135d": "Atualize o servidor do T3 Code do ambiente para navegar pelas issues.",
+  "dd9fecbabc787795": "Atualize o servidor do aicodev do ambiente para navegar pelas issues.",
   "a20baba0c6f9c47f": "Conectar um ambiente",
   "6302509a41c43566": "Adicione um ambiente em Configurações para navegar pelas issues dele.",
   "ee07a37a7d4fa36f": "Falha ao carregar a próxima página.",
@@ -2439,10 +2442,10 @@
   "67b629d0f2dcabdb": "Quando eu pedir",
   "0c642bfe7530bfda": "Quando você pede, vê um breve relatório e o envia se aprovar.",
   "7649181bd2173f19": "Automático",
-  "1c3550ca6f3e631a": "Os agentes também relatam por conta própria os problemas que encontram no T3 Code.",
+  "204e9e9b45214f30": "Os agentes também relatam por conta própria os problemas que encontram no aicodev.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Checkout rápido de worktree",
-  "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta T3 home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
+  "fe2e8dc38d57b130": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta aicodev home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
   "bfe8496c33b2169d": "Compactação em segundo plano",
   "6bcab932555ed08c": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "e16a9dad2a2b646f": "Conecte um ambiente para experimentar os betas dele.",
@@ -3338,6 +3341,7 @@
   ],
   "5b811fe10c8da6b8": "Ainda não disponível",
   "fc230b458d2e6847": ["Nenhuma versão ", ["channel"], " foi encontrada."],
+  "78df58cc2dc1674f": "Peça um widget a um agente, como “um widget com meus PRs abertos”. Depois, adicione o widget do aicodev à sua Tela de Início e selecione-o.",
   "eef2e73fa6620cea": "fixado pelo fork de markdown",
   "5da8957fc626070a": ["incluído em ", ["module"]],
   "eb98e651a49c646d": "bundled native library",
@@ -3661,7 +3665,6 @@
   "08ace06c89b1257e": "Concluir login",
   "702686f194689cec": "Não perguntar novamente",
   "688280f8a1e75025": "Desativar",
-  "6a8ce5846e51d3bd": ["Desativar ", ["server"], " para os agentes no T3 Code"],
   "2f534072153fe558": "Desativado",
   "a10f79215faceff5": [["preview"], ", desativado"],
   "9fe86c1eda93d28b": ["Imagem indisponível. ", ["detail"]],
@@ -3682,7 +3685,7 @@
   "6d49600afc9dede2": "Nenhuma mensagem aguardando nesta fila.",
   "509a461bc24d0107": "Anexos",
   "7ac271fd763812bc": "Mensagem na fila",
-  "202218c66cf95127": "Enviado pelo T3 Code",
+  "13184502ad76cbf0": "Enviado pelo aicodev",
   "79dc8f0e03d92a29": "Editando",
   "a4a5a4c55a65e00d": ["Ações da mensagem da fila ", ["number"]],
   "30acc752519ca54c": "Enviar agora",
@@ -4510,10 +4513,10 @@
   "ece7c59acc26a52f": "Resolvendo deltas",
   "72ff7998c0bc5796": "Fazendo checkout dos arquivos",
   "f999afca00c8768e": "Travado",
-  "1c0b60942485e277": [["organization"], " gerencia as atualizações do T3 Code."],
-  "3790963245580be2": [
+  "6077b0c2f6bf36ed": [["organization"], " gerencia as atualizações do aicodev."],
+  "6ccf39a4f8b699c6": [
     ["organization"],
-    " gerencia as atualizações do T3 Code. Só é possível instalar versões estáveis."
+    " gerencia as atualizações do aicodev. Só é possível instalar versões estáveis."
   ],
   "78f24f0bffc911e5": [["organization"], " limita as threads a Supervisionado."],
   "3d01047596ba4f86": [["organization"], " limita as threads a Aceitar edições automaticamente."],
@@ -4545,12 +4548,12 @@
     ["organization"],
     " não permite comandos de layout de worktree de projetos."
   ],
-  "b13dfb8a465528df": [
+  "66fec511bcfe1b2c": [
     "Prepara o contexto enquanto o agente trabalha com ",
     ["providers"],
     ". No ",
     ["openCode"],
-    ", as alterações entram em vigor na próxima vez que o T3 Code iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
+    ", as alterações entram em vigor na próxima vez que o aicodev iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
   ],
   "5d32a2f2dc3fa825": "Usar padrão",
   "9166fb07e13f1ba7": "Quando você voltar",
@@ -4559,7 +4562,7 @@
   "173fdc5b4643db9d": "Não instalado nesta máquina.",
   "844111bf06abda7b": "Precisa de acesso ao Keychain para ler os cookies.",
   "5200d1e06ba2b6af": "Não há chave de criptografia no seu Keychain. Entre nesse navegador uma vez e tente novamente.",
-  "5ca851d41763ed6e": "Dê ao T3 Code Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
+  "1d3f5466e8b170b8": "Dê ao aicodev Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
   "0014fd338f658c7e": "Feche o navegador primeiro para que o banco de dados de cookies possa ser lido.",
   "a9c9b92f663fa340": "Não é possível importar deste navegador nesta plataforma.",
   "d8429a8868b599d8": "Não foi possível acessar o keyring do sistema. Verifique se o keyring da área de trabalho está em execução e desbloqueado e tente novamente.",
@@ -4705,11 +4708,11 @@
   "883d489d2c10e9c0": ["Aceito para ", ["machine"]],
   "9438f05ee269d191": "Recusado",
   "d507ee6caf81d7fd": "Fechado",
-  "127f416f5b8ac336": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do T3 Code.",
-  "0720c6a62e83b5b4": [
+  "13f1bd2f1b028764": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do aicodev.",
+  "1f922660eba729c2": [
     "Os agentes locais e suas ferramentas usam cerca de ",
     ["usage"],
-    ". O macOS pode incluir essa memória no total do T3 Code."
+    ". O macOS pode incluir essa memória no total do aicodev."
   ],
   "cd1f04ec5213bc69": ["fechou esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "fechou esta issue",
@@ -7200,23 +7203,23 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
-    "Este cliente exige um servidor mais recente. Atualize o T3 Code em ",
+  "3e8428c70f81d58d": [
+    "Este cliente exige um servidor mais recente. Atualize o aicodev em ",
     ["host"],
     " para se conectar."
   ],
   "061db4286660c980": "Este dispositivo está offline",
   "7ada273df5553bca": "Este dispositivo ainda está carregando o login do T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " está aguardando alguém aprovar este dispositivo"],
-  "48914c27b7c236c1": [["host"], " usa uma versão antiga do T3 Code"],
+  "5156ce1c53e89ea5": [["host"], " usa uma versão antiga do aicodev"],
   "1264a8595d7f54c0": "O relógio deste dispositivo está errado",
   "7f1fbbeca06af652": [["host"], " não está vinculado à sua conta do T3 Connect"],
   "a74cb03733de05dd": "O T3 Connect retornou um erro",
   "9cb566bb725d2984": ["O túnel de ", ["host"], " ainda está sendo configurado"],
   "57dea97fc7fb406f": ["O T3 Connect não está ativado em ", ["host"]],
   "ec84381209552a7a": ["O túnel de ", ["host"], " está offline"],
-  "ff7dd3aab2eb7853": ["O túnel funciona, mas o T3 Code em ", ["host"], " não respondeu"],
-  "d5e292bd317ce0f5": ["O T3 Code em ", ["host"], " enviou uma resposta inesperada"],
+  "bce5c3eb1286daa0": ["O túnel funciona, mas o aicodev em ", ["host"], " não respondeu"],
+  "aed091319fae46de": ["O aicodev em ", ["host"], " enviou uma resposta inesperada"],
   "1eaee247ae41504e": ["O endereço do túnel de ", ["host"], " não foi resolvido"],
   "e10f24b8aaffb6cc": ["A conexão segura com o túnel de ", ["host"], " falhou"],
   "89afd6fd3f7e1da0": ["O túnel de ", ["host"], " recusou a conexão"],
@@ -7226,16 +7229,9 @@
   "c987a6d0235cc6c4": "Este dispositivo não consegue acessar o T3 Connect",
   "8f820ec6dbabefd2": ["Este dispositivo não consegue acessar o túnel de ", ["host"]],
   "5ec39810fe974f5c": ["O T3 Connect não conseguiu acessar o túnel de ", ["host"]],
-  "51ae508ed80acee6": ["O T3 Code em ", ["host"], " não aceitou este dispositivo"],
-  "0bdc021cb93821d7": ["O T3 Code em ", ["host"], " não respondeu"],
-  "bb54c41bcdcd711b": [
-    "Em ",
-    ["host"],
-    ", verifique Configurações > Compartilhamento e acesso ou execute `t3 connect status`."
-  ],
-  "b3fb340aca1c3cf1": "Conecte este dispositivo à internet. O T3 Code se reconecta sozinho.",
-  "6c121f1343c70355": "Aguarde um momento. O T3 Code tenta novamente sozinho.",
-  "50aa3d832d08ed63": "Se continuar aguardando, recarregue ou reinicie o T3 Code neste dispositivo.",
+  "6d29f483139dea50": "Conecte este dispositivo à internet. O aicodev se reconecta sozinho.",
+  "d93f4dd60427cdf9": "Aguarde um momento. O aicodev tenta novamente sozinho.",
+  "e47bdafd7ed93e6c": "Se continuar aguardando, recarregue ou reinicie o aicodev neste dispositivo.",
   "d8acbd125d2486c5": [
     "Em um dispositivo já conectado a ",
     ["host"],
@@ -7248,14 +7244,14 @@
     ["host"],
     ", abra Configurações > Compartilhamento e acesso e aprove este dispositivo."
   ],
-  "f3e316ff9ac84c8f": [
-    "Ou execute `t3 auth connect-device approve ",
+  "38a7df0ddfb81ddc": [
+    "Or run `aicodev auth connect-device approve ",
     ["code"],
-    "` em ",
+    "` on ",
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Atualize o T3 Code em ", ["host"], "."],
+  "4e995eda9c934983": ["Atualize o aicodev em ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Ative data e hora automáticas neste dispositivo e em ",
     ["host"],
@@ -7267,18 +7263,18 @@
     ["host"],
     ", abra Configurações > Compartilhamento e acesso e ative o T3 Connect."
   ],
-  "5aa542d96a0586e4": "Aguarde um minuto. O T3 Code tenta novamente sozinho.",
-  "da20a85d67fc4a71": "Aguarde alguns minutos. O T3 Code tenta novamente sozinho.",
+  "c69767d14d986c37": "Aguarde um minuto. O aicodev tenta novamente sozinho.",
+  "2d319a063592482c": "Aguarde alguns minutos. O aicodev tenta novamente sozinho.",
   "e3f82d69d5f4af68": "Se continuar falhando, copie o diagnóstico e relate o problema.",
-  "22c061bbf746d551": ["Verifique se ", ["host"], " está ativo e com o T3 Code em execução."],
+  "9d5bbc2303b0cd3e": ["Verifique se ", ["host"], " está ativo e com o aicodev em execução."],
   "39eb7a38b5f05efa": [
     "Uma VPN ou um exit node do Tailscale em ",
     ["host"],
     " pode bloquear o túnel (porta 7844). Desative-o ou libere o túnel."
   ],
-  "3819e28f9f4791d8": ["Abra ou reinicie o T3 Code em ", ["host"], "."],
+  "a093b3e18cb1edca": ["Abra ou reinicie o aicodev em ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Verifique se ", ["host"], " está ativo e online."],
-  "66be29976146fa46": "Reinicie o T3 Code neste dispositivo.",
+  "7cf48c9373f7a0c0": "Reinicie o aicodev neste dispositivo.",
   "a06bdd94d9a766d7": [
     "Se continuar falhando, remova ",
     ["host"],
@@ -7296,10 +7292,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Verifique se o T3 Code está em execução em ", ["host"], "."],
+  "974d89ac92ffe226": ["Verifique se o aicodev está em execução em ", ["host"], "."],
   "908211dc25baaa25": "Tente novamente. Se continuar falhando, copie o diagnóstico.",
   "febd60fc49e52e52": ["Túnel de ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code em ", ["host"]],
+  "4809b1a820cace8f": ["aicodev em ", ["host"]],
   "19525502f7f9d83d": "Causa",
   "142615b813f083e3": "Status HTTP",
   "5097e97ca9105f0b": "Tentativas",
@@ -7313,8 +7309,8 @@
   "1a0b465bc6ae14a6": [["host"], " não respondeu em nenhuma rota salva."],
   "f5ab5f07f6647836": ["O perfil de conexão ", ["connectionId"], " não está disponível."],
   "1b71a62f4551088c": ["A credencial de conexão ", ["connectionId"], " não está disponível."],
-  "14c3786a3f156c23": [
-    "Este endereço agora executa outra instalação do T3 Code (",
+  "8432bb17ef08b9c4": [
+    "Este endereço agora executa outra instalação do aicodev (",
     ["actual"],
     ", não ",
     ["expected"],
@@ -7341,7 +7337,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["O T3 Code em ", ["host"], " estava ocupado demais para responder."],
+  "2b516ea49e4df1a2": ["O aicodev em ", ["host"], " estava ocupado demais para responder."],
   "8abbb805af80b2a5": "Os detalhes de pareamento são inválidos.",
   "f0d1a3ad1f6a872f": [
     "Esse endereço leva a ",
@@ -7351,12 +7347,12 @@
   "9e0bfb0117e752dd": "A URL do ambiente é inválida.",
   "78b74c9039fcde9a": "Só é possível editar ambientes bearer salvos.",
   "3aebd53b885b54da": "A credencial bearer salva não está disponível.",
-  "b621c5f18bf15dbe": [
-    "Atualize o T3 Code em ",
+  "9a9502c9f67e9300": [
+    "Atualize o aicodev em ",
     ["host"],
     " manualmente; ele não consegue se atualizar sozinho."
   ],
-  "eb5348123c451d7e": [["host"], " não voltou em uma versão compatível do T3 Code."],
+  "46a47093e5fb6831": [["host"], " não voltou em uma versão compatível do aicodev."],
   "967e098b5f1cd486": "Disponível",
   "e5178e2feb17b236": "Conectando...",
   "fc6c336587b4276a": "Aguardando aprovação no host",
@@ -7498,7 +7494,7 @@
   "95690dfe04bff138": ["O relay encontrou um erro interno (", ["reason"], ")."],
   "451052f59781a678": "O relay atingiu o tempo limite antes de concluir a solicitação (HTTP 504). Tente novamente em alguns minutos. Se continuar falhando, copie o ID de rastreamento ao relatar o problema.",
   "cd1b7f7fe4209f60": ["O relay retornou um HTTP ", ["status"], " inesperado."],
-  "9aaa21da01497d8d": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o T3 Code naquele computador e atualize-o para a versão mais recente para reconectar.",
+  "37a241c2463b328a": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o aicodev naquele computador e atualize-o para a versão mais recente para reconectar.",
   "2047a3b7ca77f365": "Não foi possível carregar a chave de prova DPoP do relay.",
   "9516251633488486": "A troca do token de acesso DPoP do relay atingiu o tempo limite.",
   "1860144bdea16f13": "A listagem de ambientes do relay atingiu o tempo limite.",
@@ -7630,7 +7626,7 @@
   "805d4132c9755233": "As versões não foram verificadas. Reconecte o host e verifique as versões.",
   "ee8f10f9673d9aa2": "Atualização pendente. As ferramentas necessárias serão instaladas automaticamente no próximo uso. O host precisa de acesso à rede; uma instalação antiga não é usada como alternativa.",
   "97ecf466ac79272d": "As ferramentas necessárias são instaladas automaticamente quando preciso. Verificar as versões não instala nem inicia nada.",
-  "6f99299bcc321604": "O servidor T3 deste ambiente escolhe as versões das ferramentas de dispositivo para si e para seus hosts SSH. Atualize esse servidor para receber versões mais novas; atualizar só o navegador ou o app móvel não atualiza um servidor remoto.",
+  "82e9f80db5a6caaf": "O servidor aicodev deste ambiente escolhe as versões das ferramentas de dispositivo para si e para seus hosts SSH. Atualize esse servidor para receber versões mais novas; atualizar só o navegador ou o app móvel não atualiza um servidor remoto.",
   "eb6ece736b73c30b": "Não há um assinante DPoP disponível para autorizar a solicitação ao ambiente.",
   "1cc3606699b32265": "Não foi possível criar a prova de autorização da solicitação ao ambiente.",
   "b99d23b1147d1483": "Não há um serviço de autorização do relay disponível para a solicitação ao ambiente.",
@@ -7896,32 +7892,31 @@
   "94e485621988ab44": ["Caminho: ", ["path"]],
   "ff56417bdb195448": ["Ambiente: ", ["environment"]],
   "d4c2ae84e841347e": ["Isto remove ", ["count"], " entradas de projeto agrupadas."],
-  "883dcb0264d65bf1": "Essas threads e as threads arquivadas são excluídas do T3 Code. As sessões do provedor são mantidas.",
-  "f8991a490732b907": "As threads arquivadas são excluídas do T3 Code. As sessões do provedor são mantidas.",
+  "17f02397e25cfa91": "Essas threads e as threads arquivadas são excluídas do aicodev. As sessões do provedor são mantidas.",
+  "12dfd7181c0a16cd": "As threads arquivadas são excluídas do aicodev. As sessões do provedor são mantidas.",
   "bebcd316dae945d9": "Isto remove apenas as entradas do projeto, não os arquivos no disco.",
   "35dbd4fa0d95b57e": "As outras entradas deste projeto agrupado não são afetadas.",
   "0e54bead1984a4c7": "Esta ação não pode ser desfeita.",
-  "fc2ffe5f298d89fa": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o T3 Code.",
   "f35ed412353e4761": "O ambiente não respondeu à solicitação do PR.",
   "fbd8f6c6e68baa18": "O ambiente foi removido.",
   "d08ccb18ce9f350f": "A conexão HTTP do ambiente não está pronta.",
   "bc5b3e98befaf0e5": ["O ambiente ", ["environmentId"], " está offline."],
   "a73d2c3ed489108b": ["O ambiente ", ["environmentId"], " está bloqueado."],
   "c1600e511e771dce": ["O ambiente ", ["environmentId"], " não está conectado."],
-  "90164b8a5bf68c9f": [
-    "Não foi possível confirmar que o servidor voltou em t3@",
+  "2efba533da056b98": [
+    "Could not confirm that the server resumed on @aicodev/cli@",
     ["version"],
-    ". Reconecte para verificar o resultado da atualização."
+    ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "A atualização t3@",
+  "cd610f508d3a555c": [
+    "The @aicodev/cli@",
     ["version"],
-    " terminou antes de o servidor aceitar a reinicialização."
+    " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "O app para desktop voltou sem instalar a atualização preparada.",
-  "a39fc2719a7760d6": ["A atualização t3@", ["version"], " foi aplicada."],
-  "94a4108f41bb9fa7": ["A atualização t3@", ["version"], " foi revertida."],
-  "b0e78051d0f50f7d": ["A atualização t3@", ["version"], " falhou."],
+  "a1e2a4cc42dfe683": ["The @aicodev/cli@", ["version"], " update committed."],
+  "995e01bc978a0dac": ["The @aicodev/cli@", ["version"], " update rolled-back."],
+  "618ddebdf41a65f7": ["The @aicodev/cli@", ["version"], " update failed."],
   "271334d88b8554f9": "Falha ao atualizar o servidor.",
   "65a0c52354e19a48": [
     "Esta build ",
@@ -7963,7 +7958,7 @@
     "."
   ],
   "bea831d808c58a30": "Falha ao atualizar o servidor:",
-  "806f44c2bf6a1aa6": "Ferramentas do T3 Code",
+  "d6dfd6740b704f65": "Ferramentas do aicodev",
   "4794fd5ae2302a97": ["Sempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "Não foi possível sincronizar os dados do ambiente.",
   "1f18ce565b54190e": [
@@ -8078,7 +8073,13 @@
   "82aeb2358dc16045": ["Aguardando ", ["groups"]],
   "1bd9dfcadea4c554": ["Executando ", ["groups"]],
   "5caab9cd43475707": ["Aguardando você · ", ["kind"]],
-  "ece450a743ee54dc": ["Aguardando você · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Aguardando você · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Precisa de você",
   "94d9357656f20c22": ["Aguardando você · ", ["tasks"]],
   "d0a56145cb89b208": "Aguardando um subagente",
@@ -8139,7 +8140,7 @@
   "86fd5e56fce46f08": "Hook configurado",
   "983f531acc51c3c2": "Por que estou recebendo esta pergunta?",
   "2f74dfe54d8347e3": "O acesso total ignora as aprovações, mas uma regra de pergunta nas configurações do próprio agente corresponde a esta ação, então ele ainda pergunta. Remova ou restrinja essa regra para parar esses pedidos.",
-  "ec72bcb7a2beb08b": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O T3 Code não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
+  "39102cf00041b93c": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O aicodev não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8930,87 +8931,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "7349bc672e185c24": [
     [
       "status",
       "select",
       {
-        "completed": "Criou threads do T3",
-        "declined": "Recusou-se a criar threads do T3",
-        "failed": "Falha ao criar threads do T3",
-        "inProgress": "Criando threads do T3",
-        "other": "Criando threads do T3",
-        "stopped": "Parou de criar threads do T3"
+        "completed": "Criou threads do aicodev",
+        "declined": "Recusou-se a criar threads do aicodev",
+        "failed": "Falha ao criar threads do aicodev",
+        "inProgress": "Criando threads do aicodev",
+        "other": "Criando threads do aicodev",
+        "stopped": "Parou de criar threads do aicodev"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "27fdebd97dd60a1f": [
     [
       "status",
       "select",
       {
-        "completed": "Iniciou uma thread do T3",
-        "declined": "Recusou-se a iniciar uma thread do T3",
-        "failed": "Falha ao iniciar uma thread do T3",
-        "inProgress": "Iniciando uma thread do T3",
-        "other": "Iniciando uma thread do T3",
-        "stopped": "Parou de iniciar uma thread do T3"
+        "completed": "Iniciou uma thread do aicodev",
+        "declined": "Recusou-se a iniciar uma thread do aicodev",
+        "failed": "Falha ao iniciar uma thread do aicodev",
+        "inProgress": "Iniciando uma thread do aicodev",
+        "other": "Iniciando uma thread do aicodev",
+        "stopped": "Parou de iniciar uma thread do aicodev"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "bb8c94cc7fd38ff1": [
     [
       "status",
       "select",
       {
-        "completed": "Listou threads do T3",
-        "declined": "Recusou-se a listar threads do T3",
-        "failed": "Falha ao listar threads do T3",
-        "inProgress": "Listando threads do T3",
-        "other": "Listando threads do T3",
-        "stopped": "Parou de listar threads do T3"
+        "completed": "Listou threads do aicodev",
+        "declined": "Recusou-se a listar threads do aicodev",
+        "failed": "Falha ao listar threads do aicodev",
+        "inProgress": "Listando threads do aicodev",
+        "other": "Listando threads do aicodev",
+        "stopped": "Parou de listar threads do aicodev"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "a2e7e6bf5992ddb1": [
     [
       "status",
       "select",
       {
-        "completed": "Leu uma thread do T3",
-        "declined": "Recusou-se a ler uma thread do T3",
-        "failed": "Falha ao ler uma thread do T3",
-        "inProgress": "Lendo uma thread do T3",
-        "other": "Lendo uma thread do T3",
-        "stopped": "Parou de ler uma thread do T3"
+        "completed": "Leu uma thread do aicodev",
+        "declined": "Recusou-se a ler uma thread do aicodev",
+        "failed": "Falha ao ler uma thread do aicodev",
+        "inProgress": "Lendo uma thread do aicodev",
+        "other": "Lendo uma thread do aicodev",
+        "stopped": "Parou de ler uma thread do aicodev"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "c2101964a076de37": [
     [
       "status",
       "select",
       {
-        "completed": "Enviou para uma thread do T3",
-        "declined": "Recusou-se a enviar para uma thread do T3",
-        "failed": "Falha ao enviar para uma thread do T3",
-        "inProgress": "Enviando para uma thread do T3",
-        "other": "Enviando para uma thread do T3",
-        "stopped": "Parou de enviar para uma thread do T3"
+        "completed": "Enviou para uma thread do aicodev",
+        "declined": "Recusou-se a enviar para uma thread do aicodev",
+        "failed": "Falha ao enviar para uma thread do aicodev",
+        "inProgress": "Enviando para uma thread do aicodev",
+        "other": "Enviando para uma thread do aicodev",
+        "stopped": "Parou de enviar para uma thread do aicodev"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "e3010873f66b553b": [
     [
       "status",
       "select",
       {
-        "completed": "Aguardou uma thread do T3",
-        "declined": "Recusou-se a aguardar uma thread do T3",
-        "failed": "Falha ao aguardar uma thread do T3",
-        "inProgress": "Aguardando uma thread do T3",
-        "other": "Aguardando uma thread do T3",
-        "stopped": "Parou de aguardar uma thread do T3"
+        "completed": "Aguardou uma thread do aicodev",
+        "declined": "Recusou-se a aguardar uma thread do aicodev",
+        "failed": "Falha ao aguardar uma thread do aicodev",
+        "inProgress": "Aguardando uma thread do aicodev",
+        "other": "Aguardando uma thread do aicodev",
+        "stopped": "Parou de aguardar uma thread do aicodev"
       }
     ]
   ],
@@ -9042,17 +9043,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "6731ae616fb45fb4": [
     [
       "status",
       "select",
       {
-        "completed": "Pediu a interrupção de uma thread do T3",
-        "declined": "Recusou-se a interromper uma thread do T3",
-        "failed": "Falha ao interromper uma thread do T3",
-        "inProgress": "Interrompendo uma thread do T3",
-        "other": "Interrompendo uma thread do T3",
-        "stopped": "Parou de interromper uma thread do T3"
+        "completed": "Pediu a interrupção de uma thread do aicodev",
+        "declined": "Recusou-se a interromper uma thread do aicodev",
+        "failed": "Falha ao interromper uma thread do aicodev",
+        "inProgress": "Interrompendo uma thread do aicodev",
+        "other": "Interrompendo uma thread do aicodev",
+        "stopped": "Parou de interromper uma thread do aicodev"
       }
     ]
   ],
@@ -9700,17 +9701,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "ad0f81eb09c85d2b": [
     [
       "status",
       "select",
       {
-        "completed": "Atualizou os metadados da thread do T3",
-        "declined": "Recusou-se a atualizar os metadados da thread do T3",
-        "failed": "Falha ao atualizar os metadados da thread do T3",
-        "inProgress": "Atualizando os metadados da thread do T3",
-        "other": "Atualizando os metadados da thread do T3",
-        "stopped": "Parou de atualizar os metadados da thread do T3"
+        "completed": "Atualizou os metadados da thread do aicodev",
+        "declined": "Recusou-se a atualizar os metadados da thread do aicodev",
+        "failed": "Falha ao atualizar os metadados da thread do aicodev",
+        "inProgress": "Atualizando os metadados da thread do aicodev",
+        "other": "Atualizando os metadados da thread do aicodev",
+        "stopped": "Parou de atualizar os metadados da thread do aicodev"
       }
     ]
   ],
@@ -10184,15 +10185,15 @@
   "b6696b946a92478c": [["name"], " (setup, ao concluir)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (ao concluir)"],
-  "1d532ae8b2574e59": [
+  "acd80e61ab0e4d58": [
     "Este prompt tem mais de ",
     ["maxLength"],
-    " caracteres, então o T3 Code não o abriu."
+    " caracteres, então o aicodev não o abriu."
   ],
-  "6c259b0d84925fb1": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O T3 Code não o abriu.",
-  "5ce2e1997e265e92": "Este link aponta para um pull request que o T3 Code não consegue ler.",
+  "6439db704ebe3ba3": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O aicodev não o abriu.",
+  "2be131c4750e5c2b": "Este link aponta para um pull request que o aicodev não consegue ler.",
   "7e2a2a42f64ae9aa": "Este link não tem prompt.",
-  "a1c2c8fb58478ef7": "Este link aponta para um repositório que o T3 Code não consegue ler.",
+  "507a007f23b22da0": "Este link aponta para um repositório que o aicodev não consegue ler.",
   "f6dd82054d2c8b75": [
     "Depois que você parar, ",
     ["environment"],
@@ -10241,15 +10242,15 @@
   "40c8e225eed10ca7": "Atualizar uma tarefa agendada",
   "0e50139ae52e8574": "Excluir uma tarefa agendada",
   "426e688beafeafb5": "Pedir um segredo",
-  "65c6ae1b8c479bd9": "Criar threads do T3",
-  "0bf893cf81f4d690": "Iniciar uma thread do T3",
-  "991645bf3b64de7e": "Listar threads do T3",
-  "fd3ad10da61be23e": "Ler uma thread do T3",
-  "a4ec28193a956093": "Enviar para uma thread do T3",
-  "aff5dac41c1f2c66": "Aguardar uma thread do T3",
+  "6fde303c579032cc": "Criar threads do aicodev",
+  "81cb179cef608fd3": "Iniciar uma thread do aicodev",
+  "624813ee5d6bf9a0": "Listar threads do aicodev",
+  "8ab9b397996745cd": "Ler uma thread do aicodev",
+  "563f68cb424ccfc6": "Enviar para uma thread do aicodev",
+  "0a3c2a623f65df58": "Aguardar uma thread do aicodev",
   "6c0f36e93d8e8707": "Parar um workflow",
   "ad9eee7524568002": "Atualizar esperas em segundo plano",
-  "19b48fcc52328f1a": "Interromper uma thread do T3",
+  "815082a1d7214106": "Interromper uma thread do aicodev",
   "c2df5bdda884d8bc": "Transferir a thread para um worktree do git",
   "d27ed5407327d529": "Obter o status do worktree da thread",
   "fc504215ae399b8d": "Obter o status do navegador de pré-visualização",
@@ -10296,7 +10297,7 @@
   "b8f026420851a65e": "Pesquisar o conteúdo das threads",
   "5f92fd5ae0997594": "Ler transferências de threads",
   "51dba0dc3fafe4af": "Organizar uma thread",
-  "aabc7679b1936396": "Atualizar os metadados da thread do T3",
+  "b50575394ab08da6": "Atualizar os metadados da thread do aicodev",
   "bfe15d7f26aa7012": "Listar os branches do workspace",
   "509b376752a0aaac": "Listar as abas de pré-visualização",
   "289a225a6b746ff3": "Fechar uma aba de pré-visualização",
@@ -10446,7 +10447,7 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Preview",
   "72204cfcf2944f48": "Controle móvel dos seus ambientes de programação ativos",
-  "4dff75c6cde64b6e": "T3 Code, Threads",
+  "0b591658613f78a6": "aicodev, Threads",
   "fef8fba3d31d6e90": ["Tentar enviar ", ["name"], " novamente"],
   "c487d01b5d9e8bf4": ["Enviando ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Abrir ", ["name"]],
@@ -11134,7 +11135,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
   "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
   "380ac33a4ff9f22e": "Carregando ambientes",
   "5db99c0d6e154509": "As conexões deste dispositivo são gerenciadas em Configurações.",
@@ -11156,6 +11156,7 @@
       }
     ]
   ],
+  "321602de7bcf5ccc": "Ajuda a equipe do aicodev a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o aicodev > Diagnóstico.",
   "8895876176426e1e": "A coordenada da chave DPoP não tem 32 bytes canônicos.",
   "f45d8b49e274c62e": "A chave pública DPoP gerada não é um ponto P-256 não comprimido.",
   "ca1fe70966326619": "Não foi possível gerar o par de chaves DPoP.",
@@ -11185,10 +11186,10 @@
   "ce40c21be0818962": "Copia o ID do trace",
   "c084c4ddc415080e": ["Copiar ID do trace ", ["traceId"]],
   "5cfe84c84ebab779": ["Conectar a ", ["environment"]],
-  "063bcb497a48e505": [
-    "Crie um código de pareamento em ",
+  "bd5e8157c1b33f3f": [
+    "Create a pairing code on ",
     ["environment"],
-    ", em Configurações → Compartilhamento e acesso ou com `t3 auth pairing create`, e insira-o aqui."
+    ", in its Settings → Sharing & access or with `aicodev auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Escanear QR code",
   "5aecefdf7630f733": "Toque para escanear",
@@ -11297,14 +11298,14 @@
   "7464b878a45eda77": "Os registros de falhas na inicialização só são mantidos nas builds da loja e do TestFlight.",
   "b769ecfb64585798": "Relatórios de falhas",
   "dc7bb245682702c3": "Enviar relatórios de falhas",
-  "e98d7b1583b5057c": [
+  "2d8b42a925ae8281": [
     "Quando o app se conecta a um computador pelo ",
     ["product"],
-    ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
+    ", ele envia à equipe do aicodev quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
   ],
   "93eb8ae0bf209025": "Lendo log de falhas…",
   "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
-  "58df920ec2681250": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do T3 Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
+  "211fa880402a64f7": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do aicodev. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
   "1dd993097b000338": "Não foi possível exibir o diff",
   "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
   "6303d25312581389": "Tentar o diff novamente",
@@ -12565,6 +12566,7 @@
     }
   ],
   "22061afc7cad5f74": "Endereço da página que o navegador abriu",
+  "f19d09ced38d34a4": ["Desativar ", ["server"], " para os agentes no aicodev"],
   "8aecbd38f1facf71": "Aprove o acesso no navegador. Depois ele abre uma página que pode não carregar: copie o endereço dessa página e cole aqui.",
   "4740c38b2edd194d": "Somente leitura. Estes subagentes não aceitam mensagens.",
   "5a0125dd9241cdec": "Carregando…",
@@ -13160,7 +13162,7 @@
   ],
   "1f8486f9b5a75976": "Não foi possível salvar o acesso ao uso",
   "411d9136c9e0dae3": "Mostrar o uso dos agentes?",
-  "b8621dc367f22530": "O T3 Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
+  "bc16fb87213560e4": "O aicodev lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "16d1331d666983ae": "Você pode mudar isso para cada agente em Configurações → Provedores, na web ou no desktop.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Permitir",
@@ -13320,7 +13322,7 @@
   "7b24d6356be51736": "Iniciar ditado",
   "6cd19936ba9f9f89": "Tentar o ditado novamente",
   "136e886dfbe5951a": "O gravador de voz não está pronto. Tente novamente.",
-  "8aa3e3ac3bbc5255": "Atualize o T3 Code para transcrever em um ambiente.",
+  "55ff7462712b202a": "Atualize o aicodev para transcrever em um ambiente.",
   "60fbd9ca94b40a70": ["Motivo para ", ["title"]],
   "5609160185fd6322": [
     "perguntou",
@@ -13635,7 +13637,14 @@
   "9f93cd2411723c4a": "Toque e segure uma thread. Escolha “Mais” → “Adicionar ao grupo” ou, se já estiver em um grupo, “Mais” → “Grupo”. Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "3842b7c563d94e76": "Toque e segure uma thread. Em “Mais” e depois “Organizar”, se aparecer, escolha “Adicionar ao grupo” ou “Mover para o grupo”. Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Mostra as threads do grupo.",
@@ -13662,10 +13671,17 @@
   "d026e4c5624bd14c": ["Fixar ", ["title"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
-  "2c0262f6931c8c4d": ["O T3 Code em ", ["host"], " não recebeu o login deste dispositivo"],
+  "57d1c11ff417c3c3": ["O aicodev em ", ["host"], " não recebeu o login deste dispositivo"],
   "96b19540d3b0d48b": "O T3 Connect rejeitou a prova de login deste dispositivo",
-  "133b5b6c6db541b9": ["O T3 Code em ", ["host"], " rejeitou a prova de login deste dispositivo"],
+  "97cfc09184a4d2b4": ["O aicodev em ", ["host"], " rejeitou a prova de login deste dispositivo"],
   "99764ff16fb386f2": ["Este dispositivo não tem permissão para acessar ", ["host"]],
+  "be9d5ee044ff5770": ["O aicodev em ", ["host"], " não aceitou este dispositivo"],
+  "0aa1b9ad48b91e9d": ["O aicodev em ", ["host"], " não respondeu"],
+  "2a470e5a37754ca4": [
+    "On ",
+    ["host"],
+    ", check Settings > Sharing & access or run `aicodev connect status`."
+  ],
   "f121312ffb55e385": [
     "A sessão deste dispositivo em ",
     ["host"],
@@ -13717,8 +13733,8 @@
     ["host"],
     " que conceda as permissões necessárias."
   ],
-  "a424fe10a4cfed9d": [
-    "O T3 Code em ",
+  "3abbda392980f9a6": [
+    "O aicodev em ",
     ["host"],
     " não aceitou o login deste dispositivo. Tente novamente ou saia do T3 Connect e faça login novamente."
   ],
@@ -13727,6 +13743,7 @@
   "3db2fe8775c0c11c": "A sessão do ambiente foi revogada.",
   "dfed99393c514126": "Esta sessão do ambiente expirou. Atualize a página ou pareie este dispositivo novamente.",
   "e86e515f1ecc08b7": "Esta sessão do ambiente foi revogada. Pareie este dispositivo novamente para restaurar o acesso.",
+  "688cae9d78040185": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o aicodev.",
   "efe351f7ec99eea8": "Não foi possível ler esta resposta.",
   "15dd6ee655517763": "Não foi possível retomar a leitura.",
   "a64fc1719e73c34e": "Ler a partir daqui",
@@ -13796,7 +13813,7 @@
   "06159fe223ae0433": "Pular blocos de código",
   "95be9183d2878d55": "Parar prévia",
   "92d17671e6a4dff8": "Reproduzir prévia",
-  "184c28e16922152d": "Este é o T3 Code. A resposta do seu agente está pronta para ser lida em voz alta.",
+  "e1b7c59209079dc5": "Este é o aicodev. A resposta do seu agente está pronta para ser lida em voz alta.",
   "8ed56457c94b3078": "É executado no ambiente selecionado, então as respostas são lidas sem sair dele.",
   "635dac88b4f0e978": ["Cancelar o download de ", ["name"]],
   "f3df412f1662e110": [["percent"], "% baixado"],
@@ -14034,12 +14051,10 @@
   "3191668c53a48a74": "Parar de gravar vídeo",
   "b3e9819921187846": "Não foi possível abrir a câmera.",
   "ee904ce2d9eb12e8": "Não foi possível carregar esta imagem.",
-  "3b4425712658dc07": "Permita que o T3 Code adicione fotos nos Ajustes.",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
   "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
   "a00650204a67f954": "Só é possível parear diretamente um endereço encontrado pelo T3 Connect.",
   "3706b4712aa54731": "Conecte-se a este ambiente antes de parear diretamente.",
-  "19ec7f443ee94399": "Atualize o T3 Code neste ambiente para parear diretamente.",
   "2f27f3ecb9bf8c15": ["O ambiente não conseguiu emitir um código de pareamento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este ambiente não está mais salvo.",
   "515cd49a93147b17": "Este dispositivo não conseguiu assinar a solicitação de pareamento.",
@@ -14047,6 +14062,7 @@
   "ef47854ab3206640": "Pareando…",
   "38d7dab5d4d934bd": "Parear diretamente",
   "4d46008614db6682": "Conecte-se a este ambiente pelo T3 Connect antes de parear diretamente.",
+  "e495b380581f7b7b": "Atualize o aicodev neste ambiente para parear diretamente.",
   "392aee0f679754d8": "Você saiu do T3 Connect durante o pareamento.",
   "7277ba8fdbec9bf4": "pareado diretamente",
   "e5b172ccc7d67441": "Pareado diretamente",
@@ -14172,8 +14188,8 @@
   "36f90da0385c22bf": ["Conectando a ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " ainda não aprovou este dispositivo."],
   "9a0dec0467a9d35e": ["Não foi possível conectar a ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " não está online no T3 Code."],
-  "8b02d3cdb4d6ac64": "Inicie o T3 Code lá e reconecte para vincular sem um código de pareamento.",
+  "fe9c0a24e3d51110": [["target"], " não está online no aicodev."],
+  "5361d268b9906bc0": "Inicie o aicodev lá e reconecte para vincular sem um código de pareamento.",
   "652e3e4292197762": "Só quando uma thread precisar de você",
   "c484a6192b725afd": "Aprovações, perguntas e falhas. Turnos concluídos ficam em silêncio.",
   "733b1f24386eec96": "Não foi possível atualizar as notificações",
@@ -14251,6 +14267,26 @@
       }
     ]
   ],
+  "ace74fc2673dfe38": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pesquisou ferramentas do aicodev ", ["count"], " vez"],
+        "other": ["Pesquisou ferramentas do aicodev ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "e76dad137935ecd3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou pesquisar ferramentas do aicodev ", ["count"], " vez"],
+        "other": ["Tentou pesquisar ferramentas do aicodev ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -14265,45 +14301,23 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Pesquisou ferramentas do T3 ", ["count"], " vez"],
-        "other": ["Pesquisou ferramentas do T3 ", ["count"], " vezes"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vez"],
-        "other": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vezes"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
+  "be9ee149e29c8c8d": [
     [
       "status",
       "select",
       {
-        "completed": "Pesquisou ferramentas do T3",
-        "declined": "Recusou-se a pesquisar ferramentas do T3",
-        "failed": "Falha ao pesquisar ferramentas do T3",
-        "inProgress": "Pesquisando ferramentas do T3",
-        "other": "Pesquisando ferramentas do T3",
-        "stopped": "Parou de pesquisar ferramentas do T3"
+        "completed": "Pesquisou ferramentas do aicodev",
+        "declined": "Recusou-se a pesquisar ferramentas do aicodev",
+        "failed": "Falha ao pesquisar ferramentas do aicodev",
+        "inProgress": "Pesquisando ferramentas do aicodev",
+        "other": "Pesquisando ferramentas do aicodev",
+        "stopped": "Parou de pesquisar ferramentas do aicodev"
       }
     ]
   ],
-  "5743338afcf5b9ca": "Peça a um agente no T3 Code para criar um widget",
   "16c8e9fab922a117": "Este widget foi excluído",
   "78ec8705c8d14b46": "Atualizado {time}",
   "90edb9eecfedfd91": "Widgets da Tela de Início",
-  "ae51556a21bc11d2": "Peça um widget a um agente, como “um widget com meus PRs abertos”. Depois, adicione o widget do T3 Code à sua Tela de Início e selecione-o.",
   "c543325e531ea56f": "A conexão caiu antes de os widgets carregarem.",
   "4d7489f5c0d58939": "O servidor deste ambiente ainda não oferece suporte a widgets da Tela de Início.",
   "1a6d5148c6afc7b2": "Carregando widgets…",
@@ -14375,6 +14389,7 @@
   "25bccb6a4e3571f5": "Essa conversa não carregou. Verifique se o ambiente dela está conectado.",
   "159da61a487ae4d0": ["Enviado para ", ["title"], "."],
   "200b4b8a0e780bff": "Esse projeto não carregou. Verifique se o ambiente dele está conectado.",
+  "b3a0aa2a642607fe": "O aicodev não conseguiu ler as branches do projeto. Tente de novo.",
   "bde35a67a94a3e42": [
     "Chat salvo em ",
     ["project"],
@@ -14382,26 +14397,24 @@
   ],
   "6310de4b0aa9e385": ["Chat iniciado em ", ["project"], "."],
   "af14d98ea14638ce": [["title"], " iniciado."],
-  "96443cf98fb8d972": "O T3 Code não conseguiu fazer isso.",
-  "d1ff4e050cceab22": "Demorou demais, então o T3 Code não fez isso. Tente de novo.",
-  "62fbb03140bb2a52": "O T3 Code não conseguiu ler as branches do projeto. Tente de novo.",
+  "c30583ecb7ace264": "O aicodev não conseguiu fazer isso.",
   "f4b11cba3f95acdb": "Widget da Tela de Início",
   "3de27c47288a73e8": "Carregando widget…",
   "79660b93d914e497": "Este widget foi excluído.",
   "c9dfe145a351c5d0": "Widget da Tela de Início",
   "2c8c9a369371dbc7": "Widgets da Tela de Início não são compatíveis com este app.",
   "6759f4c70136add9": "Adicionar à Tela de Início",
-  "24efeff49e81ac53": [
-    "Toque e segure um espaço vazio da Tela de Início, toque em Editar e depois em Adicionar Widget. Busque T3 Code e adicione Custom Widget. Depois, toque e segure o widget, toque em Editar Widget e escolha “",
+  "c643c075ad1dafb0": [
+    "Toque e segure um espaço vazio da tela inicial, toque em Widgets e adicione o Custom Widget do aicodev. Depois, escolha “",
+    ["title"],
+    "”."
+  ],
+  "968cadb7a32add84": [
+    "Toque e segure um espaço vazio da Tela de Início, toque em Editar e depois em Adicionar Widget. Busque aicodev e adicione Custom Widget. Depois, toque e segure o widget, toque em Editar Widget e escolha “",
     ["title"],
     "”."
   ],
   "4db0f99622091c2c": "Não foi possível carregar este widget. Verifique se o ambiente dele está conectado.",
-  "443675ffe9650859": [
-    "Toque e segure um espaço vazio da tela inicial, toque em Widgets e adicione o Custom Widget do T3 Code. Depois, escolha “",
-    ["title"],
-    "”."
-  ],
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "184a922d82984a2b": "Essas instruções da habilidade deixariam a mensagem longa demais para enviar. Encurte o rascunho ou escolha uma habilidade mais curta.",
   "0a0aefcbfebac904": [["hop"], " · Falhou"],
@@ -14416,9 +14429,9 @@
   "9cb1b20dc7b96370": "Window preview needs permission",
   "09a9ebd5aa587224": "This connection doesn't include the View desktop windows permission. Pair this device again with a new link that enables View desktop windows, then try again.",
   "57c10e93b88bd579": "Computer unavailable",
-  "1cc2e14a77dac3ae": "The desktop app isn't connected or has no window preview ready. Make sure T3 Code is open on your computer, then try again.",
-  "2b9683265b12fabf": "Update T3 Code on your computer",
-  "44b3bf04b409f274": "The desktop app doesn't support this window preview version. Update T3 Code on your computer, then try again.",
+  "a427f75a89d97a77": "The desktop app isn't connected or has no window preview ready. Make sure aicodev is open on your computer, then try again.",
+  "d078a22d4bcf2ba3": "Update aicodev on your computer",
+  "04237742f18e7f91": "The desktop app doesn't support this window preview version. Update aicodev on your computer, then try again.",
   "f2423990747d2b95": "Preview connection error",
   "cb34f8f69804a1a3": "The desktop app sent an invalid preview message. Try again.",
   "d0a0f115551e1ec2": "Another device is viewing",
@@ -14437,7 +14450,7 @@
   "0861d7e4af335134": "Connection dropped",
   "bd5eada85e32b136": "The connection dropped before the preview finished. Try again.",
   "5d54c7572bdfc66a": "Video isn't supported here",
-  "3f011161853f90df": "This device's viewer can't play the desktop video stream. Update T3 Code on this device, then try again.",
+  "12c69e50908c915b": "This device's viewer can't play the desktop video stream. Update aicodev on this device, then try again.",
   "c1847718d8a5ddd6": "The desktop video stream could not be played. Try again.",
   "4268ded75268d824": "Something went wrong",
   "9327418ce59e29af": "The window preview couldn't be completed. Try again.",
@@ -14483,6 +14496,7 @@
   "31e51b3b10c7888a": "You can check the permissions a connection has under Your permissions in the environment's settings.",
   "d3b016a55d3d3bd8": "I've paired again",
   "f7ad1ba19a5e9485": "Read-only view. Controls aren't available.",
+  "e8bfb024bb6386b3": "Iniciar controle",
   "f5b9e339d8d20e5c": ["Live since ", ["time"]],
   "a67a124c9d1d107a": ["Last frame ", ["time"]],
   "a997bf429638b553": [
@@ -14502,10 +14516,17 @@
   "5c0352d679aa3131": "The control lease ended. Request control again to continue.",
   "f4bfa3493aea0f15": "Control input wasn't delivered",
   "7ae5fd4a00d4d13d": "The computer couldn't deliver that input. Request control again.",
-  "9c4635d1feedd4c3": "Request control",
-  "55deb73d09aefc3a": "Waiting for approval…",
+  "f2e2466b32a17116": "Girar prévia",
+  "80c1472f96c9e4b8": "Ocultar barra de ferramentas",
+  "b17de6b522fabeac": "Mostrar barra de ferramentas",
   "80e53f4de3a42b4f": "Controlling",
   "3894698c3eafa6c5": "Tap: click. Move: hover. Hold: right-click. Double-tap: double-click. Turn on Drag to drag. Two fingers scroll. Keep this screen open while controlling.",
+  "84768a24e183376e": "Mouse virtual",
+  "8a1471dd25b48404": "Virtual mouse on",
+  "037450eb759b9278": "Esq.",
+  "d3c74cc4a7abba0a": "Dir.",
+  "e59fef26fca0a013": "Roda de rolagem",
+  "8c995eaaea8eca56": "Slide to move. Tap to click. Hold briefly, then slide to drag. Hold still to right-click. Use the buttons and wheel at the pointer.",
   "b67a6f71373fd708": "Drag",
   "7546e8fbd18190ea": "Drag on",
   "80bf3ae714fbb9d3": "Shift",
@@ -14517,6 +14538,17 @@
   "b94d5352033cb61f": "Enter",
   "9f8ff17dba6b4f99": "Backspace",
   "5d369496caeb8965": "Tab",
+  "16d00f6cb6db8fa3": "Quick keys",
+  "d34fddcc79c2b580": "Esc",
+  "1b3a133a8ba9074c": "Del",
+  "2fa41492ef4ef39e": "Left",
+  "c31994c91a519cb8": "Up",
+  "4a00622494cb1a30": "Down",
+  "5b3903a5c01e1dc8": "Right",
+  "bebc3d8656be7210": "Home",
+  "3fd77304e9d0d1f1": "End",
+  "e42a234cd8c32c5b": "PgUp",
+  "12ad6c9934e27dab": "PgDn",
   "9edfef5556b4a268": "Remote window controls",
   "3209db2d77f23810": "Fit to window",
   "7a842f1d9a9e687d": "Window preview zoom",
