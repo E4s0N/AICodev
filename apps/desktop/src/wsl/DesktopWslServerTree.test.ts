@@ -32,8 +32,8 @@ const layerEnvironment = (input: {
       Layer.mergeAll(
         NodeServices.layer,
         DesktopConfig.layerTest({
-          T3CODE_HOME: input.baseDir,
-          T3CODE_MODE: "desktop",
+          AICODEV_HOME: input.baseDir,
+          AICODEV_MODE: "desktop",
         }),
       ),
     ),
@@ -43,7 +43,7 @@ const withTempDir = <A, E, R>(run: (tempDir: string) => Effect.Effect<A, E, R>) 
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const tempDir = yield* fileSystem.makeTempDirectoryScoped({
-      prefix: "t3-wsl-server-tree-test-",
+      prefix: "aicodev-wsl-server-tree-test-",
     });
     return yield* run(tempDir);
   });
