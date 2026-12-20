@@ -1,13 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
-import { deriveThreadCheckpointSummaries } from "@t3tools/client-runtime/state/thread-checkpoints";
-import { reviewTurnDiffText } from "@t3tools/client-runtime/state/thread-repositories";
-import { buildCheckpointDiffTargets } from "@t3tools/client-runtime/state/threads";
-import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
+import { deriveThreadCheckpointSummaries } from "@aicodev/client-runtime/state/thread-checkpoints";
+import { reviewTurnDiffText } from "@aicodev/client-runtime/state/thread-repositories";
+import { buildCheckpointDiffTargets } from "@aicodev/client-runtime/state/threads";
+import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@aicodev/contracts";
 import {
   buildReviewCommentTarget,
   formatReviewSelectedRangeLabel,
   getSelectedReviewCommentLines,
-} from "@t3tools/shared/reviewCommentFormat";
+} from "@aicodev/shared/reviewCommentFormat";
 import { AsyncResult } from "effect/reactivity";
 import { msg, plural, part } from "gt-i18n";
 import { useEffect, useMemo, useRef, useState } from "react";

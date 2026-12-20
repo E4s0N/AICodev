@@ -3,7 +3,7 @@ import {
   getMobileThemeVariables,
   themeColorToNativeColor,
   type MobileThemeId,
-} from "@t3tools/shared/mobileTheme";
+} from "@aicodev/shared/mobileTheme";
 
 export type TerminalAppearanceScheme = "light" | "dark";
 

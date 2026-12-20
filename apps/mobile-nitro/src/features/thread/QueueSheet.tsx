@@ -1,30 +1,30 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
-import { queuedRunEditBlockedReason } from "@t3tools/client-runtime/queued-run-edit";
-import { queuedRunMoves } from "@t3tools/client-runtime/state/thread-workflows";
+import { collectComposerModelMentions } from "@aicodev/client-runtime/composer-model-mentions";
+import { queuedRunEditBlockedReason } from "@aicodev/client-runtime/queued-run-edit";
+import { queuedRunMoves } from "@aicodev/client-runtime/state/thread-workflows";
 import {
   resolveUserMessagePresentation,
   withoutVoiceReferences,
-} from "@t3tools/client-runtime/user-message";
+} from "@aicodev/client-runtime/user-message";
 import {
   AuthOrchestrationOperateScope,
   type EnvironmentId,
   type RunId,
   type ScheduledTaskId,
   type ThreadId,
-} from "@t3tools/contracts";
-import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+} from "@aicodev/contracts";
+import { assistantCitationsToPlainText } from "@aicodev/shared/assistantCitations";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
   stripAttachmentOnlyBootstrapPrompt,
-} from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/shared/composerContextReferences";
 import {
   collectComposerInlineTokens,
   composerFileLinksToPlainText,
   restoreTrailingTokenSpace,
-} from "@t3tools/shared/composerInlineTokens";
-import { markdownMathRanges } from "@t3tools/shared/markdownMath";
+} from "@aicodev/shared/composerInlineTokens";
+import { markdownMathRanges } from "@aicodev/shared/markdownMath";
 import { T3UIKit } from "app-t3uikit";
 import * as Cause from "effect/Cause";
 import { Atom } from "effect/reactivity";
@@ -277,7 +277,7 @@ function ThreadQueue(props: { readonly target: QueueTarget }) {
                     />
                   ) : attribution === "t3code" ? (
                     <Text fontSize={11} fontWeight="medium" color={theme.muted}>
-                      {m(msg("Sent by T3 Code"))}
+                      {m(msg("Sent by aicodev"))}
                     </Text>
                   ) : null}
                   <Text

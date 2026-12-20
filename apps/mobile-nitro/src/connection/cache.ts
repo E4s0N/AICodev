@@ -7,11 +7,11 @@ import {
   makeStoredThreadSnapshotEncoder,
   makeThreadCacheWriteOrder,
   yieldToHostTimer,
-} from "@t3tools/client-runtime/platform";
-import { EnvironmentQueryStore } from "@t3tools/client-runtime/state/query-persistence";
-import { decodeStoredShellSnapshot } from "@t3tools/client-runtime/state/shell";
-import { EnvironmentId, ServerConfig, ServerProviders } from "@t3tools/contracts";
-import { ServerSettingsFullWire } from "@t3tools/contracts/settings";
+} from "@aicodev/client-runtime/platform";
+import { EnvironmentQueryStore } from "@aicodev/client-runtime/state/query-persistence";
+import { decodeStoredShellSnapshot } from "@aicodev/client-runtime/state/shell";
+import { EnvironmentId, ServerConfig, ServerProviders } from "@aicodev/contracts";
+import { ServerSettingsFullWire } from "@aicodev/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

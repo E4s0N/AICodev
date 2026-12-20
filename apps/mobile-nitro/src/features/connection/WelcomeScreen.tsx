@@ -1,3 +1,4 @@
+import { cloudConfigured } from "../../cloud/config.ts";
 import { msg } from "gt-i18n";
 import { ScrollView, ScrollViewContent, Text, useRootContext, View } from "nitro-ui-renderer";
 
@@ -68,20 +69,22 @@ export function WelcomeScreen(props: {
             numberOfLines={0}
             textAlign="center"
           >
-            {m(msg`Welcome to ${{ product: "T3 Code" }}`)}
+            {m(msg`Welcome to ${{ product: "aicodev" }}`)}
           </Text>
-          <Text
-            fontSize={17}
-            lineHeight={24}
-            color={colors.muted}
-            numberOfLines={0}
-            textAlign="center"
-            layout={{ marginTop: 12, maxWidth: 246 }}
-          >
-            {m(msg("Sign in once to connect to all your computers."))}
-          </Text>
+          {cloudConfigured ? (
+            <Text
+              fontSize={17}
+              lineHeight={24}
+              color={colors.muted}
+              numberOfLines={0}
+              textAlign="center"
+              layout={{ marginTop: 12, maxWidth: 246 }}
+            >
+              {m(msg("Sign in once to connect to all your computers."))}
+            </Text>
+          ) : null}
           <Pressable
-            onPress={props.onSignIn}
+            onPress={cloudConfigured ? props.onSignIn : props.onPair}
             layout={{
               marginTop: 36,
               ...buttonLayout,
@@ -96,18 +99,22 @@ export function WelcomeScreen(props: {
               textAlign="center"
               layout={{ flexShrink: 1 }}
             >
-              {m(msg`Sign in to ${{ product: "T3 Connect" }}`)}
+              {cloudConfigured
+                ? m(msg`Sign in to ${{ product: "T3 Connect" }}`)
+                : m(msg("Add Environment"))}
             </Text>
             <Icon name="arrow.right" size={17} color={colors.background} />
           </Pressable>
-          <Pressable onPress={props.onPair} layout={{ ...buttonLayout, marginTop: 6 }}>
-            <View layout={{ maxWidth: "100%" }}>
-              <Text fontSize={15} color={colors.muted} numberOfLines={0} textAlign="center">
-                {m(msg("Connect locally instead"))}
-              </Text>
-              <View layout={{ height: 1 }} style={{ background: colors.underline }} />
-            </View>
-          </Pressable>
+          {cloudConfigured ? (
+            <Pressable onPress={props.onPair} layout={{ ...buttonLayout, marginTop: 6 }}>
+              <View layout={{ maxWidth: "100%" }}>
+                <Text fontSize={15} color={colors.muted} numberOfLines={0} textAlign="center">
+                  {m(msg("Connect locally instead"))}
+                </Text>
+                <View layout={{ height: 1 }} style={{ background: colors.underline }} />
+              </View>
+            </Pressable>
+          ) : null}
         </WelcomeIntro>
       </ScrollViewContent>
     </ScrollView>

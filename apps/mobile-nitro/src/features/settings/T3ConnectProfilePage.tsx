@@ -1,19 +1,20 @@
+import { cloudConfigured } from "../../cloud/config.ts";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { errorDisplayMessage, findErrorTraceId } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage, findErrorTraceId } from "@aicodev/client-runtime/errors";
 import {
   hostRequestObservedLabel,
   managedRelaySessionAtom,
   readManagedRelaySnapshotState,
   verifiedHostRequestCode,
   type HostRequestDecision,
-} from "@t3tools/client-runtime/relay";
+} from "@aicodev/client-runtime/relay";
 import {
   isAtomCommandInterrupted,
   runAtomCommand,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { RelayClientEnvironmentRecord, RelayHostRequest } from "@t3tools/contracts/relay";
+} from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentId } from "@aicodev/contracts";
+import type { RelayClientEnvironmentRecord, RelayHostRequest } from "@aicodev/contracts/relay";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import { type ReactNode, useRef, useState } from "react";
@@ -172,7 +173,7 @@ function HostRequestRows() {
               {muted(
                 "reported",
                 m(
-                  msg`Reported: ${{ platform }} ${{ arch }}, ${{ product: "T3 Code" }} ${{ version }}`,
+                  msg`Reported: ${{ platform }} ${{ arch }}, ${{ product: "aicodev" }} ${{ version }}`,
                 ),
               )}
               {observed ? muted("observed", m(msg`Seen from ${{ observed }}`)) : null}
@@ -468,6 +469,7 @@ let connectPage: ViewController | undefined;
 
 /** Opens apps/mobile's T3 Account sheet. The T3 Connect page's React root is made once and reused. */
 export function openAccount(): void {
+  if (!cloudConfigured) return;
   if (connectPage === undefined) {
     connectPage = new ViewController();
     renderRoot(

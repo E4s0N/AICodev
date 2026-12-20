@@ -1,16 +1,16 @@
 import { useAtomValue } from "@effect/atom-react";
-import { scheduledTaskDestinationRows } from "@t3tools/client-runtime/scheduled-task-destination";
-import { scheduledTaskWorktreeBaseRef } from "@t3tools/client-runtime/scheduled-task-worktree";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { quietThreadShellList } from "@t3tools/client-runtime/state/threads";
+import { scheduledTaskDestinationRows } from "@aicodev/client-runtime/scheduled-task-destination";
+import { scheduledTaskWorktreeBaseRef } from "@aicodev/client-runtime/scheduled-task-worktree";
+import type { EnvironmentProject } from "@aicodev/client-runtime/state/shell";
+import { quietThreadShellList } from "@aicodev/client-runtime/state/threads";
 import {
   trimAsciiWhitespace,
   type EnvironmentId,
   type ThreadId,
   type VcsListRefsResult,
   type VcsRef,
-} from "@t3tools/contracts";
-import { refSearchMatches, sanitizeNewRefName } from "@t3tools/shared/git";
+} from "@aicodev/contracts";
+import { refSearchMatches, sanitizeNewRefName } from "@aicodev/shared/git";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import { useEffect, useMemo, useState } from "react";

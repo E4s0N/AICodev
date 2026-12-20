@@ -1,5 +1,5 @@
-import { pullRequestLabelColor } from "@t3tools/client-runtime/pull-request-list";
-import type { PullRequestActor } from "@t3tools/contracts";
+import { pullRequestLabelColor } from "@aicodev/client-runtime/pull-request-list";
+import type { PullRequestActor } from "@aicodev/contracts";
 import { msg } from "gt-i18n";
 import { memo, type ReactNode, useEffect } from "react";
 import { Text, View } from "nitro-ui-renderer";

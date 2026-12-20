@@ -7,20 +7,20 @@ import {
   type McpAppCallToolResult,
   type McpAppHost,
   type McpAppHostContext,
-} from "@t3tools/client-runtime/mcp-apps";
-import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-detail";
-import { type EnvironmentId, ThreadId, type TurnItemId } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/mcp-apps";
+import { runAtomCommand, squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentThreadShell } from "@aicodev/client-runtime/state/shell";
+import { turnItemDetailRevision } from "@aicodev/client-runtime/work-log/item-detail";
+import { type EnvironmentId, ThreadId, type TurnItemId } from "@aicodev/contracts";
 import {
   clampMcpAppHeight,
   mcpAppAllowAttribute,
   mcpAppFileName,
   mcpAppReferencesEqual,
   type McpAppReference,
-} from "@t3tools/shared/mcpApp";
-import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
-import { mcpAppFromToolItem } from "@t3tools/shared/toolOutput";
+} from "@aicodev/shared/mcpApp";
+import { parseThreadLinkHref } from "@aicodev/shared/threadLinks";
+import { mcpAppFromToolItem } from "@aicodev/shared/toolOutput";
 import * as Predicate from "effect/Predicate";
 import { msg } from "gt-i18n";
 import { AsyncResult } from "effect/reactivity";
@@ -48,7 +48,7 @@ import { openThreadLink } from "./MessageMarkdown.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
 const ROW_BOTTOM_MARGIN = 8;
-const PRODUCT_NAME = "T3 Code";
+const PRODUCT_NAME = "aicodev";
 const INLINE_MAX_HEIGHT = 420;
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
 

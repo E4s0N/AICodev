@@ -2,8 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   createFilesystemEnvironmentAtoms,
   resolveFilesystemReadAccess,
-} from "@t3tools/client-runtime/state/filesystem";
-import type { EnvironmentId } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/filesystem";
+import type { EnvironmentId } from "@aicodev/contracts";
 import { AsyncResult } from "effect/reactivity";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";

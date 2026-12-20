@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { runAtomCommand } from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentId } from "@aicodev/contracts";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 import { useEffect, useRef } from "react";
@@ -51,7 +51,7 @@ function makeSnapshotAtom(resolve: MessageResolver) {
   return Atom.make((get) =>
     buildSubscriptionUsageSnapshot(
       get(settledPresentationsAtom),
-      "t3nitro://settings/usage?tab=limits",
+      "aicodev-nitro://settings/usage?tab=limits",
       Platform.OS === "android" ? Infinity : 6,
       resolve,
     ),

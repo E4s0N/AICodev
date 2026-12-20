@@ -159,7 +159,7 @@ private enum AttachmentPicker {
     }
   }
 
-  /// Copies each pick under Caches/t3code/composer-attachments, fitting images to the options.
+  /// Copies each pick under Caches/aicodev/composer-attachments, fitting images to the options.
   static func copy(
     _ picks: [PendingPick], options: AttachmentPickerOptions, fromDocuments: Bool
   ) async -> AttachmentPickResult {
@@ -344,7 +344,7 @@ private enum AttachmentPicker {
   private static func cacheRoot() throws -> URL {
     try FileManager.default
       .url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-      .appendingPathComponent("t3code", isDirectory: true)
+      .appendingPathComponent("aicodev", isDirectory: true)
   }
 
   private static func attachmentDirectory() throws -> URL {

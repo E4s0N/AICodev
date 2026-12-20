@@ -22,12 +22,12 @@ public struct LiveActivityAttributes: ActivityAttributes {
 }
 
 enum WidgetAppGroup {
-  static let suiteName = "group.com.t3tools.nitrotrial"
+  static let suiteName = "group.cn.aicodev.nitro"
 
   static var urlScheme: String {
     (Bundle.main.object(forInfoDictionaryKey: "APP_URL_SCHEME") as? String)?
       .trimmingCharacters(in: .whitespacesAndNewlines)
-      .nilIfEmpty ?? "t3nitro"
+      .nilIfEmpty ?? "aicodev-nitro"
   }
 
   static func readJSON<T: Decodable>(_ type: T.Type, forKind kind: String) -> T? {
@@ -236,12 +236,12 @@ extension Color {
   }
 }
 
-struct T3MarkLogo: View {
+struct AicodevMarkLogo: View {
   let height: CGFloat
   let color: Color
 
   var body: some View {
-    Image("T3Mark")
+    Image("AicodevMark")
       .renderingMode(.template)
       .resizable()
       .aspectRatio(contentMode: .fit)

@@ -1,4 +1,4 @@
-package com.t3tools.nitrotrial
+package cn.aicodev.nitro
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -378,9 +378,9 @@ class HomeWidgetProvider : AppWidgetProvider() {
 
     private fun openApp(context: Context, widgetId: Int, link: String?): PendingIntent {
       val url = if (link != null && link.startsWith("/") && !link.startsWith("//")) {
-        "t3nitro://${link.removePrefix("/")}"
+        "aicodev-nitro://${link.removePrefix("/")}"
       } else {
-        "t3nitro://"
+        "aicodev-nitro://"
       }
       val intent = Intent(context, MainActivity::class.java).apply {
         action = Intent.ACTION_VIEW

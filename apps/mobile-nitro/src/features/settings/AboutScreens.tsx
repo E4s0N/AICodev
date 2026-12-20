@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { formatBytes } from "@t3tools/shared/formatBytes";
+import { runAtomCommand } from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentId } from "@aicodev/contracts";
+import { formatBytes } from "@aicodev/shared/formatBytes";
 import { msg } from "gt-i18n";
 import { useEffect, useState } from "react";
 import { Platform } from "nitro-ui-core";
@@ -45,10 +45,10 @@ export function AboutScreen() {
         footer={
           isAndroid
             ? m(
-                msg`${{ product: "T3 Code" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "aicodev" }} for Android, built on NitroUI. It shares ${{ package: "@aicodev/client-runtime" }} with the other clients.`,
               )
             : m(
-                msg`${{ product: "T3 Code" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "aicodev" }} for iOS, built on NitroUI. It shares ${{ package: "@aicodev/client-runtime" }} with the other clients.`,
               )
         }
       >
@@ -104,7 +104,7 @@ export function AboutScreen() {
               detail={
                 presentation.serverConfig === null
                   ? m(msg("Not connected"))
-                  : `T3 Code ${presentation.serverConfig.environment.serverVersion}`
+                  : `aicodev ${presentation.serverConfig.environment.serverVersion}`
               }
             />
           ))}
@@ -177,7 +177,7 @@ export function ClientStorageScreen() {
               ),
             )
           : m(
-              msg`This device caches each environment's thread list, opened threads and server config under ${{ path: "Library/Caches/t3code" }} so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low.`,
+              msg`This device caches each environment's thread list, opened threads and server config under ${{ path: "Library/Caches/aicodev" }} so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low.`,
             )}
       </Note>
       <GroupedSection title={m(msg("Cached environments"))}>
@@ -352,14 +352,14 @@ export function LicenseDetailScreen() {
   );
 }
 
-const LEGAL_URL = "https://t3.codes/legal";
+const LEGAL_URL = "https://aicodev.cn/legal";
 
 // apps/mobile's legal-document-url allow list: the legal index and the pages it links to.
 const LEGAL_DOCUMENT_URLS = [
   LEGAL_URL,
-  "https://t3.codes/privacy-policy",
-  "https://t3.codes/terms-of-service",
-  "https://t3.codes/security-policy",
+  "https://aicodev.cn/privacy-policy",
+  "https://aicodev.cn/terms-of-service",
+  "https://aicodev.cn/security-policy",
 ];
 
 function isLegalDocumentUrl(value: string): boolean {
@@ -625,7 +625,7 @@ export function DiagnosticsScreen() {
           onPress={() => {
             setSharingCrash(true);
             const bytes = new TextEncoder().encode(crashReportText());
-            void shareFile(bytes, "t3code-crash-report.txt").finally(() => setSharingCrash(false));
+            void shareFile(bytes, "aicodev-crash-report.txt").finally(() => setSharingCrash(false));
           }}
         />
         {records.length > 0 ? (

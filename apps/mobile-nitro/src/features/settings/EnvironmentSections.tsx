@@ -11,22 +11,22 @@ import {
   isPairedOverConnect,
   isRelayLearnedRoute,
   signsInThroughConnect,
-} from "@t3tools/client-runtime/connection";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+} from "@aicodev/client-runtime/connection";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import {
   runAtomCommand,
   squashAtomCommandFailure,
   type AtomCommandResult,
-} from "@t3tools/client-runtime/state/runtime";
-import { managedUpdatesDenial } from "@t3tools/client-runtime/contract-labels";
-import { serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
+} from "@aicodev/client-runtime/state/runtime";
+import { managedUpdatesDenial } from "@aicodev/client-runtime/contract-labels";
+import { serverUpdateFailureText } from "@aicodev/client-runtime/state/server";
 import {
   AuthEnvironmentMaintainScope,
   AuthOrchestrationReadScope,
   AuthProvidersManageScope,
   type EnvironmentId,
   type ServerProvider,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Option from "effect/Option";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";
@@ -209,7 +209,7 @@ function supportsEnvironmentUpdate(capabilities: {
   );
 }
 
-/** The T3 Code version on the environment, a release check and the update itself. */
+/** The aicodev version on the environment, a release check and the update itself. */
 export function ServerUpdateSection(props: {
   readonly environmentId: EnvironmentId;
   readonly connected: boolean;
@@ -292,7 +292,7 @@ export function ServerUpdateSection(props: {
         ? m(msg("Installing update…"))
         : m(msg("Downloading update…"))
     : props.outdated && release === null
-      ? m(msg`This app needs a newer version of ${{ product: "T3 Code" }} on this machine.`)
+      ? m(msg`This app needs a newer version of ${{ product: "aicodev" }} on this machine.`)
       : release === null
         ? null
         : release.targetVersion === null
@@ -300,7 +300,12 @@ export function ServerUpdateSection(props: {
           : m(msg`Version ${{ version: release.targetVersion }} is available.`);
 
   return (
-    <GroupedSection title="T3 Code">
+    <GroupedSection
+      title={
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+        "AICodev"
+      }
+    >
       <TextBlock
         title={version === null ? m(msg("Update required")) : m(msg`Version ${{ version }}`)}
         lines={[

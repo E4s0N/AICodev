@@ -3,22 +3,22 @@ import {
   DEFAULT_ACTIVITY_FILTER,
   filterPullRequestActivity,
   type ActivityFilter,
-} from "@t3tools/client-runtime/pull-request-activity-filter";
+} from "@aicodev/client-runtime/pull-request-activity-filter";
 import {
   pullRequestChecksRefreshIntervalMs,
   resolvePullRequestDetailChecks,
-} from "@t3tools/client-runtime/pull-request-checks";
+} from "@aicodev/client-runtime/pull-request-checks";
 import {
   maintainerEditsChoiceInForce,
   type MaintainerEditsChoice,
-} from "@t3tools/client-runtime/pull-request-editing";
-import { reviewGuideState, stopFilePaths } from "@t3tools/client-runtime/review-guide-tour";
-import { pullRequestReferenceHostTarget } from "@t3tools/client-runtime/change-request-links";
+} from "@aicodev/client-runtime/pull-request-editing";
+import { reviewGuideState, stopFilePaths } from "@aicodev/client-runtime/review-guide-tour";
+import { pullRequestReferenceHostTarget } from "@aicodev/client-runtime/change-request-links";
 import {
   pullRequestAuthenticationSettingsProvider,
   sourceControlClients,
-} from "@t3tools/client-runtime/source-control-clients";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/source-control-clients";
+import { runAtomCommand } from "@aicodev/client-runtime/state/runtime";
 import type {
   EnvironmentId,
   PullRequestActivity,
@@ -31,7 +31,7 @@ import type {
   PullRequestStack,
   PullRequestSummary,
   SourceControlProviderKind,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult, Atom } from "effect/reactivity";
 import {

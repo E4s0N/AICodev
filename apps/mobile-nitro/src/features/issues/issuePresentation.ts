@@ -1,5 +1,5 @@
-import { issueEventSentence } from "@t3tools/client-runtime/issue-presentation";
-import type { IssueComment, IssueDetail, IssueEvent, IssueState } from "@t3tools/contracts";
+import { issueEventSentence } from "@aicodev/client-runtime/issue-presentation";
+import type { IssueComment, IssueDetail, IssueEvent, IssueState } from "@aicodev/contracts";
 
 import type { MessageResolver } from "../../i18n/messages.ts";
 

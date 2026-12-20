@@ -555,7 +555,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
     Promise.async {
       val bytes = withContext(Dispatchers.IO) { Base64.decode(base64, Base64.DEFAULT) }
       val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "shared-file" }
-      val dir = File(AndroidHost.context.cacheDir, "t3code/shared").apply { mkdirs() }
+      val dir = File(AndroidHost.context.cacheDir, "aicodev/shared").apply { mkdirs() }
       val file = File(dir, safeName)
       withContext(Dispatchers.IO) { file.writeBytes(bytes) }
       suspendCancellableCoroutine { cont ->
@@ -605,7 +605,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
           put(MediaStore.MediaColumns.MIME_TYPE, baseMime)
           put(
             MediaStore.MediaColumns.RELATIVE_PATH,
-            "${if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES}/T3 Code",
+            "${if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES}/aicodev",
           )
           put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
@@ -989,7 +989,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
   override fun takePhoto(options: AttachmentPickerOptions): Promise<AttachmentPickResult> =
     Promise.async {
       if (!requestCameraPermission().await()) throw Error("Camera access was denied.")
-      val dir = File(AndroidHost.context.cacheDir, "t3code/camera").apply { mkdirs() }
+      val dir = File(AndroidHost.context.cacheDir, "aicodev/camera").apply { mkdirs() }
       val id = System.currentTimeMillis()
       val photo = File(dir, "photo-$id.jpg")
       val video = File(dir, "video-$id.mp4")
@@ -1359,7 +1359,7 @@ class HybridT3UIKit : HybridT3UIKitSpec(), ActivityAttachment {
     private const val CAPTURE_KEY = "t3_uikit_camera_photo"
     private var composerCamera: ComposerCamera? = null
     @Volatile private var pendingCapture: PendingCapture? = null
-    private const val PERMS_PREFS = "com.t3tools.nitrotrial.permissions"
+    private const val PERMS_PREFS = "cn.aicodev.nitro.permissions"
     private const val KEY_ASKED_CAMERA = "asked_camera"
     private val requestSeq = AtomicInteger(0)
     private val mainHandler = Handler(Looper.getMainLooper())

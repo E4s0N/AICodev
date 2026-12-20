@@ -1,10 +1,10 @@
-import { withHttpsScheme } from "@t3tools/client-runtime/pull-request-references";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+import { withHttpsScheme } from "@aicodev/client-runtime/pull-request-references";
+import { sourceControlClients } from "@aicodev/client-runtime/source-control-clients";
 import {
   SOURCE_CONTROL_MEDIA_ASSET,
   type AssetResource,
   type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 
 import type { AssetUrlState } from "../../state/assets.ts";
 

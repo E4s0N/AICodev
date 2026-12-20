@@ -1,11 +1,11 @@
-import type { HomeProjectScope } from "@t3tools/client-runtime/state/home-project-scopes";
-import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
+import type { HomeProjectScope } from "@aicodev/client-runtime/state/home-project-scopes";
+import { groupIconFallbacks } from "@aicodev/client-runtime/state/project-grouping";
 import {
   THREAD_LIST_SETTLED_PAGE_COUNT,
   type ProjectFolderDot,
   type ThreadListGroupHeading,
-} from "@t3tools/client-runtime/state/thread-list";
-import { flattenThemeColor, themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
+} from "@aicodev/client-runtime/state/thread-list";
+import { flattenThemeColor, themeColorWithAlpha } from "@aicodev/shared/mobileTheme";
 import { msg, plural, part } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 import { Text, View } from "nitro-ui-renderer";

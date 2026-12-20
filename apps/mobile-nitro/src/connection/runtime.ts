@@ -1,12 +1,12 @@
-import * as ClientState from "@t3tools/client-runtime/state/client-state";
-import { Connection } from "@t3tools/client-runtime/connection";
-import { layerRemoteHttpClient } from "@t3tools/client-runtime/rpc";
-import { PullRequestDiffLoader } from "@t3tools/client-runtime/state/pull-requests";
-import { ShellSnapshotLoader } from "@t3tools/client-runtime/state/shell";
+import * as ClientState from "@aicodev/client-runtime/state/client-state";
+import { Connection } from "@aicodev/client-runtime/connection";
+import { layerRemoteHttpClient } from "@aicodev/client-runtime/rpc";
+import { PullRequestDiffLoader } from "@aicodev/client-runtime/state/pull-requests";
+import { ShellSnapshotLoader } from "@aicodev/client-runtime/state/shell";
 import {
   BoundedThreadSnapshotLoader,
   ThreadHistoryController,
-} from "@t3tools/client-runtime/state/threads";
+} from "@aicodev/client-runtime/state/threads";
 import * as Layer from "effect/Layer";
 import { Atom } from "effect/reactivity";
 import { Platform } from "nitro-ui-core";
@@ -30,7 +30,7 @@ const tracedConnectionRequests = new Map([
   ["/api/orchestration/shell", "HTTP shell snapshot"],
 ]);
 
-const relayOrigin = new URL(RELAY_URL).origin;
+const relayOrigin = URL.parse(RELAY_URL)?.origin;
 const relayConnectPath = /^\/v1\/environments\/[^/]+\/connect$/;
 let tracedRequestCount = 0;
 

@@ -1,4 +1,4 @@
-package com.t3tools.nitrotrial
+package cn.aicodev.nitro
 
 import android.content.Intent
 import android.os.Build
@@ -74,12 +74,12 @@ class MainActivity : NitroActivity() {
     val url = intent.dataString
     if (url != null) {
       if (
-        url.startsWith("t3nitro://") ||
-        url.startsWith("t3nitro-dev://") ||
-        url.startsWith("t3code://") ||
-        url.startsWith("t3code-dev://") ||
-        url.startsWith("t3code-preview://") ||
-        url.startsWith("https://app.t3.codes")
+        url.startsWith("aicodev-nitro://") ||
+        url.startsWith("aicodev-nitro-dev://") ||
+        url.startsWith("aicodev://") ||
+        url.startsWith("aicodev-dev://") ||
+        url.startsWith("aicodev-preview://") ||
+        url.startsWith("https://app.aicodev.cn")
       ) {
         HybridT3Platform.handleOpenURL(url)
         consumed = true

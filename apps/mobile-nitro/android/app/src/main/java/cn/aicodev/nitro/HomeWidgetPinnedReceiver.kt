@@ -1,4 +1,4 @@
-package com.t3tools.nitrotrial
+package cn.aicodev.nitro
 
 import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver

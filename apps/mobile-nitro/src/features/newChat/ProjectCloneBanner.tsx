@@ -1,12 +1,12 @@
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { projectCloneProgressSummary } from "@t3tools/client-runtime/contract-labels";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
+import { projectCloneProgressSummary } from "@aicodev/client-runtime/contract-labels";
 import {
   type AtomCommandResult,
   runAtomCommand,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { projectCloneDisplayName, type ProjectCloneSnapshot } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/runtime";
+import type { EnvironmentProject } from "@aicodev/client-runtime/state/shell";
+import { projectCloneDisplayName, type ProjectCloneSnapshot } from "@aicodev/contracts";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 

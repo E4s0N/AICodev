@@ -1,3 +1,4 @@
+import { cloudConfigured } from "../../cloud/config.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   connectionCatalogDisplayUrl,
@@ -9,15 +10,15 @@ import {
   hasSavedBearerRoute,
   hostFreezeNotice,
   orchestrationProtocolCompatibilityError,
-} from "@t3tools/client-runtime/connection";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { Discovery, relayOfflineReasonMessage } from "@t3tools/client-runtime/relay";
-import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/connection";
+import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
+import { Discovery, relayOfflineReasonMessage } from "@aicodev/client-runtime/relay";
+import { runAtomCommand, squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
 import {
   type EnvironmentId,
   type EnvironmentMachineKind,
   resolveEnvironmentMachineKind,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Option from "effect/Option";
 import { msg, type Msg } from "gt-i18n";
 import { useState } from "react";
@@ -113,7 +114,7 @@ export async function removeEnvironment(environmentId: EnvironmentId): Promise<b
       appAtomRegistry.get(relayEnvironmentDiscovery.stateValueAtom),
       environmentId,
     );
-    const withAccount = registration !== "unregistered";
+    const withAccount = cloudConfigured && registration !== "unregistered";
     removeIndex = withAccount ? 2 : 1;
     choice = await showAlert(
       mNow(msg("Remove from this device?")),

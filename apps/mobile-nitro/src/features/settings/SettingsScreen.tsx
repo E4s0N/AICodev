@@ -1,3 +1,4 @@
+import { cloudConfigured } from "../../cloud/config.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, type Msg } from "gt-i18n";
 import { useMemo, useState } from "react";
@@ -185,7 +186,7 @@ function settingsSections(input: {
           icon: "person.crop.circle",
           title: m(msg("T3 Account")),
           detail: input.accountLabel,
-          disabled: !input.accountLoaded,
+          disabled: !cloudConfigured || !input.accountLoaded,
           terms: [
             msg({ context: "settings search keyword" })`sign in`,
             msg({ context: "settings search keyword" })`sign out`,
@@ -582,7 +583,15 @@ export function SettingsScreen() {
   const page = (
     <View layout={{ flex: 1 }}>
       <NavigationBar
-        title={showsBrandHeader ? { text: "T3 Code", brand: true } : { text: m(msg("Settings")) }}
+        title={
+          showsBrandHeader
+            ? {
+                // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+                text: "AICodev",
+                brand: true,
+              }
+            : { text: m(msg("Settings")) }
+        }
         railCompose
         search={{ placeholder: m(msg("Search settings")), onChange: setQuery }}
         {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}

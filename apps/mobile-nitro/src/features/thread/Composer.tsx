@@ -2,28 +2,28 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
   type ComposerModelMentionOccurrence,
-} from "@t3tools/client-runtime/composer-model-mentions";
+} from "@aicodev/client-runtime/composer-model-mentions";
 import {
   isProviderSkillUserInvocable,
   providerSkillInstructions,
   resolveProviderSkillsForCwd,
-} from "@t3tools/client-runtime/providerSkills";
-import { executeAtomQuery } from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/providerSkills";
+import { executeAtomQuery } from "@aicodev/client-runtime/state/runtime";
 import {
   type ActiveTurnComposerAction,
   composerRunsDraftLocally,
-} from "@t3tools/client-runtime/state/composer-dispatch";
+} from "@aicodev/client-runtime/state/composer-dispatch";
 import type {
   ThreadPendingApproval,
   ThreadPendingUserInput,
-} from "@t3tools/client-runtime/state/thread-requests";
-import { parseCodexFeedbackCommand } from "@t3tools/client-runtime/state/threads";
+} from "@aicodev/client-runtime/state/thread-requests";
+import { parseCodexFeedbackCommand } from "@aicodev/client-runtime/state/threads";
 import {
   pastedTextDisposition,
   replaceTextSelection,
   wouldTextPasteExceedLimit,
   PASTED_TEXT_ATTACHMENT_THRESHOLD_BYTES,
-} from "@t3tools/client-runtime/text-paste";
+} from "@aicodev/client-runtime/text-paste";
 import {
   type AssistantCitation,
   AuthOrchestrationOperateScope,
@@ -33,22 +33,22 @@ import {
   type OrchestrationV2PromptSuggestion,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   type ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import {
   collectAssistantCitations,
   serializeAssistantCitation,
   withAssistantCitationComment,
-} from "@t3tools/shared/assistantCitations";
+} from "@aicodev/shared/assistantCitations";
 import {
   collectComposerContextReferences,
   isInsideMarkdownCode,
   restoreAttachmentOnlyBootstrapPrompt,
-} from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/shared/composerContextReferences";
 import {
   collectComposerInlineTokens,
   resolveComposerChipRange,
   type ComposerInlineToken,
-} from "@t3tools/shared/composerInlineTokens";
+} from "@aicodev/shared/composerInlineTokens";
 import {
   type ComposerTrigger,
   detectComposerTrigger,
@@ -56,10 +56,10 @@ import {
   isTriggerAtPromptStart,
   parseSideChatCommand,
   replaceTextRange,
-} from "@t3tools/shared/composerTrigger";
-import { voiceMessageDuration } from "@t3tools/shared/speech";
-import { isUsageLimitsCommand } from "@t3tools/shared/usageLimits";
-import { trimMessageText } from "@t3tools/shared/model";
+} from "@aicodev/shared/composerTrigger";
+import { voiceMessageDuration } from "@aicodev/shared/speech";
+import { isUsageLimitsCommand } from "@aicodev/shared/usageLimits";
+import { trimMessageText } from "@aicodev/shared/model";
 import { msg } from "gt-i18n";
 import * as Cause from "effect/Cause";
 import {

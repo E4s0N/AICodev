@@ -1,6 +1,6 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import type { LinkedPrompt } from "@t3tools/shared/promptLinks";
-import { parseThreadLinkPrompt } from "@t3tools/shared/promptLinksCopy";
+import type { ScopedThreadRef } from "@aicodev/contracts";
+import type { LinkedPrompt } from "@aicodev/shared/promptLinks";
+import { parseThreadLinkPrompt } from "@aicodev/shared/promptLinksCopy";
 import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
 import { msg } from "gt-i18n";

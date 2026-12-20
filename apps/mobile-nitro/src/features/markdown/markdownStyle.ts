@@ -1,14 +1,14 @@
 import {
   isMonochromeSourceControlIcon,
   sourceControlClients,
-} from "@t3tools/client-runtime/source-control-clients";
-import { inlineCodeFileLinkRegexFor } from "@t3tools/shared/markdownLinks";
+} from "@aicodev/client-runtime/source-control-clients";
+import { inlineCodeFileLinkRegexFor } from "@aicodev/shared/markdownLinks";
 import {
   flattenThemeColor,
   isDarkThemeColor,
   themeAccentWithContrast,
   themeColorWithContrast,
-} from "@t3tools/shared/mobileTheme";
+} from "@aicodev/shared/mobileTheme";
 
 import { msg } from "gt-i18n";
 

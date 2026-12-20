@@ -5,10 +5,10 @@ import {
   issuePicksFor,
   issueWriteAfterPicks,
   noIssuePicks,
-} from "@t3tools/client-runtime/issue-selection";
-import type { SelectionDraft } from "@t3tools/client-runtime/pull-request-selection";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { IssueDetail } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/issue-selection";
+import type { SelectionDraft } from "@aicodev/client-runtime/pull-request-selection";
+import { runAtomCommand } from "@aicodev/client-runtime/state/runtime";
+import type { IssueDetail } from "@aicodev/contracts";
 import { AsyncResult, type Atom } from "effect/reactivity";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 

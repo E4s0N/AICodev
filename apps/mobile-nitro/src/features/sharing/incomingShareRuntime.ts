@@ -1,4 +1,4 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ScopedThreadRef } from "@aicodev/contracts";
 import { msg } from "gt-i18n";
 
 import { m } from "../../i18n/messages.ts";

@@ -1,5 +1,5 @@
-import { pullRequestComposerContext } from "@t3tools/client-runtime/pull-request-agent-tasks";
-import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { pullRequestComposerContext } from "@aicodev/client-runtime/pull-request-agent-tasks";
+import { EnvironmentId, ProjectId, ThreadId } from "@aicodev/contracts";
 import { Atom } from "effect/reactivity";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 

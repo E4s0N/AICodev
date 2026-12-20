@@ -4,7 +4,7 @@ import {
   HomeWidgetId,
   ThreadId,
   type HomeWidget,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Schema from "effect/Schema";
 
 import { msg } from "gt-i18n";
@@ -81,7 +81,7 @@ export function mergeHomeWidgetCache(
 
 export function homeWidgetText(resolve: MessageResolver) {
   return {
-    empty: resolve(msg("Ask an agent in T3 Code to make a widget")),
+    empty: resolve(msg("Ask an agent in aicodev to make a widget")),
     deleted: resolve(msg("This widget was deleted")),
     updated: resolve(msg("Updated {time}")),
     chooseWidget: resolve(msg("Choose a widget")),

@@ -1,18 +1,18 @@
-import { toServerClock } from "@t3tools/client-runtime/clock";
-import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
-import { canShareWithGuest } from "@t3tools/client-runtime/state/guest-share";
+import { toServerClock } from "@aicodev/client-runtime/clock";
+import { offersLinkedEnvironments } from "@aicodev/client-runtime/link-request";
+import { canShareWithGuest } from "@aicodev/client-runtime/state/guest-share";
 import {
   formatWorkingDurationLabel,
   resolveThreadWorkingStartedAt,
   threadRuntimeCanArchive,
   workingDurationShownMs,
-} from "@t3tools/client-runtime/state/models";
-import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
-import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
+} from "@aicodev/client-runtime/state/models";
+import { threadCanStartHandoff } from "@aicodev/client-runtime/state/peerLinks";
+import { canMarkThreadUnread } from "@aicodev/client-runtime/state/thread-selection";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
-} from "@t3tools/client-runtime/state/shell";
+} from "@aicodev/client-runtime/state/shell";
 import {
   layoutThreadListRowMenuActions,
   resolveThreadListProviderDrivers,
@@ -32,32 +32,32 @@ import {
   type ThreadListStatus,
   type ThreadListThreadRow,
   type ThreadListVariant,
-} from "@t3tools/client-runtime/state/thread-list";
+} from "@aicodev/client-runtime/state/thread-list";
 import {
   listedThreadGroups,
   type ThreadGroupRow,
-} from "@t3tools/client-runtime/state/thread-groups";
-import type { ThreadListProvider } from "@t3tools/client-runtime/state/thread-list-environments";
+} from "@aicodev/client-runtime/state/thread-groups";
+import type { ThreadListProvider } from "@aicodev/client-runtime/state/thread-list-environments";
 import {
   providerInstanceNameLabel,
   type ThreadRowProviderInstance,
-} from "@t3tools/client-runtime/state/thread-provider-instance";
-import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
-import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
-import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
-import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
+} from "@aicodev/client-runtime/state/thread-provider-instance";
+import type { EnvironmentThreadSearchMatch } from "@aicodev/client-runtime/state/thread-search";
+import { canSnooze } from "@aicodev/client-runtime/state/thread-settled";
+import { shouldRecedeThreadListRow } from "@aicodev/client-runtime/state/thread-status";
+import { threadChipCopyTarget } from "@aicodev/client-runtime/thread-reference";
 import {
   isDefaultSidebarRowLayout,
   MOBILE_DEFAULT_STORED_LAYOUT,
   type SidebarRowLayout,
-} from "@t3tools/client-runtime/thread-row-layout";
+} from "@aicodev/client-runtime/thread-row-layout";
 import {
   type EnvironmentId,
   type EnvironmentMachineKind,
   type ThreadGroup,
-} from "@t3tools/contracts";
-import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
-import { findSearchTokenRanges, splitSearchText } from "@t3tools/shared/paletteSearch";
+} from "@aicodev/contracts";
+import type { SnoozePresetSetting } from "@aicodev/contracts/settings";
+import { findSearchTokenRanges, splitSearchText } from "@aicodev/shared/paletteSearch";
 import { msg, type Msg } from "gt-i18n";
 import { memo, type ReactNode } from "react";
 import { useNavigation } from "nitro-ui-navigation";

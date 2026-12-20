@@ -1,12 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
-import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+import { sourceControlClients } from "@aicodev/client-runtime/source-control-clients";
 import {
   comparePullRequestSummaries,
   type ObservedPullRequestStatus,
   reconcileThreadPullRequestSnapshots,
-} from "@t3tools/client-runtime/state/pull-requests";
-import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
-import type { EnvironmentId, PullRequestSummary, ThreadPullRequestLink } from "@t3tools/contracts";
+} from "@aicodev/client-runtime/state/pull-requests";
+import { threadPullRequestKeyOf } from "@aicodev/client-runtime/thread-pull-requests";
+import type { EnvironmentId, PullRequestSummary, ThreadPullRequestLink } from "@aicodev/contracts";
 import { Atom, type AtomRegistry } from "effect/reactivity";
 import { useCallback } from "react";
 

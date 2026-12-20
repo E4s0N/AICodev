@@ -4,8 +4,8 @@ import {
   projectToolApprovals,
   revokeToolApprovalWrites,
   supportsSharedSettingsSync,
-} from "@t3tools/client-runtime/state/shared-settings";
-import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+} from "@aicodev/client-runtime/state/shared-settings";
+import { runAtomCommand, squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
 import {
   AuthSettingsWriteScope,
   codexMcpToolApprovalKey,
@@ -22,7 +22,7 @@ import {
   type ServerSettingsPatch,
   type ThreadEnvMode,
   type WorktreeSubmodules,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import { msg, part, plural, type Msg } from "gt-i18n";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigation, useRoute } from "nitro-ui-navigation";
