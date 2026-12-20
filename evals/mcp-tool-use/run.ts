@@ -21,7 +21,7 @@ import {
   PreviewAutomationError,
   PreviewAutomationUnavailableError,
   ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@aicodev/contracts";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Config from "effect/Config";
@@ -43,24 +43,24 @@ import { remoteQuestionNotice } from "../../apps/server/src/peer/remoteQuestion.
 import { taskPrompt } from "../../apps/server/src/mcp/delegatedTaskModes.ts";
 import * as McpInvocationContext from "../../apps/server/src/mcp/McpInvocationContext.ts";
 import { advertisedJsonSchema } from "../../apps/server/src/mcp/advertisedJsonSchema.ts";
-import * as Contracts from "@t3tools/contracts";
+import * as Contracts from "@aicodev/contracts";
 import {
   EnvironmentId,
   ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
   PullRequestState,
   ThreadId,
-} from "@t3tools/contracts";
-import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
+} from "@aicodev/contracts";
+import { projectComposerContextForProvider } from "@aicodev/shared/composerContextReferences";
 import {
   DEFAULT_STORED_SIDEBAR_ROW_LAYOUT,
   SIDEBAR_ROW_LAYOUT_GUIDE,
   sidebarRowLayoutProblem,
   type StoredSidebarRowLayout,
-} from "@t3tools/shared/sidebarRowLayout";
-import { THEME_GUIDE } from "@t3tools/shared/themeCss";
-import { formatThreadLink } from "@t3tools/shared/threadLinks";
+} from "@aicodev/shared/sidebarRowLayout";
+import { THEME_GUIDE } from "@aicodev/shared/themeCss";
+import { formatThreadLink } from "@aicodev/shared/threadLinks";
 import { buildCodexAdditionalContext } from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
-import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
+import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@aicodev/provider-core/server/runtimeInstructions";
 import { makeSideChatContext } from "../../apps/server/src/orchestration-v2/ContextHandoffService.ts";
 import {
   scheduledResponseContext,
@@ -3130,7 +3130,7 @@ const postModel = Effect.fn("evaluateMcpToolUse.postModel")(function* (
       times: 8,
     }),
   );
-  const anthropicUrl = yield* Config.String("T3CODE_EVAL_ANTHROPIC_URL").pipe(
+  const anthropicUrl = yield* Config.String("AICODEV_EVAL_ANTHROPIC_URL").pipe(
     Config.withDefault("https://api.anthropic.com/v1"),
   );
   const response = yield* HttpClientRequest.post(
@@ -3699,7 +3699,7 @@ const main = Effect.gen(function* () {
   const out = flags.out;
   if ((!apiKey && !codex) || out === undefined) {
     const message =
-      "Set ANTHROPIC_API_KEY and pass --out <directory>. ANTHROPIC_AUTH_TOKEN and ANTHROPIC_BASE_URL are never used; set T3CODE_EVAL_ANTHROPIC_URL to use another endpoint.";
+      "Set ANTHROPIC_API_KEY and pass --out <directory>. ANTHROPIC_AUTH_TOKEN and ANTHROPIC_BASE_URL are never used; set AICODEV_EVAL_ANTHROPIC_URL to use another endpoint.";
     return yield* Effect.die(new Error(message));
   }
   const config: Config = {

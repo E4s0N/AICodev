@@ -337,7 +337,7 @@ describe("Spec: Managed Tunnels, Connect, Limits, T3 Chat, and Reaper", () => {
           Effect.gen(function* () {
             expect(res.status).toBe(200);
             const url = new URL((res.body as { readonly url: string }).url);
-            expect(`${url.origin}${url.pathname}`).toBe("https://t3.chat/link/t3code");
+            expect(`${url.origin}${url.pathname}`).toBe("https://aicodev.cn/link/t3code");
             const [payloadB64 = "", sigB64 = ""] = (url.searchParams.get("token") ?? "").split(".");
             expect(
               yield* Crypto.verifyHmacSha256Base64Url(
@@ -355,9 +355,9 @@ describe("Spec: Managed Tunnels, Connect, Limits, T3 Chat, and Reaper", () => {
         ),
 
         // Linking T3 Chat pro plan raises the cap so a 4th environment provisions cleanly.
-        Story.External.setT3ChatLink(alice, { email: "limits@t3.chat", plan: "pro" }),
+        Story.External.setT3ChatLink(alice, { email: "limits@aicodev.cn", plan: "pro" }),
         Story.User.getT3ChatLink(alice),
-        Story.ok({ available: true, link: { email: "limits@t3.chat", plan: "pro" } }),
+        Story.ok({ available: true, link: { email: "limits@aicodev.cn", plan: "pro" } }),
         Story.User.link(alice, fourth),
         Story.expect("4th tunnel allocated under pro plan", ({ ctx }) => {
           expect(ctx.cloudflare.tunnels.size).toBe(4);

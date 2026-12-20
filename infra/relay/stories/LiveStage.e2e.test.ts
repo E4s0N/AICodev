@@ -9,7 +9,7 @@ import * as Planetscale from "@alchemy.run/planetscale";
 import * as Test from "@alchemy.run/test/Vitest";
 import { createClerkClient } from "@clerk/backend";
 import { describe, expect, it } from "@effect/vitest";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@aicodev/contracts";
 import {
   RelayAccessTokenType,
   RelayDpopTokenExchangeGrantType,
@@ -18,8 +18,8 @@ import {
   RelayEnvironmentStatusScope,
   RelayJwtSubjectTokenType,
   RelayMobileClientId,
-} from "@t3tools/contracts/relay";
-import { RELAY_LINK_PROOF_TYP } from "@t3tools/shared/relayJwt";
+} from "@aicodev/contracts/relay";
+import { RELAY_LINK_PROOF_TYP } from "@aicodev/shared/relayJwt";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -65,11 +65,7 @@ const assertNonProdStage = () => {
 const assertNonProdTarget = (baseUrl: string) => {
   assertNonProdStage();
   const hostname = new URL(baseUrl).hostname.toLowerCase();
-  if (
-    hostname === "relay.t3.codes" ||
-    hostname === "relay.t3.gg" ||
-    hostname.startsWith("relay.")
-  ) {
+  if (hostname === "relay.aicodev.cn" || hostname.startsWith("relay.")) {
     throw new Error(
       `Refusing to run live E2E against production-looking host '${hostname}'. Target a personal or preview stage instead.`,
     );

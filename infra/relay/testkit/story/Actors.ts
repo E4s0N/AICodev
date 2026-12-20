@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@aicodev/contracts";
 import {
   RelayAccessTokenType,
   type RelayAgentActivityState,
@@ -11,8 +11,8 @@ import {
   RelayMobileRegistrationScope,
   type RelayPublicClientId,
   type RelayT3ChatLink,
-} from "@t3tools/contracts/relay";
-import { hostKeyThumbprint } from "@t3tools/shared/hostRequest";
+} from "@aicodev/contracts/relay";
+import { hostKeyThumbprint } from "@aicodev/shared/hostRequest";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

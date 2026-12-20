@@ -97,7 +97,7 @@ harness's task stop; it ends its servers' process groups.
 
 ### Staging traps
 
-- **Machine names and icons.** `T3CODE_ENVIRONMENT_LABEL` and `T3CODE_ENVIRONMENT_MACHINE_KIND`
+- **Machine names and icons.** `AICODEV_ENVIRONMENT_LABEL` and `AICODEV_ENVIRONMENT_MACHINE_KIND`
   (laptop, desktop, cloud, linux, mac-mini, mac-studio) override what the server detects.
   `prepareHome({ label, machine })` records them and `startEnvironment` and `cli()` pass them
   on; the CLI needs them too, because a link introduces the machine by its label.
@@ -142,7 +142,7 @@ Steps:
    story for each beat first (see the corrections below).
 2. **Stage.** Copy `stagings/mobile-2.4/serve.mjs` and change the data and turns. It serves a
    fictional localhost page, a mock Linear that accepts state moves and comments
-   (`T3CODE_LINEAR_API_URL`), and scripted Claude turns, and writes `<out>/stage.json`. Run
+   (`AICODEV_LINEAR_API_URL`), and scripted Claude turns, and writes `<out>/stage.json`. Run
    it in the background. `--reuse` keeps the home and port so paired devices stay paired and
    only rewrites the agent script; without it the home is rebuilt.
 3. **Devices.** Use the device tools (`device_list`, `device_open`); the local iPhone 18 Pro
@@ -278,7 +278,7 @@ seeks every animation (in the story and inside each beat) to each frame's time.
 - **Pacing**: `Kit.timeline([[realSeconds, animFrom, animTo], ...])` maps video time to
   animation time; `animFrom == animTo` holds a frame. It also sets the video length.
 - **Outro** `.outro`: logo, a two-line headline, "Available now in **T3 Code** `<version>`",
-  `t3.codes`. Change the headline and version, keep the rest. Hold it about 3 s.
+  `aicodev.cn`. Change the headline and version, keep the rest. Hold it about 3 s.
 
 Two animations on one property of one element fight (the later one wins for its whole
 fill). Give an element one animation per property, as `Kit.beats` does for visibility.

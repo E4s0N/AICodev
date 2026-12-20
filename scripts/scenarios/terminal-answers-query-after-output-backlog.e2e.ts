@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { DEFAULT_TERMINAL_ID, ThreadId } from "@t3tools/contracts";
+import { DEFAULT_TERMINAL_ID, ThreadId } from "@aicodev/contracts";
 import { expect } from "e2e";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -58,7 +58,11 @@ test(
         );
         yield* fs.chmod(shell, 0o755);
         const client = yield* connect;
-        yield* client["terminal.open"]({ ...terminal, cwd, env: { T3CODE_TERMINAL_SHELL: shell } });
+        yield* client["terminal.open"]({
+          ...terminal,
+          cwd,
+          env: { AICODEV_TERMINAL_SHELL: shell },
+        });
       }).pipe(Effect.scoped),
     );
 

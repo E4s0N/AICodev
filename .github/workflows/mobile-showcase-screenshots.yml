@@ -24,11 +24,11 @@ on:
       theme:
         description: Palette to capture (all multiplies the run by six)
         required: true
-        default: t3-code
+        default: aicodev-code
         type: choice
         options:
-          - t3-code
-          - t3-chat
+          - aicodev-code
+          - aicodev-chat
           - grove
           - ocean
           - ember
@@ -65,9 +65,9 @@ jobs:
           cache: true
           run-install: |
             args:
-              - --filter=@t3tools/mobile...
-              - --filter=@t3tools/scripts...
-              - --filter=t3...
+              - --filter=@aicodev/mobile...
+              - --filter=@aicodev/scripts...
+              - --filter=@aicodev/cli...
 
       - name: Expose pnpm
         run: |
@@ -130,9 +130,9 @@ jobs:
           cache: true
           run-install: |
             args:
-              - --filter=@t3tools/mobile...
-              - --filter=@t3tools/scripts...
-              - --filter=t3...
+              - --filter=@aicodev/mobile...
+              - --filter=@aicodev/scripts...
+              - --filter=@aicodev/cli...
 
       - name: Expose pnpm
         run: |

@@ -127,7 +127,7 @@ export const layer = Api.make(
       ),
     );
     const t3ChatBaseUrl = yield* Config.String("T3CHAT_URL").pipe(
-      Config.withDefault("https://t3.chat"),
+      Config.withDefault("https://aicodev.cn"),
     );
 
     const cloudMintPrivateKey = yield* cloudMintKeyPair.privateKey;
@@ -592,7 +592,7 @@ export const layer = Api.make(
           Layer.unwrap(
             Effect.map(RelayObservability, (observability) =>
               Axiom.Telemetry({
-                serviceName: "t3code-relay",
+                serviceName: "aicodev-relay",
                 token: observability.workerIngestToken,
                 traces: observability.traces,
               }),

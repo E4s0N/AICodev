@@ -1,18 +1,18 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Test key generation (Ed25519/P-256/RSA) needs Node crypto.
 import * as NodeCrypto from "node:crypto";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@aicodev/contracts";
 import type {
   RelayAgentActivityState,
   RelayEnvironmentLinkScope,
   RelayManagedEndpointOrigin,
-} from "@t3tools/contracts/relay";
+} from "@aicodev/contracts/relay";
 import {
   RELAY_ACTIVITY_PUBLISH_TYP,
   RELAY_HOST_REQUEST_TYP,
   RELAY_LINK_PROOF_TYP,
   RELAY_MANAGED_TUNNEL_RECOVERY_TYP,
   signRelayJwt,
-} from "@t3tools/shared/relayJwt";
+} from "@aicodev/shared/relayJwt";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 
@@ -22,7 +22,7 @@ export const TEST_RELAY_ISSUER = "https://relay.example.test";
 export const TEST_CLERK_AUDIENCE = "t3-code-relay";
 export const TEST_TUNNEL_DOMAIN = "tunnels.example.test";
 export const TEST_NAMESPACE = "dev-test";
-export const TEST_T3CHAT_BASE_URL = "https://t3.chat";
+export const TEST_T3CHAT_BASE_URL = "https://aicodev.cn";
 export const TEST_T3CHAT_SECRET = "t3chat-test-shared-secret";
 export const TEST_CLERK_WEBHOOK_SECRET = `whsec_${Buffer.from("relay-test-clerk-webhook-secret").toString("base64")}`;
 

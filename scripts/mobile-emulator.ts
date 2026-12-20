@@ -1,10 +1,12 @@
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
 import { Command, Flag } from "effect/cli";
+import { FetchHttpClient, HttpClient } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { androidSdk, NativeClientError, runNativeCommand } from "./mobile-native-client.ts";
 
@@ -20,7 +22,87 @@ const findEmulator = Effect.fn("mobile.findEmulator")(function* (avd: string) {
   return undefined;
 });
 
-export const startEmulator = Effect.fn("mobile.startEmulator")(function* (requested: string) {
+export const runMetro = Effect.fn("mobile.runMetro")(function* (app: string, port: number) {
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  // runNativeCommand forces CI mode, which disables Metro file watching.
+  const metro = yield* spawner.spawn(
+    ChildProcess.make(
+      yield* HostProcess.ExecutablePath,
+      [
+        "node_modules/expo/bin/cli",
+        "start",
+        "--dev-client",
+        "--scheme",
+        "aicodev-dev",
+        "--localhost",
+        "--port",
+        String(port),
+      ],
+      {
+        cwd: app,
+        env: { APP_VARIANT: "development", REACT_NATIVE_PACKAGER_HOSTNAME: "127.0.0.1" },
+        extendEnv: true,
+        stdin: "inherit",
+        stdout: "inherit",
+        stderr: "inherit",
+      },
+    ),
+  );
+  const code = yield* metro.exitCode;
+  if (code !== 0)
+    return yield* new NativeClientError({ message: "Metro exited with code " + code });
+}, Effect.scoped);
+
+const startMobileDev = Effect.fn("mobile.startDev")(function* (
+  serial: string,
+  backendPort: number,
+) {
+  const path = yield* Path.Path;
+  const root = yield* path.fromFileUrl(new URL("../", import.meta.url));
+  const app = path.join(root, "apps", "mobile");
+  const node = yield* HostProcess.ExecutablePath;
+  const client = yield* HttpClient.HttpClient;
+  const metro = "http://127.0.0.1:8081";
+  const status = yield* client
+    .get(metro + "/status")
+    .pipe(Effect.timeout("3 seconds"), Effect.option);
+  if (status._tag === "Some") {
+    const response = status.value;
+    const project = response.headers["x-react-native-project-root"];
+    if (
+      response.status !== 200 ||
+      project !== encodeURI(app) ||
+      (yield* response.text) !== "packager-status:running"
+    ) {
+      return yield* new NativeClientError({
+        message: "Port 8081 is already in use by another service or checkout.",
+      });
+    }
+  }
+
+  yield* Console.log("Checking aicodev Dev on " + serial);
+  yield* runNativeCommand(
+    node,
+    [path.join(root, "scripts", "mobile-native-client.ts"), "ensure", "android", serial],
+    true,
+    root,
+  );
+  yield* adb("-s", serial, "reverse", "tcp:" + backendPort, "tcp:" + backendPort);
+  // Older dev clients can restore a saved Metro URL on port 8085.
+  yield* adb("-s", serial, "reverse", "tcp:8085", "tcp:8081");
+  yield* Console.log(yield* adb("-s", serial, "reverse", "--list"));
+  if (status._tag === "Some") {
+    yield* Console.log("Using existing Metro at " + metro);
+    return;
+  }
+  yield* Console.log("Starting Metro at " + metro + ". Keep this terminal open.");
+  yield* runMetro(app, 8081);
+});
+
+export const startEmulator = Effect.fn("mobile.startEmulator")(function* (
+  requested: string,
+  devBackendPort?: number,
+) {
   const sdk = yield* androidSdk;
   const path = yield* Path.Path;
   const executable = (yield* HostProcess.Platform) === "win32" ? "emulator.exe" : "emulator";
@@ -74,9 +156,14 @@ export const startEmulator = Effect.fn("mobile.startEmulator")(function* (reques
   for (const port of ["tcp:8081", "tcp:8082", "tcp:9471"]) {
     yield* adb("-s", serial, "reverse", port, port);
   }
-  yield* Console.log(
-    avd + " (" + serial + ") ready.\n" + (yield* adb("-s", serial, "reverse", "--list")),
-  );
+  yield* Console.log(avd + " (" + serial + ") ready.");
+  if (devBackendPort !== undefined) {
+    const dev = startMobileDev(serial, devBackendPort);
+    if (child) yield* Effect.raceFirst(dev, child.exitCode);
+    else yield* dev;
+  } else {
+    yield* Console.log(yield* adb("-s", serial, "reverse", "--list"));
+  }
   if (child) {
     yield* Console.log("Keep this terminal open while using the emulator.");
     yield* child.exitCode;
@@ -87,14 +174,19 @@ const main = Command.make(
   "mobile:emulator",
   {
     avd: Flag.String("avd").pipe(Flag.withDefault("")),
+    dev: Flag.Boolean("dev"),
+    backendPort: Flag.Int("backend-port").pipe(
+      Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }))),
+      Flag.withDefault(13773),
+    ),
   },
-  ({ avd }) => startEmulator(avd),
+  ({ avd, dev, backendPort }) => startEmulator(avd, dev ? backendPort : undefined),
 );
 
 if (import.meta.main) {
   Command.run(main, { version: "0.0.0" }).pipe(
     Effect.scoped,
-    Effect.provide(NodeServices.layer),
+    Effect.provide([NodeServices.layer, FetchHttpClient.layer]),
     NodeRuntime.runMain,
   );
 }

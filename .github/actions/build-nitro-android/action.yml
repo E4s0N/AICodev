@@ -36,7 +36,7 @@ inputs:
     required: false
     default: ""
   google-services-json:
-    description: Firebase config for com.t3tools.nitrotrial. Empty builds without push.
+    description: Firebase config for cn.aicodev.nitro. Empty builds without push.
     required: false
     default: ""
 
@@ -90,7 +90,7 @@ runs:
       uses: ./.github/actions/setup-ci-deps
       with:
         task-cache-read-token: ${{ inputs.task-cache-read-token }}
-        install-args: --filter=@t3tools/mobile-nitro...
+        install-args: --filter=@aicodev/mobile-nitro...
 
     - name: Cache T3Markdown vendor
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -100,7 +100,7 @@ runs:
 
     - name: Prepare native Android project
       shell: bash
-      run: vp run --filter @t3tools/mobile-nitro prepare:native
+      run: vp run --filter @aicodev/mobile-nitro prepare:native
 
     - name: Write the Firebase config
       if: inputs.google-services-json != ''
