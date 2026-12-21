@@ -36,7 +36,7 @@ import { normalizeGitRemoteUrl } from "@aicodev/shared/git";
 import * as ProjectEnrichmentService from "../project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "../project/ProjectFaviconResolver.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
-import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
+import * as AICodevProjectFileLoader from "../project/AICodevProjectFileLoader.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as IssueService from "./IssueService.ts";
@@ -193,7 +193,7 @@ function projectServiceLayer(projects: ReadonlyArray<OrchestrationProjectShell>)
           Layer.provide(
             Layer.mergeAll(
               workspacePaths,
-              T3ProjectFileLoader.layer.pipe(Layer.provide(NodeServices.layer)),
+              AICodevProjectFileLoader.layer.pipe(Layer.provide(NodeServices.layer)),
               NodeServices.layer,
             ),
           ),
@@ -204,7 +204,7 @@ function projectServiceLayer(projects: ReadonlyArray<OrchestrationProjectShell>)
   const projectDeps = Layer.mergeAll(
     ProjectStore.layer,
     enrichmentLayer,
-    ServerConfig.layerTest("/w", { prefix: "t3-issue-service-" }),
+    ServerConfig.layerTest("/w", { prefix: "aicodev-issue-service-" }),
     ServerSettings.layerTest(),
     workspacePaths,
   ).pipe(Layer.provideMerge(database), Layer.provideMerge(node));

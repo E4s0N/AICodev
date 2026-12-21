@@ -4,7 +4,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.margelo.nitro.app.t3platform.T3AndroidHomeWidgetEdits
+import com.margelo.nitro.app.aicodevplatform.AICodevAndroidHomeWidgetEdits
 import org.json.JSONObject
 
 /**
@@ -19,7 +19,7 @@ class HomeWidgetEditReceiver : BroadcastReceiver() {
     val result = goAsync()
     Thread {
       try {
-        T3AndroidHomeWidgetEdits.update(context) { edits ->
+        AICodevAndroidHomeWidgetEdits.update(context) { edits ->
           val entry = edits.optJSONObject(key) ?: JSONObject()
           // Bumped on every tap, so the app's removal skips an entry tapped again while it synced.
           entry.put("rev", entry.optLong("rev") + 1)

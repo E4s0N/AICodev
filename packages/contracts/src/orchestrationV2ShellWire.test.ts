@@ -151,9 +151,9 @@ describe("compact shell wire codec", () => {
       pullRequests: [
         {
           host: "github.com",
-          repository: "pingdotgg/t3code",
+          repository: "pingdotgg/aicodev",
           number: 42,
-          url: "https://github.com/pingdotgg/t3code/pull/42",
+          url: "https://github.com/pingdotgg/aicodev/pull/42",
           source: "agent",
           linkedAt: "2026-10-02T00:00:00.000Z",
           snapshot: null,
@@ -558,9 +558,9 @@ describe("compact shell wire codec", () => {
       pullRequests: [
         {
           host: "github.com",
-          repository: "pingdotgg/t3code",
+          repository: "pingdotgg/aicodev",
           number: 48467,
-          url: "https://github.com/pingdotgg/t3code/pull/48467",
+          url: "https://github.com/pingdotgg/aicodev/pull/48467",
           source: "agent",
           linkedAt: "2026-10-02T00:00:00.000Z",
           snapshot: null,

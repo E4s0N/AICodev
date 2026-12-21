@@ -162,7 +162,7 @@ const layerServerEnvironmentTest = Layer.succeed(ServerEnvironment.ServerEnviron
 });
 
 const layerServerConfig = ServerConfig.layerTest(process.cwd(), {
-  prefix: "t3-orchestration-v2-runtime-layer-",
+  prefix: "aicodev-orchestration-v2-runtime-layer-",
 }).pipe(Layer.provide(NodeServices.layer));
 
 const modelSelection = {
@@ -1225,7 +1225,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,
-        worktreePath: `/tmp/t3-${name}`,
+        worktreePath: `/tmp/aicodev-${name}`,
       });
       yield* orchestrator.dispatch({
         type: "message.dispatch",
@@ -1258,7 +1258,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
               parentCheckpointId: null,
               ordinalWithinScope: 0,
               appRunOrdinal: null,
-              ref: CheckpointRef.make(`refs/t3/${name}`),
+              ref: CheckpointRef.make(`refs/aicodev/${name}`),
               status: "ready",
               files: [],
               capturedAt: now,
@@ -1321,7 +1321,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
       const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
       const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
       const fileSystem = yield* FileSystem.FileSystem;
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-non-git-rewind-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "aicodev-non-git-rewind-" });
       const threadId = ThreadId.make("runtime-non-git-rewind");
       const rollbackThread = vi.fn(
         ({ providerThread }: ProviderAdapter.ProviderAdapterRollbackThreadInput) =>
@@ -1590,7 +1590,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
                 parentCheckpointId: null,
                 ordinalWithinScope: 0,
                 appRunOrdinal: null,
-                ref: CheckpointRef.make(`refs/t3/runtime-rollback-${status}`),
+                ref: CheckpointRef.make(`refs/aicodev/runtime-rollback-${status}`),
                 status,
                 files: [],
                 capturedAt: now,
@@ -3022,7 +3022,7 @@ const writeHtmlRenderRun = Effect.fn("test.writeHtmlRenderRun")(function* (input
           startedAt: now,
           completedAt: now,
           updatedAt: now,
-          toolName: "mcp__t3-code__html_render",
+          toolName: "mcp__aicodev__html_render",
           input: {},
           output: [
             {
@@ -3139,7 +3139,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         threadId,
         title: "Renamed lifecycle thread",
         branch: "feature/v2",
-        worktreePath: "/tmp/t3-v2-worktree",
+        worktreePath: "/tmp/aicodev-v2-worktree",
       });
       const staleWorkspaceUpdate = yield* orchestrator
         .dispatch({
@@ -3154,7 +3154,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.instanceOf(staleWorkspaceUpdate, Orchestrator.OrchestratorDispatchError);
       const projectionAfterStaleWorkspaceUpdate = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projectionAfterStaleWorkspaceUpdate.thread.branch, "feature/v2");
-      assert.equal(projectionAfterStaleWorkspaceUpdate.thread.worktreePath, "/tmp/t3-v2-worktree");
+      assert.equal(
+        projectionAfterStaleWorkspaceUpdate.thread.worktreePath,
+        "/tmp/aicodev-v2-worktree",
+      );
       const pullRequestSnapshot = yield* orchestrator.getShellSnapshot();
       const pullRequest = {
         projectId,
@@ -3173,7 +3176,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           expected: {
             workspaceRoot: "/workspace/project",
             branch: "feature/v2",
-            worktreePath: "/tmp/t3-v2-worktree",
+            worktreePath: "/tmp/aicodev-v2-worktree",
             linkedPullRequest: null,
             branchPullRequest: null,
           },
@@ -3198,7 +3201,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         expected: {
           workspaceRoot: "/workspace/project",
           branch: "feature/v2",
-          worktreePath: "/tmp/t3-v2-worktree",
+          worktreePath: "/tmp/aicodev-v2-worktree",
           linkedPullRequest: null,
           branchPullRequest: null,
         },
@@ -3218,7 +3221,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           expected: {
             workspaceRoot: "/workspace/project",
             branch: "feature/v2",
-            worktreePath: "/tmp/t3-v2-worktree",
+            worktreePath: "/tmp/aicodev-v2-worktree",
             linkedPullRequest: null,
             branchPullRequest: null,
           },
@@ -3236,7 +3239,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           expected: {
             workspaceRoot: "/workspace/project",
             branch: "feature/v2",
-            worktreePath: "/tmp/t3-v2-worktree",
+            worktreePath: "/tmp/aicodev-v2-worktree",
             linkedPullRequest: null,
             branchPullRequest: pullRequest,
           },
@@ -3620,7 +3623,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       const projection = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projection.thread.title, "Renamed lifecycle thread");
       assert.equal(projection.thread.branch, "feature/v2");
-      assert.equal(projection.thread.worktreePath, "/tmp/t3-v2-worktree");
+      assert.equal(projection.thread.worktreePath, "/tmp/aicodev-v2-worktree");
       assert.equal(projection.thread.runtimeMode, "approval-required");
       assert.equal(projection.thread.interactionMode, "plan");
       assert.equal(projection.thread.modelSelection.model, "gpt-5.5");
@@ -4943,7 +4946,9 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const tasks = yield* ScheduledTaskService.ScheduledTaskService;
       const fileSystem = yield* FileSystem.FileSystem;
-      const destination = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-thread-move-" });
+      const destination = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "aicodev-thread-move-",
+      });
       const newProjectId = ProjectId.make("move-thread-destination");
       yield* projects.create({
         commandId: CommandId.make("move-thread-project"),
@@ -5007,9 +5012,11 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
       const eventSink = yield* EventSink.EventSinkV2;
       const outbox = yield* EffectOutbox.EffectOutboxV2;
       const fileSystem = yield* FileSystem.FileSystem;
-      const missing = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-repair-missing-" });
+      const missing = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "aicodev-repair-missing-",
+      });
       const replacement = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "t3-repair-replacement-",
+        prefix: "aicodev-repair-replacement-",
       });
       const prefix = `repair-${status}`;
       const projectId = ProjectId.make(`${prefix}-project`);
@@ -5193,8 +5200,8 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "pingdotgg/t3code" };
-      const repositoryWebUrl = "https://github.com/pingdotgg/t3code/pull/2";
+      const key = { host: "github.com", repository: "pingdotgg/aicodev" };
+      const repositoryWebUrl = "https://github.com/pingdotgg/aicodev/pull/2";
       for (const number of [1, 2]) {
         yield* orchestrator.dispatch({
           type: "thread.pull-request.link",
@@ -5202,14 +5209,14 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
           threadId,
           ...key,
           number,
-          url: `https://github.com/pingdotgg/t3code/pull/${number}`,
+          url: `https://github.com/pingdotgg/aicodev/pull/${number}`,
           source: "manual",
           ...(number === 2 ? { repositoryWebUrl } : {}),
         });
       }
       const watchedLink = {
-        url: "https://github.com/pingdotgg/t3code/pull/3",
-        repositoryWebUrl: "https://github.com/pingdotgg/t3code/pull/3",
+        url: "https://github.com/pingdotgg/aicodev/pull/3",
+        repositoryWebUrl: "https://github.com/pingdotgg/aicodev/pull/3",
         source: "manual" as const,
       };
       yield* orchestrator.dispatch({
@@ -5249,7 +5256,7 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
           kind: "native",
           id: "updated",
           number: 2,
-          url: "https://github.com/pingdotgg/t3code/pull/2",
+          url: "https://github.com/pingdotgg/aicodev/pull/2",
           base: "main",
           layers: [],
         },
@@ -5282,7 +5289,7 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const threadId = ThreadId.make("stop-pr-watch");
-      const key = { host: "github.com", repository: "pingdotgg/t3code" };
+      const key = { host: "github.com", repository: "pingdotgg/aicodev" };
       yield* orchestrator.dispatch({
         type: "thread.create",
         createdBy: "user",
@@ -5305,7 +5312,7 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
           ...key,
           number,
           watching: true,
-          link: { url: `https://github.com/pingdotgg/t3code/pull/${number}`, source: "agent" },
+          link: { url: `https://github.com/pingdotgg/aicodev/pull/${number}`, source: "agent" },
         });
       }
       yield* orchestrator.dispatch({

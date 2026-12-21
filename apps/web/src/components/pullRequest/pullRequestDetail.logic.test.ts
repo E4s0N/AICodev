@@ -359,7 +359,7 @@ describe("fix findings handoff", () => {
   const base = {
     number: 42,
     title: "Add the pull requests page",
-    url: "https://github.com/pingdotgg/t3code/pull/42",
+    url: "https://github.com/pingdotgg/aicodev/pull/42",
     headBranch: "feat/page",
     baseBranch: "main",
     state: "open" as const,
@@ -439,7 +439,7 @@ describe("findings that cannot be attached", () => {
   const base = {
     number: 42,
     title: "Add the pull requests page",
-    url: "https://github.com/pingdotgg/t3code/pull/42",
+    url: "https://github.com/pingdotgg/aicodev/pull/42",
     headBranch: "feat/page",
     baseBranch: "main",
     state: "open" as const,
@@ -475,7 +475,7 @@ describe("one finding handed over on its own", () => {
   const base = {
     number: 42,
     title: "Add the pull requests page",
-    url: "https://github.com/pingdotgg/t3code/pull/42",
+    url: "https://github.com/pingdotgg/aicodev/pull/42",
     headBranch: "feat/page",
     baseBranch: "main",
     state: "open" as const,
@@ -520,7 +520,7 @@ describe("asking about a change rather than working on it", () => {
   const base = {
     number: 42,
     title: "Add the pull requests page",
-    url: "https://github.com/pingdotgg/t3code/pull/42",
+    url: "https://github.com/pingdotgg/aicodev/pull/42",
     headBranch: "feat/page",
     baseBranch: "main",
     state: "open" as const,
@@ -557,7 +557,7 @@ describe("asking about a change rather than working on it", () => {
 describe("adding a remark to the chat", () => {
   const pullRequest = {
     number: 42,
-    url: "https://github.com/pingdotgg/t3code/pull/42",
+    url: "https://github.com/pingdotgg/aicodev/pull/42",
     reviewThreads: [],
   };
   const remark = (id: string, body: string): PullRequestComment => ({
@@ -582,7 +582,7 @@ describe("adding a remark to the chat", () => {
   });
 
   it("gives a GitHub review summary its link and the line comments it posted", () => {
-    const url = "https://github.com/pingdotgg/t3code/pull/42";
+    const url = "https://github.com/pingdotgg/aicodev/pull/42";
     const review: PullRequestComment = {
       ...remark("r9", "One misplaced doc comment inline."),
       kind: "review",
@@ -678,7 +678,7 @@ describe("adding a remark to the chat", () => {
   });
 
   it("keeps a flag or joined emoji at a long review summary's cut whole", () => {
-    const url = "https://github.com/pingdotgg/t3code/pull/42";
+    const url = "https://github.com/pingdotgg/aicodev/pull/42";
     const after = [`Review: ${url}#pullrequestreview-9`, "This review posted no line comments."];
     const room = 16_000 - after.join("\n\n").length - 200;
     const kept = (emoji: string, before: number) => {
@@ -812,9 +812,9 @@ describe("pull request panel context beside a thread", () => {
     overrides: Partial<ThreadPullRequestLink> = {},
   ): ThreadPullRequestLink => ({
     host: "github.com",
-    repository: "pingdotgg/t3code",
+    repository: "pingdotgg/aicodev",
     number,
-    url: `https://github.com/pingdotgg/t3code/pull/${number}`,
+    url: `https://github.com/pingdotgg/aicodev/pull/${number}`,
     source: "manual",
     linkedAt: "2026-09-09T00:00:00Z",
     snapshot: null,
@@ -827,7 +827,7 @@ describe("pull request panel context beside a thread", () => {
   ) => ({
     projectId: "proj-a",
     host: "github.com",
-    repository: "pingdotgg/t3code",
+    repository: "pingdotgg/aicodev",
     number,
     ...overrides,
   });
@@ -842,9 +842,9 @@ describe("pull request panel context beside a thread", () => {
     ],
     linkedPullRequest: {
       projectId: "proj-a",
-      repository: "pingdotgg/t3code",
+      repository: "pingdotgg/aicodev",
       number: 10856,
-      url: "https://github.com/pingdotgg/t3code/pull/10856",
+      url: "https://github.com/pingdotgg/aicodev/pull/10856",
     },
   };
 
@@ -865,9 +865,9 @@ describe("pull request panel context beside a thread", () => {
   describe("the Pull request entry's target", () => {
     const legacy = (number: number) => ({
       projectId: ProjectId.make("proj-a"),
-      repository: "pingdotgg/t3code",
+      repository: "pingdotgg/aicodev",
       number,
-      url: `https://github.com/pingdotgg/t3code/pull/${number}`,
+      url: `https://github.com/pingdotgg/aicodev/pull/${number}`,
     });
 
     it("opens a linked pull request the legacy field never named, ahead of the branch PR", () => {
@@ -883,7 +883,7 @@ describe("pull request panel context beside a thread", () => {
 
     // regression: a Source PR in a GitHub checkout opened as a GitHub PR "not found"
     it("names the linked pull request's host even when the legacy field names the same one", () => {
-      const url = "https://source.tanstack.com/@pingdotgg/t3code/pull/49038";
+      const url = "https://source.tanstack.com/@pingdotgg/aicodev/pull/49038";
       expect(
         threadPullRequestPanelTarget({
           projectId: "proj-a",

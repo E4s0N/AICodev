@@ -42,7 +42,7 @@ import * as Stream from "effect/Stream";
 import * as ProviderHost from "@aicodev/provider-core/server/ProviderHost";
 import * as McpProviderSession from "@aicodev/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
-import { T3_CODE_BROWSER_TOOL_INSTRUCTIONS } from "@aicodev/provider-core/server/orchestrationInstructions";
+import { AICODEV_BROWSER_TOOL_INSTRUCTIONS } from "@aicodev/provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@aicodev/provider-core/server/runtimeInstructions";
 import { museModelCapabilities, resolveMuseReasoningEffort } from "./modelCatalog.ts";
 import {
@@ -266,7 +266,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
       let relaunchable = false;
       let nativeSessionId: string | undefined;
       let thread: OrchestrationV2ProviderThread | undefined;
-      let hasT3Mcp = false;
+      let hasAICodevMcp = false;
       let hasBrowserTools = false;
       let active: ActiveTurn | undefined;
       let lastProviderTurn: OrchestrationV2ProviderTurn | undefined;
@@ -1109,7 +1109,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
       });
       /**
        * A workflow child's approval is runless: the turn that started the workflow
-       * may end long before the child asks, and T3 keeps a runless request on the
+       * may end long before the child asks, and AICodev keeps a runless request on the
        * thread until Muse settles it.
        */
       const publishRequest = Effect.fnUntraced(function* (native: PendingRequest["native"]) {
@@ -1237,7 +1237,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                   required: true,
                 })),
               };
-        // Muse does not propagate allowAll to workflow children; T3 answers for them.
+        // Muse does not propagate allowAll to workflow children; AICodev answers for them.
         const autoApprove = child && input.runtimePolicy.runtimeMode === "full-access";
         const entry: PendingRequest = {
           native,
@@ -1660,7 +1660,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             const row: MuseRetryRow = {
               method,
               nativeId: turn.retries[index]?.nativeId ?? `retry:${retry.sourceRange.first.id}`,
-              // Muse counts the first request as attempt 1; T3 counts retries.
+              // Muse counts the first request as attempt 1; AICodev counts retries.
               retry: {
                 attempt: retry.attempt,
                 maxAttempts: Math.max(1, retry.maxAttempts - 1),
@@ -1890,7 +1890,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
             ? {
                 mcpServers: {
                   // Muse's required default fails runs if aicodev tools are unreachable; make them optional.
-                  "t3-code": {
+                  aicodev: {
                     transport: "streamableHttp",
                     mode: "optional",
                     url: mcpSession.endpoint,
@@ -1965,7 +1965,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                 createdAt,
                 updatedAt: createdAt,
               };
-          hasT3Mcp = mcpSession !== undefined;
+          hasAICodevMcp = mcpSession !== undefined;
           hasBrowserTools = mcpSession?.capabilities?.has("preview") === true;
           session = {
             ...session,
@@ -2149,13 +2149,13 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                     type: "text",
                     text:
                       buildRuntimeInstructions({
-                        agentFeedback: hasT3Mcp ? (turnInput.agentFeedback ?? "off") : "off",
+                        agentFeedback: hasAICodevMcp ? (turnInput.agentFeedback ?? "off") : "off",
                         harness: "Muse Code",
                         model: session.model ?? undefined,
                         reasoningEffort: effort,
                         runtimePolicy: turnInput.runtimePolicy,
                       }) +
-                      (hasBrowserTools ? `\n${T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : ""),
+                      (hasBrowserTools ? `\n${AICODEV_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : ""),
                   },
                   ...parts,
                 ],

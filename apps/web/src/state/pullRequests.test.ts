@@ -192,11 +192,11 @@ describe("pull request list answers across a reload", () => {
       provider: SourceControlProviderKind.make("github"),
       host: "github.com",
       projectId: ProjectId.make("project-1"),
-      projectTitle: "t3code",
-      repository: "pingdotgg/t3code",
+      projectTitle: "aicodev",
+      repository: "pingdotgg/aicodev",
       number,
       title: `Pull request ${number}`,
-      url: `https://github.com/pingdotgg/t3code/pull/${number}`,
+      url: `https://github.com/pingdotgg/aicodev/pull/${number}`,
       author: { login: "octocat", name: null, avatarUrl: null },
       headBranch: `feat/branch-${number}`,
       baseBranch: "main",
@@ -224,9 +224,11 @@ describe("pull request list answers across a reload", () => {
           detail: null,
         },
       ],
-      errors: [{ projectId: ProjectId.make("project-1"), projectTitle: "t3code", message: "boom" }],
+      errors: [
+        { projectId: ProjectId.make("project-1"), projectTitle: "aicodev", message: "boom" },
+      ],
       truncated: true,
-      nextCursors: { "pingdotgg/t3code": "cursor-1" },
+      nextCursors: { "pingdotgg/aicodev": "cursor-1" },
     }) as PullRequestListResult;
   const local = EnvironmentId.make("env-local");
   const remote = EnvironmentId.make("env-remote");
@@ -237,7 +239,7 @@ describe("pull request list answers across a reload", () => {
     ...listEntry(7),
     provider: SourceControlProviderKind.make("gitlab"),
     host: "gitlab.com",
-    url: "https://gitlab.com/pingdotgg/t3code/-/merge_requests/7",
+    url: "https://gitlab.com/pingdotgg/aicodev/-/merge_requests/7",
     workspaceRoot: "/repo",
     body: "",
     changedFiles: 1,
@@ -280,14 +282,14 @@ describe("pull request list answers across a reload", () => {
   const project: EnvironmentProject = {
     id: checkout.projectId,
     environmentId: gitlabEnvironment,
-    title: "t3code",
+    title: "aicodev",
     workspaceRoot: "/repo",
     repositoryIdentity: {
-      canonicalKey: "gitlab.com/pingdotgg/t3code",
+      canonicalKey: "gitlab.com/pingdotgg/aicodev",
       locator: {
         source: "git-remote",
         remoteName: "origin",
-        remoteUrl: "https://gitlab.com/pingdotgg/t3code.git",
+        remoteUrl: "https://gitlab.com/pingdotgg/aicodev.git",
       },
       provider: openMergeRequest.provider,
     },

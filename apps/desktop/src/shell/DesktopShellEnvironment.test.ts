@@ -183,7 +183,7 @@ function runShellEnvironment(input: {
 
 describe("DesktopShellEnvironment", () => {
   it.effect.each([
-    { platform: "linux" as const, runtime: { APPDIR: "/opt/t3.AppDir/" }, scrub: true },
+    { platform: "linux" as const, runtime: { APPDIR: "/opt/aicodev.AppDir/" }, scrub: true },
   ])(
     "keeps AppImage mounts out of cached and discovered PATH: %j",
     ({ platform, runtime, scrub }) =>
@@ -192,12 +192,13 @@ describe("DesktopShellEnvironment", () => {
         const stateDir = yield* fs.makeTempDirectoryScoped();
         const cachePath = `${stateDir}/shell-environment-cache.json`;
         const inheritedPath =
-          "/tmp/.mount_T3-Codold123/usr/bin:/launcher/bin:/opt/t3.AppDir/usr/bin";
-        const cachedPath = "/cached/bin:/tmp/.mount_T3-Codcache1/usr/bin";
-        const discoveredPath = "/fresh/bin:/tmp/.mount_T3-Codprobe1/usr/bin";
-        const retainedPath = "/tmp/tools:/tmp/.mount_Other123/usr/bin:/opt/t3.AppDir-backup/bin";
+          "/tmp/.mount_AICodev-Codold123/usr/bin:/launcher/bin:/opt/aicodev.AppDir/usr/bin";
+        const cachedPath = "/cached/bin:/tmp/.mount_AICodev-Codcache1/usr/bin";
+        const discoveredPath = "/fresh/bin:/tmp/.mount_AICodev-Codprobe1/usr/bin";
+        const retainedPath =
+          "/tmp/tools:/tmp/.mount_Other123/usr/bin:/opt/aicodev.AppDir-backup/bin";
         const cleanInherited = scrub
-          ? `/launcher/bin${runtime.APPDIR ? "" : ":/opt/t3.AppDir/usr/bin"}`
+          ? `/launcher/bin${runtime.APPDIR ? "" : ":/opt/aicodev.AppDir/usr/bin"}`
           : inheritedPath;
         const cleanCached = scrub ? "/cached/bin" : cachedPath;
         const cleanDiscovered = scrub ? "/fresh/bin" : discoveredPath;

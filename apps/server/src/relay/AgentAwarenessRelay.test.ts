@@ -173,7 +173,7 @@ const makeTestRelay = Effect.fnUntraced(function* (
   const layerPlatform = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
   const configContext = yield* Layer.build(
     ServerConfig.layerTest(process.cwd(), {
-      prefix: "t3code-agent-awareness-relay-test-",
+      prefix: "aicodev-agent-awareness-relay-test-",
     }).pipe(Layer.provide(NodeServices.layer)),
   );
   const layerConfig = Layer.succeedContext(configContext);
@@ -972,7 +972,7 @@ it.effect("sends a deleted thread's failed removal after a restart", () =>
         : new Response("unavailable", { status: 503 });
     const sharedConfigContext = yield* Layer.build(
       ServerConfig.layerTest(process.cwd(), {
-        prefix: "t3code-agent-awareness-restart-test-",
+        prefix: "aicodev-agent-awareness-restart-test-",
       }).pipe(Layer.provide(NodeServices.layer)),
     );
     const sharedSecrets = yield* ServerSecretStore.ServerSecretStore.pipe(
@@ -1044,7 +1044,7 @@ const runTerminalRestartCase = (phase: "completed" | "failed") =>
         : new Response("unavailable", { status: 503 });
     const sharedConfigContext = yield* Layer.build(
       ServerConfig.layerTest(process.cwd(), {
-        prefix: `t3code-agent-awareness-${phase}-restart-test-`,
+        prefix: `aicodev-agent-awareness-${phase}-restart-test-`,
       }).pipe(Layer.provide(NodeServices.layer)),
     );
     const sharedSecrets = yield* ServerSecretStore.ServerSecretStore.pipe(

@@ -60,7 +60,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("AUR release", 
         yield* fs.chmod(file, 0o755);
       }
       const version = nightly ? "1.2.4-nightly.20261104.1" : "1.2.3";
-      const pkgname = nightly ? "t3code-nightly-bin" : "t3code-bin";
+      const pkgname = nightly ? "aicodev-nightly-bin" : "aicodev-bin";
       const prefix =
         naming === "versioned" ? `AICodev-${version}` : nightly ? "AICodev-Nightly" : "AICodev";
       const assets = [

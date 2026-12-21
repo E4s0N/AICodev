@@ -294,7 +294,7 @@ export const layer = Layer.effect(
               Effect.map((owner) => DesktopHomeOwner.homeOwnedMessage(owner, environment.baseDir)),
               Effect.provideContext(homeOwnerContext),
             )
-          : Effect.succeed(DesktopHomeOwner.unknownHomeOwnerMessage(run.wslT3Home ?? null))
+          : Effect.succeed(DesktopHomeOwner.unknownHomeOwnerMessage(run.wslAICodevHome ?? null))
         ).pipe(
           Effect.flatMap((message) =>
             electronDialog.showErrorBox(m(msg("This aicodev home is unavailable")), message),

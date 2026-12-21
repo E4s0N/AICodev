@@ -365,7 +365,7 @@ export const layer: Layer.Layer<
                 Effect.gen(function* () {
                   const aside = yield* fileSystem.makeTempDirectory({
                     directory: path.dirname(worktreePath),
-                    prefix: ".t3-replaced-",
+                    prefix: ".aicodev-replaced-",
                   });
                   yield* fileSystem.rename(worktreePath, path.join(aside, "folder"));
                   setAside = { worktreePath, aside };

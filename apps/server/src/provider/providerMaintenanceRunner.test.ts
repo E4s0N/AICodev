@@ -263,7 +263,7 @@ const makeTestRunner = (
     currentModels: {},
     compatibility: [CODEX_DRIVER, OPENCODE_DRIVER].map((driver) => ({
       driver,
-      t3CodeRange: ">=0.0.42",
+      aicodevRange: ">=0.0.42",
       ranges: [],
     })),
   },
@@ -495,7 +495,9 @@ describe("providerMaintenanceRunner", () => {
   it.effect("a work lease shows as machine work until it is released", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-work-lease-" });
+      const directory = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "aicodev-work-lease-",
+      });
       assert.isFalse(yield* machineHasWork(directory));
       yield* Effect.scoped(
         Effect.gen(function* () {
@@ -512,11 +514,11 @@ describe("providerMaintenanceRunner", () => {
 
   it.live("runs the update command without the server's AppImage runtime", () =>
     Effect.gen(function* () {
-      const appDir = "/tmp/.mount_T3-CodXXXX";
+      const appDir = "/tmp/.mount_AICodev-CodXXXX";
       const runtime = {
-        APPIMAGE: "/home/ada/T3-Code.AppImage",
+        APPIMAGE: "/home/ada/AICodev.AppImage",
         APPDIR: appDir,
-        ARGV0: "/home/ada/T3-Code.AppImage",
+        ARGV0: "/home/ada/AICodev.AppImage",
         OWD: "/home/ada",
         LD_LIBRARY_PATH: `${appDir}/usr/lib`,
       };
@@ -528,7 +530,7 @@ describe("providerMaintenanceRunner", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const seenPath = path.join(
-        yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-update-env-" }),
+        yield* fileSystem.makeTempDirectoryScoped({ prefix: "aicodev-update-env-" }),
         "seen",
       );
       const nodeSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -1215,7 +1217,7 @@ it.effect.each([
       compatibility: [
         {
           driver: OPENCODE_DRIVER,
-          t3CodeRange: ">=0.0.42",
+          aicodevRange: ">=0.0.42",
           recommendedVersion: "1.14.20",
           ranges: [{ range: "=1.14.20", status: "supported" }],
         },
@@ -1313,7 +1315,7 @@ it.effect("refuses incompatible latest versions and unapproved or unpinnable tar
     compatibility: [
       {
         driver: "codex",
-        t3CodeRange: ">=0.0.42",
+        aicodevRange: ">=0.0.42",
         recommendedVersion: "2.0.0",
         ranges: [
           { range: "=2.0.0", status: "supported" },
@@ -1405,7 +1407,7 @@ it.effect(
       compatibility: [
         {
           driver: CODEX_DRIVER,
-          t3CodeRange: ">=0.0.42",
+          aicodevRange: ">=0.0.42",
           recommendedVersion: "1.5.22",
           ranges: [{ range: "=1.5.25", status: "broken" }],
         },
@@ -1472,7 +1474,7 @@ it.effect(
       compatibility: [
         {
           driver: CODEX_DRIVER,
-          t3CodeRange: ">=0.0.42",
+          aicodevRange: ">=0.0.42",
           recommendedVersion: "1.5.22",
           ranges: [{ range: "=1.5.25", status: "broken" }],
         },
@@ -1498,7 +1500,7 @@ it.effect(
                 compatibility: [
                   {
                     driver: CODEX_DRIVER,
-                    t3CodeRange: ">=0.0.42",
+                    aicodevRange: ">=0.0.42",
                     recommendedVersion: "1.5.21",
                     ranges: [
                       { range: "=1.5.25", status: "broken" },

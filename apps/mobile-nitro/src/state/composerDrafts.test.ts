@@ -7,13 +7,13 @@ import { AtomRegistry } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.mock("../platform/native.ts", () => ({
-  t3Platform: () => ({
+  aicodevPlatform: () => ({
     readCacheFile: async () =>
       JSON.stringify({
         version: 1,
         drafts: {
           "env:idle~queued-edit~run-1": {
-            text: "Unsaved edit [notes.txt](t3-context://v1/file/att-1)",
+            text: "Unsaved edit [notes.txt](aicodev-context://v1/file/att-1)",
           },
           "env:typing": { text: "Unsent draft" },
           "env:typing~queued-edit~run-2": { text: "Other unsaved edit" },

@@ -502,9 +502,9 @@ describe("mobile SQLite environment cache store", () => {
       );
       const link: ThreadPullRequestLink = {
         host: "github.com",
-        repository: "pingdotgg/t3code",
+        repository: "pingdotgg/aicodev",
         number: 42,
-        url: "https://github.com/pingdotgg/t3code/pull/42",
+        url: "https://github.com/pingdotgg/aicodev/pull/42",
         source: "agent",
         linkedAt: "2026-07-29T12:00:00.000Z",
         snapshot: null,

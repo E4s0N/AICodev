@@ -47,7 +47,7 @@ import {
   parseAntigravityCliRelease,
   type AntigravityCliReleaseAsset,
 } from "./antigravityCliRelease.ts";
-import { antigravityServesT3Code } from "./acp/AntigravityConfig.ts";
+import { antigravityServesAICodev } from "./acp/AntigravityConfig.ts";
 import {
   buildAntigravityAcpSpawnInput,
   prepareAntigravityProfile,
@@ -749,7 +749,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
 
   const isCompatiblePathVersion = Effect.fn("AntigravityInstallation.isCompatiblePathVersion")(
     function* (version: string) {
-      return !(yield* isWithdrawn(version)) && antigravityServesT3Code(version);
+      return !(yield* isWithdrawn(version)) && antigravityServesAICodev(version);
     },
   );
 
@@ -998,7 +998,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
       function* (executable: AntigravityExecutable, expectedVersion: string) {
         const validationScope = yield* Effect.scope;
         const profileDirectory = yield* Effect.acquireRelease(
-          fs.makeTempDirectory({ prefix: "t3-antigravity-validate-" }),
+          fs.makeTempDirectory({ prefix: "aicodev-antigravity-validate-" }),
           (directory) =>
             fs
               .remove(directory, { recursive: true, force: true })

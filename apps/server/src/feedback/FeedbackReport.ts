@@ -1,5 +1,5 @@
 import { AgentFeedbackKind, AgentFeedbackTrace } from "@aicodev/contracts";
-import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolId } from "@aicodev/shared/aicodevMcpToolPresentation";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Struct from "effect/Struct";
@@ -66,7 +66,7 @@ export const FeedbackSubmitResult = Schema.Struct({
 export const FEEDBACK_AWAITING_APPROVAL_NOTE =
   "The user sees this report in a card and chooses there whether to send it and whether to include the conversation. Nothing is sent until they do, and you will not learn their choice. Do not wait for it or send it another way. Call again only if the user asks to change it; that shows a new card.";
 
-/** What `t3_feedback` answers for a requested report: shown to the user, not yet sent. */
+/** What `aicodev_feedback` answers for a requested report: shown to the user, not yet sent. */
 export const FeedbackAwaitingApproval = Schema.Struct({
   status: Schema.Literal("awaiting_approval"),
   note: Schema.String,
@@ -136,7 +136,7 @@ export class FeedbackStorageError extends Schema.TaggedError<FeedbackStorageErro
 export const FEEDBACK_CLI_CLIENT_LABEL = "aicodev feedback cli";
 
 /** Listed `aicodev` command paths a report may name. */
-const T3_CLI_COMMANDS: ReadonlyArray<string> = [
+const AICODEV_CLI_COMMANDS: ReadonlyArray<string> = [
   "aicodev",
   "aicodev help",
   "aicodev serve",
@@ -231,17 +231,16 @@ export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
-// Codex also registers `t3-code-direct` for tools it keeps out of Code Mode. Keep the legacy
-// prefix readable so stored feedback and older tool records still resolve.
-const T3_PREFIX =
-  /^(?:mcp[-_]{1,2})?(?:t3[-_]?code|aicodev[-_]?code)(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
+// Codex also registers `aicodev-direct` for tools it keeps out of Code Mode.
+const AICODEV_PREFIX = /^(?:mcp[-_]{1,2})?aicodev(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
 /** The bare name of a registered aicodev tool however a provider prefixed it, else undefined. */
-export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>) => {
-  const tool = resolveT3McpToolId(name) ?? name.replace(T3_PREFIX, "");
+export const resolveAICodevToolName = (name: string, toolNames: ReadonlyArray<string>) => {
+  if (toolNames.includes(name)) return name;
+  const tool = resolveAICodevMcpToolId(name) ?? name.replace(AICODEV_PREFIX, "");
   if (toolNames.includes(tool)) return tool;
-  // OpenCode 2 prefixes tools with `<server>-code-<thread>_`: the longest known name wins.
-  if (!/^(?:t3-code-|aicodev-code-)/iu.test(name)) return undefined;
+  // OpenCode 2 prefixes tools with `<server>-<thread>_`: the longest known name wins.
+  if (!/^aicodev-/iu.test(name)) return undefined;
   return toolNames
     .filter((candidate) => name.endsWith(`_${candidate}`))
     .toSorted((a, b) => b.length - a.length)[0];
@@ -254,6 +253,6 @@ export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>
  */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
-  if (T3_CLI_COMMANDS.includes(subject)) return subject;
-  return resolveT3ToolName(subject, toolNames) ?? "general";
+  if (AICODEV_CLI_COMMANDS.includes(subject)) return subject;
+  return resolveAICodevToolName(subject, toolNames) ?? "general";
 };

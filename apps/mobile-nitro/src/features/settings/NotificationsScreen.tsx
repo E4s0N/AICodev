@@ -7,7 +7,7 @@ import { Platform } from "nitro-ui-core";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { onAppStateChange } from "../../platform/deviceSignals.ts";
-import { t3Platform } from "../../platform/native.ts";
+import { aicodevPlatform } from "../../platform/native.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
 import { environmentCatalog } from "../../state/environments.ts";
 import {
@@ -31,20 +31,20 @@ import {
   requestNotificationPermission,
 } from "../notifications/pushRegistration.ts";
 import { ActionRow, Note, SettingsPage, ToggleRow } from "./controls.tsx";
-import { openAccount } from "./T3ConnectProfilePage.tsx";
+import { openAccount } from "./AICodevConnectProfilePage.tsx";
 
 async function alertOpenSettings(title: string, message: string): Promise<void> {
   const buttons = [
     { title: mNow(msg("Cancel")), style: "cancel" as const },
     { title: mNow(msg("Open Settings")) },
   ];
-  if ((await showAlert(title, message, buttons)) === 1) t3Platform().openAppSettings();
+  if ((await showAlert(title, message, buttons)) === 1) aicodevPlatform().openAppSettings();
 }
 
 function isAndroidLiveUpdateSettingsSupported(): boolean {
   if (Platform.OS !== "android") return false;
   try {
-    const version = t3Platform().getAppBuild().systemVersion;
+    const version = aicodevPlatform().getAppBuild().systemVersion;
     const major = Number.parseInt(version.split(".")[0] ?? "", 10);
     return Number.isFinite(major) && major >= 36;
   } catch {
@@ -90,9 +90,9 @@ export function NotificationsScreen() {
 
   const promptSignInForLiveActivities = async () => {
     const choice = await showAlert(
-      mNow(msg`Sign in to ${{ product: "T3 Connect" }}`),
+      mNow(msg`Sign in to ${{ product: "AICodev Connect" }}`),
       mNow(
-        msg`Live Activity updates require ${{ product: "T3 Connect" }} so relay can deliver updates to this device.`,
+        msg`Live Activity updates require ${{ product: "AICodev Connect" }} so relay can deliver updates to this device.`,
       ),
       [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Continue")) }],
     );
@@ -102,9 +102,9 @@ export function NotificationsScreen() {
   const enableNotifications = async () => {
     if (!isSignedIn) {
       const choice = await showAlert(
-        mNow(msg`Sign in to ${{ product: "T3 Connect" }}`),
+        mNow(msg`Sign in to ${{ product: "AICodev Connect" }}`),
         mNow(
-          msg`Notifications require ${{ product: "T3 Connect" }} so the relay can deliver them to this device.`,
+          msg`Notifications require ${{ product: "AICodev Connect" }} so the relay can deliver them to this device.`,
         ),
         [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Continue")) }],
       );
@@ -141,7 +141,7 @@ export function NotificationsScreen() {
       void showAlert(
         mNow(msg("Couldn't finish enabling notifications")),
         mNow(
-          msg`Notification access was granted, but this device could not be registered with ${{ product: "T3 Connect" }}. Notifications will start once registration succeeds.`,
+          msg`Notification access was granted, but this device could not be registered with ${{ product: "AICodev Connect" }}. Notifications will start once registration succeeds.`,
         ),
       );
     }
@@ -167,7 +167,7 @@ export function NotificationsScreen() {
         void showAlert(
           mNow(msg("Couldn't update notifications")),
           mNow(
-            msg`Your choice is saved, but this device could not reach ${{ product: "T3 Connect" }}. It will apply the next time you open the app.`,
+            msg`Your choice is saved, but this device could not reach ${{ product: "AICodev Connect" }}. It will apply the next time you open the app.`,
           ),
         );
       }
@@ -244,7 +244,7 @@ export function NotificationsScreen() {
           void showAlert(
             mNow(msg("Couldn't finish enabling activity updates")),
             mNow(
-              msg`This device could not be registered with ${{ product: "T3 Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
+              msg`This device could not be registered with ${{ product: "AICodev Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
             ),
           );
         }
@@ -335,7 +335,7 @@ export function NotificationsScreen() {
             icon="bolt.circle"
             title={m(msg("Live Update Settings"))}
             onPress={() => {
-              if (!t3Platform().openAndroidLiveUpdateSettings()) {
+              if (!aicodevPlatform().openAndroidLiveUpdateSettings()) {
                 void showAlert(
                   mNow(msg("Couldn't open Settings")),
                   mNow(
@@ -349,7 +349,9 @@ export function NotificationsScreen() {
       </GroupedSection>
       {cloudConfigured && !isSignedIn && accountLoaded ? (
         <Note>
-          {m(msg`Sign in to ${{ product: "T3 Connect" }} to receive notifications on this device.`)}
+          {m(
+            msg`Sign in to ${{ product: "AICodev Connect" }} to receive notifications on this device.`,
+          )}
         </Note>
       ) : null}
     </SettingsPage>

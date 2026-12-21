@@ -28,7 +28,7 @@ import {
   type EnvironmentId,
   type OrchestrationV2ProjectedTurnItem,
 } from "@aicodev/contracts";
-import { T3UIKit } from "app-t3uikit";
+import { AICodevUIKit } from "app-aicodevuikit";
 import { msg } from "gt-i18n";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
@@ -218,9 +218,9 @@ const sheetTargetAtom = Atom.make<(SheetTarget & { readonly session: number }) |
   Atom.keepAlive,
 );
 let sheet: ViewController | undefined;
-let native: T3UIKit | undefined;
+let native: AICodevUIKit | undefined;
 let sessions = 0;
-const uikit = () => (native ??= new T3UIKit());
+const uikit = () => (native ??= new AICodevUIKit());
 
 function openLinkRequestSheet(target: SheetTarget) {
   const session = ++sessions;
@@ -713,7 +713,7 @@ function MachineRow(props: {
     : machine.connected
       ? undefined
       : machine.connectOnly
-        ? "T3 Connect"
+        ? "AICodev Connect"
         : m(msg("Not connected"));
   return (
     <ChoiceRow

@@ -13,11 +13,14 @@ import {
   type ServerSettings,
 } from "@aicodev/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { T3_TOOLS_TITLE, alwaysAllowedCount } from "@aicodev/client-runtime/state/shared-settings";
+import {
+  AICODEV_TOOLS_TITLE,
+  alwaysAllowedCount,
+} from "@aicodev/client-runtime/state/shared-settings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { scopeThreadRef } from "@aicodev/client-runtime/environment";
 import { writeAgentMcpServerOff } from "@aicodev/client-runtime/state/server";
-import { isAgentMcpServerOff, isT3McpServer } from "@aicodev/shared/agentTools";
+import { isAgentMcpServerOff, isAICodevMcpServer } from "@aicodev/shared/agentTools";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { BuildingIcon, CheckIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
@@ -62,7 +65,7 @@ import {
   formatAgentSourcesDetail,
   gatewayOffImpact,
   groupMcpServers,
-  isAgentMcpServerInT3,
+  isAgentMcpServerInAICodev,
   mcpServerNote,
   projectMcpServerConfigs,
   sortAgentMcpServers,
@@ -82,7 +85,7 @@ const SUBGRID_ROW =
 
 /**
  * Settings → Tools: the environment's own MCP servers, which every agent there gets, the sign-ins
- * T3 holds for them, and the servers agents load from their own configs, ready to add. With a
+ * AICodev holds for them, and the servers agents load from their own configs, ready to add. With a
  * project selected, the servers that project adds come first.
  */
 export function ToolsSettingsPanel() {
@@ -199,7 +202,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
                       projectLabel: checkout?.workspaceRoot ?? projectId,
                       transport: projectTransport,
                     }
-                  : definedBy === "agent" && canDisable && !isT3McpServer(settings, name)
+                  : definedBy === "agent" && canDisable && !isAICodevMcpServer(settings, name)
                     ? ("agent" as const)
                     : null;
               const path =
@@ -345,7 +348,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
       {rememberedApprovals.length > 0 ? (
         <FoldedSettingsSection
           id="remembered-tool-approvals"
-          title={m(T3_TOOLS_TITLE)}
+          title={m(AICODEV_TOOLS_TITLE)}
           summary={m(alwaysAllowedCount(rememberedApprovals.length))}
         >
           {rememberedApprovals.map((approval) => {
@@ -820,7 +823,7 @@ function McpGatewayServerRow({
   };
   const group = classifyMcpServerGroup(server);
   const offersSignIn = server.signIn === "signed-out" && server.unavailable === undefined;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sign-in a save asked for starts once the environment reports the new server's status
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- the sign-in a save asked for starts once the environment reports the new server's status
   useEffect(() => {
     if (!signInNext) return;
     onSignInNextHandled?.();
@@ -1139,7 +1142,7 @@ function AgentMcpServerRows({
 }: {
   readonly environmentId: EnvironmentId;
   readonly configs: Readonly<Record<string, McpServerConfig>>;
-  /** The agents' own servers T3's agent sessions skip, by name. */
+  /** The agents' own servers AICodev's agent sessions skip, by name. */
   readonly serversOff: ReadonlyArray<string>;
   readonly projectOverrides: ServerSettings["projectSettingsOverrides"];
   readonly canSwitch: boolean;
@@ -1255,7 +1258,7 @@ function AgentMcpServerRows({
     ),
     configs,
   );
-  // A disabled server may come from a file T3 doesn't read, such as a plugin's.
+  // A disabled server may come from a file AICodev doesn't read, such as a plugin's.
   const found = new Set(query.data.servers.map((server) => server.name));
   const unlisted =
     shown === "all" ? serversOff.filter((name) => isOff(name) && !found.has(name)) : [];
@@ -1321,7 +1324,7 @@ function AgentMcpServerRows({
           <span />
         </div>
         {servers.map((server, index) => {
-          const added = isAgentMcpServerInT3(server, configs);
+          const added = isAgentMcpServerInAICodev(server, configs);
           const unsupported = server.transport === undefined;
           const off = isOff(server.name);
           const quiet = added || unsupported || off;

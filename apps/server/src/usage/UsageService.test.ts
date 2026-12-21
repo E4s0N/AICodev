@@ -1403,63 +1403,65 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect("reads the Cursor account of an API key or T3 sign-in instead of a CLI login", () =>
-    Effect.gen(function* () {
-      const { settings, home } = yield* setup;
-      const signIn = new TextEncoder().encode(
-        encodeUnknownJsonString({
-          version: 1,
-          backendUrl: "https://api2.cursor.sh",
-          apiKey: "signed-in-key",
-          createdAtMs: 0,
-        }),
-      );
-      yield* Effect.promise(async () => {
-        await NodeFSP.mkdir(NodePath.join(home, ".cursor"), { recursive: true });
-        await NodeFSP.writeFile(
-          NodePath.join(home, ".cursor", "auth.json"),
-          '{"accessToken":"stale-cli-token"}',
+  it.effect(
+    "reads the Cursor account of an API key or AICodev sign-in instead of a CLI login",
+    () =>
+      Effect.gen(function* () {
+        const { settings, home } = yield* setup;
+        const signIn = new TextEncoder().encode(
+          encodeUnknownJsonString({
+            version: 1,
+            backendUrl: "https://api2.cursor.sh",
+            apiKey: "signed-in-key",
+            createdAtMs: 0,
+          }),
         );
-      });
-      for (const [index, testCase] of [
-        { environment: { CURSOR_API_KEY: "environment-key" }, stored: Option.none() },
-        { environment: {}, stored: Option.some(signIn) },
-        { environment: {}, stored: Option.none() },
-      ].entries()) {
-        const cursor = makeFakeCursor();
-        const summary = yield* Effect.gen(function* () {
-          if (Option.isSome(testCase.stored)) {
-            const host = yield* ProviderHost.ProviderHost;
-            const credentials = yield* host.credentials(
-              "cursor",
-              ProviderInstanceId.make("cursor"),
-            );
-            yield* credentials.set(testCase.stored.value);
+        yield* Effect.promise(async () => {
+          await NodeFSP.mkdir(NodePath.join(home, ".cursor"), { recursive: true });
+          await NodeFSP.writeFile(
+            NodePath.join(home, ".cursor", "auth.json"),
+            '{"accessToken":"stale-cli-token"}',
+          );
+        });
+        for (const [index, testCase] of [
+          { environment: { CURSOR_API_KEY: "environment-key" }, stored: Option.none() },
+          { environment: {}, stored: Option.some(signIn) },
+          { environment: {}, stored: Option.none() },
+        ].entries()) {
+          const cursor = makeFakeCursor();
+          const summary = yield* Effect.gen(function* () {
+            if (Option.isSome(testCase.stored)) {
+              const host = yield* ProviderHost.ProviderHost;
+              const credentials = yield* host.credentials(
+                "cursor",
+                ProviderInstanceId.make("cursor"),
+              );
+              yield* credentials.set(testCase.stored.value);
+            }
+            const service = yield* makeWithCursor(cursor.read);
+            return yield* service.readSummary({ ...WINDOW, awaitRefresh: true });
+          }).pipe(
+            Effect.provide(
+              layerService({
+                prefix: `usage-service-cursor-api-key-${index}`,
+                home,
+                settings: withDefaultInstances(settings, "cursor"),
+                platform: "darwin",
+                environment: testCase.environment,
+              }),
+            ),
+          );
+          if (index === 2) {
+            assert.deepStrictEqual(cursor.state.credentials, []);
+            assert.isUndefined(cursorSource(summary));
+            continue;
           }
-          const service = yield* makeWithCursor(cursor.read);
-          return yield* service.readSummary({ ...WINDOW, awaitRefresh: true });
-        }).pipe(
-          Effect.provide(
-            layerService({
-              prefix: `usage-service-cursor-api-key-${index}`,
-              home,
-              settings: withDefaultInstances(settings, "cursor"),
-              platform: "darwin",
-              environment: testCase.environment,
-            }),
-          ),
-        );
-        if (index === 2) {
-          assert.deepStrictEqual(cursor.state.credentials, []);
-          assert.isUndefined(cursorSource(summary));
-          continue;
+          assert.deepStrictEqual(cursor.state.credentials, [
+            { kind: "apiKey", apiKey: index === 0 ? "environment-key" : "signed-in-key" },
+          ]);
+          assert.strictEqual(cursorSource(summary)?.status, "ok");
         }
-        assert.deepStrictEqual(cursor.state.credentials, [
-          { kind: "apiKey", apiKey: index === 0 ? "environment-key" : "signed-in-key" },
-        ]);
-        assert.strictEqual(cursorSource(summary)?.status, "ok");
-      }
-    }),
+      }),
   );
 
   it.effect(
@@ -1588,7 +1590,7 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect("reads Antigravity history from the default instance's T3-managed profile", () =>
+  it.effect("reads Antigravity history from the default instance's AICodev-managed profile", () =>
     Effect.gen(function* () {
       const { settings, home } = yield* setup;
       const prefix = "usage-service-antigravity-default-profile-test";
@@ -1629,7 +1631,7 @@ describe("UsageService", () => {
   );
 
   it.effect(
-    "does not count a denied Antigravity instance's T3-managed profile beside an allowed one",
+    "does not count a denied Antigravity instance's AICodev-managed profile beside an allowed one",
     () =>
       Effect.gen(function* () {
         const { settings, home } = yield* setup;
@@ -2499,7 +2501,7 @@ describe("UsageService", () => {
             await NodeFSP.mkdir(`${cachePath}.stale`);
             await NodeFSP.utimes(`${cachePath}.stale`, 0, 0);
             await NodeFSP.mkdir(`${cachePath}.active`);
-            const abandonedWrite = NodePath.join(stateDir, "t3-write-abandoned");
+            const abandonedWrite = NodePath.join(stateDir, "aicodev-write-abandoned");
             await NodeFSP.mkdir(abandonedWrite);
             await NodeFSP.writeFile(NodePath.join(abandonedWrite, "contents.tmp"), "partial");
             await NodeFSP.utimes(abandonedWrite, 0, 0);
@@ -2521,7 +2523,7 @@ describe("UsageService", () => {
           );
           assert.deepStrictEqual(
             (yield* Effect.promise(() => NodeFSP.readdir(stateDir))).filter((name) =>
-              name.startsWith("t3-write-"),
+              name.startsWith("aicodev-write-"),
             ),
             [],
           );
@@ -2769,7 +2771,7 @@ describe("UsageService", () => {
       );
 
       let orphanedAt: number | undefined;
-      // oxlint-disable-next-line t3code/no-polling-loop-in-tests -- Fixed-count scheduler interruption matrix; each iteration exercises a different interruption point.
+      // oxlint-disable-next-line aicodev/no-polling-loop-in-tests -- Fixed-count scheduler interruption matrix; each iteration exercises a different interruption point.
       for (let interruptAt = 1; interruptAt <= 31; interruptAt += 1) {
         const tasks: Array<() => void> = [];
         const dispatcher: Scheduler.SchedulerDispatcher = {

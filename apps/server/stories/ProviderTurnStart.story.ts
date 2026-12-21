@@ -214,7 +214,7 @@ describe("Spec: Provider turn startup", () => {
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-turn-start-shared-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-turn-start-shared-" });
         const concurrent = Story.make({
           name: "shared-checkout-start",
           providers: { codex: { driver: "codex" }, claude: { driver: "claudeAgent" } },

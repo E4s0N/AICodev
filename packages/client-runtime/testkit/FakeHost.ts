@@ -250,7 +250,7 @@ export interface HostEndpointBehavior {
   httpDelay: Duration.Input | null;
   /** Reject HTTP requests with a network/DNS error (`TypeError: Failed to fetch`). */
   httpNetworkError: boolean;
-  /** Artificial HTTP error status (e.g. 503) for `/.well-known/t3/environment`. */
+  /** Artificial HTTP error status (e.g. 503) for `/.well-known/aicodev/environment`. */
   descriptorStatus: number | null;
   /** Override descriptor returned by this origin (e.g. wrong machine on a LAN IP). */
   descriptorOverride: ExecutionEnvironmentDescriptor | null;
@@ -418,7 +418,7 @@ export const makeDefaultServerConfig = (
     policy: "loopback-browser",
     bootstrapMethods: ["one-time-token"],
     sessionMethods: ["browser-session-cookie", "bearer-access-token"],
-    sessionCookieName: "t3_session",
+    sessionCookieName: "aicodev_session",
   },
   cwd: "/tmp/workspace",
   keybindingsConfigPath: "/tmp/workspace/keybindings.json",
@@ -643,7 +643,7 @@ export const makeFakeHost = Effect.fn("ClientTestkit.makeFakeHost")(function* (
         }
       }
 
-      if (url.pathname === "/.well-known/t3/environment") {
+      if (url.pathname === "/.well-known/aicodev/environment") {
         if (behavior.descriptorStatus !== null) {
           return new Response("service unavailable", { status: behavior.descriptorStatus });
         }

@@ -35,7 +35,7 @@ it.effect("list and close require the preview capability before closing a tab", 
     const manager = yield* Preview.make.pipe(
       Effect.provide(
         Layer.merge(
-          ServerConfig.layerTest(process.cwd(), { prefix: "t3-preview-controls-" }).pipe(
+          ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-preview-controls-" }).pipe(
             Layer.provide(NodeServices.layer),
           ),
           NodeCrypto.layer,
@@ -71,8 +71,8 @@ it.effect("list and close require the preview capability before closing a tab", 
       );
 
     for (const result of [
-      yield* call("t3_preview_list", {}, []),
-      yield* call("t3_preview_close", { tabId: tab.tabId }, []),
+      yield* call("aicodev_preview_list", {}, []),
+      yield* call("aicodev_preview_close", { tabId: tab.tabId }, []),
     ]) {
       expect(result).toMatchObject({
         _tag: "PreviewAutomationUnavailableError",
@@ -82,11 +82,11 @@ it.effect("list and close require the preview capability before closing a tab", 
     }
     expect((yield* manager.list({ threadId })).sessions).toEqual([tab]);
 
-    expect(yield* call("t3_preview_list", {}, ["preview"])).toMatchObject({
+    expect(yield* call("aicodev_preview_list", {}, ["preview"])).toMatchObject({
       sessions: [tab],
       nextCursor: null,
     });
-    expect(yield* call("t3_preview_close", { tabId: tab.tabId }, ["preview"])).toEqual({});
+    expect(yield* call("aicodev_preview_close", { tabId: tab.tabId }, ["preview"])).toEqual({});
     expect((yield* manager.list({ threadId })).sessions).toEqual([]);
   }),
 );

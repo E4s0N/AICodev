@@ -5,7 +5,7 @@ import {
   ORCHESTRATION_PROTOCOL_VERSION,
   PortSchema,
 } from "@aicodev/contracts";
-import { resolveWorktreeT3Home } from "@aicodev/shared/devHome";
+import { resolveWorktreeAICodevHome } from "@aicodev/shared/devHome";
 import * as HostProcess from "@aicodev/shared/HostProcess";
 import { formatHostForUrl, isWildcardHost } from "@aicodev/shared/hostClassification";
 import { DEFAULT_SIGNAL_EXPORT } from "@aicodev/shared/observability";
@@ -77,7 +77,7 @@ export class NoRunningServerError extends Schema.TaggedError<NoRunningServerErro
       ...(this.inLinkedWorktree
         ? ["In a linked worktree, pass --base-dir to pair with a server outside it."]
         : []),
-      `Start one with \`${this.serveCommand}\`, or connect this machine with T3 Connect: \`${this.connectCommand}\`.`,
+      `Start one with \`${this.serveCommand}\`, or connect this machine with AICodev Connect: \`${this.connectCommand}\`.`,
     ].join("\n");
   }
 }
@@ -282,7 +282,7 @@ const discoverPairTarget = Effect.fn("pair.discoverPairTarget")(function* (
     // `.aicodev` counts. Minting opens the target database with this checkout's
     // migrations, so falling back to the shared home could migrate the live
     // install with unreleased schema.
-    const worktreeHome = yield* resolveWorktreeT3Home(yield* HostProcess.WorkingDirectory);
+    const worktreeHome = yield* resolveWorktreeAICodevHome(yield* HostProcess.WorkingDirectory);
     if (worktreeHome !== undefined) {
       bases.push(worktreeHome);
       inLinkedWorktree = true;
@@ -594,7 +594,7 @@ export const pairCommand = Command.make("pair", {
           );
         } else if (target.state.privateNetworkOnly) {
           notes.push(
-            "This URL works only from this machine's local network. From elsewhere, re-run with --tailscale or use T3 Connect.",
+            "This URL works only from this machine's local network. From elsewhere, re-run with --tailscale or use AICodev Connect.",
           );
         }
         if (target.variant === "dev" && target.state.devUrl === undefined) {

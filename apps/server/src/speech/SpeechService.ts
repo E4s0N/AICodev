@@ -160,7 +160,7 @@ const DEFAULT_STREAM_WIRE: SpeechStreamWire = { audioEncoding: "float32", partia
 export const NativeSpeechRuntime = Context.Reference<{
   readonly loadNativeSpeechModel: typeof loadNativeSpeechModel;
   readonly listNativeSpeechGpuDevices: typeof listNativeSpeechGpuDevices;
-}>("t3/speech/NativeSpeechRuntime", {
+}>("aicodev/speech/NativeSpeechRuntime", {
   defaultValue: () => ({
     loadNativeSpeechModel,
     listNativeSpeechGpuDevices,

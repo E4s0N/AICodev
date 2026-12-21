@@ -182,7 +182,7 @@ export type PullRequestError = PullRequestUnavailableError | PullRequestOperatio
 const routingCredential = Context.Reference<{
   readonly credentialFingerprint: string;
   readonly viewer: string;
-} | null>("t3/PullRequestService/routingCredential", { defaultValue: () => null });
+} | null>("aicodev/PullRequestService/routingCredential", { defaultValue: () => null });
 const credentialNamespace = Symbol("pullRequestCredentialNamespace");
 type CredentialRef = PullRequestRef & { readonly [credentialNamespace]?: string };
 
@@ -280,7 +280,7 @@ export class PullRequestService extends Context.Service<
     /** Emits when the host reports a change; empty where the host has no event feed. */
     /** Resolves the project when run, so a caller's shared project reads cover it. */
     readonly changes: (input: PullRequestRef) => Effect.Effect<Stream.Stream<void>>;
-    /** Whether the project's checkout is on a forge T3 reads change requests from. */
+    /** Whether the project's checkout is on a forge AICodev reads change requests from. */
     readonly servesProject: (projectId: ProjectId) => Effect.Effect<boolean>;
     /** The project as `servesProject` sees it: identity resolved, its forge refined. */
     readonly addressedProject: (
@@ -420,7 +420,7 @@ interface WorkspaceProjects {
 const sharedProjectReads = Context.Reference<{
   open: boolean;
   readonly reads: Map<string, Effect.Effect<WorkspaceProjects, PullRequestError>>;
-} | null>("t3/PullRequestService/sharedProjectReads", { defaultValue: () => null });
+} | null>("aicodev/PullRequestService/sharedProjectReads", { defaultValue: () => null });
 
 interface RepositoryBatch {
   readonly key: string;

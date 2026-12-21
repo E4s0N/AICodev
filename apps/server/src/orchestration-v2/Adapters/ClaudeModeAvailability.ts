@@ -124,7 +124,7 @@ export const resolveClaudeModeAvailability = Effect.fn("ClaudeAdapter.resolveMod
     const sources = [resolved.effective, home, remote, launch].map(claudeBypassAvailability);
     const autoDisabledBy = new Set<ProviderRuntimeModeLimitReason>();
     if (claudeBypassAvailability(remote).autoDisabled) autoDisabledBy.add("managed-settings");
-    // T3's own launch arguments and a custom Claude home are the person's, like user settings.
+    // AICodev's own launch arguments and a custom Claude home are the person's, like user settings.
     if ([home, launch].some((source) => claudeBypassAvailability(source).autoDisabled)) {
       autoDisabledBy.add("user-settings");
     }

@@ -93,7 +93,7 @@ export function buildFileReviewComment(input: {
     filePath: input.filePath,
     startIndex: startLine - 1,
     endIndex: endLine - 1,
-    // oxlint-disable-next-line t3code/no-untranslated-copy -- stored in the review comment record sent to the agent
+    // oxlint-disable-next-line aicodev/no-untranslated-copy -- stored in the review comment record sent to the agent
     rangeLabel: startLine === endLine ? `L${startLine}` : `L${startLine} to L${endLine}`,
     text: trimmedText,
     diff: selectedLines.join("\n"),

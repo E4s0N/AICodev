@@ -18,7 +18,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { t3Platform } from "../platform/native.ts";
+import { aicodevPlatform } from "../platform/native.ts";
 import { onLiveThreadShellDrawn } from "../platform/startupTrace.ts";
 import { isListScrolling, waitForScrollIdle } from "../ui/uikit.ts";
 import { createEnvironmentQueryStore } from "./queryCache.ts";
@@ -271,8 +271,8 @@ const paths = {
 };
 
 const sharedQueryStore = createEnvironmentQueryStore({
-  readFile: (path) => t3Platform().readCacheFile(path),
-  writeFile: (path, contents) => t3Platform().writeCacheFile(path, contents),
+  readFile: (path) => aicodevPlatform().readCacheFile(path),
+  writeFile: (path, contents) => aicodevPlatform().writeCacheFile(path, contents),
   waitUntilIdle: waitUntilScrollIdle,
 });
 
@@ -280,23 +280,23 @@ export const queryStoreLayer = Layer.succeed(EnvironmentQueryStore, sharedQueryS
 
 /** Bytes the environment's cached files take on disk; 0 when it has none or the read fails. */
 export const environmentCacheSize = (environmentId: EnvironmentId): Promise<number> =>
-  t3Platform()
+  aicodevPlatform()
     .cacheFilesSize(paths.environment(environmentId))
     .catch(() => 0);
 
 const read = (path: string, operation: Operation) =>
   Effect.tryPromise({
-    try: () => t3Platform().readCacheFile(path),
+    try: () => aicodevPlatform().readCacheFile(path),
     catch: persistenceError(operation),
   });
 const write = (path: string, contents: string, operation: Operation) =>
   Effect.tryPromise({
-    try: () => t3Platform().writeCacheFile(path, contents),
+    try: () => aicodevPlatform().writeCacheFile(path, contents),
     catch: persistenceError(operation),
   });
 const remove = (path: string, operation: Operation) =>
   Effect.tryPromise({
-    try: () => t3Platform().removeCacheFiles(path),
+    try: () => aicodevPlatform().removeCacheFiles(path),
     catch: persistenceError(operation),
   });
 

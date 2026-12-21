@@ -49,7 +49,7 @@ const runDocument = (
     addEventListener: (type: string, listener: () => void) => void;
   };
   if (options.withStart !== false) {
-    sandboxWindow["T3WindowPreviewStream"] = {
+    sandboxWindow["AICodevWindowPreviewStream"] = {
       start: (received: unknown) => {
         sandboxWindow["__configuration"] = received;
       },
@@ -69,7 +69,7 @@ describe("window preview stream document", () => {
       "window.__probe = probe;",
       'var upper = "</SCRIPT>";',
       "window.__upper = upper;",
-      "window.T3WindowPreviewStream = {",
+      "window.AICodevWindowPreviewStream = {",
       "  start: function (configuration) { window.__configuration = configuration; },",
       "  stop: function () { window.__stopped = true; }",
       "};",
@@ -79,7 +79,7 @@ describe("window preview stream document", () => {
     expect(html.match(/<\/script>/g)).toHaveLength(1);
     expect(html).not.toContain("</script><script>");
     expect(html).not.toContain("</SCRIPT>");
-    expect(html).toContain("window.T3WindowPreviewStream.start(");
+    expect(html).toContain("window.AICodevWindowPreviewStream.start(");
     expect(html).toContain('{"epoch":7}');
 
     expect(sandboxWindow["__configuration"]).toEqual({ epoch: 7 });
@@ -296,7 +296,14 @@ describe("window preview stream injection commands", () => {
     const setViewTransform = vi.fn();
     const stop = vi.fn();
     const sandboxWindow = {
-      T3WindowPreviewStream: { acceptAnswer, addIce, reject, setPaused, setViewTransform, stop },
+      AICodevWindowPreviewStream: {
+        acceptAnswer,
+        addIce,
+        reject,
+        setPaused,
+        setViewTransform,
+        stop,
+      },
       __injected: false,
     };
     const run = (command: unknown) => {
@@ -308,7 +315,7 @@ describe("window preview stream injection commands", () => {
 
     const hostileSdp = 'v=0\r\n"); window.__injected = true; //';
     expect(run({ method: "answer", epoch: 7, sdp: hostileSdp })).toBe(
-      `window.T3WindowPreviewStream?.acceptAnswer(${JSON.stringify({ epoch: 7, sdp: hostileSdp })})`,
+      `window.AICodevWindowPreviewStream?.acceptAnswer(${JSON.stringify({ epoch: 7, sdp: hostileSdp })})`,
     );
     expect(acceptAnswer).toHaveBeenCalledWith({ epoch: 7, sdp: hostileSdp });
     run({ method: "ice", epoch: 7, candidate: 'candidate:1 "quoted"' });
@@ -320,7 +327,7 @@ describe("window preview stream injection commands", () => {
     run({ method: "setViewTransform", scale: 2, offsetX: 100, offsetY: 50 });
     expect(setViewTransform).toHaveBeenCalledWith({ scale: 2, offsetX: 100, offsetY: 50 });
     expect(sandboxWindow.__injected).toBe(false);
-    expect(run({ method: "stop" })).toBe("window.T3WindowPreviewStream?.stop()");
+    expect(run({ method: "stop" })).toBe("window.AICodevWindowPreviewStream?.stop()");
     expect(stop).toHaveBeenCalledTimes(1);
   });
 

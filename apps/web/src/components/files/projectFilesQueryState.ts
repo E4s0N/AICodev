@@ -3,7 +3,7 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { useMessages, msg } from "gt-react";
 import {
   type EnvironmentId,
-  PROJECT_FILE_NAMES,
+  AICODEV_PROJECT_FILE_NAME,
   type ProjectListEntriesResult,
   ProjectReadFileError,
   type ProjectReadFileResult,
@@ -78,10 +78,7 @@ export function getProjectFileQueryAtom(
     input: {
       cwd,
       relativePath: relativePath ?? EMPTY_PROJECT_FILE_PATH,
-      ...(relativePath !== null &&
-      (PROJECT_FILE_NAMES as ReadonlyArray<string>).includes(relativePath)
-        ? { allowMissing: true }
-        : {}),
+      ...(relativePath === AICODEV_PROJECT_FILE_NAME ? { allowMissing: true } : {}),
     },
   });
 }

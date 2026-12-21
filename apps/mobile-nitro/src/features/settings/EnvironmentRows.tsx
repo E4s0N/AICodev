@@ -49,7 +49,7 @@ import {
   environmentStatusText,
   phaseColor,
 } from "./environmentStatus.ts";
-import { openAccount } from "./T3ConnectProfilePage.tsx";
+import { openAccount } from "./AICodevConnectProfilePage.tsx";
 
 export const MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
   server: "server.rack",
@@ -95,9 +95,9 @@ export function setEnvironmentPinned(environmentId: EnvironmentId, pinned: boole
 }
 
 const RELAY_REMOVAL_ACCOUNT_NOTE: Record<Discovery.RelayEnvironmentRegistration, string | Msg> = {
-  registered: msg`It stays on your ${{ connect: "T3 Connect" }} account and keeps its host space. Deregister it under ${{ account: "T3 Account" }} → ${{ connect: "T3 Connect" }} to free it.`,
-  unregistered: msg`It's no longer on your ${{ connect: "T3 Connect" }} account.`,
-  unknown: msg`This doesn't change your ${{ connect: "T3 Connect" }} account. To deregister it there, use ${{ account: "T3 Account" }} → ${{ connect: "T3 Connect" }}.`,
+  registered: msg`It stays on your ${{ connect: "AICodev Connect" }} account and keeps its host space. Deregister it under ${{ account: "AICodev Account" }} → ${{ connect: "AICodev Connect" }} to free it.`,
+  unregistered: msg`It's no longer on your ${{ connect: "AICodev Connect" }} account.`,
+  unknown: msg`This doesn't change your ${{ connect: "AICodev Connect" }} account. To deregister it there, use ${{ account: "AICodev Account" }} → ${{ connect: "AICodev Connect" }}.`,
 };
 
 /** apps/mobile's onRemoveEnvironmentPress: confirms, and resolves whether it removed. */
@@ -121,7 +121,7 @@ export async function removeEnvironment(environmentId: EnvironmentId): Promise<b
       `${mNow(msg`Forget ${{ name }} and its cached threads on this device.`)}\n\n${mNow(RELAY_REMOVAL_ACCOUNT_NOTE[registration])}`,
       [
         { title: mNow(msg("Cancel")), style: "cancel" },
-        ...(withAccount ? [{ title: mNow(msg`Open ${{ account: "T3 Account" }}`) }] : []),
+        ...(withAccount ? [{ title: mNow(msg`Open ${{ account: "AICodev Account" }}`) }] : []),
         { title: mNow(msg("Remove")), style: "destructive" },
       ],
     );
@@ -480,7 +480,7 @@ export function ConnectionEnvironmentRow(props: {
           {relay ? (
             <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
               {m(
-                msg`Managed by ${{ product: "T3 Connect" }}. Tunnel details update automatically.`,
+                msg`Managed by ${{ product: "AICodev Connect" }}. Tunnel details update automatically.`,
               )}
             </Text>
           ) : (
@@ -758,7 +758,7 @@ function Card(props: { readonly children: React.ReactNode; readonly padding?: nu
 }
 
 /**
- * apps/mobile's CloudEnvironmentRows: this device's T3 Connect environments, and (signed in) the
+ * apps/mobile's CloudEnvironmentRows: this device's AICodev Connect environments, and (signed in) the
  * account's other linked machines, each switched on to add it here.
  */
 export function CloudEnvironmentRows(props: {
@@ -781,8 +781,8 @@ export function CloudEnvironmentRows(props: {
     <View layout={{ gap: 12, paddingTop: showHeader ? 20 : 0 }}>
       {showHeader ? (
         <Text fontSize={14} fontWeight="bold" color={theme.secondary} layout={{ paddingLeft: 4 }}>
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
-          T3 CONNECT
+          {/* oxlint-disable-next-line aicodev/no-untranslated-copy -- product name */}
+          AICodev CONNECT
         </Text>
       ) : null}
       {hasRows ? (
@@ -816,7 +816,7 @@ export function CloudEnvironmentRows(props: {
       {discoveryError !== null && !discovery.refreshing ? (
         <Card padding={20}>
           <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
-            {m(msg`Could not load ${{ product: "T3 Connect" }} environments`)}
+            {m(msg`Could not load ${{ product: "AICodev Connect" }} environments`)}
           </Text>
           <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
             {errorDisplayMessage(discoveryError, m) ?? discoveryError.message}

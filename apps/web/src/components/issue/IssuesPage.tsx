@@ -271,7 +271,7 @@ export function IssuesPage() {
   const listKey = JSON.stringify(targets);
   const held = holdIssuePages(list.answers, pages, listKey);
   const activeListKey = useRef<string | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- Tracks which listing is mounted when a continuation settles.
   useLayoutEffect(() => {
     activeListKey.current = listKey;
     return () => {
@@ -290,7 +290,7 @@ export function IssuesPage() {
     };
   };
   const [rereadPages] = useState(createIssuePageRereader);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A refreshed first page reads the pages "Load more" had reached again from the server, so they show what changed.
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- A refreshed first page reads the pages "Load more" had reached again from the server, so they show what changed.
   useEffect(() => {
     rereadPages(held, readPage, (environmentId, next) =>
       setPages((current) => new Map(current).set(environmentId, next)),
@@ -481,7 +481,7 @@ export function IssuesPage() {
 
   // A link into the page names an issue before any row was pressed.
   const urlNamedIssueRef = useRef(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors the URL-linked issue into the right panel store, hiding it when history clears the selection
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- mirrors the URL-linked issue into the right panel store, hiding it when history clears the selection
   useEffect(() => {
     const wasNamed = urlNamedIssueRef.current;
     urlNamedIssueRef.current = false;
@@ -569,7 +569,7 @@ export function IssuesPage() {
     } else toggleRightPanel();
   });
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the document right panel shortcut
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- subscribes to the document right panel shortcut
   useEffect(() => {
     document.addEventListener("keydown", onRightPanelKeyDown);
     return () => document.removeEventListener("keydown", onRightPanelKeyDown);

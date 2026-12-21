@@ -124,7 +124,7 @@ export function renderAppImageUrlHandler(input: {
   readonly appImagePath: string;
   readonly executablePath: string;
   readonly pid: number;
-  readonly t3Home: Option.Option<string>;
+  readonly aicodevHome: Option.Option<string>;
 }): string {
   return [
     "#!/bin/sh",
@@ -132,8 +132,8 @@ export function renderAppImageUrlHandler(input: {
     `app=${shellWord(input.appImagePath)}`,
     `exe=${shellWord(input.executablePath)}`,
     `pid=${input.pid}`,
-    ...(Option.isSome(input.t3Home)
-      ? [`[ -n "$AICODEV_HOME" ] || export AICODEV_HOME=${shellWord(input.t3Home.value)}`]
+    ...(Option.isSome(input.aicodevHome)
+      ? [`[ -n "$AICODEV_HOME" ] || export AICODEV_HOME=${shellWord(input.aicodevHome.value)}`]
       : []),
     'if [ -O "/proc/$pid" ] && [ "$(readlink "/proc/$pid/exe")" = "$exe" ]; then',
     '  mount="/proc/$pid/root${exe%/*}"',
@@ -227,7 +227,7 @@ export const make = Effect.gen(function* () {
         appImagePath,
         executablePath: process.execPath,
         pid: process.pid,
-        t3Home: Option.map(environment.configuredT3Home, environment.path.resolve),
+        aicodevHome: Option.map(environment.configuredAICodevHome, environment.path.resolve),
       });
       const currentScript = yield* fileSystem
         .readFileString(appImageHandlerPath)

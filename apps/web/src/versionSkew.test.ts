@@ -17,18 +17,18 @@ describe("versionSkew", () => {
     ).toBe("npm install --global --prefix '/opt/maria'\\''s node' @aicodev/cli@0.0.45");
     expect(
       manualServerUpdateCommand("0.0.45", {
-        kind: "t3-launcher",
-        launcher: "t3",
+        kind: "aicodev-launcher",
+        launcher: "aicodev",
         baseDir: "/home/u/.aicodev",
       }),
-    ).toBe("'t3' update --base-dir '/home/u/.aicodev' 0.0.45");
+    ).toBe("'aicodev' update --base-dir '/home/u/.aicodev' 0.0.45");
     expect(
       manualServerUpdateCommand("0.0.45", {
-        kind: "t3-launcher",
-        launcher: "/opt/maria's bin/t3",
-        baseDir: "/data/t3 home",
+        kind: "aicodev-launcher",
+        launcher: "/opt/maria's bin/aicodev",
+        baseDir: "/data/aicodev home",
       }),
-    ).toBe("'/opt/maria'\\''s bin/t3' update --base-dir '/data/t3 home' 0.0.45");
+    ).toBe("'/opt/maria'\\''s bin/aicodev' update --base-dir '/data/aicodev home' 0.0.45");
   });
   beforeEach(() => {
     branding.APP_VERSION = "0.0.34";

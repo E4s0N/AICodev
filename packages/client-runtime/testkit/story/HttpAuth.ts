@@ -65,7 +65,7 @@ const AUTH = {
   policy: "remote-reachable",
   bootstrapMethods: ["one-time-token"],
   sessionMethods: ["dpop-access-token"],
-  sessionCookieName: "t3_session",
+  sessionCookieName: "aicodev_session",
 } satisfies AuthSessionState["auth"];
 const THREAD = {
   snapshotSequence: 2,
@@ -401,7 +401,7 @@ const assertDpopProofs = (
 };
 
 const descriptorCount = (fakeHost: FakeHost) =>
-  fakeHost.httpRequests.filter((r) => r.pathname === "/.well-known/t3/environment").length;
+  fakeHost.httpRequests.filter((r) => r.pathname === "/.well-known/aicodev/environment").length;
 
 const buildRuntimeAuthInput = Effect.fn("HttpAuthStory.buildRuntimeAuthInput")(function* (
   state: ClientStoryState,

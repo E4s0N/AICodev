@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["AICodevTerminalModule"],
+    "podspecPath": "AICodevTerminalNative.podspec"
+  },
+  "android": {
+    "modules": ["expo.modules.aicodevterminal.AICodevTerminalModule"]
+  }
+}

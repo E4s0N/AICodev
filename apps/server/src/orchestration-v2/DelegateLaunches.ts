@@ -409,7 +409,7 @@ const make = Effect.gen(function* () {
     if (instance?.driverKind === "opencode") return { key: `opencode:\0${id}`, provider: cached };
     if (!instance || !binding) return { key: individual, provider: cached };
     const shared = `binding:\0${instance.driverKind}\0${binding.owner}\0${instance.usageLimitKey ?? binding.key}`;
-    if (binding.owner === "t3")
+    if (binding.owner === "aicodev")
       return { key: shared, provider: cached ?? (yield* instance.snapshot.getSnapshot) };
     // The driver can confirm a new login before registry enrichment finishes.
     const provider = yield* instance.snapshot.getSnapshot;

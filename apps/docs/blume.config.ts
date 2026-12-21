@@ -4,6 +4,8 @@ import * as NodePath from "node:path";
 import { defineConfig } from "blume";
 
 const DOCS_ROOT = NodePath.resolve(import.meta.dirname, "../../docs/user");
+const site = new URL(process.env.AICODEV_PAGES_URL || "https://aicodev.cn");
+const home = site.href.replace(/\/$/, "");
 
 // The sidebar follows the "Documentation index" section of README.md.
 function sidebarFromReadme() {
@@ -33,13 +35,13 @@ export default defineConfig({
   title: "AICodev Docs",
   description:
     "How to install, use, and run AICodev, the open-source control plane for coding agents.",
-  logo: { image: "/logo.svg", text: "AICodev", href: "https://aicodev.cn" },
+  logo: { image: "/logo.svg", text: "AICodev", href: home },
   github: { owner: "E4s0N", repo: "AICodev", dir: "apps/docs" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
   navigation: {
     sidebar: sidebarFromReadme(),
-    actions: [{ href: "https://aicodev.cn/download", label: "Download" }],
+    actions: [{ href: `${home}/download`, label: "Download" }],
     // The footer lists GitHub as a text link, like aicodev.cn.
     repo: false,
   },
@@ -48,11 +50,11 @@ export default defineConfig({
     copyright: `© ${new Date().getFullYear()} AICodev · MIT licensed`,
     links: [
       { label: "GitHub", href: "https://github.com/E4s0N/AICodev" },
-      { label: "Download", href: "https://aicodev.cn/download" },
+      { label: "Download", href: `${home}/download` },
       { label: "Mobile source", href: "https://github.com/E4s0N/AICodev/tree/main/apps/mobile" },
-      { label: "Terms", href: "https://aicodev.cn/terms-of-service" },
-      { label: "Privacy", href: "https://aicodev.cn/privacy-policy" },
-      { label: "Security", href: "https://aicodev.cn/security-policy" },
+      { label: "Terms", href: `${home}/terms-of-service` },
+      { label: "Privacy", href: `${home}/privacy-policy` },
+      { label: "Security", href: `${home}/security-policy` },
     ],
   },
   ai: { openInChat: false },
@@ -60,5 +62,5 @@ export default defineConfig({
   // apps/marketing serves the site-wide robots.txt.
   seo: { robots: false },
   // Served from apps/marketing's output at aicodev.cn/docs.
-  deployment: { site: "https://aicodev.cn", base: "/docs" },
+  deployment: { site: site.origin, base: `${site.pathname.replace(/\/$/, "")}/docs` },
 });

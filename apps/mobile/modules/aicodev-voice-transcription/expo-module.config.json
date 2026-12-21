@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["AICodevVoiceTranscriptionModule"],
+    "podspecPath": "ios/AICodevVoiceTranscription.podspec"
+  },
+  "android": {
+    "modules": ["expo.modules.aicodevvoicetranscription.AICodevVoiceTranscriptionModule"]
+  }
+}

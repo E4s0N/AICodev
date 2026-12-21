@@ -263,16 +263,16 @@ describe("DesktopLifecycle", () => {
         return yield* Deferred.await(relaunched);
       }).pipe(
         Effect.provide(layer),
-        Effect.provideService(HostProcess.ExecutablePath, "/opt/aicodev/t3code"),
+        Effect.provideService(HostProcess.ExecutablePath, "/opt/aicodev/aicodev"),
         Effect.provideService(HostProcess.Arguments, [
-          "/opt/aicodev/t3code",
+          "/opt/aicodev/aicodev",
           "--no-sandbox",
-          "T3CODE://pair?token=spent",
+          "AICODEV://pair?token=spent",
           "aicodev://new?prompt=hello",
         ]),
       );
 
-      assert.deepEqual(options, { execPath: "/opt/aicodev/t3code", args: ["--no-sandbox"] });
+      assert.deepEqual(options, { execPath: "/opt/aicodev/aicodev", args: ["--no-sandbox"] });
     }),
   );
 

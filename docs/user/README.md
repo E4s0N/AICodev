@@ -35,7 +35,7 @@ AICodev is an open-source control plane for coding agents. It gives the coding a
 1. **Install AICodev** on the machine where your agents will run ([Install AICodev](./install.md)).
 2. **Set up at least one agent** via the [Welcome page](./welcome-page.md) or **Settings → Providers** (for example, `claude auth login` or `codex login`).
 3. **Open or clone a project** and start a thread ([Working with threads](./thread-sidebar.md)).
-4. **Optional — connect your phone or another computer**: Run `aicodev up` on the host or enable **T3 Connect** in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
+4. **Optional — connect your phone or another computer**: Run `aicodev up` on the host or enable **AICodev Connect** in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
 
 ---
 
@@ -43,7 +43,7 @@ AICodev is an open-source control plane for coding agents. It gives the coding a
 
 ### Getting started
 
-- [Install AICodev](./install.md) — Desktop app, `t3` CLI, mobile app, WSL, and provider setup.
+- [Install AICodev](./install.md) — Desktop app, `aicodev` CLI, mobile app, WSL, and provider setup.
 - [Welcome page](./welcome-page.md) — First-run setup and importing existing Claude, Codex, and Pi sessions.
 - [FAQ](./faq.md) — Common questions on pricing, subscriptions, privacy, limits, and troubleshooting.
 - [Threads from older AICodev versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
@@ -56,7 +56,7 @@ AICodev is an open-source control plane for coding agents. It gives the coding a
 - [Diffs and workspace files](./diffs.md) — Turn diffs, branch comparisons, commits view, file editor, and inline review comments.
 - [Source control](./source-control.md) — GitHub, GitLab, Forgejo/Gitea, Bitbucket, Azure DevOps, GitCafe, Cursor Origin, Linear and Jira issues, PR review guides, stacks, and PR watching.
 - [Activity log](./activity-log.md) — Inspecting tool calls, hiding work logs / Zen mode, and screen reader announcements.
-- [Subagents and delegation](./subagents.md) — Parallel T3-delegated and provider-native subagents.
+- [Subagents and delegation](./subagents.md) — Parallel AICodev-delegated and provider-native subagents.
 - [Context in portable handoffs](./portable-handoffs.md) — How conversation context transfers across provider switches and forks.
 - [Files in question answers](./question-attachments.md) — Attaching files and images when answering agent questions.
 - [Terminal](./terminal.md) — Integrated host terminals, scrollback limits, custom shells, and fish config.
@@ -75,7 +75,7 @@ AICodev is an open-source control plane for coding agents. It gives the coding a
 ### Projects, automation & customization
 
 - [Settings and project overrides](./project-settings.md) — Scope inheritance, pinning/archiving projects, worktree cleanup, scheduled tasks, and webhooks.
-- [Project configuration (`t3.json`) and actions](./t3-json.md) — Checked-in repo config, setup/dev/settle scripts, and schema reference.
+- [Project configuration (`aicodev.json`) and actions](./aicodev-json.md) — Checked-in repo config, setup/dev/settle scripts, and schema reference.
 - [Projects with several repositories](./multi-repo-projects.md) — Multi-repo folders, external folders, submodules, and custom worktree layouts.
 - [Workflows](./workflows.md) — Durable multi-stage TypeScript workflows (Labs) with schedules, webhooks, and approvals.
 - [Text generation models](./text-generation.md) — Fast/cheap API models for titles, commits, PR descriptions, and voice cleanup.
@@ -100,8 +100,8 @@ AICodev is an open-source control plane for coding agents. It gives the coding a
 
 ### Remote, mobile & integrations
 
-- [Remote access](./remote-access.md) — T3 Connect, LAN/Tailscale pairing, desktop SSH, multi-route failover, load balancing, and linked environments.
-- [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing tunnel, port 7844, DNS, clock, and account errors.
+- [Remote access](./remote-access.md) — AICodev Connect, LAN/Tailscale pairing, desktop SSH, multi-route failover, load balancing, and linked environments.
+- [AICodev Connect troubleshooting](./aicodev-connect-troubleshooting.md) — Diagnosing tunnel, port 7844, DNS, clock, and account errors.
 - [Mobile notifications](./mobile-notifications.md) — Push alerts, iOS Live Activities/widgets, and Android Live Updates.
 - [Home Screen widgets](./home-screen-widgets.md) — Phone widgets that agents build from your data, refreshed by scheduled tasks.
 - [Guest links](./guest-links.md) — Sharing a live thread with a teammate in their browser (no account needed).
@@ -116,7 +116,7 @@ AICodev is an open-source control plane for coding agents. It gives the coding a
 - [Updating AICodev](./updating.md) — Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
 - [Usage and limits](./usage.md) — Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
 - [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `aicodev trace`.
-- [CLI reference (`t3`)](./cli.md) — Complete overview of `t3` subcommands.
+- [CLI reference (`aicodev`)](./cli.md) — Complete overview of `aicodev` subcommands.
 - [Product usage data and diagnostics](./telemetry.md) — Telemetry opt-outs, agent feedback, mobile diagnostics, and OTLP export.
 - [Triage an issue](./triage.md) — Letting an agent investigate an AICodev bug and draft an issue.
 - [Managed policy](./managed-policy.md) — Machine-wide enterprise configuration via JSON, macOS profiles, and Windows GPO/registry.

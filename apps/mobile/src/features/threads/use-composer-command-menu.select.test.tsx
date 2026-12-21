@@ -234,7 +234,7 @@ it("gates visible thread shell subscriptions until @ is typed and reflects live 
   const initialShells = [
     threadShell("t1", "Alpha one", 50, now),
     threadShell("t2", "Alpha two", 40, now),
-    threadShell("t3", "Alpha three", 30, now),
+    threadShell("aicodev", "Alpha three", 30, now),
     threadShell("t4", "Alpha four", 20, now),
     threadShell("t5", "Alpha five", 10, now),
     threadShell("t6", "Alpha six", 1, now),

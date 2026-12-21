@@ -232,7 +232,7 @@ describe("limitRecoveryCommand arming", () => {
         });
         const sweeps = new Map<string, Effect.Effect<void>>();
         const base = McpToolkitSupport.makeMcpTestBaseLayer({
-          prefix: "t3-task-cancel-usage-limit-",
+          prefix: "aicodev-task-cancel-usage-limit-",
           name: "task-cancel-usage-limit",
           adapterRegistry: ProviderAdapterRegistry.layerSingle(adapter),
           settings: { autoResumeLimitedThreads: true },

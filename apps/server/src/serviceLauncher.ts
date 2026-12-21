@@ -81,7 +81,7 @@ interface ManagedChild {
 
 const runtimePaths = (baseDir: string, version: string) => {
   const versionDir = NodePath.join(baseDir, "runtime", "versions", version);
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   const executableName = process.platform === "win32" ? "aicodev.exe" : "aicodev";
   return {
     versionDir,
@@ -425,7 +425,7 @@ async function copyDatabaseFile(
   signal?: AbortSignal,
   fallback: (source: string, destination: string) => Promise<void> = NodeFSP.copyFile,
 ): Promise<void> {
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   const platform = process.platform;
   // cp -c replaces files and breaks hard links; copy into hard-linked destinations instead.
   const hardLinked =
@@ -465,7 +465,7 @@ async function statDatabaseFiles(dbPath: string): Promise<ReadonlyArray<NodeFS.S
 
 // cp -c silently copies across volumes; require one device matching the APFS system volume's filesystem type.
 async function backupCanClone(dbPath: string, backupRoot: string): Promise<boolean> {
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   const platform = process.platform;
   if (platform === "darwin") {
     const [backupDirectory, backupFs, systemFs] = await Promise.all([
@@ -558,7 +558,7 @@ export async function databaseBackupBlocker(
 
 // A child-process copy: closing any descriptor this process opens on the database drops the snapshot's POSIX locks.
 async function copyWithoutOpening(source: string, destination: string): Promise<void> {
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   if (process.platform === "win32") return NodeFSP.copyFile(source, destination);
   if (!(await runCp([source, destination]))) throw new Error(`cp ${source} failed.`);
 }
@@ -869,7 +869,7 @@ async function restoreDatabaseBackup(
   await removeStagedRestore(staged);
 
   // Windows file locks are mandatory, and this lock is untested there: copy in place as before.
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   const lock = process.platform === "win32" ? undefined : await lockDatabase(mainTarget);
   if (lock !== "busy") {
     const copyWal = async () => {
@@ -890,7 +890,7 @@ async function restoreDatabaseBackup(
         // on it, which drops the lock, and macOS `cp -c` replaces the file the lock is on.
         // Empty the old file first, so the WAL has the space a main-file-first copy frees. Not
         // on macOS: a connection left on an emptied old file would delete the WAL beside it.
-        // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+        // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
         if (process.platform !== "darwin") await runCp(["/dev/null", mainTarget]);
         await copyWal();
         await copyDatabaseFile(mainBackup, mainTarget);
@@ -1253,7 +1253,7 @@ export async function stateDirOwned(baseDir: string): Promise<boolean> {
     "startedAt" in record && typeof record.startedAt === "string" ? record.startedAt : "",
   );
   if (!Number.isFinite(recordedAt)) return true;
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   const platform = process.platform;
   const { command, args, env } = legacyOwnerStartTimeCommand(pid, platform, process.env);
   const output = await new Promise<string | undefined>((resolve) =>
@@ -1329,7 +1329,7 @@ export class Launcher {
     this.#onChildSpawn = options.onChildSpawn;
     this.#removeBackupStaging = options.removeBackupStaging;
     this.#lockPath = options.lockPath;
-    // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+    // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
     this.#stopChildOverIpc = options.stopChildOverIpc ?? process.platform === "win32";
     this.#statePath = NodePath.join(baseDir, "runtime", SERVICE_STATE_FILE);
     this.#state = state;
@@ -2045,7 +2045,7 @@ export async function main(options: LauncherOptions = {}): Promise<void> {
   }
   const output =
     options.logFile === undefined ? undefined : NodeFS.openSync(options.logFile, "a", 0o600);
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Standalone launcher has no Effect runtime.
   const windows = process.platform === "win32";
   let logTimer: NodeJS.Timeout | undefined;
   // A failed stderr write (ENOSPC on a redirected log) is emitted asynchronously; without a listener it is fatal.

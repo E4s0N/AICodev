@@ -67,7 +67,7 @@ const adapter = {
 
 const makeLayerGuest = () => {
   const layerDatabase = SqlitePersistence.layerMemory;
-  const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "t3-guest-http-" });
+  const layerConfig = ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-guest-http-" });
   const layerPolicy = ManagedPolicy.layerTest({
     schemaVersion: 1,
     organization: "Test",
@@ -96,7 +96,7 @@ const makeLayerGuest = () => {
         inspectConnector: Effect.succeed({
           pid: 1,
           readyConnections: 1,
-          hostname: "env.t3.test",
+          hostname: "env.aicodev.test",
           origin: null,
           protocol: "http2",
         }),

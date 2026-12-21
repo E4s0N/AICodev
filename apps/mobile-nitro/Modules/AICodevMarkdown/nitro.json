@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "aicodevmarkdown"],
+  "apple": {
+    "moduleName": "AICodevMarkdown"
+  },
+  "android": {
+    "namespace": ["app", "aicodevmarkdown"],
+    "cxxLibName": "AICodevMarkdown"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/vendor"]
+}

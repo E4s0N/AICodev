@@ -31,7 +31,7 @@ import { Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 
 import { m as mNow } from "../i18n/messages.ts";
-import { t3Platform } from "../platform/native.ts";
+import { aicodevPlatform } from "../platform/native.ts";
 import { discardAttachmentFiles, uploadAttachmentsForSend } from "./composerAttachments.ts";
 import { environmentShell } from "./environments.ts";
 import { alert } from "../ui/uikit.ts";
@@ -218,7 +218,7 @@ function setOutbox(chats: ReadonlyArray<QueuedNewChat>): Promise<void> {
   publishOutbox(chats);
   writes = writes
     .catch(() => undefined)
-    .then(() => t3Platform().writeCacheFile(OUTBOX_FILE, encodeFile({ chats })));
+    .then(() => aicodevPlatform().writeCacheFile(OUTBOX_FILE, encodeFile({ chats })));
   return writes;
 }
 
@@ -469,7 +469,7 @@ let started: Promise<boolean> | undefined;
  * resolves false and is retried by the next send, so the saved file is never overwritten unread.
  */
 export function startThreadOutbox(): Promise<boolean> {
-  started ??= t3Platform()
+  started ??= aicodevPlatform()
     .readCacheFile(OUTBOX_FILE)
     .then(
       (raw) => {

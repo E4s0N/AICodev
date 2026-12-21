@@ -10,7 +10,7 @@ import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, TextInput, View } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { t3Platform } from "../../platform/native.ts";
+import { aicodevPlatform } from "../../platform/native.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
 import { connectPairingUrl, environmentPresentations } from "../../state/environments.ts";
@@ -26,7 +26,7 @@ import { useTheme } from "../../ui/theme.ts";
 import { dismissKeyboard, showAlert } from "../../ui/uikit.ts";
 import { CloudEnvironmentRows } from "./EnvironmentRows.tsx";
 import { buildPairingUrl, extractPairingUrlFromQrPayload, parsePairingUrl } from "./pairing.ts";
-import { openAccount } from "./T3ConnectProfilePage.tsx";
+import { openAccount } from "./AICodevConnectProfilePage.tsx";
 
 const SCAN_CARD_HEIGHT = 250;
 const SCAN_RETICLE_SIZE = 150;
@@ -103,7 +103,7 @@ export function AddEnvironmentScreen() {
       mNow(msg("Camera access was denied for this app. Open Settings to enable it.")),
       [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Open Settings")) }],
     );
-    if (choice === 1) t3Platform().openAppSettings();
+    if (choice === 1) aicodevPlatform().openAppSettings();
   };
 
   const onScan = (data: string) => {
@@ -152,7 +152,7 @@ export function AddEnvironmentScreen() {
       <Button
         fullWidth
         tone="primary"
-        label={m(msg`Sign in to ${{ product: "T3 Connect" }}`)}
+        label={m(msg`Sign in to ${{ product: "AICodev Connect" }}`)}
         disabled={!loaded}
         onPress={openAccount}
       />
@@ -308,7 +308,7 @@ export function AddEnvironmentScreen() {
           </Text>
         </View>
 
-        {signedIn ? <T3ConnectSection key="connect" /> : null}
+        {signedIn ? <AICodevConnectSection key="connect" /> : null}
         {!signInFirst ? signIn : null}
       </ScrollPage>
     </View>
@@ -346,7 +346,7 @@ function PairingInputRow(props: {
   );
 }
 
-function T3ConnectSection() {
+function AICodevConnectSection() {
   const theme = useTheme();
   const m = useMessages();
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);

@@ -8,8 +8,11 @@ import { LOCALES } from "./src/i18n/locales.ts";
 // file tracking does not use this client.
 delete process.env.VP_RUN_NODE_CLIENT_PATH;
 
+const site = new URL(process.env.AICODEV_PAGES_URL || "https://aicodev.cn");
+
 export default defineConfig({
-  site: "https://aicodev.cn",
+  site: site.origin,
+  base: site.pathname,
   // Vercel 308s `/path/` to `/path` (see vercel.ts), so every internal link and canonical uses one form.
   trailingSlash: "never",
   // English stays unprefixed at `/`; see src/i18n/locales.ts for each locale's URL segment.

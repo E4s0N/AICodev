@@ -10,7 +10,7 @@ const FORMS = [
 
 /**
  * Text with each opened file's `/api/assets/<token>/` address shortened to `/api/assets/`. Only
- * T3's own addresses change: root-relative paths, and absolute or scheme-relative URLs on
+ * AICodev's own addresses change: root-relative paths, and absolute or scheme-relative URLs on
  * `origin`, the aicodev server that serves the previewed file. Annotations persist in the thread, so they record the file's path
  * rather than its short-lived access URL.
  */

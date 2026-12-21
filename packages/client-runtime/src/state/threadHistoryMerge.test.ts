@@ -590,7 +590,7 @@ describe("threadHistoryMerge", () => {
     const t0 = DateTime.makeUnsafe("2026-06-20T00:00:00.000Z");
     const t1 = DateTime.makeUnsafe("2026-06-20T00:00:01.000Z");
     const t2 = DateTime.makeUnsafe("2026-06-20T00:00:02.000Z");
-    const t3 = DateTime.makeUnsafe("2026-06-20T00:00:03.000Z");
+    const aicodev = DateTime.makeUnsafe("2026-06-20T00:00:03.000Z");
     const t4 = DateTime.makeUnsafe("2026-06-20T00:00:04.000Z");
     const t5 = DateTime.makeUnsafe("2026-06-20T00:00:05.000Z");
 
@@ -824,7 +824,7 @@ describe("threadHistoryMerge", () => {
     const olderPage = [
       bgCmdRow,
       delegatedRow,
-      earlyAssistantRow(3, early1Id, "Early step 1", t3),
+      earlyAssistantRow(3, early1Id, "Early step 1", aicodev),
       earlyAssistantRow(4, early2Id, "Early step 2", t4),
     ];
     const mergedItems = mergeOlderHistoryIntoProjection(withBgCmd, olderPage);
@@ -843,8 +843,8 @@ describe("threadHistoryMerge", () => {
       streaming: false,
       createdBy: "agent",
       creationSource: "provider",
-      createdAt: t3,
-      updatedAt: t3,
+      createdAt: aicodev,
+      updatedAt: aicodev,
     };
     const withReturnedRecords: OrchestrationV2ThreadProjection = {
       ...mergedItems,

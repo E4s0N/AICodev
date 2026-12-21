@@ -3,7 +3,7 @@ import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
 import { useScopedSettingsWriteAllowed } from "./useScopedSettings";
 import { scopedSettingsTargetMember } from "./scopedSettings";
 import { AuthSettingsWriteScope } from "@aicodev/contracts";
-import { EnvironmentId, type T3ProjectFileScript } from "@aicodev/contracts";
+import { EnvironmentId, type AICodevProjectFileScript } from "@aicodev/contracts";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -12,7 +12,7 @@ import { DEFAULT_RESOLVED_KEYBINDINGS } from "@aicodev/shared/keybindings";
 import { ChevronDownIcon, PlusIcon } from "lucide-react";
 import { useMessages, T, useGT } from "gt-react";
 import { useState } from "react";
-import { useT3ProjectFileState } from "../../hooks/useT3ProjectFileScripts";
+import { useAICodevProjectFileState } from "../../hooks/useAICodevProjectFileScripts";
 import { textDirection } from "../../textDirection";
 import { useEnvironments } from "../../state/environments";
 import {
@@ -81,11 +81,11 @@ export function ProjectActionsSettings() {
   );
 
   const representativeMember = target ? scopedSettingsTargetMember(scope, target) : undefined;
-  const t3File = useT3ProjectFileState(
+  const aicodevFile = useAICodevProjectFileState(
     representativeMember?.environmentId ?? EnvironmentId.make("none"),
     representativeMember?.workspaceRoot ?? null,
   );
-  const importableScripts = t3File.scripts.filter(
+  const importableScripts = aicodevFile.scripts.filter(
     (fileScript) =>
       !scripts.some(
         (script) =>
@@ -93,7 +93,7 @@ export function ProjectActionsSettings() {
           script.name.toLowerCase() === fileScript.name.toLowerCase(),
       ),
   );
-  const importFileScript = async (fileScript: T3ProjectFileScript) => {
+  const importFileScript = async (fileScript: AICodevProjectFileScript) => {
     const payload: NewProjectScriptInput = {
       name: fileScript.name,
       command: fileScript.command,
@@ -235,7 +235,7 @@ export function ProjectActionsSettings() {
           </Button>
         }
       />
-      {t3File.status === "invalid" ? (
+      {aicodevFile.status === "invalid" ? (
         <SettingsRow
           title={gt`aicodev.json is invalid`}
           description={gt`A aicodev.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.`}

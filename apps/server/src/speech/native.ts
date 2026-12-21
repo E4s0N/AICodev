@@ -169,7 +169,7 @@ process.on("message", async (message) => {
         model.accepts?.(buffered) ? buffered : undefined;
       // Loading Silero with the model keeps the first recording from waiting on it.
       if (message.vadPath) await loadVad(message.vadPath).catch(disposeVad);
-      process.send({ type: "t3-speech-reply", ok: true, backend: model.backend,
+      process.send({ type: "aicodev-speech-reply", ok: true, backend: model.backend,
         languages: model.capabilities.languages,
         supportsStreaming: model.capabilities.supportsStreaming,
         supportsLongForm: model.supports("long_form"),
@@ -177,22 +177,22 @@ process.on("message", async (message) => {
         supportsVocabulary: model.supports("vocabulary") });
     } else if (message.kind === "begin") {
       await begin(message, true);
-      process.send({ type: "t3-speech-reply", ok: true });
+      process.send({ type: "aicodev-speech-reply", ok: true });
     } else if (message.kind === "feed") {
       const preview = await feed(message.pcm);
-      process.send({ type: "t3-speech-reply", ok: true, revision: ++revision, preview });
+      process.send({ type: "aicodev-speech-reply", ok: true, revision: ++revision, preview });
     } else if (message.kind === "finish") {
       await feed(undefined, true);
       if (nativeStreaming && heardAudio) await stream.finalize();
       const text = nativeStreaming ? (heardAudio ? stream.text.full : "") : texts.join(" ").trim();
       resetAsr();
       audio = undefined;
-      process.send({ type: "t3-speech-reply", ok: true, text });
+      process.send({ type: "aicodev-speech-reply", ok: true, text });
     } else if (message.kind === "reset") {
       resetAsr();
       if (vad) await vad.streamReset();
       audio = undefined;
-      process.send({ type: "t3-speech-reply", ok: true });
+      process.send({ type: "aicodev-speech-reply", ok: true });
     } else if (message.kind === "transcribe") {
       let text;
       try {
@@ -204,10 +204,10 @@ process.on("message", async (message) => {
         resetAsr();
         audio = undefined;
       }
-      process.send({ type: "t3-speech-reply", ok: true, text });
+      process.send({ type: "aicodev-speech-reply", ok: true, text });
     }
   } catch (error) {
-    process.send({ type: "t3-speech-reply", ok: false,
+    process.send({ type: "aicodev-speech-reply", ok: false,
       error: error instanceof Error ? error.stack ?? error.message : String(error) });
   }
 });
@@ -216,7 +216,7 @@ process.on("disconnect", () => process.kill(process.pid, "SIGKILL"));
 `;
 
 type Reply = {
-  readonly type: "t3-speech-reply";
+  readonly type: "aicodev-speech-reply";
   readonly ok: boolean;
   readonly text?: string;
   readonly error?: string;
@@ -403,7 +403,7 @@ async function loadNativeSpeechModelOnce(
       typeof message !== "object" ||
       message === null ||
       !("type" in message) ||
-      message.type !== "t3-speech-reply"
+      message.type !== "aicodev-speech-reply"
     )
       return;
     const reply = message as Reply;

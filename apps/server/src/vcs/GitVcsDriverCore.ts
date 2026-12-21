@@ -32,7 +32,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import {
   GitCommandError,
   type GitCommandFailureReason,
-  PROJECT_FILE_NAMES,
+  AICODEV_PROJECT_FILE_NAME,
   type ReviewBranchCommitsInput,
   type ReviewDiffChangeType,
   type ReviewDiffFileContentsInput,
@@ -51,7 +51,7 @@ import * as KeyedLock from "@aicodev/shared/KeyedLock";
 import { compactTraceAttributes } from "@aicodev/shared/observability";
 import { decodeJsonResult } from "@aicodev/shared/schemaJson";
 import { resolveSpawnCommand, runsGitWithoutConsole } from "@aicodev/shared/shell";
-import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
+import { parseAICodevProjectFile } from "@aicodev/shared/aicodevProjectFile";
 import { resolveProjectFileBackedSetting } from "@aicodev/shared/projectSettings";
 import { gitCommandDuration, gitCommandsTotal, withMetrics } from "../observability/Metrics.ts";
 import { collapseBinaryFormatPatches, isBinaryFormat } from "./binaryFormatDiff.ts";
@@ -101,10 +101,10 @@ function filterPrivateCheckpointRefs(stdout: string): string {
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
-/** T3's record of the branch, named as on the host, that a branch was cut from. */
-const branchBaseConfigKey = (branch: string) => `branch.${branch}.t3-merge-base`;
+/** AICodev's record of the branch, named as on the host, that a branch was cut from. */
+const branchBaseConfigKey = (branch: string) => `branch.${branch}.aicodev-merge-base`;
 /**
- * Where T3 kept that record before it had a key of its own, for every host alike: the GitHub
+ * Where AICodev kept that record before it had a key of its own, for every host alike: the GitHub
  * CLI's key, which branches cut before then still carry instead.
  */
 const legacyBranchBaseConfigKey = (branch: string) => `branch.${branch}.gh-merge-base`;
@@ -2171,7 +2171,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         .filter(Boolean)
         .map((name) => name.toLowerCase()),
     );
-    // A branch nested under a name (`t3-fix/child`) blocks it as surely as one with the name.
+    // A branch nested under a name (`aicodev-fix/child`) blocks it as surely as one with the name.
     const blockedNames = new Set(branches);
     for (const branch of branches) {
       const segments = branch.split("/");
@@ -2361,7 +2361,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     );
   });
 
-  // T3's Git never starts auto maintenance (`SERVER_GIT_CONFIG`), so nothing else packs what
+  // AICodev's Git never starts auto maintenance (`SERVER_GIT_CONFIG`), so nothing else packs what
   // background fetches add. A geometric repack merges loose objects and small packs and leaves
   // a large pack alone, unlike that maintenance's full rewrite. It corrupted repositories before
   // Git 2.37 and broke on alternates before 2.41; before 2.53 it fails in a partial clone.
@@ -3659,7 +3659,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     options?: { readonly allowRemoteOfCurrent?: boolean },
     trace?: { dependsOnRemoteOfCurrent: boolean; degraded: boolean },
   ) {
-    const configuredBaseRef = yield* readConfigValue(cwd, `branch.${refName}.t3-merge-base-ref`);
+    const configuredBaseRef = yield* readConfigValue(
+      cwd,
+      `branch.${refName}.aicodev-merge-base-ref`,
+    );
     if (
       configuredBaseRef?.startsWith("refs/heads/") ||
       configuredBaseRef?.startsWith("refs/remotes/")
@@ -4188,7 +4191,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       );
       const branchConfig = new Map(configRows.filter(([key]) => isCurrentBranchKey(key)));
       const configValue = (key: string) => trimAsciiWhitespace(branchConfig.get(key) ?? "");
-      const configuredBaseRef = configValue(`${branchPrefix}t3-merge-base-ref`);
+      const configuredBaseRef = configValue(`${branchPrefix}aicodev-merge-base-ref`);
       const configuredBase =
         configValue(branchBaseConfigKey(branch ?? "")) ||
         configValue(legacyBranchBaseConfigKey(branch ?? ""));
@@ -4482,7 +4485,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       Effect.tryPromise({
         try: async () => {
           const original = indexFileStamp(indexPath);
-          const copyPath = `${indexPath}.t3-refresh-${process.pid}-${++indexRefreshCopies}`;
+          const copyPath = `${indexPath}.aicodev-refresh-${process.pid}-${++indexRefreshCopies}`;
           await NodeFS.promises.copyFile(indexPath, copyPath, NodeFS.constants.COPYFILE_EXCL);
           return { copyPath, original };
         },
@@ -4712,7 +4715,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       ? fileSystem
           .makeTempDirectory({
             directory: path.join(repositoryPaths.gitCommonDir, "objects"),
-            prefix: "tmp_objdir-t3-status-",
+            prefix: "tmp_objdir-aicodev-status-",
           })
           .pipe(Effect.orElseSucceed(() => undefined))
       : Effect.undefined;
@@ -6137,10 +6140,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           key: branchBaseConfigKey(branch),
           value: upstream.branchName,
         });
-        if (!(yield* readConfigValue(cwd, `branch.${branch}.t3-merge-base-ref`))) {
+        if (!(yield* readConfigValue(cwd, `branch.${branch}.aicodev-merge-base-ref`))) {
           yield* writeConfigValue({
             cwd,
-            key: `branch.${branch}.t3-merge-base-ref`,
+            key: `branch.${branch}.aicodev-merge-base-ref`,
             value:
               upstream.remoteName === "."
                 ? `refs/heads/${upstream.branchName}`
@@ -8962,7 +8965,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       Effect.map((trimmed) => (trimmed.length > 0 ? trimmed : null)),
     );
 
-  // Git never waits for .git/config.lock, and git run outside T3, such as an agent's, can hold it.
+  // Git never waits for .git/config.lock, and git run outside AICodev, such as an agent's, can hold it.
   // Only writes that are safe to repeat retry.
   const retryWhileConfigLocked = <A>(effect: Effect.Effect<A, GitCommandError>) =>
     effect.pipe(
@@ -9481,20 +9484,18 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     cwd: string,
     ref: string,
   ) {
-    for (const fileName of PROJECT_FILE_NAMES) {
-      const result = yield* executeGit(
-        "GitVcsDriver.createWorktree.readProjectFile",
-        cwd,
-        ["show", `${ref}:${fileName}`],
-        { allowNonZeroExit: true },
-      );
-      if (result.exitCode !== 0) continue;
-      const file = parseT3ProjectFile(result.stdout);
-      return file === null
-        ? ({ status: "invalid", fileName } as const)
-        : ({ status: "ok", fileName, file } as const);
-    }
-    return { status: "missing" } as const;
+    const fileName = AICODEV_PROJECT_FILE_NAME;
+    const result = yield* executeGit(
+      "GitVcsDriver.createWorktree.readProjectFile",
+      cwd,
+      ["show", `${ref}:${fileName}`],
+      { allowNonZeroExit: true },
+    );
+    if (result.exitCode !== 0) return { status: "missing" } as const;
+    const file = parseAICodevProjectFile(result.stdout);
+    return file === null
+      ? ({ status: "invalid", fileName } as const)
+      : ({ status: "ok", fileName, file } as const);
   });
 
   // A new worktree has no files yet, so aicodev.json and its pattern file come from the ref itself.
@@ -9541,7 +9542,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
 
   // A checkout stamps most files in the second it writes the index, and Git re-reads every file
   // stamped in the index's own second or later ("racily clean") on each status, diff and add.
-  // T3's own git calls never rewrite a worktree's index, so refresh it once.
+  // AICodev's own git calls never rewrite a worktree's index, so refresh it once.
   const refreshNewWorktreeIndex = Effect.fn("refreshNewWorktreeIndex")(function* (
     worktreePath: string,
     beforeReturning: boolean,
@@ -9592,7 +9593,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     // Waiting here would hold up the thread's agent, and refreshing in place later would hold the
     // index lock while its setup script and agent run Git. So refresh a copy in the background and
     // take the lock only to swap it in, unless Git holds it or the index changed since the copy.
-    const copyPath = `${indexPath}.t3-refresh`;
+    const copyPath = `${indexPath}.aicodev-refresh`;
     const lockPath = `${indexPath}.lock`;
     const stamp = () => {
       const info = NodeFS.statSync(indexPath);
@@ -9713,7 +9714,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         );
     if (hasSubmodules && submoduleMode.value === "none" && progress?.onSubmodulesDisabled) {
       yield* progress.onSubmodulesDisabled({
-        source: submoduleMode.source === "t3.json" ? submoduleMode.source : "settings",
+        source: submoduleMode.source === "aicodev.json" ? submoduleMode.source : "settings",
       });
     }
     if (submoduleMode.value !== "none") {
@@ -9990,7 +9991,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     );
     const lockReason =
       addHelp && `${addHelp.stdout}\n${addHelp.stderr}`.includes("--reason")
-        ? `t3-create-${yield* random.uuidV4()}`
+        ? `aicodev-create-${yield* random.uuidV4()}`
         : undefined;
 
     const checkoutRef = newRefName ?? input.refName;
@@ -10213,7 +10214,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           // The base key names a branch on the host; this one keeps the remote it came from.
           yield* writeConfigValue({
             cwd: input.cwd,
-            key: `branch.${newRefName}.t3-merge-base-ref`,
+            key: `branch.${newRefName}.aicodev-merge-base-ref`,
             value: base.baseRef,
           });
         }
@@ -10272,7 +10273,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     const remoteName = input.remoteName ?? (yield* resolvePrimaryRemoteName(input.cwd));
     // A private ref, not a branch (it may be checked out elsewhere) and not FETCH_HEAD (any
     // other fetch in this worktree can replace it before it is read).
-    const fetchedRef = `refs/t3/fetch-ref/${yield* random.uuidV4()}`;
+    const fetchedRef = `refs/aicodev/fetch-ref/${yield* random.uuidV4()}`;
     const dropFetchedRef = executeGit(
       "GitVcsDriver.fetchRefCommit.dropRef",
       input.cwd,
@@ -10392,7 +10393,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           yield* executeGit(
             "GitVcsDriver.refreshCheckedOutBranch.keepPrevious",
             input.cwd,
-            ["update-ref", "refs/t3code/pre-refresh", headCommit],
+            ["update-ref", "refs/aicodev/pre-refresh", headCommit],
             { fallbackErrorDetail: "git failed to record the previous checkout commit" },
           );
         }

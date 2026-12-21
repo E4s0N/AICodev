@@ -178,7 +178,7 @@ const makeForge = (workspaceRoot: string) =>
 it.effect("what a step does through the forge is kept against it, one key per thing", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-workflow-forge-" });
+    const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-workflow-forge-" });
     yield* Effect.gen(function* () {
       const { issues, pullRequests } = yield* WorkflowForge.WorkflowForge;
       const noted: Array<ReferenceInput> = [];

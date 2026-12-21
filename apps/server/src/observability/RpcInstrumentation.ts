@@ -330,7 +330,7 @@ export const makeRpcInstrumentationLayer = (client: {
     ...(client.userAgent
       ? { "user_agent.original": client.userAgent.slice(0, MAX_USER_AGENT_LENGTH) }
       : {}),
-    ...(client.surface === undefined ? {} : { "t3.client.surface": client.surface }),
+    ...(client.surface === undefined ? {} : { "aicodev.client.surface": client.surface }),
   };
   return Layer.succeed(RpcInstrumentation)((effect, { rpc }) => {
     const method = rpc._tag;

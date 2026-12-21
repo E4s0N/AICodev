@@ -1024,7 +1024,7 @@ function OpenCommandPaletteDialog(props: {
     });
   };
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- invalidates the browse navigation coordinator and in-flight clone lookups when the palette session unmounts
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- invalidates the browse navigation coordinator and in-flight clone lookups when the palette session unmounts
   useEffect(
     () => () => {
       browseNavigation.invalidate();
@@ -2159,7 +2159,6 @@ function OpenCommandPaletteDialog(props: {
         "checkout",
         "remove",
         "aicodev.json",
-        "t3.json",
       ],
       title: gt`Project settings`,
       description: contextualProjectGroup.displayName,

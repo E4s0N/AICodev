@@ -280,12 +280,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
             {notice ? <Text className="px-2 text-sm text-foreground-muted">{notice}</Text> : null}
             {config && !outdated ? (
               <>
-                <SettingsSection
-                  title={
-                    // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
-                    "AICodev"
-                  }
-                >
+                <SettingsSection title={"AICodev"}>
                   <View className="gap-1 p-4">
                     <Text className="text-base text-foreground">
                       <T>
@@ -397,7 +392,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                               iconUrl={provider.iconUrl}
                               size={18}
                             />
-                            <Text className="min-w-0 flex-1 text-base font-t3-medium text-foreground">
+                            <Text className="min-w-0 flex-1 text-base font-aicodev-medium text-foreground">
                               {provider.displayName ?? provider.driver}
                             </Text>
                           </View>

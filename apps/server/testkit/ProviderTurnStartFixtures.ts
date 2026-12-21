@@ -30,7 +30,7 @@ import * as ProjectFaviconResolver from "../src/project/ProjectFaviconResolver.t
 import * as ProjectService from "../src/project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
-import * as T3ProjectFileLoader from "../src/project/T3ProjectFileLoader.ts";
+import * as AICodevProjectFileLoader from "../src/project/AICodevProjectFileLoader.ts";
 import * as ProviderInstallationGate from "../src/provider/ProviderInstallationGate.ts";
 import * as ProviderInstanceRegistry from "../src/provider/ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "../src/provider/ProviderRegistry.ts";
@@ -118,7 +118,7 @@ const makeIsolatedSupport = (prefix: string) => {
       Layer.mergeAll(
         layerEmptyIdentityResolver,
         ProjectFaviconResolver.layer.pipe(
-          Layer.provide(Layer.mergeAll(layerWorkspacePaths, T3ProjectFileLoader.layer)),
+          Layer.provide(Layer.mergeAll(layerWorkspacePaths, AICodevProjectFileLoader.layer)),
         ),
       ),
     ),
@@ -221,7 +221,7 @@ const isolateMemoMap = <A, E, R>(layer: Layer.Layer<A, E, R>): Layer.Layer<A, E,
 export const layerRealGit = isolateMemoMap(
   Layer.unwrap(
     Effect.sync(() => {
-      const support = makeIsolatedSupport("t3-recreate-");
+      const support = makeIsolatedSupport("aicodev-recreate-");
       return support.layerGitWorkflow.pipe(
         Layer.provideMerge(support.layerGitVcsDriver),
         Layer.provideMerge(support.layerVcsProcess),
@@ -234,9 +234,9 @@ export const layerRealGit = isolateMemoMap(
 
 // Real TaskFolders over an empty isolated SQLite store: no project tracks folders unless created.
 export const layerNoTaskFolders = isolateMemoMap(
-  Layer.unwrap(Effect.sync(() => makeIsolatedSupport("t3-task-folders-").layerTaskFolders)).pipe(
-    Layer.orDie,
-  ),
+  Layer.unwrap(
+    Effect.sync(() => makeIsolatedSupport("aicodev-task-folders-").layerTaskFolders),
+  ).pipe(Layer.orDie),
 );
 
 export const layer = Layer.mergeAll(
@@ -245,7 +245,7 @@ export const layer = Layer.mergeAll(
   isolateMemoMap(
     Layer.unwrap(
       Effect.sync(() => {
-        const support = makeIsolatedSupport("t3-turn-start-");
+        const support = makeIsolatedSupport("aicodev-turn-start-");
         return Layer.mergeAll(
           support.layerTaskFolders,
           support.layerGitWorkflow,

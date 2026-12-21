@@ -73,7 +73,7 @@ function isCancelled(error: unknown) {
 }
 
 /**
- * The first step of desktop setup: an optional T3 Connect sign-in before agent setup. It shows
+ * The first step of desktop setup: an optional AICodev Connect sign-in before agent setup. It shows
  * only while a fresh desktop install is signed out of a configured, allowed Connect. In every
  * other case, and after Skip or a sign-in, it renders `children` (agent setup).
  */
@@ -175,7 +175,7 @@ function SignInPage({
     strategy: "oauth_github" | "oauth_google",
     isCurrent: () => boolean,
   ) => {
-    // oxlint-disable-next-line t3code/no-rpc-permission-bypass -- Clerk's client, not an environment RPC client
+    // oxlint-disable-next-line aicodev/no-rpc-permission-bypass -- Clerk's client, not an environment RPC client
     const signIn = clerk.client?.signIn;
     // Without the desktop transport Clerk would send this window away; its modal handles that.
     if (!signIn || clerk.__internal_oauthTransport === null) {
@@ -221,7 +221,7 @@ function SignInPage({
   };
 
   const signInWithPasskey = async (isCurrent: () => boolean) => {
-    // oxlint-disable-next-line t3code/no-rpc-permission-bypass -- Clerk's client, not an environment RPC client
+    // oxlint-disable-next-line aicodev/no-rpc-permission-bypass -- Clerk's client, not an environment RPC client
     const signIn = clerk.client?.signIn;
     if (!signIn) return;
     const result = await signIn.authenticateWithPasskey({ flow: "discoverable" });

@@ -73,8 +73,8 @@ export function RelayClientInstallDialog() {
           </DialogTitle>
           <DialogDescription>
             {isInstalling
-              ? gt`aicodev is preparing this environment for secure access through T3 Connect.`
-              : gt`aicodev needs the relay client to make this environment available through T3 Connect.`}
+              ? gt`aicodev is preparing this environment for secure access through AICodev Connect.`
+              : gt`aicodev needs the relay client to make this environment available through AICodev Connect.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel scrollFade={false}>

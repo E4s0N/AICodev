@@ -77,12 +77,7 @@ export function OutdatedServerUpdateSection({
   }
 
   return (
-    <SettingsSection
-      title={
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
-        "AICodev"
-      }
-    >
+    <SettingsSection title={"AICodev"}>
       <View className="gap-1 p-4">
         <Text className="text-base text-foreground">
           {release ? gt`Version ${{ version: release.fromVersion }}` : gt`Update required`}

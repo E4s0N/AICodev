@@ -53,7 +53,7 @@ const BROWSER_PROCESS_NAMES = new Set([
   "zen",
 ]);
 
-export function normalizePathForComparison(value: string): string {
+function normalizePathForComparison(value: string): string {
   const parts = value
     .replace(/\\/g, "/")
     .replace(/\/+/g, "/")

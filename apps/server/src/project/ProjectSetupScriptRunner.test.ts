@@ -41,7 +41,7 @@ import * as ProjectFaviconResolver from "./ProjectFaviconResolver.ts";
 import * as ProjectService from "./ProjectService.ts";
 import * as ProjectSetupScriptRunner from "./ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "./RepositoryIdentityResolver.ts";
-import * as T3ProjectFileLoader from "./T3ProjectFileLoader.ts";
+import * as AICodevProjectFileLoader from "./AICodevProjectFileLoader.ts";
 
 const threadId = "thread-1";
 const terminalId = "setup-setup";
@@ -108,7 +108,7 @@ const makeHarness = Effect.fn(function* (options: {
   const nodeContext = yield* Layer.build(layerNode);
   const fs = Context.get(nodeContext, FileSystem.FileSystem);
   const path = Context.get(nodeContext, Path.Path);
-  const tempRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-setup-runner-" });
+  const tempRoot = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-setup-runner-" });
   const logsDir = path.join(tempRoot, "logs");
   const projectRoot = path.join(tempRoot, "repo");
   const worktreePath = path.join(projectRoot, ".aicodev", "worktrees", "feature");
@@ -217,7 +217,7 @@ const makeHarness = Effect.fn(function* (options: {
   const layerSettings = ServerSettings.layerTest();
   const layerWorkspacePaths = WorkspacePaths.layer.pipe(Layer.provide(NodeServices.layer));
   const layerConfig = ServerConfig.layerTest(projectRoot, {
-    prefix: "t3-setup-runner-config-",
+    prefix: "aicodev-setup-runner-config-",
   }).pipe(Layer.provide(layerNode));
   const layerProjectionStore = ProjectionStore.layer.pipe(
     Layer.provide(NodeCrypto.layerDigest),
@@ -256,7 +256,7 @@ const makeHarness = Effect.fn(function* (options: {
                 Layer.provide(
                   Layer.mergeAll(
                     layerWorkspacePaths,
-                    T3ProjectFileLoader.layer.pipe(Layer.provide(NodeServices.layer)),
+                    AICodevProjectFileLoader.layer.pipe(Layer.provide(NodeServices.layer)),
                     NodeServices.layer,
                   ),
                 ),
@@ -424,7 +424,7 @@ describe("ProjectSetupScriptRunner", () => {
       const command = yield* Queue.take(writes);
       expect(command).toContain("vp i");
       expect(yield* Fiber.join(written)).toBe(true);
-      const sentinel = command.match(/__T3_SETUP_DONE___[a-f0-9]+:/)?.[0];
+      const sentinel = command.match(/__AICODEV_SETUP_DONE___[a-f0-9]+:/)?.[0];
       expect(sentinel).toBeDefined();
       yield* emitOutput(`${sentinel}0\r\n% `);
       expect(yield* completion).toMatchObject({ exitCode: 0 });
@@ -471,7 +471,7 @@ describe("ProjectSetupScriptRunner", () => {
       expect(submitted).not.toContain("\x1b[200~");
 
       // A program the script ran left bracketed paste off; this shell's prompt never turns it on.
-      const sentinel = submitted.match(/__T3_SETUP_DONE___[a-f0-9]+:/)?.[0];
+      const sentinel = submitted.match(/__AICODEV_SETUP_DONE___[a-f0-9]+:/)?.[0];
       yield* emitOutput(`\x1b[?2004h\x1b[?2004l\r\n${sentinel}0\r\n$ `);
       const done = yield* completion.pipe(Effect.forkChild({ startImmediately: true }));
       // Short of the 1-second prompt fallback, so only the prompt can end the wait. Closing the
@@ -618,14 +618,14 @@ const pwshAvailable =
 
 describe.skipIf(!pwshAvailable)("PowerShell setup completion", () => {
   it.live.each([
-    { name: "a failed cmdlet", command: "Get-Item ./.t3-missing-path", exitCode: 1 },
-    { name: "a missing command", command: "t3-missing-command", exitCode: 1 },
+    { name: "a failed cmdlet", command: "Get-Item ./.aicodev-missing-path", exitCode: 1 },
+    { name: "a missing command", command: "aicodev-missing-command", exitCode: 1 },
     { name: "a throw", command: "Write-Output started\r\nthrow 'boom'", exitCode: 1 },
     { name: "a syntax error", command: "if (", exitCode: 1 },
     { name: "a native exit code", command: "pwsh -NoProfile -Command 'exit 7'", exitCode: 7 },
     {
       name: "a failed cmdlet after a native success",
-      command: "pwsh -NoProfile -Command 'exit 0'\r\nGet-Item ./.t3-missing-path",
+      command: "pwsh -NoProfile -Command 'exit 0'\r\nGet-Item ./.aicodev-missing-path",
       exitCode: 1,
     },
     {
@@ -635,7 +635,7 @@ describe.skipIf(!pwshAvailable)("PowerShell setup completion", () => {
     },
     {
       name: "a failed cmdlet in a named block",
-      command: "end {\r\n  Get-Item ./.t3-missing-path\r\n}",
+      command: "end {\r\n  Get-Item ./.aicodev-missing-path\r\n}",
       exitCode: 1,
     },
     { name: "a script of named blocks", command: "end {\r\n  Write-Output ok\r\n}", exitCode: 0 },

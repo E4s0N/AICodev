@@ -11,7 +11,7 @@ import { startI18n, whenLocaleReady } from "./i18n/runtime";
 import { refreshTheme } from "./hooks/useTheme";
 
 const request = epubPreviewRequest(new URL(location.href));
-const root = document.getElementById("t3-epub-preview");
+const root = document.getElementById("aicodev-epub-preview");
 if (root) {
   refreshTheme();
   startI18n();

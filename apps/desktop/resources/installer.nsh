@@ -1,16 +1,16 @@
 !include "StrFunc.nsh"
 !ifdef BUILD_UNINSTALLER
   ${UnStrRep}
-  !define T3StrRep '${UnStrRep}'
+  !define AICodevStrRep '${UnStrRep}'
 !else
   ${StrRep}
-  !define T3StrRep '${StrRep}'
-  Var t3AppWasRunning
+  !define AICodevStrRep '${StrRep}'
+  Var aicodevAppWasRunning
 !endif
 
 !macro customAppRunningMessages
   !ifndef BUILD_UNINSTALLER
-    StrCpy $t3AppWasRunning 1
+    StrCpy $aicodevAppWasRunning 1
   !endif
   Push $0
   Push $1
@@ -27,9 +27,9 @@
       ${OrIf} $1 == "AICodev (Alpha)"
       ${OrIf} $1 == "AICodev (Beta)"
       ${OrIf} $1 == "AICodev (Nightly)"
-        ${T3StrRep} $appRunningMessage $appRunningMessage "${PRODUCT_NAME}" $1
-        ${T3StrRep} $appClosingMessage $appClosingMessage "${PRODUCT_NAME}" $1
-        ${T3StrRep} $appCannotBeClosedMessage $appCannotBeClosedMessage "${PRODUCT_NAME}" $1
+        ${AICodevStrRep} $appRunningMessage $appRunningMessage "${PRODUCT_NAME}" $1
+        ${AICodevStrRep} $appClosingMessage $appClosingMessage "${PRODUCT_NAME}" $1
+        ${AICodevStrRep} $appCannotBeClosedMessage $appCannotBeClosedMessage "${PRODUCT_NAME}" $1
       ${EndIf}
     ${EndIf}
   ${EndIf}
@@ -50,7 +50,7 @@
   # The template relaunches after a silent install only with --force-run, which WinGet does not pass.
   ${If} ${Silent}
   ${AndIfNot} ${isForceRun}
-  ${AndIf} $t3AppWasRunning == 1
+  ${AndIf} $aicodevAppWasRunning == 1
     HideWindow
     ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" ""
   ${EndIf}

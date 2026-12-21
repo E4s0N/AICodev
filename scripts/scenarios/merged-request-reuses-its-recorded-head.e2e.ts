@@ -1,16 +1,16 @@
 import { writeFakeCli } from "@aicodev/provider-testing/fakeCli";
 import { expect } from "e2e";
 
-import { T3_HOME } from "../e2e.config.ts";
+import { AICODEV_HOME } from "../e2e.config.ts";
 import { run } from "./shell.ts";
-import { runPromise, test, WEB } from "./t3.ts";
+import { runPromise, test, WEB } from "./aicodev.ts";
 
 test(
   "Reusing a merged request's worktree keeps the recorded head",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", {
-      "t3.json": JSON.stringify({ defaultThreadEnvMode: "local" }),
+  async ({ aicodev, app, browser, screen }) => {
+    const project = await aicodev.project("demo", {
+      "aicodev.json": JSON.stringify({ defaultThreadEnvMode: "local" }),
     });
     const checkoutPath = `${project}-existing-worktree`;
     const upstream = `${project}-upstream.git`;
@@ -59,7 +59,7 @@ test(
       target_branch: "main",
     };
     writeFakeCli({
-      directory: `${T3_HOME}/bin`,
+      directory: `${AICODEV_HOME}/bin`,
       name: "glab",
       source: `
         const [command, subcommand] = process.argv.slice(2);
@@ -67,7 +67,7 @@ test(
           ? JSON.stringify(${JSON.stringify(mergeRequest)}) : "[]");
       `,
     });
-    await t3.open("/");
+    await aicodev.open("/");
     await browser
       .locator('[data-slot="combobox-trigger"][aria-label^="Branch:"]:visible')
       .first()

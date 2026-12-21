@@ -31,7 +31,7 @@ import {
   PROVIDER_SEND_TURN_SUPPORTED_IMAGE_MIME_TYPES,
   type ServerConfig,
 } from "@aicodev/contracts";
-import { T3UIKit, type PickedAttachment } from "app-t3uikit";
+import { AICodevUIKit, type PickedAttachment } from "app-aicodevuikit";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -40,7 +40,7 @@ import { msg } from "gt-i18n";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";
 import { type MessageResolver, m as mNow } from "../i18n/messages.ts";
-import { randomUUID, t3Platform } from "../platform/native.ts";
+import { randomUUID, aicodevPlatform } from "../platform/native.ts";
 import { showAlert, showCameraError } from "../ui/uikit.ts";
 import { assetEnvironment } from "./assets.ts";
 import { environmentPresentations } from "./environments.ts";
@@ -187,7 +187,7 @@ async function transfer(
   onTransportFailure: () => void,
 ): Promise<void> {
   const id = randomUUID();
-  const cancel = () => t3Platform().cancelUpload(id);
+  const cancel = () => aicodevPlatform().cancelUpload(id);
   signal.addEventListener("abort", cancel);
   // Native uploads to an origin that stopped accepting connections can hang without rejecting.
   let stallTimer: ReturnType<typeof setTimeout> | undefined;
@@ -201,7 +201,7 @@ async function transfer(
   armStallCheck();
   let status: number;
   try {
-    status = await t3Platform().uploadCacheFile(
+    status = await aicodevPlatform().uploadCacheFile(
       id,
       url,
       attachment.path,
@@ -361,11 +361,11 @@ export function readDraftAttachments(key: string): ReadonlyArray<DraftAttachment
 /** Deletes the attachments' cached copies. */
 export function discardAttachmentFiles(attachments: ReadonlyArray<PickedAttachment>): void {
   for (const attachment of attachments) {
-    void t3Platform()
+    void aicodevPlatform()
       .removeCacheFiles(attachment.path)
       .catch(() => undefined);
     if (attachment.thumbnailPath !== "") {
-      void t3Platform()
+      void aicodevPlatform()
         .removeCacheFiles(attachment.thumbnailPath)
         .catch(() => undefined);
     }
@@ -522,9 +522,9 @@ export async function uploadAttachmentsForSend(
   );
 }
 
-let picker: T3UIKit | undefined;
+let picker: AICodevUIKit | undefined;
 
-// Native T3UIKit treats non-positive maxImageEdge as 0 on iOS and falls back to 2048 on Android;
+// Native AICodevUIKit treats non-positive maxImageEdge as 0 on iOS and falls back to 2048 on Android;
 // 1,000,000 preserves original dimensions on both without changing the native bridge.
 const UNBOUNDED_IMAGE_ATTACHMENT_MAX_EDGE = 1_000_000;
 
@@ -577,13 +577,13 @@ export async function addVoiceRecording(input: {
   }
   const id = randomUUID();
   const path = `composer-attachments/${id}-${name}`;
-  await t3Platform().writeCacheFileBytes(path, wav.buffer);
+  await aicodevPlatform().writeCacheFileBytes(path, wav.buffer);
   const existing = readDraftAttachments(input.key);
   if (
     input.signal.aborted ||
     existing.length + input.existingCount >= PROVIDER_SEND_TURN_MAX_ATTACHMENTS
   ) {
-    await t3Platform().removeCacheFiles(path);
+    await aicodevPlatform().removeCacheFiles(path);
     if (input.signal.aborted) return;
     throw new VoiceTranscriptionError({
       code: "transcription-failed",
@@ -630,9 +630,9 @@ async function importPastedImages(
   const remaining = PROVIDER_SEND_TURN_MAX_ATTACHMENTS - readDraftAttachments(input.key).length;
   if (remaining <= 0) return fail(mNow(ATTACHMENT_LIMIT_MESSAGE));
   const files = input.fileURLs.slice(0, remaining);
-  let result: Awaited<ReturnType<T3UIKit["importAttachmentFiles"]>>;
+  let result: Awaited<ReturnType<AICodevUIKit["importAttachmentFiles"]>>;
   try {
-    picker ??= new T3UIKit();
+    picker ??= new AICodevUIKit();
     result = await picker.importAttachmentFiles(files, pickerOptions(remaining));
   } catch {
     if (isCurrent()) fail(mNow(msg("Try again.")));
@@ -709,13 +709,13 @@ async function importPastedText(
   const id = randomUUID();
   const path = `composer-attachments/${id}-${name}`;
   try {
-    await t3Platform().writeCacheFile(path, input.text);
+    await aicodevPlatform().writeCacheFile(path, input.text);
   } catch {
     if (isCurrent()) void showAlert(title, mNow(msg("Try again.")));
     return true;
   }
   if (!isCurrent()) {
-    void t3Platform()
+    void aicodevPlatform()
       .removeCacheFiles(path)
       .catch(() => undefined);
     return true;
@@ -743,7 +743,7 @@ export function previewDraftAttachments(
   attachments: ReadonlyArray<DraftAttachment>,
   id: string,
 ): void {
-  picker ??= new T3UIKit();
+  picker ??= new AICodevUIKit();
   picker.previewCacheFiles(
     attachments.map((attachment) => attachment.path),
     attachments.map((attachment) =>
@@ -786,9 +786,9 @@ async function importPickedAttachments(
     void showAlert(title, mNow(ATTACHMENT_LIMIT_MESSAGE));
     return;
   }
-  picker ??= new T3UIKit();
+  picker ??= new AICodevUIKit();
   const options = pickerOptions(remaining, clampFileAttachmentUploadBytes(maxUploadBytes ?? 0));
-  let result: Awaited<ReturnType<T3UIKit["pickMedia"]>>;
+  let result: Awaited<ReturnType<AICodevUIKit["pickMedia"]>>;
   try {
     result =
       source === "media"
@@ -868,8 +868,8 @@ async function importSharedAttachments(
   if (input.fileURLs.length > remaining) {
     warnings.push(mNow(ATTACHMENT_LIMIT_MESSAGE));
   }
-  picker ??= new T3UIKit();
-  let result: Awaited<ReturnType<T3UIKit["importAttachmentFiles"]>>;
+  picker ??= new AICodevUIKit();
+  let result: Awaited<ReturnType<AICodevUIKit["importAttachmentFiles"]>>;
   try {
     result = await picker.importAttachmentFiles(
       input.fileURLs.slice(0, remaining),

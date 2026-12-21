@@ -7,7 +7,7 @@ import { assert, it } from "vite-plus/test";
 import { devAppPattern } from "./dev-app-cleanup.ts";
 
 it
-  // oxlint-disable-next-line t3code/no-global-process-runtime -- Native pgrep is unavailable on Windows.
+  // oxlint-disable-next-line aicodev/no-global-process-runtime -- Native pgrep is unavailable on Windows.
   .skipIf(NodeOS.platform() === "win32")
   .each([
     "/tmp/aicodev-feature.one/apps/desktop",

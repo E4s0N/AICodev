@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- the eval owns a server subprocess and a scratch workspace.
 /**
- * An isolated T3 server for one device run. Its only provider is `evalbot`, an Fx instance
+ * An isolated AICodev server for one device run. Its only provider is `evalbot`, an Fx instance
  * backed by `fake-fx.ts`, so every reply is scripted. State lives under the run's `--out`.
  */
 import * as NodeChildProcess from "node:child_process";
@@ -134,7 +134,7 @@ function writeScratch(baseDir: string) {
         [EVAL_INSTANCE]: {
           driver: "fx",
           displayName: "Eval Bot",
-          environment: [{ name: "T3_EVAL_FX_CONTROL_DIR", value: control }],
+          environment: [{ name: "AICODEV_EVAL_FX_CONTROL_DIR", value: control }],
           config: { enabled: true, binaryPath: launcher },
         },
       },
@@ -237,7 +237,7 @@ export const startEnvironment = Effect.fn("environment.start")(function* (
     HttpClient.filterStatusOk,
   );
   const descriptor = yield* http
-    .get(`${origin}/.well-known/t3/environment`)
+    .get(`${origin}/.well-known/aicodev/environment`)
     .pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(ExecutionEnvironmentDescriptor)));
   const shell = () =>
     http

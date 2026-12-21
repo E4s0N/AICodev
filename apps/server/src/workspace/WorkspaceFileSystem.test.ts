@@ -19,7 +19,7 @@ const whitespaceFilePaths =
     ? [" report.txt"]
     : [" report.txt", "report.txt ", "\treport.txt\t", " "];
 
-const UNKNOWN_WORKSPACE_PREFIX = "t3code-unknown-workspace-";
+const UNKNOWN_WORKSPACE_PREFIX = "aicodev-unknown-workspace-";
 const layerKnownWorkspacesTest = Layer.succeed(
   KnownWorkspaces.KnownWorkspaces,
   KnownWorkspaces.KnownWorkspaces.of({
@@ -37,7 +37,7 @@ const layerTest = WorkspaceFileSystem.layer.pipe(
   Layer.provideMerge(WorkspacePaths.layer),
   Layer.provideMerge(
     ServerConfig.ServerConfig.layerTest(process.cwd(), {
-      prefix: "t3-workspace-files-test-",
+      prefix: "aicodev-workspace-files-test-",
     }),
   ),
   Layer.provideMerge(NodeServices.layer),
@@ -46,7 +46,7 @@ const layerTest = WorkspaceFileSystem.layer.pipe(
 const makeTempDir = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.makeTempDirectoryScoped({
-    prefix: "t3code-workspace-files-",
+    prefix: "aicodev-workspace-files-",
   });
 });
 
@@ -337,7 +337,7 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
 
           const missing = yield* workspaceFileSystem.readFile({
             cwd,
-            relativePath: "_files/missing/t3.json",
+            relativePath: "_files/missing/aicodev.json",
             allowMissing: true,
           });
           expect(missing.exists).toBe(false);

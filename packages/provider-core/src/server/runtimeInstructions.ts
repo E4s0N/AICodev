@@ -5,8 +5,8 @@ import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
 /** None while agent feedback is off, so users who never opt in pay no context for it. */
 const AGENT_FEEDBACK_INSTRUCTIONS = {
   off: "",
-  "on-request": "Use `t3_feedback` only when the user asks you to send aicodev feedback.",
-  auto: "`t3_feedback` reports are wanted and cheap. Send one, then continue, when an aicodev tool or `aicodev` command fails or gives a wrong result, the user corrects how you use aicodev, or a aicodev capability you looked for is missing. Once per problem; also when the user asks. Only about aicodev, never the user's code or other tools.",
+  "on-request": "Use `aicodev_feedback` only when the user asks you to send aicodev feedback.",
+  auto: "`aicodev_feedback` reports are wanted and cheap. Send one, then continue, when an aicodev tool or `aicodev` command fails or gives a wrong result, the user corrects how you use aicodev, or a aicodev capability you looked for is missing. Once per problem; also when the user asks. Only about aicodev, never the user's code or other tools.",
 } satisfies Record<AgentFeedbackMode, string>;
 
 /** Session-invariant; harnesses with a native system-prompt append can carry it once per session. */

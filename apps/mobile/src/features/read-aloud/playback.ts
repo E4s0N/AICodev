@@ -249,7 +249,6 @@ export const readAloudController = createReadAloudController(
       play: async () => {
         if (pauseInBackground(settings)) return;
         if (settings.backgroundPlayback)
-          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
           player.setActiveForLockScreen(true, { title: "AICodev", artist: "Read aloud" });
         if (!(await session.play())) throw new Error("Finish recording before reading aloud.");
       },

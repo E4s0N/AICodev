@@ -145,7 +145,7 @@ export default function SideThreadPane(props: {
   const m = useMessages();
   const threadRef = scopeThreadRef(parentRef.environmentId, threadId);
   const poppedOut = useThreadPopout(threadRef) !== undefined;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers the parent panel as host in the panel store, and closes this side chat's find with its pane
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- registers the parent panel as host in the panel store, and closes this side chat's find with its pane
   useEffect(() => {
     // A popped-out thread is not shown here, so its panel actions stay its own.
     if (poppedOut) return;

@@ -241,7 +241,7 @@ const runLiveRelayE2e = Effect.fn("LiveStage.runLiveRelayE2e")(function* (rawBas
       (res) => new RelayHealthNotReadyError({ status: res.status, body: res.text }),
     ),
     Effect.retry({
-      // oxlint-disable-next-line t3code/no-real-time-wait-in-tests -- Waiting on external Cloudflare DNS + TLS propagation right after deploy.
+      // oxlint-disable-next-line aicodev/no-real-time-wait-in-tests -- Waiting on external Cloudflare DNS + TLS propagation right after deploy.
       schedule: Schedule.spaced("2 seconds"),
       times: 15,
     }),
@@ -299,7 +299,7 @@ const runLiveRelayE2e = Effect.fn("LiveStage.runLiveRelayE2e")(function* (rawBas
     const nowSeconds = Math.floor((yield* Clock.currentTimeMillis) / 1_000);
     const proof = yield* host.signJwt(
       {
-        iss: `t3-env:${host.environmentId}`,
+        iss: `aicodev-env:${host.environmentId}`,
         sub: host.environmentId,
         aud: baseUrl,
         jti: NodeCrypto.randomUUID(),

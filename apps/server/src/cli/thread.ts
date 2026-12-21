@@ -48,7 +48,7 @@ import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
 
 /**
  * Short enough that a run which stops to ask the user something is noticed
- * soon, since `t3_thread_wait` only returns on a terminal run.
+ * soon, since `aicodev_thread_wait` only returns on a terminal run.
  */
 const WAIT_SLICE_MS = 15_000;
 const WAKE_GRACE_MS = 10_000;
@@ -368,7 +368,7 @@ const listAllProjects = Effect.fn("cli.thread.listAllProjects")(function* (tools
   let cursor: number | null = 0;
   while (cursor !== null) {
     const page: typeof ProjectListResult.Type = yield* tools.call(
-      "t3_project_list",
+      "aicodev_project_list",
       { cursor, limit: 100 },
       ProjectListResult,
     );
@@ -557,7 +557,7 @@ const readTimeline = Effect.fn("cli.thread.readTimeline")(function* (
   let page: OrchestratorMcpThreadReadResult;
   do {
     page = yield* tools.call(
-      "t3_thread_read",
+      "aicodev_thread_read",
       {
         threadId,
         view,
@@ -589,7 +589,7 @@ export const readLatestMessages = Effect.fn("cli.thread.readLatestMessages")(fun
   count: number,
 ) {
   let { thread } = yield* tools.call(
-    "t3_thread_read",
+    "aicodev_thread_read",
     { threadId, limit: 1, runLimit: 1 },
     OrchestratorMcpThreadReadResult,
   );
@@ -608,7 +608,7 @@ export const readLatestMessages = Effect.fn("cli.thread.readLatestMessages")(fun
     let page: OrchestratorMcpThreadReadResult;
     do {
       page = yield* tools.call(
-        "t3_thread_read",
+        "aicodev_thread_read",
         {
           threadId,
           view: "messages",
@@ -649,7 +649,7 @@ const readFullText = Effect.fn("cli.thread.readFullText")(function* (
   let nextTextOffset = item.textTruncated ? (item.nextTextOffset ?? null) : null;
   while (nextTextOffset !== null) {
     const page = yield* tools.call(
-      "t3_thread_read",
+      "aicodev_thread_read",
       {
         threadId,
         itemId: item.itemId,
@@ -716,7 +716,7 @@ const threadIsIdle = Effect.fn("cli.thread.threadIsIdle")(function* (
   threadId: ThreadId,
 ) {
   const waited = yield* tools.call(
-    "t3_thread_wait",
+    "aicodev_thread_wait",
     { threadId, timeoutMs: 1, untilDelegatedWorkSettled: true },
     OrchestratorMcpThreadWaitResult,
   );
@@ -734,7 +734,7 @@ const runsAfter = Effect.fn("cli.thread.runsAfter")(function* (
   runId: RunId,
 ) {
   const { recentRuns } = yield* tools.call(
-    "t3_thread_read",
+    "aicodev_thread_read",
     { threadId, limit: 1, runLimit: 50 },
     OrchestratorMcpThreadReadResult,
   );
@@ -763,7 +763,7 @@ export const waitForRun = Effect.fn("cli.thread.waitForRun")(function* (
 ) {
   const waitSlice = (timeoutMs: number, untilDelegatedWorkSettled?: true) =>
     tools.call(
-      "t3_thread_wait",
+      "aicodev_thread_wait",
       {
         threadId,
         runId,
@@ -786,7 +786,7 @@ export const waitForRun = Effect.fn("cli.thread.waitForRun")(function* (
       // A pending request on this run, or on an earlier run this one is queued
       // behind, blocks it until someone answers.
       const { thread } = yield* tools.call(
-        "t3_thread_read",
+        "aicodev_thread_read",
         { threadId, limit: 1, runLimit: 1 },
         OrchestratorMcpThreadReadResult,
       );
@@ -838,7 +838,7 @@ export const waitForRun = Effect.fn("cli.thread.waitForRun")(function* (
     }
     workOutlivedRun = true;
     const { thread } = yield* tools.call(
-      "t3_thread_read",
+      "aicodev_thread_read",
       { threadId, limit: 1, runLimit: 1 },
       OrchestratorMcpThreadReadResult,
     );
@@ -1059,7 +1059,7 @@ const threadListCommand = Command.make("list", {
         let cursor: number | null = 0;
         while (cursor !== null) {
           const page: OrchestratorMcpThreadListResult = yield* tools.call(
-            "t3_thread_list",
+            "aicodev_thread_list",
             { projectId: project.id, includeSubagents: true, limit: 100, cursor },
             OrchestratorMcpThreadListResult,
           );
@@ -1134,7 +1134,7 @@ const threadStartCommand = Command.make("start", {
         Effect.fn("cli.thread.start")(function* (tools) {
           const project = yield* resolveProject(tools, flags.project);
           const launched = yield* tools.call(
-            "t3_thread_launch",
+            "aicodev_thread_launch",
             {
               projectId: project.id,
               title,
@@ -1217,7 +1217,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
   message: string,
 ) {
   const { requestIds } = yield* tools.call(
-    "t3_pending_request",
+    "aicodev_pending_request",
     { action: "list", threadId },
     PendingRequestList,
   );
@@ -1229,7 +1229,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
     });
   }
   const { questions } = yield* tools.call(
-    "t3_pending_request",
+    "aicodev_pending_request",
     { action: "read", threadId, requestId },
     PendingQuestions,
   );
@@ -1245,7 +1245,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
     });
   }
   yield* tools.call(
-    "t3_pending_request",
+    "aicodev_pending_request",
     { action: "respond", threadId, requestId, answers: Object.fromEntries(answers) },
     PendingRequestAnswered,
   );
@@ -1277,7 +1277,7 @@ const threadSendCommand = Command.make("send", {
           if (requestId !== null) {
             if (flags.wait) {
               const { thread } = yield* tools.call(
-                "t3_thread_read",
+                "aicodev_thread_read",
                 { threadId, limit: 1, runLimit: 1 },
                 OrchestratorMcpThreadReadResult,
               );
@@ -1291,7 +1291,7 @@ const threadSendCommand = Command.make("send", {
               : Console.log("Answered.");
           }
           const sent = yield* tools.call(
-            "t3_thread_send",
+            "aicodev_thread_send",
             { threadId, message, mode: "queue", ...output },
             OrchestratorMcpThreadSendResult,
           );
@@ -1406,13 +1406,13 @@ const threadConfigureCommand = Command.make("configure", {
         Effect.fn("cli.thread.configure")(function* (tools) {
           if (modelSelection !== undefined) {
             yield* tools.call(
-              "t3_thread_configure",
+              "aicodev_thread_configure",
               { threadId, modelSelection },
               ThreadConfigured,
             );
           }
           const configuration = yield* tools.call(
-            "t3_thread_configure",
+            "aicodev_thread_configure",
             { threadId },
             ThreadConfiguration,
           );

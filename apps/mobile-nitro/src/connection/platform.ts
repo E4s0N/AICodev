@@ -16,7 +16,7 @@ import * as Stream from "effect/Stream";
 import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 
-import type { NetworkPath } from "app-t3platform";
+import type { NetworkPath } from "app-aicodevplatform";
 
 import { m as mNow } from "../i18n/messages.ts";
 import {
@@ -140,7 +140,9 @@ const layerCapabilities = Layer.succeedContext(
         if (session === null) {
           return yield* new ConnectionBlockedError({
             reason: "authentication",
-            detail: mNow(msg`Sign in to ${{ product: "T3 Connect" }} to connect this environment.`),
+            detail: mNow(
+              msg`Sign in to ${{ product: "AICodev Connect" }} to connect this environment.`,
+            ),
           });
         }
         const token = yield* session.readClerkToken().pipe(
@@ -153,7 +155,7 @@ const layerCapabilities = Layer.succeedContext(
               Effect.fail(
                 new ConnectionTransientError({
                   reason: "timeout",
-                  detail: mNow(msg`The ${{ product: "T3 Connect" }} session is unavailable.`),
+                  detail: mNow(msg`The ${{ product: "AICodev Connect" }} session is unavailable.`),
                 }),
               ),
           }),
@@ -161,7 +163,7 @@ const layerCapabilities = Layer.succeedContext(
         if (token === null) {
           return yield* new ConnectionBlockedError({
             reason: "authentication",
-            detail: mNow(msg`The ${{ product: "T3 Connect" }} session is unavailable.`),
+            detail: mNow(msg`The ${{ product: "AICodev Connect" }} session is unavailable.`),
           });
         }
         return token;
@@ -181,7 +183,7 @@ const layerCapabilities = Layer.succeedContext(
       ClientCapabilities.ClientPresentation,
       ClientCapabilities.ClientPresentation.of({
         metadata: {
-          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name, stored by the server
+          // oxlint-disable-next-line aicodev/no-untranslated-copy -- product name, stored by the server
           label: "AICodev Nitro",
           deviceType: "mobile",
           os: Platform.OS === "android" ? "Android" : "iOS",

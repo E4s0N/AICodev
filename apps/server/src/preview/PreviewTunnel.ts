@@ -24,9 +24,9 @@ const PREVIEW_TUNNEL_ROUTE = "/api/preview/tunnel";
  * Marks a refusal about the port itself, so a client can tell "nothing listens there" from a proxy
  * in front of the environment answering 502 because the environment is down.
  */
-export const PREVIEW_TUNNEL_PORT_REFUSED_HEADER = "x-t3-tunnel-port-refused";
+export const PREVIEW_TUNNEL_PORT_REFUSED_HEADER = "x-aicodev-tunnel-port-refused";
 /** Marks a refusal because the tunnel is switched off here, by the setting or by policy. */
-export const PREVIEW_TUNNEL_DISABLED_HEADER = "x-t3-tunnel-disabled";
+export const PREVIEW_TUNNEL_DISABLED_HEADER = "x-aicodev-tunnel-disabled";
 
 const CONNECT_TIMEOUT = "5 seconds";
 
@@ -203,7 +203,7 @@ const handler = Effect.gen(function* () {
           HttpServerResponse.text(error.message, { status: 403, headers: PORT_REFUSED_HEADERS }),
         ),
       // Desktop dials a dead port to check for a shared machine, and intrusion filters block on 403.
-      // Not 502: Cloudflare, in front of T3 Connect, swaps an origin 502 for its own page.
+      // Not 502: Cloudflare, in front of AICodev Connect, swaps an origin 502 for its own page.
       PreviewTunnelConnectError: (error) =>
         Effect.succeed(
           HttpServerResponse.text(error.message, { status: 404, headers: PORT_REFUSED_HEADERS }),

@@ -729,7 +729,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
       }
     },
   );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the environment's model catalog when its connection becomes available
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- loads the environment's model catalog when its connection becomes available
   useEffect(() => {
     epoch.current += 1;
     if (prepared) void refresh(prepared, "foreground");
@@ -740,7 +740,7 @@ function useVoiceModels(prepared: PreparedConnection | null) {
   const downloading =
     requestedDownload !== null ||
     models.some((model) => model.state === "downloading" || model.state === "verifying");
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls progress while a local request or the environment reports an active download
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- polls progress while a local request or the environment reports an active download
   useEffect(() => {
     if (!prepared || !downloading) return;
     let cancelled = false;
@@ -805,7 +805,7 @@ function SpeechModelMemoryRow({
     Extract<EnvironmentSpeechStatus, { supported: true }>["modelLoadState"] | null
   >();
   const advancedOpen = useAdvancedSettingsOpen();
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- model memory changes on the environment while Advanced is open
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- model memory changes on the environment while Advanced is open
   useEffect(() => {
     if (controlsDisabled || !advancedOpen) return;
     const controller = new AbortController();
@@ -1282,7 +1282,7 @@ function TranscriptionTest(props: {
   const draft = transcript ?? "";
   const [showTranscript, setShowTranscript] = useState(false);
   const draftRef = useRef(draft);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed draft to the asynchronous transcription controller
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- publishes the committed draft to the asynchronous transcription controller
   useEffect(() => {
     draftRef.current = draft;
   }, [draft]);
@@ -1448,7 +1448,7 @@ export function VoiceSettingsPanel() {
     setMicrophones(devices);
     updateMicrophoneOrder((order) => rememberMicrophones(order, devices));
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to microphone device changes while settings are open
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- subscribes to microphone device changes while settings are open
   useEffect(() => {
     queueMicrotask(() => void refreshMicrophones());
     const mediaDevices = navigator.mediaDevices;

@@ -70,7 +70,6 @@ export function buildShowcaseAgentActivity(
     });
   }
   return {
-    // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
     title: "AICodev",
     subtitle: m(msg("Agent work in progress")),
     activeCount: rows.filter((row) => ACTIVE_PHASES.has(row.phase)).length,
@@ -102,7 +101,7 @@ export function showcaseAndroidActivityData(
   const hero = activity.activities[0];
   const alert = showcaseAgentAlert(activity);
   return {
-    t3_kind: "agent_activity",
+    aicodev_kind: "agent_activity",
     updated_at: String(now),
     active: String(activity.activeCount > 0),
     activity_chip: attentionCount > 0 ? "Review" : "Active",

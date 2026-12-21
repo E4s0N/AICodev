@@ -64,8 +64,6 @@ const logVcsProjectConfigError = (error: VcsProjectConfigError) =>
     }),
   );
 
-const PROJECT_CONFIG_DIRECTORIES = [".aicodev", ".t3code"] as const;
-
 /** @public */
 export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -74,26 +72,23 @@ export const make = Effect.gen(function* () {
   const findConfigPath = Effect.fn("VcsProjectConfig.findConfigPath")(function* (cwd: string) {
     let current = cwd;
     while (true) {
-      for (const directoryName of PROJECT_CONFIG_DIRECTORIES) {
-        const candidate = path.join(current, directoryName, "vcs.json");
-        const exists = yield* fileSystem.exists(candidate).pipe(
-          Effect.mapError(
-            (cause) =>
-              new VcsProjectConfigError({
-                operation: "inspect",
-                cwd,
-                configPath: candidate,
-                cause,
-              }),
-          ),
-          Effect.catchTags({
-            VcsProjectConfigError: (error) =>
-              logVcsProjectConfigError(error).pipe(Effect.as(false)),
-          }),
-        );
-        if (exists) {
-          return Option.some(candidate);
-        }
+      const candidate = path.join(current, ".aicodev", "vcs.json");
+      const exists = yield* fileSystem.exists(candidate).pipe(
+        Effect.mapError(
+          (cause) =>
+            new VcsProjectConfigError({
+              operation: "inspect",
+              cwd,
+              configPath: candidate,
+              cause,
+            }),
+        ),
+        Effect.catchTags({
+          VcsProjectConfigError: (error) => logVcsProjectConfigError(error).pipe(Effect.as(false)),
+        }),
+      );
+      if (exists) {
+        return Option.some(candidate);
       }
 
       const parent = path.dirname(current);

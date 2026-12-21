@@ -215,9 +215,9 @@ const seedThread = Effect.fn("seedSignInThread")(function* (options: {
 const withHarness = <A, E>(
   options: {
     readonly enabled: boolean;
-    /** T3's discovery finds no OAuth sign-in for the server. */
-    readonly t3CantSignIn?: boolean;
-    /** T3 refused where the server sends its sign-in. */
+    /** AICodev's discovery finds no OAuth sign-in for the server. */
+    readonly aicodevCantSignIn?: boolean;
+    /** AICodev refused where the server sends its sign-in. */
     readonly untrusted?: boolean;
     /** Settings no longer have the server the route was recorded for. */
     readonly removed?: boolean;
@@ -233,7 +233,7 @@ const withHarness = <A, E>(
   body: (input: {
     readonly service: McpSignIn.McpSignIn["Service"];
     readonly calls: {
-      readonly t3Completed: Array<string>;
+      readonly aicodevCompleted: Array<string>;
       readonly native: Array<string>;
       readonly released: () => number;
       readonly reconnected: Array<string>;
@@ -243,7 +243,7 @@ const withHarness = <A, E>(
   let releasedCount = 0;
   let holdsToken = options.routed === true;
   const calls = {
-    t3Completed: [] as Array<string>,
+    aicodevCompleted: [] as Array<string>,
     native: [] as Array<string>,
     released: () => releasedCount,
     reconnected: [] as Array<string>,
@@ -295,7 +295,7 @@ const withHarness = <A, E>(
     McpClientOAuth.McpClientOAuth,
     McpClientOAuth.McpClientOAuth.of({
       start: (server) =>
-        options.t3CantSignIn || options.untrusted
+        options.aicodevCantSignIn || options.untrusted
           ? Effect.fail(
               new McpClientOAuth.McpClientOAuthError({
                 server: server.name,
@@ -309,7 +309,7 @@ const withHarness = <A, E>(
       complete: (_server, callbackUrl) =>
         Effect.sync(() => {
           holdsToken = true;
-          calls.t3Completed.push(callbackUrl);
+          calls.aicodevCompleted.push(callbackUrl);
         }),
       status: () => Effect.succeed("signedOut"),
       accessToken: () => Effect.undefined,
@@ -394,7 +394,7 @@ const withHarness = <A, E>(
 
 const callbackUrl = "http://127.0.0.1:4000/callback?code=c";
 
-it.effect("signs a gateway server in through T3, then reopens the idle agent through it", () =>
+it.effect("signs a gateway server in through AICodev, then reopens the idle agent through it", () =>
   Effect.gen(function* () {
     // Routed when the session started, or added after it and so not routed yet.
     for (const unrouted of [false, true]) {
@@ -403,7 +403,7 @@ it.effect("signs a gateway server in through T3, then reopens the idle agent thr
           const started = yield* service.start(input);
           assert.strictEqual(started.authorizationUrl, "https://logs.example/authorize");
           yield* service.complete({ ...input, callbackUrl });
-          assert.deepStrictEqual(calls.t3Completed, [callbackUrl]);
+          assert.deepStrictEqual(calls.aicodevCompleted, [callbackUrl]);
           assert.deepStrictEqual(calls.native, []);
           assert.strictEqual(calls.released(), 1);
         }),
@@ -412,35 +412,37 @@ it.effect("signs a gateway server in through T3, then reopens the idle agent thr
   }),
 );
 
-it.effect("keeps the agent's own sign-in when Labs is off or T3 can't sign the server in", () =>
-  Effect.gen(function* () {
-    for (const options of [{ enabled: false }, { enabled: true, t3CantSignIn: true }]) {
-      yield* withHarness(options, ({ service, calls }) =>
-        Effect.gen(function* () {
-          const started = yield* service.start(input);
-          assert.strictEqual(started.authorizationUrl, "https://agent.example/authorize");
-          yield* service.complete({ ...input, callbackUrl });
-          assert.deepStrictEqual(calls.native, ["start", "complete"]);
-          assert.deepStrictEqual(calls.t3Completed, []);
-          assert.strictEqual(calls.released(), 0);
-        }),
-      );
-    }
-  }),
+it.effect(
+  "keeps the agent's own sign-in when Labs is off or AICodev can't sign the server in",
+  () =>
+    Effect.gen(function* () {
+      for (const options of [{ enabled: false }, { enabled: true, aicodevCantSignIn: true }]) {
+        yield* withHarness(options, ({ service, calls }) =>
+          Effect.gen(function* () {
+            const started = yield* service.start(input);
+            assert.strictEqual(started.authorizationUrl, "https://agent.example/authorize");
+            yield* service.complete({ ...input, callbackUrl });
+            assert.deepStrictEqual(calls.native, ["start", "complete"]);
+            assert.deepStrictEqual(calls.aicodevCompleted, []);
+            assert.strictEqual(calls.released(), 0);
+          }),
+        );
+      }
+    }),
 );
 
 it.effect("finishes a sign-in only with the owner that started it", () =>
-  // Without a T3 start, a pasted address goes to the agent, never to T3's OAuth.
+  // Without a AICodev start, a pasted address goes to the agent, never to AICodev's OAuth.
   withHarness({ enabled: true }, ({ service, calls }) =>
     Effect.gen(function* () {
       yield* service.complete({ ...input, callbackUrl });
-      assert.deepStrictEqual(calls.t3Completed, []);
+      assert.deepStrictEqual(calls.aicodevCompleted, []);
       assert.deepStrictEqual(calls.native, ["complete"]);
     }),
   ),
 );
 
-it.effect("never falls back to the agent when T3 refused to trust the sign-in server", () =>
+it.effect("never falls back to the agent when AICodev refused to trust the sign-in server", () =>
   withHarness({ enabled: true, untrusted: true }, ({ service, calls }) =>
     Effect.gen(function* () {
       const error = yield* Effect.flip(service.start(input));
@@ -452,7 +454,7 @@ it.effect("never falls back to the agent when T3 refused to trust the sign-in se
 
 it.effect("checks the server against current settings, and spares a session already routed", () =>
   Effect.gen(function* () {
-    // Removed since the route was recorded: T3 no longer signs it in; the agent's own card does.
+    // Removed since the route was recorded: AICodev no longer signs it in; the agent's own card does.
     yield* withHarness({ enabled: true, removed: true }, ({ service }) =>
       Effect.gen(function* () {
         const started = yield* service.start(input);
@@ -465,7 +467,7 @@ it.effect("checks the server against current settings, and spares a session alre
       Effect.gen(function* () {
         yield* service.start(input);
         yield* service.complete({ ...input, callbackUrl });
-        assert.deepStrictEqual(calls.t3Completed, [callbackUrl]);
+        assert.deepStrictEqual(calls.aicodevCompleted, [callbackUrl]);
         assert.deepStrictEqual(calls.reconnected, ["logs"]);
         assert.strictEqual(calls.released(), 0);
       }),
@@ -487,7 +489,7 @@ it.effect("keeps a provider session another thread still works on", () =>
     Effect.gen(function* () {
       yield* service.start(input);
       yield* service.complete({ ...input, callbackUrl });
-      assert.deepStrictEqual(calls.t3Completed, [callbackUrl]);
+      assert.deepStrictEqual(calls.aicodevCompleted, [callbackUrl]);
       assert.strictEqual(calls.released(), 0);
     }),
   ),
@@ -513,7 +515,7 @@ const withToolsHarness = <A, E, R = never>(
     readonly readNotices: Effect.Effect<ReadonlyArray<string>>;
   }) => Effect.Effect<A, E, R>,
 ) => {
-  // `old` is switched off in settings but still holds T3's sign-in.
+  // `old` is switched off in settings but still holds AICodev's sign-in.
   // Grants by server name and configured client, as the real store matches them.
   const grantOf = (server: ResolvedMcpServer) =>
     `${server.name}\n${server.transport.type === "http" ? (server.transport.oauth?.clientId ?? "") : ""}`;
@@ -698,7 +700,7 @@ it.effect("lists the environment's servers for the gateway without a secret", ()
   ),
 );
 
-it.effect("signs a server in and out from Settings, and only while T3 can serve it", () =>
+it.effect("signs a server in and out from Settings, and only while AICodev can serve it", () =>
   Effect.gen(function* () {
     const logs = { server: McpServerName.make("logs") };
     yield* withToolsHarness(true, {}, ({ service, calls }) =>
@@ -799,7 +801,7 @@ it.effect("lists a server's saved address, never one its variables expanded", ()
           enabled: true,
           transport: {
             type: "http",
-            url: "https://keyed.example/mcp?key=${T3_TEST_MCP_KEY}",
+            url: "https://keyed.example/mcp?key=${AICODEV_TEST_MCP_KEY}",
             headers: [],
           },
         },
@@ -809,9 +811,11 @@ it.effect("lists a server's saved address, never one its variables expanded", ()
       Effect.gen(function* () {
         const listed = yield* service
           .gatewayServers({})
-          .pipe(Effect.provideService(HostProcess.Environment, { T3_TEST_MCP_KEY: "key-secret" }));
+          .pipe(
+            Effect.provideService(HostProcess.Environment, { AICODEV_TEST_MCP_KEY: "key-secret" }),
+          );
         const keyed = listed.servers.find((server) => server.name === "keyed");
-        assert.strictEqual(keyed?.summary, "https://keyed.example/mcp?key=${T3_TEST_MCP_KEY}");
+        assert.strictEqual(keyed?.summary, "https://keyed.example/mcp?key=${AICODEV_TEST_MCP_KEY}");
         assert.notInclude(JSON.stringify(listed), "key-secret");
       }),
   ),
@@ -936,7 +940,7 @@ it.effect(
             mcpServers: {
               shared: {
                 enabled: true,
-                transport: { type: "http", url: "${T3_TEST_SHARED_URL}", headers: [] },
+                transport: { type: "http", url: "${AICODEV_TEST_SHARED_URL}", headers: [] },
               },
             },
           },
@@ -953,7 +957,7 @@ it.effect(
             (s) => s.name === "shared",
           );
           assert.strictEqual(listed?.signIn, "signed-in");
-        }).pipe(Effect.provideService(HostProcess.Environment, { T3_TEST_SHARED_URL: url })),
+        }).pipe(Effect.provideService(HostProcess.Environment, { AICODEV_TEST_SHARED_URL: url })),
     );
   },
 );
@@ -971,12 +975,12 @@ it.effect("keeps the sign-in when a server's address is saved as the variable na
         name,
         config: {
           enabled: true,
-          transport: { type: "http", url: "${T3_TEST_NAMED_URL}", headers: [] },
+          transport: { type: "http", url: "${AICODEV_TEST_NAMED_URL}", headers: [] },
         },
       });
       const listed = (yield* service.gatewayServers({})).servers.find((s) => s.name === "named");
       assert.strictEqual(listed?.signIn, "signed-in");
-    }).pipe(Effect.provideService(HostProcess.Environment, { T3_TEST_NAMED_URL: url })),
+    }).pipe(Effect.provideService(HostProcess.Environment, { AICODEV_TEST_NAMED_URL: url })),
   );
 });
 

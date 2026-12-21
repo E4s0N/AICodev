@@ -108,7 +108,7 @@ const layerEnvironment = (
   } = {},
 ) => {
   const layerBase = McpToolkitSupport.makeMcpTestBaseLayer({
-    prefix: "t3-mcp-environment-",
+    prefix: "aicodev-mcp-environment-",
     name: "mcp-environment",
     environmentDescriptor: {
       environmentId,
@@ -166,14 +166,14 @@ const layerEnvironment = (
   );
 };
 
-it.effect("t3_mcp_server_update saves a secretRef as a secret and never shows it back", () => {
+it.effect("aicodev_mcp_server_update saves a secretRef as a secret and never shows it back", () => {
   const ref = SecretRef.make("secret-ref:linear");
   const clientRef = SecretRef.make("secret-ref:linear-client");
   return Effect.gen(function* () {
     const toolkit = yield* EnvironmentToolkit;
     const settings = yield* Settings.ServerSettingsService;
     const result = yield* toolkit
-      .handle("t3_mcp_server_update", {
+      .handle("aicodev_mcp_server_update", {
         name: "linear",
         server: {
           url: "https://mcp.linear.app/mcp",
@@ -228,7 +228,7 @@ it.effect("t3_mcp_server_update saves a secretRef as a secret and never shows it
   );
 });
 
-it.effect("t3_mcp_server_update refuses to keep a secret across a change of transport", () => {
+it.effect("aicodev_mcp_server_update refuses to keep a secret across a change of transport", () => {
   const existing = {
     enabled: true,
     transport: {
@@ -241,7 +241,7 @@ it.effect("t3_mcp_server_update refuses to keep a secret across a change of tran
     const toolkit = yield* EnvironmentToolkit;
     const settings = yield* Settings.ServerSettingsService;
     const result = yield* toolkit
-      .handle("t3_mcp_server_update", {
+      .handle("aicodev_mcp_server_update", {
         name: "linear",
         server: { command: "linear-mcp", env: { Authorization: { stored: true } } },
       })
@@ -259,55 +259,62 @@ it.effect("t3_mcp_server_update refuses to keep a secret across a change of tran
   );
 });
 
-it.effect("t3_mcp_server_update with projectId switches the environment's server there", () => {
-  const linear = {
-    enabled: true,
-    transport: {
-      type: "http" as const,
-      url: "https://mcp.linear.app/mcp",
-      headers: [{ name: "Authorization", value: "Bearer lin-secret", sensitive: true }],
-    },
-  };
-  return Effect.gen(function* () {
-    const toolkit = yield* EnvironmentToolkit;
-    const settings = yield* Settings.ServerSettingsService;
-    const result = yield* toolkit
-      .handle("t3_mcp_server_update", { projectId, name: "docs", server: { enabled: false } })
-      .pipe(Stream.unwrap, Stream.runCollect);
-
-    const saved = yield* settings.getSettings;
-    expect(saved.projectSettingsOverrides[projectId]?.mcpServers).toEqual({
-      linear,
-      docs: { enabled: false },
-    });
-    expect(result.at(-1)?.result).toEqual({
-      servers: {
-        linear: {
-          enabled: true,
-          url: "https://mcp.linear.app/mcp",
-          headers: { Authorization: { stored: true } },
-        },
-        docs: { enabled: false },
+it.effect(
+  "aicodev_mcp_server_update with projectId switches the environment's server there",
+  () => {
+    const linear = {
+      enabled: true,
+      transport: {
+        type: "http" as const,
+        url: "https://mcp.linear.app/mcp",
+        headers: [{ name: "Authorization", value: "Bearer lin-secret", sensitive: true }],
       },
-    });
-  }).pipe(
-    Effect.provide(
-      layerEnvironment({
-        settings: {
-          mcpServers: {
-            docs: {
-              enabled: true,
-              transport: { type: "stdio", command: "docs-mcp", args: [], env: [] },
+    };
+    return Effect.gen(function* () {
+      const toolkit = yield* EnvironmentToolkit;
+      const settings = yield* Settings.ServerSettingsService;
+      const result = yield* toolkit
+        .handle("aicodev_mcp_server_update", {
+          projectId,
+          name: "docs",
+          server: { enabled: false },
+        })
+        .pipe(Stream.unwrap, Stream.runCollect);
+
+      const saved = yield* settings.getSettings;
+      expect(saved.projectSettingsOverrides[projectId]?.mcpServers).toEqual({
+        linear,
+        docs: { enabled: false },
+      });
+      expect(result.at(-1)?.result).toEqual({
+        servers: {
+          linear: {
+            enabled: true,
+            url: "https://mcp.linear.app/mcp",
+            headers: { Authorization: { stored: true } },
+          },
+          docs: { enabled: false },
+        },
+      });
+    }).pipe(
+      Effect.provide(
+        layerEnvironment({
+          settings: {
+            mcpServers: {
+              docs: {
+                enabled: true,
+                transport: { type: "stdio", command: "docs-mcp", args: [], env: [] },
+              },
+            },
+            projectSettingsOverrides: {
+              [projectId]: { defaultAutoPull: false, mcpServers: { linear } },
             },
           },
-          projectSettingsOverrides: {
-            [projectId]: { defaultAutoPull: false, mcpServers: { linear } },
-          },
-        },
-      }),
-    ),
-  );
-});
+        }),
+      ),
+    );
+  },
+);
 
 it("preferences cuts writing-style instructions at a whole grapheme", () => {
   const view = (customInstructions: string) =>

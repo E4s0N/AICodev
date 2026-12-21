@@ -9,15 +9,20 @@ const load = (env: Record<string, string>) =>
 
 const SPEC_OFF =
   "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set AICODEV_OTEL_SDK_DISABLED=false to export anyway";
-const T3_OFF =
+const AICODEV_OFF =
   "AICODEV_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
 
 describe("OtelEnvironment", () => {
   it.effect.each([
     { name: "spec true", env: { OTEL_SDK_DISABLED: "true" }, disabled: true, warnings: [SPEC_OFF] },
-    { name: "t3 1", env: { AICODEV_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [T3_OFF] },
     {
-      name: "t3 false overrides spec true",
+      name: "aicodev 1",
+      env: { AICODEV_OTEL_SDK_DISABLED: "1" },
+      disabled: true,
+      warnings: [AICODEV_OFF],
+    },
+    {
+      name: "aicodev false overrides spec true",
       env: { AICODEV_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
       disabled: false,
       warnings: [],
@@ -81,7 +86,7 @@ describe("OtelEnvironment", () => {
         traces: "Unset",
         metrics: "Unset",
         logs: "Unset",
-        warnings: [T3_OFF],
+        warnings: [AICODEV_OFF],
       },
       {
         name: "an exporter of none turns off only its signal",
@@ -136,9 +141,9 @@ describe("OtelEnvironment", () => {
   });
 
   describe("resolveSignalEndpoint", () => {
-    const t3Export = {
+    const aicodevExport = {
       protocol: "http/json",
-      headers: { "x-key": "t3" },
+      headers: { "x-key": "aicodev" },
       exportIntervalMs: 5_000,
     } as const;
     const withLogs = (logs: OtelEnvironment.OtelSignal, disabled = false) => ({
@@ -156,10 +161,10 @@ describe("OtelEnvironment", () => {
       {
         name: "AICODEV_OTLP_*_URL wins over a signal the OTEL variables turned off",
         otel: withLogs(OtelEnvironment.OtelSignal.Off()),
-        t3Url: "http://t3:4318/v1/logs",
+        aicodevUrl: "http://aicodev:4318/v1/logs",
         expected: {
-          url: "http://t3:4318/v1/logs",
-          export: t3Export,
+          url: "http://aicodev:4318/v1/logs",
+          export: aicodevExport,
           source: "environment" as const,
           variable: "AICODEV_OTLP_LOGS_URL",
         },
@@ -167,7 +172,7 @@ describe("OtelEnvironment", () => {
       {
         name: "an OTEL endpoint brings its headers and protocol over the fallback",
         otel: withLogs(otelExport),
-        t3Url: " ",
+        aicodevUrl: " ",
         expected: {
           url: "http://otel:4318/v1/logs",
           export: {
@@ -182,36 +187,36 @@ describe("OtelEnvironment", () => {
       {
         name: "a signal the OTEL variables turned off does not fall through",
         otel: withLogs(OtelEnvironment.OtelSignal.Off()),
-        t3Url: undefined,
+        aicodevUrl: undefined,
         expected: undefined,
       },
       {
         name: "an unset signal takes the first non-blank fallback, without the AICODEV_OTLP_HEADERS",
         otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        t3Url: undefined,
+        aicodevUrl: undefined,
         expected: {
           url: "http://settings:4318/v1/logs",
-          export: { ...t3Export, headers: undefined },
+          export: { ...aicodevExport, headers: undefined },
           source: "settings" as const,
         },
       },
       {
         name: "a desktop bootstrap URL that differs from the setting wins as the desktop's own",
         otel: withLogs(OtelEnvironment.OtelSignal.Unset()),
-        t3Url: undefined,
+        aicodevUrl: undefined,
         bootstrapUrl: "http://desktop:4318/v1/logs",
         expected: {
           url: "http://desktop:4318/v1/logs",
-          export: t3Export,
+          export: aicodevExport,
           source: "bootstrap" as const,
         },
       },
-    ])("$name", ({ otel, t3Url, bootstrapUrl = "", expected }) => {
+    ])("$name", ({ otel, aicodevUrl, bootstrapUrl = "", expected }) => {
       assert.deepStrictEqual(
         OtelEnvironment.resolveSignalEndpoint(
           otel,
           "logs",
-          { url: t3Url, export: t3Export },
+          { url: aicodevUrl, export: aicodevExport },
           { bootstrapUrl, settingsUrl: "http://settings:4318/v1/logs" },
         ),
         expected,
@@ -221,7 +226,7 @@ describe("OtelEnvironment", () => {
 });
 
 describe("isRelayTracingEnabled", () => {
-  it("turns off for DO_NOT_TRACK, even when T3 telemetry is on", () => {
+  it("turns off for DO_NOT_TRACK, even when AICodev telemetry is on", () => {
     assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "1" }));
     assert.isFalse(
       OtelEnvironment.isRelayTracingEnabled({
@@ -233,7 +238,7 @@ describe("isRelayTracingEnabled", () => {
     assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "" }));
   });
 
-  it("defaults on and respects the T3CODE SDK override of the standard kill switch", () => {
+  it("defaults on and respects the AICODEV SDK override of the standard kill switch", () => {
     assert.isTrue(OtelEnvironment.isRelayTracingEnabled({}));
     assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ OTEL_SDK_DISABLED: "true" }));
     assert.isTrue(

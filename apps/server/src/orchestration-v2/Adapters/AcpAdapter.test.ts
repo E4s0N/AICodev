@@ -669,10 +669,10 @@ describe("AcpAdapter", () => {
       assert.equal(watchedSessions.length, 2);
       assert.equal(watchedSessions[0], watchedSessions[1]);
 
-      const t3 = yield* acp.thread.turn("turn 3");
-      assert.equal(t3.terminal.status, "failed");
-      assert.deepEqual(t3.terminal.failure, poisoned);
-      assert.equal(t3.terminal.threadDisposition, "broken");
+      const aicodev = yield* acp.thread.turn("turn 3");
+      assert.equal(aicodev.terminal.status, "failed");
+      assert.deepEqual(aicodev.terminal.failure, poisoned);
+      assert.equal(aicodev.terminal.threadDisposition, "broken");
       assert.equal(acp.eventsOf("provider_thread.updated").at(-1)?.providerThread.status, "error");
       const resumed = yield* Effect.result(
         acp.harness.session.resumeThread({
@@ -957,7 +957,7 @@ describe("AcpAdapter", () => {
 
         const cmd = yield* runTurn("/compact");
         assert.isTrue(cmd.prompt.startsWith("/compact"));
-        assert.notInclude(cmd.prompt, "<t3_code_instructions>");
+        assert.notInclude(cmd.prompt, "<aicodev_instructions>");
         assert.equal(cmd.textBlockCount, 1);
 
         const wsCmd = yield* runTurn("  /repro-skill");
@@ -2017,7 +2017,7 @@ describe("AcpAdapter", () => {
           (i) =>
             i.threadId === task?.childThreadId &&
             i.type === "dynamic_tool" &&
-            i.toolName === "t3-code.task_status",
+            i.toolName === "aicodev.task_status",
         ),
       );
       for (const tid of [acp.threadId, task?.childThreadId]) {
@@ -2405,8 +2405,8 @@ describe("AcpAdapter", () => {
         assert.deepEqual(
           (acp.controller().attachedInput().mcpServers ?? []).map((s) => s.name),
           includeUnbridgedHttp
-            ? ["t3-code", "linear", "local", "sentry", "notes"]
-            : ["t3-code", "local", "notes"],
+            ? ["aicodev", "linear", "local", "sentry", "notes"]
+            : ["aicodev", "local", "notes"],
         );
         assert.deepEqual(
           acp
@@ -2505,12 +2505,12 @@ describe("AcpAdapter", () => {
           "structured-search-single-file",
           {
             rawInput: { pattern: "name", path: "package.json" },
-            rawOutput: '2:  "name": "t3",\n3:  "version": "0.0.0",\n',
+            rawOutput: '2:  "name": "aicodev",\n3:  "version": "0.0.0",\n',
           },
           {
             pattern: "name",
             results: [
-              { fileName: "package.json", line: 2, preview: '  "name": "t3",' },
+              { fileName: "package.json", line: 2, preview: '  "name": "aicodev",' },
               { fileName: "package.json", line: 3, preview: '  "version": "0.0.0",' },
             ],
           },
@@ -2622,11 +2622,11 @@ describe("AcpAdapter", () => {
                 rawOutput: {
                   action: {
                     type: "search",
-                    query: "t3 code",
+                    query: "aicodev code",
                     sources: [
                       { type: "url", url: "https://aicodev.cn" },
                       { type: "url", url: "https://aicodev.cn" },
-                      { type: "url", url: "https://github.com/pingdotgg/t3code" },
+                      { type: "url", url: "https://github.com/pingdotgg/aicodev" },
                     ],
                   },
                   id: "grok-web-search",
@@ -2801,9 +2801,9 @@ describe("AcpAdapter", () => {
         [
           "grok-web-search",
           "completed",
-          "Web search: t3 code",
-          ["t3 code"],
-          [{ url: "https://aicodev.cn" }, { url: "https://github.com/pingdotgg/t3code" }],
+          "Web search: aicodev code",
+          ["aicodev code"],
+          [{ url: "https://aicodev.cn" }, { url: "https://github.com/pingdotgg/aicodev" }],
         ],
         [
           "antigravity-web-search",
@@ -3558,16 +3558,16 @@ describe("AcpAdapter", () => {
       assert.equal(forked.forkedFrom?.providerThreadId, sourceProviderThread.id);
       assert.deepEqual(forkActivation?.mcpServers, [
         {
-          name: "t3-code",
+          name: "aicodev",
           command: process.execPath,
           args: [
-            process.argv[1] === undefined ? "t3" : NodePath.resolve(process.argv[1]),
+            process.argv[1] === undefined ? "aicodev" : NodePath.resolve(process.argv[1]),
             "acp-mcp-bridge",
           ],
           env: [
             { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-            { name: "T3_ACP_MCP_ENDPOINT", value: "http://127.0.0.1:43123/mcp" },
-            { name: "T3_ACP_MCP_AUTHORIZATION", value: "Bearer target-thread-token" },
+            { name: "AICODEV_ACP_MCP_ENDPOINT", value: "http://127.0.0.1:43123/mcp" },
+            { name: "AICODEV_ACP_MCP_AUTHORIZATION", value: "Bearer target-thread-token" },
           ],
         },
       ]);
@@ -3586,14 +3586,14 @@ describe("AcpAdapter", () => {
       assert.equal(
         yield* runEnvTerminal(
           "mock-child-session-without-credential-scope",
-          "process.stdout.write(process.env.T3_ACP_MCP_AUTHORIZATION ?? '')",
+          "process.stdout.write(process.env.AICODEV_ACP_MCP_AUTHORIZATION ?? '')",
         ),
         "",
       );
       assert.equal(
         yield* runEnvTerminal(
           `${SESSION_ID}-fork`,
-          "process.stdout.write(`${process.env.AICODEV_THREAD_ID ?? ''}\n${process.env.T3_ACP_MCP_AUTHORIZATION ?? ''}`)",
+          "process.stdout.write(`${process.env.AICODEV_THREAD_ID ?? ''}\n${process.env.AICODEV_ACP_MCP_AUTHORIZATION ?? ''}`)",
         ),
         "thread-acp-native-fork-target\nBearer target-thread-token",
       );
@@ -3647,7 +3647,7 @@ describe("AcpAdapter", () => {
         flavor: { interruptPromptOnCancel: true },
         runtime: {
           onPrompt: Effect.fn("sseStop.onPrompt")(function* (_p, _o, ctrl) {
-            const conn = yield* ctrl.mcpConnect({ serverId: "t3-code" });
+            const conn = yield* ctrl.mcpConnect({ serverId: "aicodev" });
             yield* ctrl
               .mcpMessage({
                 connectionId: conn.connectionId,
@@ -3771,8 +3771,8 @@ describe("AcpAdapter", () => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const workspace = yield* fs.makeTempDirectoryScoped({ prefix: "t3-acp-edit-cwd-" });
-        const elsewhere = yield* fs.makeTempDirectoryScoped({ prefix: "t3-acp-edit-out-" });
+        const workspace = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-acp-edit-cwd-" });
+        const elsewhere = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-acp-edit-out-" });
         const inside = path.join(workspace, "src", "a.ts");
         const outside = path.join(elsewhere, "b.ts");
         const options = [
@@ -3910,7 +3910,7 @@ describe("AcpAdapter", () => {
       });
       assert.isString(rolledBack.providerThread.nativeThreadRef?.nativeId);
       assert.equal(
-        acp.runtimeInputs[1]?.processEnvironment?.T3_ACP_MCP_AUTHORIZATION,
+        acp.runtimeInputs[1]?.processEnvironment?.AICODEV_ACP_MCP_AUTHORIZATION,
         "Bearer rollback-target-token",
       );
       assert.equal(
@@ -3920,7 +3920,7 @@ describe("AcpAdapter", () => {
       const mcp = acp.runtimeInputs[1]?.mcpServers?.[0];
       assert.equal(
         (mcp !== undefined && "env" in mcp && Array.isArray(mcp.env) ? mcp.env : undefined)?.find(
-          (v) => v.name === "T3_ACP_MCP_AUTHORIZATION",
+          (v) => v.name === "AICODEV_ACP_MCP_AUTHORIZATION",
         )?.value,
         "Bearer rollback-target-token",
       );
@@ -4482,9 +4482,9 @@ describe("AcpAdapter", () => {
       assert.equal((yield* t2.awaitTerminal()).status, "completed");
       assert.isTrue(yield* pendingWork);
 
-      const t3 = yield* acp.thread.startTurn("Background task completed.", acp.continuation);
+      const aicodev = yield* acp.thread.startTurn("Background task completed.", acp.continuation);
       yield* TestClock.adjust("3 seconds");
-      assert.equal((yield* t3.awaitTerminal()).status, "completed");
+      assert.equal((yield* aicodev.awaitTerminal()).status, "completed");
       assert.isTrue(
         acp
           .eventsOf("message.updated")
@@ -5116,14 +5116,14 @@ describe("AcpAdapter", () => {
         yield* t2.awaitTerminal();
 
         const g3 = yield* queueGate();
-        const t3 = yield* acp.thread.startTurn("Start native turn 3", {
+        const aicodev = yield* acp.thread.startTurn("Start native turn 3", {
           appContext: ctx("Note C"),
         });
         yield* Deferred.await(g3.started);
         assert.include(prompts.at(-1) ?? "", tag("Note C"));
         const injectedSent = yield* Deferred.make<void>();
         steerOutcomes.push({ _tag: "waitId", steerId: "steer-injected-1", sent: injectedSent });
-        const injectedFiber = yield* t3
+        const injectedFiber = yield* aicodev
           .steer("Injected steer", { appContext: ctx("Note D") })
           .pipe(Effect.forkScoped);
         yield* Deferred.await(injectedSent);
@@ -5134,7 +5134,7 @@ describe("AcpAdapter", () => {
         yield* Fiber.join(injectedFiber);
         assert.include(steeredTexts.at(-1) ?? "", tag("Note D"));
         yield* Deferred.succeed(g3.gate, END_TURN);
-        yield* t3.awaitTerminal();
+        yield* aicodev.awaitTerminal();
 
         yield* acp.thread.turn("Start native turn 4", { appContext: ctx("Note D") });
         assert.notInclude(prompts.at(-1) ?? "", "external_mcp_app_item-1");
@@ -5184,7 +5184,7 @@ describe("AcpAdapter", () => {
       assert.equal(lookups, 2);
       assert.deepEqual(
         opened.runtimeInputs[0]?.mcpServers?.flatMap((server) =>
-          "command" in server && server.name !== "t3-code" ? [server.command] : [],
+          "command" in server && server.name !== "aicodev" ? [server.command] : [],
         ),
         ["/resolved/srv1-bin", "missing-bin"],
       );
@@ -5194,7 +5194,7 @@ describe("AcpAdapter", () => {
         command: process.execPath,
         args: [
           "-e",
-          "process.stdout.write(`${process.env.AICODEV_THREAD_ID}|${process.env.T3_ACP_MCP_AUTHORIZATION}`)",
+          "process.stdout.write(`${process.env.AICODEV_THREAD_ID}|${process.env.AICODEV_ACP_MCP_AUTHORIZATION}`)",
         ],
       });
       yield* controller.terminalWaitForExit({

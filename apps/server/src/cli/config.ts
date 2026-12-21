@@ -76,7 +76,7 @@ const EnvServerConfig = Config.all({
   ),
   port: Config.Port("AICODEV_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   host: Config.String("AICODEV_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  t3Home: Config.String("AICODEV_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  aicodevHome: Config.String("AICODEV_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devAllowedOrigins: Config.String("AICODEV_DEV_ALLOWED_ORIGINS").pipe(
     Config.withDefault(""),
@@ -247,11 +247,11 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     mode === "web" && devUrl !== undefined ? yield* DevAuthTokenConfig : undefined;
   const explicitBaseDir = resolveOptionPrecedence(
     normalizedFlags.baseDir,
-    Option.fromUndefinedOr(env.t3Home),
+    Option.fromUndefinedOr(env.aicodevHome),
   ).pipe(Option.filter((value) => value.trim().length > 0));
   const baseDir = yield* resolveBaseDir(
     Option.getOrUndefined(
-      resolveOptionPrecedence(explicitBaseDir, Option.fromUndefinedOr(bootstrap?.t3Home)),
+      resolveOptionPrecedence(explicitBaseDir, Option.fromUndefinedOr(bootstrap?.aicodevHome)),
     ),
   );
   const rawCwd = Option.isSome(normalizedFlags.cwd)
@@ -363,7 +363,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     }),
   );
   // Private networks only, so clients learn a LAN address and prefer it over
-  // T3 Connect. `aicodev service install` writes AICODEV_LAN=false for a new
+  // AICodev Connect. `aicodev service install` writes AICODEV_LAN=false for a new
   // service; one installed before AICODEV_LAN existed keeps listening.
   const lan = resolveOptionPrecedence(normalizedFlags.lan, Option.fromUndefinedOr(env.lan));
   const privateNetworkOnly =

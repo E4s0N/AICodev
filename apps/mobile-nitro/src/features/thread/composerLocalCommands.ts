@@ -34,7 +34,7 @@ import { msg } from "gt-i18n";
 
 import { useThreadPicks } from "../modelPicker/ModelPicker.tsx";
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { randomUUID, t3Platform } from "../../platform/native.ts";
+import { randomUUID, aicodevPlatform } from "../../platform/native.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { useQueuedRunEdit } from "../../state/threadRun.ts";
 import {
@@ -130,9 +130,9 @@ function waitForThreadShell(ref: ScopedThreadRef): Promise<boolean> {
 }
 
 const unconfirmedForks = makeUnconfirmedSideChatForks(() => ({
-  getItem: (key) => t3Platform().getSecureItem(key) ?? null,
-  setItem: (key, value) => t3Platform().setSecureItem(key, value),
-  removeItem: (key) => t3Platform().removeSecureItem(key),
+  getItem: (key) => aicodevPlatform().getSecureItem(key) ?? null,
+  setItem: (key, value) => aicodevPlatform().setSecureItem(key, value),
+  removeItem: (key) => aicodevPlatform().removeSecureItem(key),
 }));
 
 // An interrupted command squashes to Effect's own wording, so it keeps the fallback.

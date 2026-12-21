@@ -13,7 +13,7 @@
 - 先前的 Wails 窗口在本轮前为空白（此前被强制显示后 WebView2 未重绘）。对 `main.go` 写入相同内容触发 watcher 重建后得到 PID 11532 / HWND 199110，界面正常；实验结束后恢复原页面，手机自动重连预览显示真实界面（`Live since 3:02:35 AM`，916×536），随后结束预览。
 - 临时探针：把 `hello-world-go/frontend/src/pages/WorkspacePage.tsx` 临时换成 C1 探针页（未提交，实验后按原文件恢复，`hello-world-go` `git status` 干净）。探针提供：`C1 increment` 计数按钮、`C1 text input`（受控 input）与 `C1 submit` 表单、`C1 drag pad`（记录 down/moving/up 与坐标/移动次数）、`C1 scroll area`（显示 scrollTop）、`C1 file input`（原生文件选择器）。
 - 干扰窗口：本次实验启动的 `cover.txt - 记事本`（PID 19424）与 WinForms `C1 Cover Counter`（PID 13156，标题带点击计数）用于遮挡/前台/竞争测试；结束后均已关闭。
-- 输入助手为临时 PowerShell/C# 脚本（`%TEMP%\t3-b3-e2e\c1`，未入库）：UIA（`System.Windows.Automation`）、`PostMessage` 点击/拖动/滚轮/字符、真实 `SetCursorPos`+`mouse_event`、线程编排的“检查→被抢前台→注入”竞争。原始截图/日志留在临时目录，未提交。
+- 输入助手为临时 PowerShell/C# 脚本（`%TEMP%\aicodev-b3-e2e\c1`，未入库）：UIA（`System.Windows.Automation`）、`PostMessage` 点击/拖动/滚轮/字符、真实 `SetCursorPos`+`mouse_event`、线程编排的“检查→被抢前台→注入”竞争。原始截图/日志留在临时目录，未提交。
 
 ## 结果
 

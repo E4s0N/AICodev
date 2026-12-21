@@ -11,7 +11,7 @@ import {
   type ThreadId,
   type ThreadPullRequestWatch,
 } from "@aicodev/contracts";
-import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolId } from "@aicodev/shared/aicodevMcpToolPresentation";
 import { commandIndicatesFailure, compactDynamicToolOutput } from "@aicodev/shared/toolOutput";
 import {
   changeRequestsClosedBy,
@@ -65,7 +65,7 @@ const changeRequestsMergedByTool = (
   toolName: string | null,
   input: unknown,
 ): ReadonlySet<number> | "any" | undefined => {
-  if (resolveT3McpToolId(toolName) !== "pull_request_merge") return undefined;
+  if (resolveAICodevMcpToolId(toolName) !== "pull_request_merge") return undefined;
   const fields = Predicate.isObject(input)
     ? Predicate.isObject(input.args)
       ? input.args

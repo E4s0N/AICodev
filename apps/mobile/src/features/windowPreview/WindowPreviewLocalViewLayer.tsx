@@ -55,7 +55,7 @@ export function WindowPreviewLocalViewLayer(props: WindowPreviewLocalViewLayerPr
   const onLayoutSizeRef = useRef(onLayoutSize);
   const anchorRef = useRef<GestureAnchor | null>(null);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps native gesture callbacks on the latest clamped local view and viewport while touches are active
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- keeps native gesture callbacks on the latest clamped local view and viewport while touches are active
   useEffect(() => {
     viewportRef.current = viewport;
     viewRef.current = view;

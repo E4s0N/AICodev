@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "aicodevclerk"],
+  "apple": {
+    "moduleName": "AICodevClerk"
+  },
+  "android": {
+    "namespace": ["app", "aicodevclerk"],
+    "cxxLibName": "AICodevClerk"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

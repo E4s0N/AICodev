@@ -30,7 +30,7 @@ import { makeDeviceHubOperations } from "./DeviceHubOperations.ts";
 import { quoteRemoteArg, remoteDeviceEnvironment, remoteDeviceScript } from "./sshDeviceScript.ts";
 
 const UNHEALTHY_PROBE_LIMIT = 3;
-const FORWARDS_HELD = "t3-device-forwards-held";
+const FORWARDS_HELD = "aicodev-device-forwards-held";
 
 /** The host bootstrap failed on a host identified as Windows. */
 export class SshWindowsHostError extends Schema.TaggedError<SshWindowsHostError>()(

@@ -46,7 +46,7 @@ import {
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { AutoSettleSettingsRows } from "./ThreadSettingsSections";
 import {
-  T3_TOOLS_TITLE,
+  AICODEV_TOOLS_TITLE,
   alwaysAllowedCount,
   projectToolApprovals,
   revokeToolApprovalWrites,
@@ -90,7 +90,7 @@ const SUBMODULE_CHOICES: ReadonlyArray<{
   {
     mode: null,
     label: msg({ context: "use the inherited value" })`Inherit`,
-    description: msg("Use the repository's t3.json, or initialize recursively."),
+    description: msg("Use the repository's aicodev.json, or initialize recursively."),
   },
   {
     mode: "recursive",
@@ -117,7 +117,7 @@ const WORKSPACE_CHOICES: ReadonlyArray<{
   {
     mode: null,
     label: msg({ context: "use the inherited value" })`Inherit`,
-    description: msg("Use the repository's t3.json, or the current checkout."),
+    description: msg("Use the repository's aicodev.json, or the current checkout."),
   },
   {
     mode: "local",
@@ -424,7 +424,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                       accessibilityRole="button"
                       accessibilityState={{ expanded: approvalsOpen }}
                       accessibilityLabel={[
-                        m(T3_TOOLS_TITLE),
+                        m(AICODEV_TOOLS_TITLE),
                         m(alwaysAllowedCount(rememberedApprovals.length)),
                       ].join(", ")}
                       className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-60"
@@ -436,7 +436,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                         tintColorClassName="accent-icon"
                       />
                       <Text textRole="body" className="flex-1 text-foreground">
-                        {m(T3_TOOLS_TITLE)}
+                        {m(AICODEV_TOOLS_TITLE)}
                       </Text>
                       <Text
                         textRole="footnote"
@@ -480,7 +480,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                                   void writeSettings(targets, revokeToolApprovalWrites([entry]))
                                 }
                               >
-                                <Text className="text-sm font-t3-medium text-primary-text">{gt`Revoke`}</Text>
+                                <Text className="text-sm font-aicodev-medium text-primary-text">{gt`Revoke`}</Text>
                               </Pressable>
                             </View>
                           );

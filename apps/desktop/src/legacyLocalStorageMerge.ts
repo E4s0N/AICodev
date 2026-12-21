@@ -7,9 +7,8 @@ const PROMPT_STASH_KEY = "aicodev:prompt-stash:v2";
 const COMPOSER_DRAFTS_KEY = "aicodev:composer-drafts:v1";
 const NOT_IMPORTED_KEYS = new Set([
   // Identifies one running install to the server; two apps must not share it.
-  "t3.backgroundActivity.clientId",
   "aicodev.backgroundActivity.clientId",
-  "t3code:snap-shot-setup-resume:v1",
+  "aicodev.backgroundActivity.clientId",
   "aicodev:snap-shot-setup-resume:v1",
 ]);
 /** Matches MAX_STASH_ENTRIES in apps/web/src/promptStashStore.ts. */
@@ -62,12 +61,6 @@ function mergeComposerDrafts(current: JsonObject, legacy: JsonObject): JsonObjec
 }
 
 const isMergedKey = (key: string) => key === PROMPT_STASH_KEY || key === COMPOSER_DRAFTS_KEY;
-const activeKeyFor = (legacyKey: string): string =>
-  legacyKey.startsWith("t3code:")
-    ? `aicodev:${legacyKey.slice("t3code:".length)}`
-    : legacyKey.startsWith("t3code.")
-      ? `aicodev.${legacyKey.slice("t3code.".length)}`
-      : legacyKey;
 
 function mergeValue(key: string, current: string, legacy: string): string | null {
   const merge =
@@ -91,13 +84,11 @@ export function mergeLegacyLocalStorage(
   let complete = true;
   // Stash and drafts first, so a full quota costs layout state rather than prompts.
   const keys = Object.keys(legacyItems).sort(
-    (left, right) =>
-      Number(isMergedKey(activeKeyFor(right))) - Number(isMergedKey(activeKeyFor(left))),
+    (left, right) => Number(isMergedKey(right)) - Number(isMergedKey(left)),
   );
-  for (const legacyKey of keys) {
-    const key = activeKeyFor(legacyKey);
-    if (NOT_IMPORTED_KEYS.has(legacyKey) || NOT_IMPORTED_KEYS.has(key)) continue;
-    const legacy = legacyItems[legacyKey]!;
+  for (const key of keys) {
+    if (NOT_IMPORTED_KEYS.has(key)) continue;
+    const legacy = legacyItems[key]!;
     const current = storage.getItem(key);
     const next = current === null ? legacy : mergeValue(key, current, legacy);
     if (next === null || next === current) continue;

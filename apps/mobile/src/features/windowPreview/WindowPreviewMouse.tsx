@@ -58,7 +58,7 @@ export function WindowPreviewMouse(props: {
         <AppText
           numberOfLines={1}
           adjustsFontSizeToFit
-          className="px-1 text-sm font-t3-medium text-white"
+          className="px-1 text-sm font-aicodev-medium text-white"
         >
           {label}
         </AppText>

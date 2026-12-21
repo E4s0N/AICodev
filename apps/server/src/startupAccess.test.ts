@@ -224,7 +224,7 @@ describe("headlessServeOutput", () => {
     ).pipe(
       Layer.provide(
         ServerConfig.layerTest(process.cwd(), {
-          prefix: "t3code-startup-access-test-",
+          prefix: "aicodev-startup-access-test-",
         }).pipe(Layer.provide(NodeServices.layer)),
       ),
     );
@@ -408,8 +408,8 @@ describe("headlessServeOutput", () => {
 
   it.effect("names the service's aicodev home in the pair command when it is not the default", () =>
     Effect.gen(function* () {
-      const { text } = yield* output(true, { baseDir: "/srv/t3 home" });
-      expect(text).toContain("Run `aicodev pair --base-dir '/srv/t3 home'` on this machine");
+      const { text } = yield* output(true, { baseDir: "/srv/aicodev home" });
+      expect(text).toContain("Run `aicodev pair --base-dir '/srv/aicodev home'` on this machine");
     }).pipe(Effect.provideService(HostProcess.HomeDirectory, "/home/tester")),
   );
 });

@@ -51,7 +51,7 @@ runs:
     - name: Prepare Android build cache
       shell: bash
       run: |
-        cache="$HOME/.cache/t3-nitro-android-apk"
+        cache="$HOME/.cache/aicodev-nitro-android-apk"
         {
           echo "GRADLE_USER_HOME=$cache/gradle"
           echo "CCACHE_DIR=$cache/ccache"
@@ -66,7 +66,7 @@ runs:
       uses: useblacksmith/stickydisk@3f6be1451e3cad893b778bc93495c80452a5da26 # v1.7.2
       with:
         key: ${{ github.repository }}-nitro-android-apk
-        path: ~/.cache/t3-nitro-android-apk
+        path: ~/.cache/aicodev-nitro-android-apk
 
     - name: Configure Gradle and ccache
       shell: bash
@@ -92,11 +92,11 @@ runs:
         task-cache-read-token: ${{ inputs.task-cache-read-token }}
         install-args: --filter=@aicodev/mobile-nitro...
 
-    - name: Cache T3Markdown vendor
+    - name: Cache AICodevMarkdown vendor
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: apps/mobile-nitro/Modules/T3Markdown/vendor
-        key: nitro-t3markdown-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile-nitro/Modules/T3Markdown/scripts/vendor.sh', 'apps/mobile/deps/react-native-enriched-markdown-*.tgz', 'apps/mobile/assets/link-icons/**', 'apps/mobile/assets/file-icons/**') }}
+        path: apps/mobile-nitro/Modules/AICodevMarkdown/vendor
+        key: nitro-aicodevmarkdown-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile-nitro/Modules/AICodevMarkdown/scripts/vendor.sh', 'apps/mobile/deps/react-native-enriched-markdown-*.tgz', 'apps/mobile/assets/link-icons/**', 'apps/mobile/assets/file-icons/**') }}
 
     - name: Prepare native Android project
       shell: bash

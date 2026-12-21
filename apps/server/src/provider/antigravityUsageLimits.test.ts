@@ -54,7 +54,7 @@ const USAGE_OUTPUT = {
   },
 };
 
-const USER_HOME = "/t3-test-user-home";
+const USER_HOME = "/aicodev-test-user-home";
 
 const shellQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
@@ -68,7 +68,7 @@ const probeWith = Effect.fn("probeWith")(function* (input: {
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-usage-" });
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-agy-usage-" });
   const profileDirectory = path.join(root, "profile");
   if (input.signedIn !== false) {
     yield* fs.makeDirectory(path.join(profileDirectory, "antigravity-acp"), { recursive: true });
@@ -316,7 +316,9 @@ describe("Antigravity usage limits", () => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const profileDirectory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-email-" });
+        const profileDirectory = yield* fs.makeTempDirectoryScoped({
+          prefix: "aicodev-agy-email-",
+        });
         if (token !== undefined) {
           yield* fs.makeDirectory(path.join(profileDirectory, "antigravity-acp"));
           yield* fs.writeFileString(

@@ -298,9 +298,9 @@ describe("ACP Registry probe", () => {
         cwd,
         environment: {
           ...process.env,
-          T3_ACP_SESSION_LIFECYCLE: "1",
-          T3_ACP_AUTH_METHOD_ID: "mock-login",
-          T3_ACP_LIST_ADDITIONAL_DIRECTORY: "/tmp/extra ",
+          AICODEV_ACP_SESSION_LIFECYCLE: "1",
+          AICODEV_ACP_AUTH_METHOD_ID: "mock-login",
+          AICODEV_ACP_LIST_ADDITIONAL_DIRECTORY: "/tmp/extra ",
         },
       };
       const listed = yield* listAcpRegistrySessions(input);
@@ -335,9 +335,9 @@ describe("ACP Registry probe", () => {
           cwd: process.cwd(),
           environment: {
             ...process.env,
-            T3_ACP_V2_MANAGEMENT: "1",
-            T3_ACP_REQUEST_LOG_PATH: requestLogPath,
-            T3_ACP_FAIL_DELETE_SESSION: "1",
+            AICODEV_ACP_V2_MANAGEMENT: "1",
+            AICODEV_ACP_REQUEST_LOG_PATH: requestLogPath,
+            AICODEV_ACP_FAIL_DELETE_SESSION: "1",
           },
         });
         expect(result.probe.ready).toBe(true);
@@ -366,10 +366,10 @@ describe("ACP Registry probe", () => {
         settings: localMockSettings,
         environment: {
           ...process.env,
-          T3_ACP_SESSION_LIFECYCLE: "1",
-          T3_ACP_V2_MANAGEMENT: "1",
-          T3_ACP_REQUEST_LOG_PATH: requestLogPath,
-          T3_ACP_PROMPT_RESPONSE_TEXT: '{"title":"Migrate Sessions to Postgres"}',
+          AICODEV_ACP_SESSION_LIFECYCLE: "1",
+          AICODEV_ACP_V2_MANAGEMENT: "1",
+          AICODEV_ACP_REQUEST_LOG_PATH: requestLogPath,
+          AICODEV_ACP_PROMPT_RESPONSE_TEXT: '{"title":"Migrate Sessions to Postgres"}',
         },
       });
 
@@ -418,9 +418,9 @@ describe("ACP Registry probe", () => {
           settings: localMockSettings,
           environment: {
             ...process.env,
-            T3_ACP_SESSION_LIFECYCLE: "1",
-            T3_ACP_V2_MANAGEMENT: "1",
-            T3_ACP_PROMPT_RESPONSE_TEXT: '{"branch":"add-contributing-guide"}',
+            AICODEV_ACP_SESSION_LIFECYCLE: "1",
+            AICODEV_ACP_V2_MANAGEMENT: "1",
+            AICODEV_ACP_PROMPT_RESPONSE_TEXT: '{"branch":"add-contributing-guide"}',
             ...env,
           },
         }).pipe(
@@ -434,10 +434,10 @@ describe("ACP Registry probe", () => {
           ),
         );
 
-      const slowStartup = yield* generateBranchName({ T3_ACP_INITIALIZE_DELAY_MS: "500" });
+      const slowStartup = yield* generateBranchName({ AICODEV_ACP_INITIALIZE_DELAY_MS: "500" });
       expect(slowStartup.branch).toBe("add-contributing-guide");
 
-      const slowAnswer = yield* generateBranchName({ T3_ACP_HANG_PROMPT_FOREVER: "1" }).pipe(
+      const slowAnswer = yield* generateBranchName({ AICODEV_ACP_HANG_PROMPT_FOREVER: "1" }).pipe(
         Effect.result,
       );
       expect(slowAnswer).toMatchObject({

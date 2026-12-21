@@ -170,7 +170,7 @@ import {
   withVendorCliInstallPath,
 } from "@aicodev/provider-core/server/instanceEnvironment";
 import * as McpProviderSession from "@aicodev/provider-core/server/mcpSession";
-import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolId } from "@aicodev/shared/aicodevMcpToolPresentation";
 import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
 import {
   MCP_APP_EXTENSION_ID,
@@ -958,7 +958,7 @@ function codexTurnTrigger(
   if (createdBy === "agent" && (senderThreadId !== undefined || creationSource === "mcp")) {
     return "agent";
   }
-  // T3's own notifications, such as pull request watch updates and delegated task results.
+  // AICodev's own notifications, such as pull request watch updates and delegated task results.
   if (createdBy === "agent" && creationSource === "server") return "automation";
   if (createdBy === "user" && (creationSource === "web" || creationSource === "mobile")) {
     return "user";
@@ -973,7 +973,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
     readonly modelSelection: ModelSelection;
     readonly models?: ReadonlyArray<ServerProviderModel>;
-    readonly hasT3Mcp?: boolean;
+    readonly hasAICodevMcp?: boolean;
     readonly agentFeedback?: AgentFeedbackMode;
     readonly browserToolsAvailable?: boolean;
     readonly deviceToolsAvailable?: boolean;
@@ -1011,8 +1011,8 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
         { kind: "untrusted" as const, value: entry.text },
       ]),
     );
-    const t3Context =
-      input.hasT3Mcp === true
+    const aicodevContext =
+      input.hasAICodevMcp === true
         ? buildCodexAdditionalContext(
             {
               model: input.modelSelection.model,
@@ -1032,13 +1032,13 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     const workspaceContext =
       workspaceInstructions === ""
         ? undefined
-        : { t3_code_workspace: { kind: "application" as const, value: workspaceInstructions } };
+        : { aicodev_workspace: { kind: "application" as const, value: workspaceInstructions } };
     const additionalContext =
-      t3Context === undefined &&
+      aicodevContext === undefined &&
       workspaceContext === undefined &&
       Object.keys(appContext).length === 0
         ? undefined
-        : { ...t3Context, ...workspaceContext, ...appContext };
+        : { ...aicodevContext, ...workspaceContext, ...appContext };
     return yield* decodeCodexTurnStartParams({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -1772,17 +1772,17 @@ const CODEX_LATE_BACKGROUND_COMPACTION_CONFIG = {
 } as const;
 
 // request_secret can wait an hour; keep Codex's MCP timeout above that.
-const CODEX_T3_MCP_TOOL_TIMEOUT_SEC = 65 * 60;
-const CODEX_T3_MCP_SERVER = "t3-code";
+const CODEX_AICODEV_MCP_TOOL_TIMEOUT_SEC = 65 * 60;
+const CODEX_AICODEV_MCP_SERVER = "aicodev";
 // Holds aicodev tools Codex must call directly, never from Code Mode. Calls arrive as
-// `t3-code-direct.<tool>`; t3McpToolPresentation.ts must keep resolving that form.
-const CODEX_T3_DIRECT_MCP_SERVER = "t3-code-direct";
-// The names this adapter registers T3's MCP server under, and so the ones Codex gives for it.
-const CODEX_T3_MCP_SERVERS: ReadonlySet<string> = new Set([
-  CODEX_T3_MCP_SERVER,
-  CODEX_T3_DIRECT_MCP_SERVER,
+// `aicodev-direct.<tool>`; aicodevMcpToolPresentation.ts must keep resolving that form.
+const CODEX_AICODEV_DIRECT_MCP_SERVER = "aicodev-direct";
+// The names this adapter registers AICodev's MCP server under, and so the ones Codex gives for it.
+const CODEX_AICODEV_MCP_SERVERS: ReadonlySet<string> = new Set([
+  CODEX_AICODEV_MCP_SERVER,
+  CODEX_AICODEV_DIRECT_MCP_SERVER,
 ]);
-const CODEX_DIRECT_ONLY_T3_TOOLS = [...McpProviderSession.CODEX_DIRECT_ONLY_T3_TOOLS];
+const CODEX_DIRECT_ONLY_AICODEV_TOOLS = [...McpProviderSession.CODEX_DIRECT_ONLY_AICODEV_TOOLS];
 
 interface CodexMcpServerNames {
   /** The stdio servers, the ones Codex starts per thread. */
@@ -1839,35 +1839,35 @@ function codexThreadRuntimeParams(input: {
   readonly config: Readonly<Record<string, Schema.Json>>;
 } {
   const { mcpSession } = input;
-  const t3Server =
+  const aicodevServer =
     mcpSession === undefined
       ? undefined
       : {
           url: mcpSession.endpoint,
-          tool_timeout_sec: CODEX_T3_MCP_TOOL_TIMEOUT_SEC,
+          tool_timeout_sec: CODEX_AICODEV_MCP_TOOL_TIMEOUT_SEC,
           http_headers: { Authorization: mcpSession.authorizationHeader },
         };
   const tools = mcpSession?.tools ?? McpProviderSession.EMPTY_MCP_PROVIDER_SESSION_TOOLS;
   const mcpServerConfig: Record<string, Schema.Json> =
-    t3Server === undefined
+    aicodevServer === undefined
       ? {}
       : {
-          // Override only T3's servers so launch-argument MCP servers survive;
+          // Override only AICodev's servers so launch-argument MCP servers survive;
           // the user's servers go in the same way, one key each.
           ...codexUserMcpServers(tools.servers, input.threadId),
-          [`mcp_servers.${CODEX_T3_MCP_SERVER}`]: {
-            ...t3Server,
-            disabled_tools: CODEX_DIRECT_ONLY_T3_TOOLS,
+          [`mcp_servers.${CODEX_AICODEV_MCP_SERVER}`]: {
+            ...aicodevServer,
+            disabled_tools: CODEX_DIRECT_ONLY_AICODEV_TOOLS,
           },
           // Code Mode runs a blocking wait or delegate wait as a nested call, and the model
           // keeps polling it. A second, direct-only registration makes it a plain tool call.
-          [`mcp_servers.${CODEX_T3_DIRECT_MCP_SERVER}`]: {
-            ...t3Server,
+          [`mcp_servers.${CODEX_AICODEV_DIRECT_MCP_SERVER}`]: {
+            ...aicodevServer,
             http_headers: {
-              ...t3Server.http_headers,
+              ...aicodevServer.http_headers,
               [McpProviderSession.MCP_DIRECT_TOOLS_HEADER]: "1",
             },
-            enabled_tools: CODEX_DIRECT_ONLY_T3_TOOLS,
+            enabled_tools: CODEX_DIRECT_ONLY_AICODEV_TOOLS,
             omit_tools_from: ["code_mode", "deferred"],
           },
         };
@@ -2701,7 +2701,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
         // fails every turn once one names a stdio MCP server the config no longer defines.
         const loadedConfig = new Map<
           string,
-          { servers: ReadonlySet<string>; backgroundCompaction: boolean; hasT3Mcp: boolean }
+          { servers: ReadonlySet<string>; backgroundCompaction: boolean; hasAICodevMcp: boolean }
         >();
         // Codex answers thread/archive for an archived thread with "no rollout found".
         const archivedThreads = new Set<string>();
@@ -2709,14 +2709,14 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           id: string,
           names: CodexMcpServerNames,
           backgroundCompaction: boolean,
-          hasT3Mcp: boolean,
+          hasAICodevMcp: boolean,
         ) => {
           const previous = loadedConfig.get(id);
           loadedConfig.set(id, {
             servers: new Set([...(previous?.servers ?? []), ...names.all]),
             // An in-place resume cannot change async compaction.
             backgroundCompaction: previous?.backgroundCompaction ?? backgroundCompaction,
-            hasT3Mcp: previous?.hasT3Mcp ?? hasT3Mcp,
+            hasAICodevMcp: previous?.hasAICodevMcp ?? hasAICodevMcp,
           });
         };
         /** Codex acceptForSession covers only the exact command or patch, not future commands. */
@@ -2848,7 +2848,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
         // The projected goal records this pause across provider process restarts.
         const goalsPausedForWake = new Set<string>();
         // Threads loaded to continue a run a server restart cut off, until that run's turn starts.
-        // Codex continues an active goal on load in a turn no run owns. T3 stops that turn and keeps
+        // Codex continues an active goal on load in a turn no run owns. AICodev stops that turn and keeps
         // the goal active for the run's turn. Until Codex accepts the load, another writer can own
         // the thread, so a load that ends before then pauses the goal once such a turn shows up.
         const restartLoads = new Map<
@@ -6068,7 +6068,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               startingMcpServers.delete(payload.threadId);
             else startingMcpServers.set(payload.threadId, starting);
             yield* reportStartupPhase();
-            if (CODEX_T3_MCP_SERVERS.has(payload.name)) return;
+            if (CODEX_AICODEV_MCP_SERVERS.has(payload.name)) return;
             const pending =
               pendingMcpStartup.get(payload.threadId) ?? new Map<string, boolean | null>();
             if (payload.status !== "failed" && payload.status !== "ready") {
@@ -7029,7 +7029,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 payload,
               );
             }
-            // T3's Full access policy is granular, under which Codex still asks before commands it
+            // AICodev's Full access policy is granular, under which Codex still asks before commands it
             // deems dangerous. Managed-network asks enforce the user's allowlist, so they still ask.
             if (
               context.input.runtimePolicy.runtimeMode === "full-access" &&
@@ -7264,9 +7264,9 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               } satisfies CodexSchema.McpServerElicitationRequestResponse;
             }
 
-            // T3's own tools leave what they ask with the thread's MCP session while they wait.
-            // A request is T3's when it is one of those, whatever a server calls itself.
-            const ownRequest = CODEX_T3_MCP_SERVERS.has(payload.serverName)
+            // AICodev's own tools leave what they ask with the thread's MCP session while they wait.
+            // A request is AICodev's when it is one of those, whatever a server calls itself.
+            const ownRequest = CODEX_AICODEV_MCP_SERVERS.has(payload.serverName)
               ? yield* mcpSessions.findApprovalRequest(context.input.threadId, payload.message)
               : undefined;
             // aicodev asks only when a person has to answer, so its own request is never
@@ -7287,10 +7287,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             const server = payload.serverName;
             const projectApproval: CodexMcpToolApproval | undefined =
               ownRequest === undefined &&
-              loadedConfig.get(payload.threadId)?.hasT3Mcp === true &&
-              (server === CODEX_T3_MCP_SERVER || server === CODEX_T3_DIRECT_MCP_SERVER) &&
+              loadedConfig.get(payload.threadId)?.hasAICodevMcp === true &&
+              (server === CODEX_AICODEV_MCP_SERVER || server === CODEX_AICODEV_DIRECT_MCP_SERVER) &&
               tool !== undefined &&
-              resolveT3McpToolId(tool) === tool
+              resolveAICodevMcpToolId(tool) === tool
                 ? {
                     projectId: context.input.appThread.projectId,
                     instanceId: adapterOptions.instanceId,
@@ -7321,7 +7321,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 ? { appName: described.appName }
                 : { pushHooks: ownRequest.pushHooks }),
               options: described.options.flatMap((option) =>
-                option.decision !== "acceptAlways" || !CODEX_T3_MCP_SERVERS.has(server)
+                option.decision !== "acceptAlways" || !CODEX_AICODEV_MCP_SERVERS.has(server)
                   ? [option]
                   : projectApproval === undefined
                     ? []
@@ -7380,10 +7380,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   }),
                 );
             }
-            // Built-in servers have no entry in Codex's config.toml. T3 checks its own grant
+            // Built-in servers have no entry in Codex's config.toml. AICodev checks its own grant
             // on every call so revoking one also takes effect in threads that are still open.
             const response =
-              resolved === "acceptAlways" && CODEX_T3_MCP_SERVERS.has(server)
+              resolved === "acceptAlways" && CODEX_AICODEV_MCP_SERVERS.has(server)
                 ? acceptance
                 : toMcpElicitationResponse(payload, resolved);
             // The person's answer in the app is what aicodev's own request goes by, so it is
@@ -8940,7 +8940,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   threadId,
                   mcpServerNames,
                   Object.hasOwn(params.config, "features.async_compaction"),
-                  Object.hasOwn(params.config, `mcp_servers.${CODEX_T3_MCP_SERVER}`),
+                  Object.hasOwn(params.config, `mcp_servers.${CODEX_AICODEV_MCP_SERVER}`),
                 );
               }),
             ),
@@ -9061,7 +9061,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               codexInput,
               runtimePolicy: turnInput.runtimePolicy,
               modelSelection: turnInput.modelSelection,
-              hasT3Mcp: mcpSession !== undefined,
+              hasAICodevMcp: mcpSession !== undefined,
               agentFeedback: turnInput.agentFeedback ?? "off",
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
               deviceToolsAvailable: mcpSession?.capabilities?.has("device") ?? false,
@@ -9313,7 +9313,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           const owned = () => restartLoads.get(threadId) === load;
           if (!owned()) return;
           if (!load.loaded) {
-            // No answer yet: the goal is not T3's to pause, and Stop does not wait for Codex.
+            // No answer yet: the goal is not AICodev's to pause, and Stop does not wait for Codex.
             if (runEnded) load.ended = true;
             else restartLoads.delete(threadId);
             return;
@@ -10131,7 +10131,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             function* (unloadInput) {
               const nativeThreadId = yield* getNativeThreadId(unloadInput.providerThread);
               sessionApprovals.delete(nativeThreadId);
-              // Another writer can take an unloaded thread, so its goal is no longer T3's to pause.
+              // Another writer can take an unloaded thread, so its goal is no longer AICodev's to pause.
               restartLoads.delete(nativeThreadId);
               // Archive also unloads, inline and without thread/closed; resumeNativeThread
               // unarchives it on the next turn.
@@ -10806,7 +10806,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 Effect.andThen(client.request("config/mcpServer/reload", undefined)),
                 Effect.mapError(
                   () =>
-                    // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; clients show only this detail
+                    // oxlint-disable-next-line aicodev/require-error-cause -- RPC wire error with no cause field; clients show only this detail
                     new ProviderMcpSignInError({
                       server,
                       detail: `Signed in, but ${server} didn't reconnect. Restart the agent session to use it.`,

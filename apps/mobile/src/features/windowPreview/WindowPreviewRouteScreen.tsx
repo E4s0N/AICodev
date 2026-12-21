@@ -70,7 +70,7 @@ export function WindowPreviewRouteScreen({ route }: WindowPreviewRouteScreenProp
   const navigation = useNavigation();
   const isBlank =
     route.params.environmentId.trim().length === 0 || route.params.projectId.trim().length === 0;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pops a deep-linked route with a blank environment or project off the navigator
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- pops a deep-linked route with a blank environment or project off the navigator
   useEffect(() => {
     if (isBlank) navigation.goBack();
   }, [isBlank, navigation]);
@@ -438,7 +438,9 @@ function WindowPreviewViewerScreen(props: {
       >
         {hasPermissionOption ? (
           <View className="w-full gap-1 rounded-2xl border border-border bg-subtle px-4 py-3">
-            <AppText className="font-t3-medium text-sm text-foreground">{permissionLabel}</AppText>
+            <AppText className="font-aicodev-medium text-sm text-foreground">
+              {permissionLabel}
+            </AppText>
             {permissionDescription !== null ? (
               <AppText className="text-xs leading-normal text-foreground-muted">
                 {permissionDescription}
@@ -740,7 +742,7 @@ function WindowPreviewViewerScreen(props: {
               onClose={exit}
             />
             <View className="min-w-0 flex-1 pr-3">
-              <AppText numberOfLines={1} className="font-t3-medium text-base text-foreground">
+              <AppText numberOfLines={1} className="font-aicodev-medium text-base text-foreground">
                 {displayTitle}
               </AppText>
               {topMeta.length > 0 ? (
@@ -909,7 +911,7 @@ function WindowPreviewViewerScreen(props: {
             <View className="flex-row items-center gap-2 pb-2">
               {statusDot}
               <View className="min-w-0 flex-1">
-                <AppText numberOfLines={1} className="text-sm font-t3-medium text-foreground">
+                <AppText numberOfLines={1} className="text-sm font-aicodev-medium text-foreground">
                   {approvedSourceLabel ?? displayTitle}
                 </AppText>
                 <AppText numberOfLines={1} className="text-xs text-foreground-muted">
@@ -1065,7 +1067,7 @@ function WindowPreviewViewerScreen(props: {
                 {statusDot}
                 <AppText
                   numberOfLines={1}
-                  className="shrink text-sm font-t3-medium text-foreground"
+                  className="shrink text-sm font-aicodev-medium text-foreground"
                 >
                   {activeTools || modeLabel}
                 </AppText>
@@ -1166,7 +1168,7 @@ function WindowPreviewStateCard(props: {
           />
         </View>
       ) : null}
-      <AppText textRole="title" className="text-center font-t3-bold text-foreground">
+      <AppText textRole="title" className="text-center font-aicodev-bold text-foreground">
         {props.title}
       </AppText>
       {props.detail !== undefined ? (

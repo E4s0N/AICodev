@@ -250,7 +250,7 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
           const inheritedEnvironment = Object.fromEntries(
             Object.entries(options.environment ?? (yield* HostProcess.Environment)).filter(
               ([name]) =>
-                !name.toUpperCase().startsWith("T3_ACP_MCP_") &&
+                !name.toUpperCase().startsWith("AICODEV_ACP_MCP_") &&
                 name.toUpperCase() !== "AICODEV_THREAD_ID",
             ),
           );
@@ -291,7 +291,7 @@ export const makeAcpClientTerminals = Effect.fn("makeAcpClientTerminals")(functi
               ),
           ).pipe(Effect.onError(() => Scope.close(terminalScope, Exit.void)));
 
-          const terminalId = `t3-term-${nextTerminalNumber}`;
+          const terminalId = `aicodev-term-${nextTerminalNumber}`;
           nextTerminalNumber += 1;
           const record: ManagedAcpTerminal = {
             terminalId,

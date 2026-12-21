@@ -26,7 +26,10 @@ import { flattenTemporaryWorktreeBranchName, isTemporaryWorktreeBranch } from "@
 import * as HostProcess from "@aicodev/shared/HostProcess";
 import { windowsSystem32Path } from "@aicodev/shared/windowsSystem";
 import * as KeyedLock from "@aicodev/shared/KeyedLock";
-import { parseT3ProjectFile, readProjectFileFromDirectory } from "@aicodev/shared/t3ProjectFile";
+import {
+  parseAICodevProjectFile,
+  readProjectFileFromDirectory,
+} from "@aicodev/shared/aicodevProjectFile";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -267,7 +270,7 @@ export class TaskFolders extends Context.Service<
       readonly branch: string;
       readonly recreate: (checkout: TaskFolderCheckout) => Effect.Effect<void, E>;
     }) => Effect.Effect<void, TaskFolderError | TaskFolderCheckoutBlockedError | E>;
-    /** The project's layout commands as its `t3.json` holds them now, and whether each is approved. */
+    /** The project's layout commands as its `aicodev.json` holds them now, and whether each is approved. */
     readonly layoutCommands: (
       projectId: ProjectId,
     ) => Effect.Effect<WorkspaceLayoutCommandsResult, TaskFolderError>;
@@ -304,7 +307,7 @@ export type ProjectCommands = "permitted" | "request-not-permitted" | "agent-bel
 export type ProjectCommandsNow = ProjectCommands | Effect.Effect<ProjectCommands>;
 
 /**
- * A layout command is the project owner's own code. A link paired below full access grants T3's
+ * A layout command is the project owner's own code. A link paired below full access grants AICodev's
  * tools only (see `mcp/linkOrigin.ts`), so work it started never runs one.
  */
 export const projectCommandsForLink = (
@@ -336,7 +339,7 @@ export const projectCommandsForAgent = (
 };
 
 /** Only `layoutCommand` makes one, so nothing runs that was not checked there. */
-const cleared: unique symbol = Symbol("t3/workspace/TaskFolders/cleared");
+const cleared: unique symbol = Symbol("aicodev/workspace/TaskFolders/cleared");
 interface ClearedLayoutCommand {
   readonly [cleared]: true;
   readonly text: string;
@@ -503,7 +506,9 @@ const make = Effect.gen(function* () {
     readProjectFileFromDirectory(projectRoot).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),
-      Effect.map((selected) => (selected === null ? null : parseT3ProjectFile(selected.contents))),
+      Effect.map((selected) =>
+        selected === null ? null : parseAICodevProjectFile(selected.contents),
+      ),
       Effect.orElseSucceed(() => null),
     );
   const worktreeLayout = (projectRoot: string) =>
@@ -607,12 +612,12 @@ const make = Effect.gen(function* () {
               ...hostEnvironment,
               // A `GIT_DIR` the server inherited would point the command's Git at another repository.
               ...VcsProcess.unsetInheritedRepositoryEnv(hostEnvironment, hostPlatform),
-              T3_PROJECT_ROOT: taskFolder.projectRoot,
-              T3_WORKTREE_ROOT: taskFolder.root,
-              T3_WORKTREE_PROJECT_PATH: taskFolder.projectPath,
-              T3_WORKTREE_BRANCH: branch,
-              T3_WORKTREE_BASE: baseBranch ?? "",
-              T3_WORKTREE_REPOSITORIES: repositories.join("\n"),
+              AICODEV_PROJECT_ROOT: taskFolder.projectRoot,
+              AICODEV_WORKTREE_ROOT: taskFolder.root,
+              AICODEV_WORKTREE_PROJECT_PATH: taskFolder.projectPath,
+              AICODEV_WORKTREE_BRANCH: branch,
+              AICODEV_WORKTREE_BASE: baseBranch ?? "",
+              AICODEV_WORKTREE_REPOSITORIES: repositories.join("\n"),
             },
             timeoutMs: LAYOUT_COMMAND_TIMEOUT_MS,
           })

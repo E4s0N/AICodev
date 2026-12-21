@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "aicodevterminal"],
+  "apple": {
+    "moduleName": "AICodevTerminal"
+  },
+  "android": {
+    "namespace": ["app", "aicodevterminal"],
+    "cxxLibName": "AICodevTerminal"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/Vendor"]
+}

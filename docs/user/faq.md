@@ -19,13 +19,13 @@ Yes.
 
 ## How much does AICodev cost?
 
-Nothing. You pay your own model/agent providers. T3 Connect is free for up to 3 connected host machines per account (phones and browsers don't count). You can also self-host or use LAN/Tailscale.
+Nothing. You pay your own model/agent providers. AICodev Connect is free for up to 3 connected host machines per account (phones and browsers don't count). You can also self-host or use LAN/Tailscale.
 
 ## Can I fork or redistribute AICodev?
 
 Yes. AICodev is an independent fork of T3 Code. The [MIT License](https://github.com/E4s0N/AICodev/blob/main/LICENSE) covers the upstream source code. The [upstream trademark policy](https://github.com/E4s0N/AICodev/blob/main/TRADEMARK.md) explains which names and artwork belong to T3 Tools, Inc.
 
-## Can I connect more than 3 machines with T3 Connect?
+## Can I connect more than 3 machines with AICodev Connect?
 
 Yes. Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat**: T3 Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with T3 Chat](./remote-access.md#more-machines-with-t3-chat).
 
@@ -35,15 +35,15 @@ Since v0.1.7, Claude in AICodev drains your 5-hour limit at the same rate as Cla
 
 ## How do I use AICodev remotely?
 
-Your agents run wherever the AICodev server runs (desktop, server, or VPS). Run `aicodev up` on that machine and connect via T3 Connect, LAN, Tailscale, or [app.aicodev.cn](https://app.aicodev.cn). See [Remote access](./remote-access.md).
+Your agents run wherever the AICodev server runs (desktop, server, or VPS). Run `aicodev up` on that machine and connect via AICodev Connect, LAN, Tailscale, or [app.aicodev.cn](https://app.aicodev.cn). See [Remote access](./remote-access.md).
 
 ## How do I use AICodev on my phone?
 
-Build the [mobile app](./install.md#mobile-app) from source and connect it to your computer with T3 Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
+Build the [mobile app](./install.md#mobile-app) from source and connect it to your computer with AICodev Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
 
-## Why does T3 Connect keep disconnecting?
+## Why does AICodev Connect keep disconnecting?
 
-Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
+Open **Settings → Environments**, select the machine, and choose **Details**—the first failed check identifies the cause. See [AICodev Connect troubleshooting](./aicodev-connect-troubleshooting.md). Tailscale also works great as a direct fallback.
 
 ## Will I get banned for using my subscription?
 
@@ -61,9 +61,9 @@ Yes. Add another provider instance in **Settings → Providers** with its own en
 
 No. AICodev focuses on frontier coding agents.
 
-## Does my code go to T3 servers?
+## Does my code go to AICodev servers?
 
-No. Code and prompts go directly from your machine to your chosen provider. With T3 Connect, traffic travels over a Cloudflare tunnel (`cloudflared` on your machine); T3's relay coordinates the link without proxying your HTTP/WebSocket sessions.
+No. Code and prompts go directly from your machine to your chosen provider. With AICodev Connect, traffic travels over a Cloudflare tunnel (`cloudflared` on your machine); AICodev's relay coordinates the link without proxying your HTTP/WebSocket sessions.
 
 AICodev sends basic product usage events (provider, model, token totals—no prompts or file contents). Disable with `AICODEV_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1`. See [Product usage data](./telemetry.md).
 
@@ -77,7 +77,7 @@ Yes—on-device speech on iOS, Android, and macOS 26+ desktop, or via a paired e
 
 ## Does it work on Windows, Mac, and Linux?
 
-Yes, all three (desktop app and CLI). Note: there is no standalone `t3` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
+Yes, all three (desktop app and CLI). Note: there is no standalone `aicodev` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
 
 ## Why is my provider not showing up?
 

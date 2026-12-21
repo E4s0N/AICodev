@@ -478,7 +478,7 @@ function makeRichCommandProjection(): OrchestrationV2ThreadProjection {
     parentCheckpointId: null,
     ordinalWithinScope: 1,
     appRunOrdinal: 1,
-    ref: CheckpointRef.make("refs/t3/checkpoints/cp-1"),
+    ref: CheckpointRef.make("refs/aicodev/checkpoints/cp-1"),
     status: "ready",
     files: Array.from({ length: 12 }, (_, index) => ({
       path: `src/changed-${index}.ts`,
@@ -827,10 +827,10 @@ const measurePullRequestUnrelatedRefreshRefetches = Effect.fn(
   const makeSummary = (number: number): PullRequestSummary => ({
     provider: SourceControlProviderKind.make("github"),
     projectId: PROJECT_ID,
-    repository: "t3tools/t3code",
+    repository: "e4s0n/aicodev",
     number,
     title: `PR #${number}`,
-    url: `https://github.com/t3tools/t3code/pull/${number}`,
+    url: `https://github.com/e4s0n/aicodev/pull/${number}`,
     state: "open",
     headBranch: `feat/pr-${number}`,
     baseBranch: "main",
@@ -872,7 +872,7 @@ const measurePullRequestUnrelatedRefreshRefetches = Effect.fn(
           const linkedSummaries = createLinkedPullRequestSummaryAtomFamily(runtime);
           const refs = prNumbers.map((number): PullRequestRef => ({
             projectId: PROJECT_ID,
-            repository: "t3tools/t3code",
+            repository: "e4s0n/aicodev",
             number,
           }));
           const atoms = refs.map((input) => linkedSummaries({ environmentId: ENV_ID, input }));
@@ -897,7 +897,7 @@ const measurePullRequestUnrelatedRefreshRefetches = Effect.fn(
                   scope: {
                     projectId: PROJECT_ID,
                     projectIds: [PROJECT_ID],
-                    repositories: [{ host: "github.com", repository: "t3tools/t3code" }],
+                    repositories: [{ host: "github.com", repository: "e4s0n/aicodev" }],
                     reference: refs[0],
                   },
                   reason: "mutation",

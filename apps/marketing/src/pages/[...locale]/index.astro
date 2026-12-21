@@ -5,6 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import {
   GITHUB_REPOSITORY_URL,
   MOBILE_SOURCE_URL,
+  sitePath,
 } from "../../lib/site";
 import { MARKETING_STATS } from "../../lib/stats";
 import { softwareJsonLd } from "../../lib/seo";
@@ -45,7 +46,7 @@ const screenshot = await getImage({
         { key: "muse", icon: "/harnesses/meta.svg", cls: "hf-muse" },
       ].map((m) => (
         <span class:list={["hero-float-mark", m.cls]}>
-          <span class="hero-float-card"><img src={m.icon} alt="" /></span>
+          <span class="hero-float-card"><img src={sitePath(m.icon)} alt="" /></span>
         </span>
       ))}
     </div>
@@ -66,7 +67,7 @@ const screenshot = await getImage({
         <a
           id="download-btn"
           href="https://github.com/E4s0N/AICodev/releases"
-          data-linux-href={localizedHref(locale, "/download")}
+          data-linux-href={sitePath(localizedHref(locale, "/download"))}
           class="btn btn-primary btn-lg"
           data-label-mac={t.downloadForMac}
           data-label-win={t.downloadForWindows}
@@ -126,42 +127,42 @@ const screenshot = await getImage({
 
       <div class="harness-grid">
         <div class="harness">
-          <div class="harness-mark"><img src="/harnesses/claude-ai-icon.svg" alt="" /></div>
+          <div class="harness-mark"><img src={sitePath("/harnesses/claude-ai-icon.svg")} alt="" /></div>
           <div class="harness-meta">
             <div class="harness-name">Claude Code</div>
             <div class="harness-tag">claude auth login</div>
           </div>
         </div>
         <div class="harness">
-          <div class="harness-mark"><img src="/harnesses/openai_dark.svg" alt="" /></div>
+          <div class="harness-mark"><img src={sitePath("/harnesses/openai_dark.svg")} alt="" /></div>
           <div class="harness-meta">
             <div class="harness-name">Codex CLI</div>
             <div class="harness-tag">codex login</div>
           </div>
         </div>
         <div class="harness">
-          <div class="harness-mark"><img src="/harnesses/opencode-dark.svg" alt="" /></div>
+          <div class="harness-mark"><img src={sitePath("/harnesses/opencode-dark.svg")} alt="" /></div>
           <div class="harness-meta">
             <div class="harness-name">OpenCode</div>
             <div class="harness-tag">opencode auth</div>
           </div>
         </div>
         <div class="harness">
-          <div class="harness-mark"><img src="/harnesses/grok-build-light.svg" alt="" /></div>
+          <div class="harness-mark"><img src={sitePath("/harnesses/grok-build-light.svg")} alt="" /></div>
           <div class="harness-meta">
             <div class="harness-name">Grok Build</div>
             <div class="harness-tag">@cursor/sdk</div>
           </div>
         </div>
         <div class="harness">
-          <div class="harness-mark"><img src="/harnesses/meta.svg" alt="" /></div>
+          <div class="harness-mark"><img src={sitePath("/harnesses/meta.svg")} alt="" /></div>
           <div class="harness-meta">
             <div class="harness-name">Muse Code</div>
             <div class="harness-tag">muse login</div>
           </div>
         </div>
         <div class="harness">
-          <div class="harness-mark"><img src="/harnesses/antigravity.svg" alt="" /></div>
+          <div class="harness-mark"><img src={sitePath("/harnesses/antigravity.svg")} alt="" /></div>
           <div class="harness-meta">
             <div class="harness-name">Antigravity</div>
             <div class="harness-tag">{t.googleSignIn}</div>
@@ -306,7 +307,7 @@ const screenshot = await getImage({
 
           <span id="cta-download-label">{t.downloadForMac}</span>
         </a>
-        <a class="btn btn-ghost btn-lg" href={localizedHref(locale, "/download")}>{t.otherPlatforms}</a>
+        <a class="btn btn-ghost btn-lg" href={sitePath(localizedHref(locale, "/download"))}>{t.otherPlatforms}</a>
       </div>
     </div>
   </section>

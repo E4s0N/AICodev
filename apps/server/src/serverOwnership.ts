@@ -60,7 +60,7 @@ export class OlderBootServiceError extends Schema.TaggedError<OlderBootServiceEr
   override readonly [Runtime.errorExitCode] = SERVER_EXIT_CODE_STATE_DIR_OWNED;
 
   override get message(): string {
-    return `An aicodev background service set up for ${this.baseDir} may still run a release without the ownership lock. On that machine, try \`aicodev update\` and let it restart (or run \`aicodev service restart\` if the update is already installed). If the older launcher cannot update, run \`aicodev service uninstall\`, then reinstall with \`aicodev service install\` from a current CLI. You can also leave the service uninstalled. Pass \`--base-dir ${this.baseDir}\` to each command, and use \`npx @aicodev/cli@latest\` if \`t3\` is not installed or is outdated. Then retry. No server was stopped.`;
+    return `An aicodev background service set up for ${this.baseDir} may still run a release without the ownership lock. On that machine, try \`aicodev update\` and let it restart (or run \`aicodev service restart\` if the update is already installed). If the older launcher cannot update, run \`aicodev service uninstall\`, then reinstall with \`aicodev service install\` from a current CLI. You can also leave the service uninstalled. Pass \`--base-dir ${this.baseDir}\` to each command, and use \`npx @aicodev/cli@latest\` if \`aicodev\` is not installed or is outdated. Then retry. No server was stopped.`;
   }
 }
 

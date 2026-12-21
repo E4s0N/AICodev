@@ -35,7 +35,7 @@ vi.mock("electron", () => ({
     setDesktopName: setDesktopNameMock,
     getVersion: () => "0.0.37",
     isPackaged: true,
-    getAppPath: () => "/tmp/.mount_T3/resources/app.asar",
+    getAppPath: () => "/tmp/.mount_AICodev/resources/app.asar",
     commandLine: {
       appendSwitch: appendSwitchMock,
       getSwitchValue: getSwitchValueMock,
@@ -88,7 +88,8 @@ describe("DesktopPreReadyPlatform", () => {
     let desktopEntry = previousEntry;
     let iconInstalled = false;
     let handler: string | undefined;
-    const iconSource = "/tmp/.mount_T3/resources/app.asar/apps/desktop/prod-resources/icon.png";
+    const iconSource =
+      "/tmp/.mount_AICodev/resources/app.asar/apps/desktop/prod-resources/icon.png";
     const iconPath = "/xdg/icons/cn.aicodev.desktop.desktop.png";
     const iconBytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
     readFileSyncMock.mockImplementation((path: string) => {
@@ -119,7 +120,7 @@ describe("DesktopPreReadyPlatform", () => {
               DesktopConfig.layerTest({
                 XDG_DATA_HOME: "/xdg",
                 APPIMAGE: "/Applications/current.AppImage",
-                AICODEV_HOME: " /home/alice/.t3-desktop ",
+                AICODEV_HOME: " /home/alice/.aicodev-desktop ",
               }),
             ),
           ),
@@ -128,7 +129,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.equal(identity.desktopName, "cn.aicodev.desktop.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/cn.aicodev.desktop/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
-        assert.include(identity.handler ?? "", "AICODEV_HOME='/home/alice/.t3-desktop'");
+        assert.include(identity.handler ?? "", "AICODEV_HOME='/home/alice/.aicodev-desktop'");
         assert.include(identity.desktopEntry ?? "", "Name=AICodev (Beta)");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/aicodev;");
         assert.include(

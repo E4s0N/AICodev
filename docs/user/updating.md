@@ -32,7 +32,7 @@ In the desktop app, change **Settings → About → Update track** to switch con
 | Situation                           | Action                                                                                                          |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).                  |
-| Installed `t3` CLI                  | Run `aicodev update <version>` on the host (then `aicodev service restart` if you declined the restart prompt). |
+| Installed `aicodev` CLI             | Run `aicodev update <version>` on the host (then `aicodev service restart` if you declined the restart prompt). |
 | `npx` server                        | Stop the server and relaunch with `aicodev@<version>` and your usual flags.                                     |
 | Package manager (Nix, AUR)          | Update via your package manager.                                                                                |
 
@@ -52,6 +52,6 @@ Turn on **Automatically update provider CLIs** in **Settings → Providers → A
 ## Troubleshooting
 
 - **Version mismatch**: Update whichever side (app or server) the connection notice names.
-- **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the T3 home directory.
+- **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the AICodev home directory.
 - **macOS Alpha → Beta**: Open `/Applications/aicodev (Beta).app` manually and re-pin it to the Dock.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.

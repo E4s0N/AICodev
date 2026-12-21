@@ -401,7 +401,7 @@ function copyEnclosedMarkdown(event: ClipboardEvent, container: HTMLElement, mar
 // dragged past them. Keep the selected rows, and every row between them, mounted.
 function useSelectedRowIndices(container: HTMLElement | null) {
   const [span, setSpan] = useState<readonly [number, number] | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to document selectionchange to track which rows a native selection covers
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- subscribes to document selectionchange to track which rows a native selection covers
   useEffect(() => {
     if (!container) return;
     const { ownerDocument } = container;

@@ -60,7 +60,7 @@ import * as ProjectEnrichmentService from "../project/ProjectEnrichmentService.t
 import * as ProjectFaviconResolver from "../project/ProjectFaviconResolver.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
-import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
+import * as AICodevProjectFileLoader from "../project/AICodevProjectFileLoader.ts";
 import * as TerminalManager from "./Manager.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -279,7 +279,7 @@ const createManager = (
   Effect.flatMap(Effect.service(FileSystem.FileSystem), (fs) =>
     Effect.gen(function* () {
       const { join } = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3code-terminal-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-terminal-" });
       const logsDir = join(baseDir, "userdata", "logs", "terminals");
       const ptyAdapter = options.ptyAdapter ?? new FakePtyAdapter();
 
@@ -338,7 +338,7 @@ const createManager = (
 
 const layerProjectMetadata = ProjectEnrichmentService.layer.pipe(
   Layer.provide(RepositoryIdentityResolver.layer),
-  Layer.provide(ProjectFaviconResolver.layer.pipe(Layer.provide(T3ProjectFileLoader.layer))),
+  Layer.provide(ProjectFaviconResolver.layer.pipe(Layer.provide(AICodevProjectFileLoader.layer))),
   Layer.provideMerge(WorkspacePaths.layer),
 );
 
@@ -1624,7 +1624,7 @@ it.layer(
         };
         shell.emitData(`${firstWrite}${lastWrite}`);
         yield* Deferred.await(written);
-        const sentinel = String(shell.writes[0]).match(/__T3_SETUP_DONE___[a-f0-9]+:/)?.[0];
+        const sentinel = String(shell.writes[0]).match(/__AICODEV_SETUP_DONE___[a-f0-9]+:/)?.[0];
         let redrawEnded = false;
         const endRedraw = Effect.suspend(() => {
           if (redrawEnded) return Effect.void;
@@ -2115,7 +2115,7 @@ it.layer(
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const cacheDir = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "t3-terminal-acp-path-",
+        prefix: "aicodev-terminal-acp-path-",
       });
       const installBin = path.join(
         cacheDir,
@@ -2203,7 +2203,7 @@ it.layer(
     }),
   );
 
-  it.effect("opens pages in T3's browser unless BROWSER is already set", () =>
+  it.effect("opens pages in AICodev's browser unless BROWSER is already set", () =>
     Effect.gen(function* () {
       const browserCommand = "/home/me/.aicodev/userdata/bin/aicodev-browser";
       const parentEnv = { BROWSER: "firefox" };
@@ -2299,12 +2299,12 @@ it.layer(
 
   it.effect("strips AppImage runtime env from terminal sessions", () =>
     Effect.gen(function* () {
-      const appDir = "/tmp/.mount_T3Codeabc123";
+      const appDir = "/tmp/.mount_AICodevabc123";
       const { manager, ptyAdapter } = yield* createManager(5, {
         env: {
-          APPIMAGE: "/home/user/T3-Code.AppImage",
+          APPIMAGE: "/home/user/AICodev.AppImage",
           APPDIR: appDir,
-          ARGV0: "/home/user/T3-Code.AppImage",
+          ARGV0: "/home/user/AICodev.AppImage",
           OWD: "/home/user/project",
           PATH: `${appDir}/usr/bin:${appDir}:/usr/local/bin:/usr/bin:/bin`,
           LD_LIBRARY_PATH: `${appDir}/usr/lib:/home/user/.local/lib`,

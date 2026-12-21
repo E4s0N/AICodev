@@ -218,7 +218,7 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
         message: UPDATE_MESSAGE,
       });
     }
-    const usageHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-agy-usage-" });
+    const usageHome = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-agy-usage-" });
     const logFile = path.join(usageHome, "usage.log");
     let copy: string | undefined;
     if (token) {

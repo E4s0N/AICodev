@@ -2,7 +2,7 @@ import ActivityKit
 import Foundation
 import SwiftUI
 
-/// Matches the relay APNs `content-state: { name, props }` schema used by T3 Connect.
+/// Matches the relay APNs `content-state: { name, props }` schema used by AICodev Connect.
 public struct LiveActivityAttributes: ActivityAttributes {
   public var url: String?
 
@@ -32,7 +32,7 @@ enum WidgetAppGroup {
 
   static func readJSON<T: Decodable>(_ type: T.Type, forKind kind: String) -> T? {
     guard let defaults = UserDefaults(suiteName: suiteName),
-      let raw = defaults.string(forKey: "t3.widget.\(kind)"),
+      let raw = defaults.string(forKey: "aicodev.widget.\(kind)"),
       let data = raw.data(using: .utf8)
     else { return nil }
     return try? JSONDecoder().decode(type, from: data)

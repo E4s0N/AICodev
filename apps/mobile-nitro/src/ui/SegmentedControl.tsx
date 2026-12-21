@@ -1,5 +1,5 @@
 import { flattenThemeColor, themeColorWithAlpha } from "@aicodev/shared/mobileTheme";
-import { SegmentedControlView } from "app-t3uikit";
+import { SegmentedControlView } from "app-aicodevuikit";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { registerView, type SharedViewProps, viewPropsSetters } from "nitro-ui-renderer";
 

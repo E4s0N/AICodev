@@ -36,7 +36,7 @@ export class ResourceCleanupService extends Context.Reference<{
   readonly cleanupAttachments: (
     attachmentIds: ReadonlyArray<string>,
   ) => Effect.Effect<void, ResourceCleanupError>;
-}>("t3/orchestration-v2/ResourceCleanupService", {
+}>("aicodev/orchestration-v2/ResourceCleanupService", {
   defaultValue: () => ({
     cleanupScheduledTasks: () => Effect.void,
     cleanupTerminals: () => Effect.void,

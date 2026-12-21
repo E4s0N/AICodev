@@ -28,8 +28,8 @@ function FailureScreen(props: { readonly error: unknown }) {
     <ScrollView layout={{ flex: 1 }} style={{ background: 0xffffffff }}>
       <ScrollViewContent layout={{ padding: 20, paddingTop: 80, gap: 12 }}>
         <Text fontWeight="bold" color={0xd70015ff}>
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- renders before the app and its catalogs load */}
-          T3 Nitro failed to start
+          {/* oxlint-disable-next-line aicodev/no-untranslated-copy -- renders before the app and its catalogs load */}
+          AICodev Nitro failed to start
         </Text>
         <Text fontSize={12} color={0x1c1c1eff}>
           {text}
@@ -63,7 +63,7 @@ type AppLoad = { App: ComponentType; stopPrewarming: () => void } | { error: unk
 // Start evaluating the app before the first React commit. Keep evaluation failures renderable.
 // GT must be set up before any shared runtime code runs: client-runtime renders English error
 // text with gt-i18n's mSource, which throws until initializeGT(), and a connection layer that
-// throws while building leaves the catalog and T3 Connect empty. initializeGT needs the polyfills.
+// throws while building leaves the catalog and AICodev Connect empty. initializeGT needs the polyfills.
 const appLoad = import("./platform/intlPolyfills.ts")
   .then(() => import("./i18n/messages.ts"))
   .then(({ ensureGTInitialized }) => ensureGTInitialized())

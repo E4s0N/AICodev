@@ -300,12 +300,7 @@ export function ServerUpdateSection(props: {
           : m(msg`Version ${{ version: release.targetVersion }} is available.`);
 
   return (
-    <GroupedSection
-      title={
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
-        "AICodev"
-      }
-    >
+    <GroupedSection title={"AICodev"}>
       <TextBlock
         title={version === null ? m(msg("Update required")) : m(msg`Version ${{ version }}`)}
         lines={[

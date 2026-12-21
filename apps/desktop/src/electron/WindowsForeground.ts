@@ -100,9 +100,9 @@ export function loadWindowsForegroundApi(): Promise<WindowsForegroundApi> {
   windowsForegroundApiPromise ??= import("ffi-rs").then((ffi) => {
     const { DataType, arrayConstructor, createPointer, load, open, restorePointer, unwrapPointer } =
       ffi;
-    const kernel32 = "t3-kernel32";
-    const user32 = "t3-user32";
-    const dwmapi = "t3-dwmapi";
+    const kernel32 = "aicodev-kernel32";
+    const user32 = "aicodev-user32";
+    const dwmapi = "aicodev-dwmapi";
     open({ library: kernel32, path: "kernel32.dll" });
     open({ library: user32, path: "user32.dll" });
     open({ library: dwmapi, path: "dwmapi.dll" });

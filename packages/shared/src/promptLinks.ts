@@ -230,7 +230,7 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = /^(?:aicodev|t3code)(?:-[a-z]+)?:$/;
+const APP_SCHEME = /^aicodev(?:-[a-z]+)?:$/;
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 export function promptLinkAppPath(
@@ -248,7 +248,7 @@ export function promptLinkAppPath(
   }
   const hostedOrigin = parseUrl(hostedAppUrl)?.origin;
   // Old hosted links still open, but new links always use the configured origin.
-  if (url.origin !== hostedOrigin && url.origin !== "https://app.t3.codes") return null;
+  if (url.origin !== hostedOrigin) return null;
   if (url.pathname === "/new" || url.pathname === "/new/") return `/new${url.search}`;
   // The web app's own thread route is a link only with a prompt, so reloading a tab never asks.
   const thread = url.pathname.startsWith("/threads/")

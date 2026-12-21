@@ -246,7 +246,7 @@ it.effect(
         disableProvider: unsupported,
       });
 
-      const baseLayer = makeMcpTestBaseLayer({ prefix: "t3-acp-sessions-" });
+      const baseLayer = makeMcpTestBaseLayer({ prefix: "aicodev-acp-sessions-" });
       const depsLayer = Layer.mergeAll(
         AcpRegistryRuntimeCoordinator.layer,
         Layer.succeed(
@@ -302,7 +302,7 @@ it.effect(
         const pending = yield* seedAcpThread("pending", { imported: false, ran: false });
         const complete = yield* seedAcpThread("complete", { imported: true, ran: false });
         const ran = yield* seedAcpThread("ran", { imported: false, ran: true });
-        const owned = yield* seedAcpThread("existing-t3-thread", {
+        const owned = yield* seedAcpThread("existing-aicodev-thread", {
           imported: false,
           ran: true,
           nativeId: "owned-session",

@@ -23,7 +23,7 @@ import {
   resolvePendingThreadPromptLink,
   takeThreadPromptLink,
 } from "../features/prompt-links/threadPromptLink.ts";
-import { t3Platform } from "../platform/native.ts";
+import { aicodevPlatform } from "../platform/native.ts";
 import { selectForgeList } from "../features/forge/forgeList.tsx";
 import type { TabRoutes } from "../routes.ts";
 import { environmentCatalog, environmentPresentations } from "../state/environments.ts";
@@ -693,7 +693,7 @@ export function recordRootNavigationState(): void {
     route?.name === "Thread" && threadRef !== null
       ? `/threads/${encodeURIComponent(threadRef.environmentId)}/${encodeURIComponent(threadRef.threadId)}`
       : undefined;
-  t3Platform().setForegroundSuppressedDeepLink(onScreen);
+  aicodevPlatform().setForegroundSuppressedDeepLink(onScreen);
 
   resolvePendingNewTaskPromptLink(promptLinkNav);
   resolvePendingThreadPromptLink(isThreadOnActiveStack);
@@ -705,7 +705,7 @@ let installed = false;
 export function installAppLinks(): void {
   if (installed) return;
   installed = true;
-  const platform = t3Platform();
+  const platform = aicodevPlatform();
   platform.setOpenURLListener((url) => {
     const link = parseAppLink(url);
     if (link !== null) openAppLink(link);

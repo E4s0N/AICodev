@@ -150,19 +150,19 @@ export const make = Effect.gen(function* () {
         email,
         exp: Math.floor(now.epochMilliseconds / 1_000) + LINK_TOKEN_TTL_SECONDS,
       });
-      const url = new URL("/link/t3code", baseUrl);
+      const url = new URL("/link/aicodev", baseUrl);
       url.searchParams.set("token", token);
       return url.toString();
     }),
     getLink: Effect.fn("relay.t3chat.get_link")(function* (input) {
-      const body = yield* post("get-link", "/api/t3code/link", input.userId);
+      const body = yield* post("get-link", "/api/aicodev/link", input.userId);
       const decoded = yield* decodeLinkResponse(body).pipe(
         Effect.mapError((cause) => new T3ChatRequestFailed({ operation: "get-link", cause })),
       );
       return decoded.link;
     }),
     unlink: Effect.fn("relay.t3chat.unlink")(function* (input) {
-      yield* post("unlink", "/api/t3code/unlink", input.userId);
+      yield* post("unlink", "/api/aicodev/unlink", input.userId);
     }),
   });
 });

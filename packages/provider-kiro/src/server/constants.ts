@@ -9,7 +9,7 @@ import { AcpProviderCapabilities } from "@aicodev/provider-acp/server/capabiliti
 export const KIRO_AGENT_CONFIG_ID = "mode";
 
 /**
- * Kiro offers two permission postures, Supervised and Autopilot, which T3's
+ * Kiro offers two permission postures, Supervised and Autopilot, which AICodev's
  * Supervised and Full access select. Any other mode runs Supervised.
  */
 export const KIRO_SUPPORTED_RUNTIME_MODES = [

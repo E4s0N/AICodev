@@ -35,7 +35,7 @@ const oauthServer = (
     /** Where the metadata lives: the usual well-knowns, only under an issuer's path (OpenID
      * Connect), or only in the challenge to an unauthenticated request. */
     readonly discovery?: "standard" | "oidc-appended" | "challenge";
-    /** Metadata past the size T3 reads. */
+    /** Metadata past the size AICodev reads. */
     readonly oversizedMetadata?: boolean;
   } = {},
 ) =>
@@ -159,7 +159,7 @@ const approve = (authorizationUrl: string) => {
 
 const layer = McpClientOAuth.layer.pipe(
   Layer.provideMerge(ServerSecretStore.layer),
-  Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-oauth-test-" })),
+  Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-mcp-oauth-test-" })),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, FetchHttpClient.layer)),
 );
 

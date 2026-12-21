@@ -2,23 +2,23 @@
 
 Drive AICodev from your phone, browser (`app.aicodev.cn`), or another desktop app while your agents run on a host computer or server. The host must stay awake and running while you work.
 
-## T3 Connect (recommended)
+## AICodev Connect (recommended)
 
-T3 Connect links your host to your other devices without router port-forwarding.
+AICodev Connect links your host to your other devices without router port-forwarding.
 
-- **Desktop host**: Open **Settings → Sharing & access**, sign in, and turn on **T3 Connect** (note: closing the desktop app's last window stops its local server—use the [background service](./background-service.md) for unattended access).
+- **Desktop host**: Open **Settings → Sharing & access**, sign in, and turn on **AICodev Connect** (note: closing the desktop app's last window stops its local server—use the [background service](./background-service.md) for unattended access).
 - **CLI / headless host**: Run `aicodev up` (or `aicodev connect` / `aicodev up --connect --lan --yes` for non-interactive scripts) and complete the printed sign-in link on any device. Check status with `aicodev status [--json]`.
-- **Other devices**: Sign in to the same T3 Connect account. Every environment on the account is added and connects by itself. To leave one out on a device, switch it off or remove it in **Settings → Environments**. A removed environment stays removed on that device until you add it again or sign out.
+- **Other devices**: Sign in to the same AICodev Connect account. Every environment on the account is added and connects by itself. To leave one out on a device, switch it off or remove it in **Settings → Environments**. A removed environment stays removed on that device until you add it again or sign out.
 
 ### Add a machine without signing in on it
 
-On the machine you want to add, run this command with a verified email address on your T3 account. Check the address carefully. Whoever owns it can approve the request and control this machine.
+On the machine you want to add, run this command with a verified email address on your AICodev account. Check the address carefully. Whoever owns it can approve the request and control this machine.
 
 ```sh
 aicodev connect --for you@example.com
 ```
 
-Save the code the command prints. You can close the terminal. Within 7 days, open your account menu → **T3 Connect** on a signed-in device. Check that the code matches before you approve the machine. The background service connects it automatically.
+Save the code the command prints. You can close the terminal. Within 7 days, open your account menu → **AICodev Connect** on a signed-in device. Check that the code matches before you approve the machine. The background service connects it automatically.
 
 Run `aicodev connect request status` to check progress or `aicodev connect request cancel` to withdraw the request. If setup fails after the machine uses your approval, run the command again and approve the new code.
 
@@ -28,24 +28,24 @@ Environments use their machine's name. To rename one on every device, choose **R
 
 ### Approve new devices
 
-By default, any device signed into your T3 Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `aicodev auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `aicodev auth connect-device revoke <code>`.
+By default, any device signed into your AICodev Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `aicodev auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `aicodev auth connect-device revoke <code>`.
 
 ### More machines with T3 Chat
 
-Free T3 Connect accounts can link up to **3 host machines** (phones and browsers don't count). Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat** to raise the limit to **10** (Pro) or **100** (Premier).
+Free AICodev Connect accounts can link up to **3 host machines** (phones and browsers don't count). Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat** to raise the limit to **10** (Pro) or **100** (Premier).
 
 ## Pair over a LAN or private network
 
 - **Desktop host**: Enable **Settings → Sharing & access → Network access** (restarts desktop) and create a one-time pairing link.
 - **CLI host**: Run `aicodev up --lan` (background service) or `aicodev serve --lan` (foreground), then run `aicodev pair` to generate a QR code / pairing URL (`aicodev://pair` opens directly in the desktop app).
-- **Hosted web app (`app.aicodev.cn`)**: Requires an HTTPS endpoint (T3 Connect or Tailscale HTTPS). For plain HTTP on a LAN, open the direct pairing URL in a local browser or pair from the desktop/mobile app. For custom CAs on Android, install the CA certificate in Android security settings.
+- **Hosted web app (`app.aicodev.cn`)**: Requires an HTTPS endpoint (AICodev Connect or Tailscale HTTPS). For plain HTTP on a LAN, open the direct pairing URL in a local browser or pair from the desktop/mobile app. For custom CAs on Android, install the CA certificate in Android security settings.
 - **Session lifetime**: Paired devices stay signed in while active; sessions unused for 30 days must re-pair.
 
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, T3 Connect). AICodev automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. On Android, connections follow the saved order. For example, placing LAN and Tailscale above T3 Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Environments** (**Add route**).
+A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, AICodev Connect). AICodev automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. On Android, connections follow the saved order. For example, placing LAN and Tailscale above AICodev Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Environments** (**Add route**).
 
-Routes AICodev finds for a machine you added through T3 Connect still sign in through T3 Connect, so they stop working if T3 Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through T3 Connect. The button appears only when the machine runs an AICodev version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of T3 Connect, or switching accounts, removes these routes from the device.
+Routes AICodev finds for a machine you added through AICodev Connect still sign in through AICodev Connect, so they stop working if AICodev Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through AICodev Connect. The button appears only when the machine runs an AICodev version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of AICodev Connect, or switching accounts, removes these routes from the device.
 
 ### Tailscale HTTPS
 
@@ -69,7 +69,7 @@ In the desktop app, open **Settings → Environments → Add environment → SSH
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.
 - Revoke unused SSH sessions in **Settings → Sharing & access** or `aicodev auth session revoke <id>`.
-- If you open the AICodev app on the host itself while a server started over SSH uses the host's default T3 home, the app stops that server and uses the home, and the SSH environment reconnects to the app's server. This interrupts work running on that server. A server from a newer AICodev version is left running, and the app explains how to stop it.
+- If you open the AICodev app on the host itself while a server started over SSH uses the host's default AICodev home, the app stops that server and uses the home, and the SSH environment reconnects to the app's server. This interrupts work running on that server. A server from a newer AICodev version is left running, and the app explains how to stop it.
 
 ## Browser on a remote environment
 
@@ -90,7 +90,7 @@ The first server browser tab downloads ~120 MB headless Chromium (shared with [H
 sudo aicodev browser setup
 ```
 
-This installs an AppArmor profile for Chrome's sandbox plus missing libraries and fonts. Never run the T3 server as root (Chrome's sandbox rejects root); if sandboxing is impossible on your host, set `AICODEV_SERVER_BROWSER_SANDBOX=0` in the server environment and restart.
+This installs an AppArmor profile for Chrome's sandbox plus missing libraries and fonts. Never run the AICodev server as root (Chrome's sandbox rejects root); if sandboxing is impossible on your host, set `AICODEV_SERVER_BROWSER_SANDBOX=0` in the server environment and restart.
 
 ## Link another environment
 
@@ -124,7 +124,7 @@ Git LFS files arrive as pointers. To download their contents, the other machine 
 
 Let subagents finish or stop them before moving. Their threads stay on the original machine. The conversation brings their tasks and last reports, with shorter summaries for older tasks when space is limited.
 
-If a subagent’s separate checkout has only pushed commits that the thread’s branch lacks, the report gives the remote commit. Unpushed work travels as a branch named `t3code/moved/…`. Its last commit includes any uncommitted changes. If the staged version differed, the preceding commit preserves it. These branches travel with the thread on later moves. The report lists work left behind, for example when a checkout contains unpushed LFS files or the bundle would exceed 50 MB.
+If a subagent’s separate checkout has only pushed commits that the thread’s branch lacks, the report gives the remote commit. Unpushed work travels as a branch named `aicodev/moved/…`. Its last commit includes any uncommitted changes. If the staged version differed, the preceding commit preserves it. These branches travel with the thread on later moves. The report lists work left behind, for example when a checkout contains unpushed LFS files or the bundle would exceed 50 MB.
 
 If the other machine has one of these subagent branches checked out at a different commit, the move is refused. Switch that worktree to another branch before you try again.
 
@@ -135,13 +135,13 @@ Over a link with less than full access, the thread arrives limited the way that 
 Manage pairing links and active client sessions in **Settings → Sharing & access** or via `aicodev auth --help`.
 
 - **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `aicodev pair`, `aicodev auth pairing create`, or `aicodev auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`, `relay:configure`). Re-pair with a fresh link to change an existing client's scopes.
-- **Deregister from T3 Connect**: Open your account menu → **T3 Connect → Deregister** (or `aicodev connect unlink` / `aicodev connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).
+- **Deregister from AICodev Connect**: Open your account menu → **AICodev Connect → Deregister** (or `aicodev connect unlink` / `aicodev connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).
 - Treat pairing URLs and codes as passwords—never paste them into logs or screenshots.
 
 ## Desktop app as a remote only
 
-Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same T3 home, **Open in** still works locally).
+Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same AICodev home, **Open in** still works locally).
 
 ## Troubleshooting
 
-See [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.
+See [AICodev Connect troubleshooting](./aicodev-connect-troubleshooting.md) for step-by-step connection diagnostics, and [Outside agents](./outside-agents.md) for MCP connections.

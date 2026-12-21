@@ -264,7 +264,7 @@ describe("ResourceTelemetry", () => {
         const streamingEnabled = yield* Deferred.make<void>();
         const commands: Array<Record<string, unknown>> = [];
         const { layerClient, emit } = yield* makeMockNativeTelemetryLayer(
-          "t3code-native-ring-",
+          "aicodev-native-ring-",
           (parsed) =>
             Effect.gen(function* () {
               commands.push(parsed);
@@ -346,7 +346,7 @@ describe("ResourceTelemetry", () => {
         }),
       );
       const { layerClient, emit } = yield* makeMockNativeTelemetryLayer(
-        "t3code-native-gap-",
+        "aicodev-native-gap-",
         (parsed): Effect.Effect<void> =>
           Effect.gen(function* () {
             if (parsed.type === "setStreaming" && parsed.enabled === true) {

@@ -106,7 +106,7 @@ import {
 } from "./composerImages";
 import { isForegroundHandoffActive } from "./foreground-handoff";
 
-const STORED = "file:///documents/t3-composer-attachments/attachment-id";
+const STORED = "file:///documents/aicodev-composer-attachments/attachment-id";
 const ONE_PIXEL_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+XQAAAAASUVORK5CYII=";
 
@@ -324,14 +324,14 @@ describe("composer file attachments", () => {
             name: "clip.mov",
             mimeType: "video/quicktime",
             sizeBytes: video.fileSize,
-            fileUri: "file:///documents/t3-composer-attachments/attachment-id-clip.mov",
+            fileUri: "file:///documents/aicodev-composer-attachments/attachment-id-clip.mov",
           },
         ],
         error: null,
       });
       expect(mocks.copy).toHaveBeenCalledWith(
         video.uri,
-        "file:///documents/t3-composer-attachments/attachment-id-clip.mov",
+        "file:///documents/aicodev-composer-attachments/attachment-id-clip.mov",
       );
       expect(mocks.delete).not.toHaveBeenCalled();
     });
@@ -361,7 +361,7 @@ describe("composer file attachments", () => {
         });
         if (stored === 0) {
           expect(mocks.delete).toHaveBeenCalledWith(
-            "file:///documents/t3-composer-attachments/attachment-id-clip.mov",
+            "file:///documents/aicodev-composer-attachments/attachment-id-clip.mov",
           );
         }
       },
@@ -577,14 +577,14 @@ describe("composer file attachments", () => {
           name: "report.pdf",
           mimeType: "application/pdf",
           sizeBytes: 42,
-          fileUri: "file:///documents/t3-composer-attachments/attachment-id-report.pdf",
+          fileUri: "file:///documents/aicodev-composer-attachments/attachment-id-report.pdf",
         },
       ],
       error: null,
     });
     expect(mocks.copy).toHaveBeenCalledWith(
       "file:///downloads/report.pdf",
-      "file:///documents/t3-composer-attachments/attachment-id-report.pdf",
+      "file:///documents/aicodev-composer-attachments/attachment-id-report.pdf",
     );
   });
 
@@ -612,7 +612,7 @@ describe("composer file attachments", () => {
           name: "preview-h264.mp4",
           mimeType: "video/mp4",
           sizeBytes: 620_992,
-          fileUri: "file:///documents/t3-composer-attachments/attachment-id-preview-h264.mp4",
+          fileUri: "file:///documents/aicodev-composer-attachments/attachment-id-preview-h264.mp4",
         },
       ],
       error: null,
@@ -620,7 +620,7 @@ describe("composer file attachments", () => {
     expect(mocks.pickFile).toHaveBeenCalledWith({ multiple: true, copyToCacheDirectory: true });
     expect(mocks.copy).toHaveBeenCalledWith(
       uri,
-      "file:///documents/t3-composer-attachments/attachment-id-preview-h264.mp4",
+      "file:///documents/aicodev-composer-attachments/attachment-id-preview-h264.mp4",
     );
     expect(mocks.delete).not.toHaveBeenCalled();
   });
@@ -692,7 +692,7 @@ describe("composer file attachments", () => {
           name: "report.pdf",
           mimeType: "application/pdf",
           sizeBytes: 42,
-          fileUri: "file:///documents/t3-composer-attachments/attachment-id-report.pdf",
+          fileUri: "file:///documents/aicodev-composer-attachments/attachment-id-report.pdf",
         },
       ],
       error: null,
@@ -701,32 +701,32 @@ describe("composer file attachments", () => {
 
   it("deletes app-owned attachments without touching user-owned files", async () => {
     await removePersistedComposerAttachmentFile(
-      "file:///documents/t3-composer-attachments/report.pdf",
+      "file:///documents/aicodev-composer-attachments/report.pdf",
     );
     await removePersistedComposerAttachmentFile("file:///downloads/report.pdf");
 
     expect(mocks.delete).toHaveBeenCalledOnce();
     expect(mocks.delete).toHaveBeenCalledWith(
-      "file:///documents/t3-composer-attachments/report.pdf",
+      "file:///documents/aicodev-composer-attachments/report.pdf",
     );
   });
 
   it("removes a restored attachment from the current iOS document container", async () => {
     const fileName = "33333333-3333-4333-8333-333333333333-report%20%23.pdf";
-    const oldUri = `file:///private/var/mobile/Containers/Data/Application/11111111-1111-4111-8111-111111111111/Documents/t3-composer-attachments/${fileName}`;
+    const oldUri = `file:///private/var/mobile/Containers/Data/Application/11111111-1111-4111-8111-111111111111/Documents/aicodev-composer-attachments/${fileName}`;
     mocks.documentUri =
       "file:///var/mobile/Containers/Data/Application/22222222-2222-4222-8222-222222222222/Documents";
 
     await removePersistedComposerAttachmentFile(oldUri);
     await removePersistedComposerAttachmentFile(
-      `file:///var/mobile/Containers/Shared/FileProvider/other/Documents/t3-composer-attachments/${fileName}`,
+      `file:///var/mobile/Containers/Shared/FileProvider/other/Documents/aicodev-composer-attachments/${fileName}`,
     );
     await removePersistedComposerAttachmentFile(
-      `${mocks.documentUri}/t3-composer-attachments/..%2F..%2Fsender.pdf`,
+      `${mocks.documentUri}/aicodev-composer-attachments/..%2F..%2Fsender.pdf`,
     );
 
     expect(mocks.delete.mock.calls).toEqual([
-      [`${mocks.documentUri}/t3-composer-attachments/${fileName}`],
+      [`${mocks.documentUri}/aicodev-composer-attachments/${fileName}`],
     ]);
   });
 });

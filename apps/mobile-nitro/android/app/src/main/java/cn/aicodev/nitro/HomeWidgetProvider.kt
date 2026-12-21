@@ -14,7 +14,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import com.margelo.nitro.app.t3platform.T3AndroidHomeWidgetEdits
+import com.margelo.nitro.app.aicodevplatform.AICodevAndroidHomeWidgetEdits
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -37,7 +37,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
   }
 
   companion object {
-    private const val SELECTION_PREFS = "t3-home-widget-selection"
+    private const val SELECTION_PREFS = "aicodev-home-widget-selection"
     private const val MAX_ELEMENT_VIEWS = 12
     private const val MAX_LIST_ITEMS = 8
 
@@ -45,7 +45,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
       context.getSharedPreferences(SELECTION_PREFS, Context.MODE_PRIVATE)
 
     fun readPayload(context: Context): JSONObject? =
-      context.getSharedPreferences("t3-widgets", Context.MODE_PRIVATE)
+      context.getSharedPreferences("aicodev-widgets", Context.MODE_PRIVATE)
         .getString("HomeWidget", null)
         ?.let { runCatching { JSONObject(it) }.getOrNull() }
 
@@ -421,7 +421,7 @@ class HomeWidgetProvider : AppWidgetProvider() {
           key = key,
           environmentId = widget.optString("environmentId").takeIf { it.isNotBlank() },
           threadId = widget.optString("threadId").takeIf { it.isNotBlank() },
-          edits = T3AndroidHomeWidgetEdits.read(context).optJSONObject(key),
+          edits = AICodevAndroidHomeWidgetEdits.read(context).optJSONObject(key),
         )
       }
     }

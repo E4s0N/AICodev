@@ -11,11 +11,11 @@ import {
 } from "@aicodev/contracts";
 import type { ToolCallVisibility } from "@aicodev/contracts/settings";
 import {
-  resolveT3McpSummaryAction,
-  resolveT3McpToolDefinition,
-  type T3McpToolDefinition,
-  type T3McpToolSummaryAction,
-} from "@aicodev/shared/t3McpToolPresentation";
+  resolveAICodevMcpSummaryAction,
+  resolveAICodevMcpToolDefinition,
+  type AICodevMcpToolDefinition,
+  type AICodevMcpToolSummaryAction,
+} from "@aicodev/shared/aicodevMcpToolPresentation";
 import { classifyMarkdownImageSource } from "@aicodev/client-runtime/markdown-images";
 import { formatConjunctionList } from "@aicodev/client-runtime/list-format";
 import { resolveMediaSource } from "@aicodev/client-runtime/media-source";
@@ -31,13 +31,13 @@ import {
 import { toolOutputIndicatesFailure } from "@aicodev/shared/toolOutput";
 
 import {
-  summarizeT3ToolCalls,
-  t3ToolOutcomeLabel,
-  t3ToolResultIndicatesFailure,
-  type T3ToolSummaryCall,
-} from "@aicodev/client-runtime/t3ToolSummary";
+  summarizeAICodevToolCalls,
+  aicodevToolOutcomeLabel,
+  aicodevToolResultIndicatesFailure,
+  type AICodevToolSummaryCall,
+} from "@aicodev/client-runtime/aicodevToolSummary";
 import { mSource, msg, plural, part } from "gt-i18n";
-import { t3ToolSentence } from "./t3ToolSentences.ts";
+import { aicodevToolSentence } from "./aicodevToolSentences.ts";
 import type { M } from "gt-i18n";
 
 export type WorkLogToolLifecycleStatus = RuntimeItemStatus | "stopped" | "idle";
@@ -163,7 +163,7 @@ function workEntryToolName(
     return `${data.server}.${data.tool}`;
   }
   if (typeof data?.toolName === "string") return data.toolName;
-  return resolveT3McpToolDefinition(entry.toolTitle) ? entry.toolTitle : entry.label;
+  return resolveAICodevMcpToolDefinition(entry.toolTitle) ? entry.toolTitle : entry.label;
 }
 
 function workEntryToolInput(
@@ -186,7 +186,7 @@ function workEntryToolOutput(
     : (data?.output ?? data?.result ?? data?.rawOutput ?? data?.content);
 }
 
-function t3ToolStatusKey(status: string | undefined) {
+function aicodevToolStatusKey(status: string | undefined) {
   return status === "inProgress" ||
     status === "completed" ||
     status === "failed" ||
@@ -196,8 +196,8 @@ function t3ToolStatusKey(status: string | undefined) {
     : "other";
 }
 
-function resolveT3McpToolPresentation(
-  definition: T3McpToolDefinition | null,
+function resolveAICodevMcpToolPresentation(
+  definition: AICodevMcpToolDefinition | null,
   status: string | undefined,
   data: unknown,
   resolve: M,
@@ -229,9 +229,9 @@ function resolveT3McpToolPresentation(
     number > 0
       ? number
       : null;
-  const sentence = t3ToolSentence(definition.labels);
-  const statusKey = t3ToolStatusKey(status);
-  // A tool added to the shared table after `t3ToolSentences.ts` was generated.
+  const sentence = aicodevToolSentence(definition.labels);
+  const statusKey = aicodevToolStatusKey(status);
+  // A tool added to the shared table after `aicodevToolSentences.ts` was generated.
   const [action, running, completed] = definition.labels;
   const fallbackVerb =
     status === "inProgress"
@@ -330,14 +330,14 @@ export function resolveWorkEntryToolPresentation(
   fallbackStatus?: "inProgress" | "completed",
   resolve: M = mSource,
 ) {
-  const definition = resolveT3McpToolDefinition(
+  const definition = resolveAICodevMcpToolDefinition(
     workEntryToolName(entry),
     workEntryToolInput(entry),
   );
   const output = workEntryToolOutput(entry);
-  const failed = definition !== null && t3ToolResultIndicatesFailure(output);
+  const failed = definition !== null && aicodevToolResultIndicatesFailure(output);
   const status = entry.toolLifecycleStatus ?? fallbackStatus;
-  const presentation = resolveT3McpToolPresentation(
+  const presentation = resolveAICodevMcpToolPresentation(
     definition,
     failed ? "failed" : status,
     entry.toolData,
@@ -346,7 +346,7 @@ export function resolveWorkEntryToolPresentation(
   if (definition === null || presentation === null || failed || status !== "completed") {
     return presentation;
   }
-  const outcomeLabel = t3ToolOutcomeLabel(
+  const outcomeLabel = aicodevToolOutcomeLabel(
     definition.summaryAction,
     { input: workEntryToolInput(entry), output, outcome: "completed" },
     resolve,
@@ -383,8 +383,8 @@ function workEntryIndicatesToolFailureFromOutput(
   // "that exit code 2 is expected" as a failed tool.
   if (!workLogEntryIsToolLike(entry) || entry.itemType === "reasoning") return false;
   if (
-    resolveT3McpToolDefinition(workEntryToolName(entry)) &&
-    t3ToolResultIndicatesFailure(workEntryToolOutput(entry))
+    resolveAICodevMcpToolDefinition(workEntryToolName(entry)) &&
+    aicodevToolResultIndicatesFailure(workEntryToolOutput(entry))
   ) {
     return true;
   }
@@ -831,7 +831,7 @@ function joinClauses(items: ReadonlyArray<string>, resolve: M, locale = "en"): s
   return formatConjunctionList(items, locale, resolve);
 }
 
-function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
+function aicodevToolSummaryCall(entry: WorkLogPresentationEntry): AICodevToolSummaryCall {
   return {
     input: workEntryToolInput(entry),
     output: workEntryToolOutput(entry),
@@ -846,7 +846,7 @@ function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
   };
 }
 
-function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction): number {
+function summaryActionPriority(action: ToolGroupAction | AICodevMcpToolSummaryAction): number {
   switch (action) {
     case "command":
     case "edit":
@@ -925,35 +925,39 @@ export function summarizeToolGroup(
   }
   entries = summarizedSteps(toolEntries);
   const groups = new Map<
-    ToolGroupAction | T3McpToolSummaryAction,
+    ToolGroupAction | AICodevMcpToolSummaryAction,
     {
       action: ToolGroupAction;
-      t3Action: T3McpToolSummaryAction | null;
+      aicodevAction: AICodevMcpToolSummaryAction | null;
       entries: WorkLogPresentationEntry[];
     }
   >();
   const sources = new Map<string, ToolActivitySource>();
   for (const entry of entries) {
-    const t3Action = resolveT3McpSummaryAction(
+    const aicodevAction = resolveAICodevMcpSummaryAction(
       workEntryToolName(entry),
-      t3ToolSummaryCall(entry).input,
+      aicodevToolSummaryCall(entry).input,
     );
-    if (entry.toolSource && t3Action === null) {
+    if (entry.toolSource && aicodevAction === null) {
       sources.set(entry.toolSource.key, entry.toolSource);
       continue;
     }
     const action = toolGroupAction(entry);
-    const key = t3Action ?? action;
+    const key = aicodevAction ?? action;
     const group = groups.get(key);
     if (group) group.entries.push(entry);
-    else groups.set(key, { action, t3Action, entries: [entry] });
+    else groups.set(key, { action, aicodevAction, entries: [entry] });
   }
   const summaries = [...groups].map(([action, group], index) => ({
     index,
     count: group.entries.length,
     priority: summaryActionPriority(action),
-    ...(group.t3Action
-      ? summarizeT3ToolCalls(group.t3Action, group.entries.map(t3ToolSummaryCall), resolve)
+    ...(group.aicodevAction
+      ? summarizeAICodevToolCalls(
+          group.aicodevAction,
+          group.entries.map(aicodevToolSummaryCall),
+          resolve,
+        )
       : {
           label: toolGroupActionLabel(
             group.action,
@@ -990,7 +994,7 @@ export function summarizeToolGroup(
   const sourcedCount = entries.filter(
     (entry) =>
       entry.toolSource !== undefined &&
-      resolveT3McpToolDefinition(workEntryToolName(entry)) === null,
+      resolveAICodevMcpToolDefinition(workEntryToolName(entry)) === null,
   ).length;
   const remainingCount =
     entries.length - sourcedCount - selected.reduce((count, group) => count + group.count, 0);

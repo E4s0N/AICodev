@@ -4,7 +4,7 @@ Run AICodev as a background user service on Linux, macOS, or Windows so your hos
 
 ## Manage the service
 
-Install the `t3` CLI first ([Command line](./install.md#command-line)), then run these commands on the host machine:
+Install the `aicodev` CLI first ([Command line](./install.md#command-line)), then run these commands on the host machine:
 
 | Task                                    | Command                                                             |
 | --------------------------------------- | ------------------------------------------------------------------- |
@@ -22,27 +22,27 @@ Install the `t3` CLI first ([Command line](./install.md#command-line)), then run
 
 ## Local network access
 
-New services bind to localhost only. Run `aicodev up --lan` (sets `AICODEV_LAN=true` in `service.env`) to listen on LAN and Tailscale addresses for direct desktop/mobile connections, or `aicodev up --no-lan` to disable it. Anyone on that network can reach the port (gated by pairing). `AICODEV_HOST` overrides `AICODEV_LAN`. Hosted `app.aicodev.cn` always uses T3 Connect.
+New services bind to localhost only. Run `aicodev up --lan` (sets `AICODEV_LAN=true` in `service.env`) to listen on LAN and Tailscale addresses for direct desktop/mobile connections, or `aicodev up --no-lan` to disable it. Anyone on that network can reach the port (gated by pairing). `AICODEV_HOST` overrides `AICODEV_LAN`. Hosted `app.aicodev.cn` always uses AICodev Connect.
 
 ## Configure the service environment
 
-Add `KEY=VALUE` entries to `service.env` in your T3 home directory (`~/.aicodev/service.env` by default). Values are literal (quote spaces or `#`; no shell expansion) and survive installs and updates.
+Add `KEY=VALUE` entries to `service.env` in your AICodev home directory (`~/.aicodev/service.env` by default). Values are literal (quote spaces or `#`; no shell expansion) and survive installs and updates.
 
 ```dotenv
 AICODEV_PORT=3773
 AICODEV_HOST=127.0.0.1
 ```
 
-- `PATH`, `AICODEV_HOME`, `T3_BOOT_SERVICE_UNIT`, and `T3_SERVICE_LAUNCHER_CONTEXT` cannot be overridden here.
+- `PATH`, `AICODEV_HOME`, `AICODEV_BOOT_SERVICE_UNIT`, and `AICODEV_SERVICE_LAUNCHER_CONTEXT` cannot be overridden here.
 - Run `aicodev service restart` after editing (and `chmod 600 ~/.aicodev/service.env` if it holds secrets).
 
 ## Platform support
 
 - **Linux**: Requires systemd user services with lingering enabled so AICodev starts at boot and survives logout.
-- **macOS**: Starts at login, stops at logout. Keep the Mac logged in and awake for unattended access. If agents can't read Desktop/Documents/Downloads, grant Full Disk Access to the `t3` path in `~/Library/LaunchAgents/cn.aicodev.desktop.service.plist`. That path stays the same across updates, so the grant carries over; a service installed by an older version moves to it on its next update and needs the grant once more.
+- **macOS**: Starts at login, stops at logout. Keep the Mac logged in and awake for unattended access. If agents can't read Desktop/Documents/Downloads, grant Full Disk Access to the `aicodev` path in `~/Library/LaunchAgents/cn.aicodev.desktop.service.plist`. That path stays the same across updates, so the grant carries over; a service installed by an older version moves to it on its next update and needs the grant once more.
 - **Windows**: Runs windowless via Task Scheduler (`aicodev-<domain>-<user>`) while signed in and auto-restarts on exit. Lock the screen instead of signing out for unattended access.
 
-> Note: Signing out of T3 Connect does not stop or uninstall the background service.
+> Note: Signing out of AICodev Connect does not stop or uninstall the background service.
 
 ## Keep the server responsive under memory pressure (Linux)
 
@@ -68,7 +68,7 @@ You can hide the notice until the problem clears, for an hour, or until tomorrow
 lasts only on that device, and a different problem always shows. A notice hidden
 until the problem clears also shows again if the problem comes back later, or if
 no device was connected to that machine for a while. The thread warning icons
-stay. A machine running an older T3
+stay. A machine running an older AICodev
 Code can't tell when a problem clears, so there only the timed choices are
 offered and a swipe hides the pill for an hour.
 
@@ -84,7 +84,7 @@ Run `aicodev service status` on the host to see the log path and health checks:
 | `service-disabled` / `service-stopped` | Check the log and `systemctl --user status aicodev.service`, then run `aicodev service install`.                                                |
 | `restart-pending`                      | Run `aicodev service restart` to switch to the newly installed version.                                                                         |
 
-For T3 Connect issues, see [T3 Connect troubleshooting](./t3-connect-troubleshooting.md).
+For AICodev Connect issues, see [AICodev Connect troubleshooting](./aicodev-connect-troubleshooting.md).
 
 ## Reclaim database space
 

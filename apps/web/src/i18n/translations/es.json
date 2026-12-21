@@ -41,7 +41,7 @@
     ["organization"],
     " no permite conectarse desde otros dispositivos."
   ],
-  "9f63780fba436eaf": ["La política de ", ["organization"], " no permite T3 Connect."],
+  "474b0f90ece4a0f5": ["La política de ", ["organization"], " no permite AICodev Connect."],
   "ce3cd163937e0408": ["La política de ", ["organization"], " no permite tareas de webhook."],
   "dd55ffa14363ed2b": [
     "La política de ",
@@ -1368,6 +1368,26 @@
       }
     ]
   ],
+  "a4ddb926ba890f98": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Redactó ", ["count"], " informe de comentarios de AICodev"],
+        "other": ["Redactó ", ["count"], " informes de comentarios de AICodev"]
+      }
+    ]
+  ],
+  "1012698ef40e0bda": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó redactar ", ["count"], " informe de comentarios de AICodev"],
+        "other": ["Intentó redactar ", ["count"], " informes de comentarios de AICodev"]
+      }
+    ]
+  ],
   "8c1d2bab52241228": [
     [
       "count",
@@ -2679,9 +2699,9 @@
   "01072a167f10eb08": "Compactando…",
   "cd7b04b6cf312a8e": "Compactado automáticamente antes de que caducara la caché",
   "29996e99c60908c9": "Contexto compactado antes de enviar",
-  "b4dc01021faf4127": "Vincula este entorno a T3 Connect para tener una URL pública.",
-  "c197c95f5ed66584": "Solo este equipo puede llamar a esta dirección. Vincula T3 Connect para tener una URL pública.",
-  "656bc2938fa43ab7": "Funciona donde se pueda acceder a la dirección de este entorno, por ejemplo a través de Tailscale o de tu propio proxy. Vincula T3 Connect para tener una URL pública.",
+  "3a16725e73762580": "Vincula este entorno a AICodev Connect para tener una URL pública.",
+  "e884005beda8512d": "Solo este equipo puede llamar a esta dirección. Vincula AICodev Connect para tener una URL pública.",
+  "1d1c01639e8fbbdf": "Funciona donde se pueda acceder a la dirección de este entorno, por ejemplo a través de Tailscale o de tu propio proxy. Vincula AICodev Connect para tener una URL pública.",
   "50bf2c8a1914d74d": "Ya no está registrado en este servidor",
   "ff740b9a85183f7a": "Se ejecuta como parte de otros flujos de trabajo",
   "3a22d6e521b377c5": "Se inicia a mano",
@@ -2728,7 +2748,7 @@
   ],
   "f2364cf2e915fb11": "No se pudo crear la prueba de autorización del websocket.",
   "fa218ed09d743bea": "Tu inicio de sesión en la nube cambió. Vuelve a iniciar sesión para autorizar el entorno.",
-  "b333695edbedd54d": "Esperando a que cargue el inicio de sesión de T3 Connect.",
+  "47b786ca338ab7ec": "Esperando a que cargue el inicio de sesión de AICodev Connect.",
   "84d2e00915e85ac4": "No se pudo crear la prueba de autorización del entorno.",
   "bb92b468263bf828": "No se pudo cargar la clave de autorización del entorno.",
   "10a08bee0ec77b65": "Se agotó el tiempo al renovar la credencial del entorno.",
@@ -2743,14 +2763,12 @@
     " para conectarte."
   ],
   "061db4286660c980": "Este dispositivo no tiene conexión",
-  "7ada273df5553bca": "Este dispositivo aún está cargando su inicio de sesión de T3 Connect",
+  "471266c76336ec3c": "Este dispositivo aún está cargando su inicio de sesión de AICodev Connect",
   "bc1e9f13486ec3a5": [["host"], " está esperando a que alguien apruebe este dispositivo"],
   "5156ce1c53e89ea5": [["host"], " ejecuta una versión antigua de aicodev"],
   "1264a8595d7f54c0": "El reloj de este dispositivo no está en hora",
-  "7f1fbbeca06af652": [["host"], " no está vinculado a tu cuenta de T3 Connect"],
-  "a74cb03733de05dd": "T3 Connect devolvió un error",
   "9cb566bb725d2984": ["El túnel de ", ["host"], " aún se está configurando"],
-  "57dea97fc7fb406f": ["T3 Connect no está activado en ", ["host"]],
+  "7b101e8df2632f39": ["AICodev Connect no está activado en ", ["host"]],
   "ec84381209552a7a": ["El túnel de ", ["host"], " no tiene conexión"],
   "bce5c3eb1286daa0": ["El túnel funciona, pero aicodev en ", ["host"], " no respondió"],
   "aed091319fae46de": ["aicodev en ", ["host"], " envió una respuesta inesperada"],
@@ -2759,10 +2777,10 @@
   "89afd6fd3f7e1da0": ["El túnel de ", ["host"], " rechazó la conexión"],
   "b55a208cde6310e5": [["host"], " no respondió a tiempo"],
   "0e7c41f9168ff3d4": "Este dispositivo no pudo preparar la conexión",
-  "232d79ff914c910d": "T3 Connect no aceptó el inicio de sesión de este dispositivo",
-  "c987a6d0235cc6c4": "Este dispositivo no puede acceder a T3 Connect",
+  "100ba7bdd8836f4b": "AICodev Connect no aceptó el inicio de sesión de este dispositivo",
+  "25f342db816d5449": "Este dispositivo no puede acceder a AICodev Connect",
   "8f820ec6dbabefd2": ["Este dispositivo no puede acceder al túnel de ", ["host"]],
-  "5ec39810fe974f5c": ["T3 Connect no pudo acceder al túnel de ", ["host"]],
+  "1e7beb646548bde5": ["AICodev Connect no pudo acceder al túnel de ", ["host"]],
   "6d29f483139dea50": "Conecta este dispositivo a internet. aicodev se vuelve a conectar solo.",
   "d93f4dd60427cdf9": "Espera un momento. aicodev lo reintenta solo.",
   "e47bdafd7ed93e6c": "Si sigue esperando, recarga o reinicia aicodev en este dispositivo.",
@@ -2791,8 +2809,11 @@
     ["host"],
     ", y vuelve a intentarlo."
   ],
-  "959db46811a67482": "Comprueba que este dispositivo ha iniciado sesión en la misma cuenta de T3 Connect que el host.",
-  "08623649139481e8": ["En ", ["host"], ", abre Ajustes > Compartir y acceso y activa T3 Connect."],
+  "b77c7159f24447dc": [
+    "La sesión de este dispositivo en ",
+    ["host"],
+    " caducó. Reintenta o cierra sesión en AICodev Connect y vuelve a iniciar sesión."
+  ],
   "c69767d14d986c37": "Espera un minuto. aicodev lo reintenta solo.",
   "2d319a063592482c": "Espera unos minutos. aicodev lo reintenta solo.",
   "e3f82d69d5f4af68": "Si sigue fallando, copia el diagnóstico e infórmalo.",
@@ -2814,11 +2835,16 @@
     ["host"],
     " de este dispositivo y vuelve a añadirlo."
   ],
-  "a300aff809415eee": "Cierra sesión en T3 Connect y vuelve a iniciarla.",
+  "4dc907c62b26915f": "Cierra sesión en AICodev Connect y vuelve a iniciarla.",
   "e074b845dd506894": "Comprueba la conexión a internet de este dispositivo.",
-  "886730f4461ac81a": "Una VPN, un firewall o un bloqueador de anuncios en este dispositivo puede bloquear T3 Connect.",
+  "09c3a8fc7520a0d2": "Una VPN, un firewall o un bloqueador de anuncios en este dispositivo puede bloquear AICodev Connect.",
   "78e71c35396e1200": "Una VPN, un firewall o un filtro DNS en este dispositivo puede bloquear el túnel.",
   "1a91e028fcc66d25": "Prueba otra red o añade una ruta directa, como una dirección de Tailscale.",
+  "2278224a26d6801b": [
+    "El inicio de sesión de este dispositivo en ",
+    ["host"],
+    " no concede el acceso necesario. Reintenta o cierra sesión en AICodev Connect y vuelve a iniciar sesión."
+  ],
   "a13e24621d73dee1": [
     "El inicio de sesión de este dispositivo en ",
     ["host"],
@@ -2879,6 +2905,7 @@
     ["host"],
     ", otra máquina. Añádela como un entorno propio."
   ],
+  "4ef7ec3b51aec435": "Solo se puede emparejar directamente una dirección que haya encontrado AICodev Connect.",
   "9e0bfb0117e752dd": "La URL del entorno no es válida.",
   "78b74c9039fcde9a": "Solo se pueden editar los entornos bearer guardados.",
   "3aebd53b885b54da": "La credencial bearer guardada no está disponible.",
@@ -2957,7 +2984,7 @@
   "4f334daae8d6f5fd": "Este navegador no puede recibir la transmisión WebRTC del dispositivo.",
   "f1b60a28c714227b": "Este navegador no puede decodificar la transmisión de Android (WebCodecs no disponible).",
   "65dacd78e64ee408": "Este navegador no puede decodificar la transmisión de este dispositivo (WebCodecs no disponible).",
-  "d3136d981487784d": "Puede que tu DNS o tu firewall estén bloqueando T3 Connect. Prueba con otra red, como otra Wi-Fi o datos móviles.",
+  "03f55b75d3c68055": "Puede que tu DNS o tu firewall estén bloqueando AICodev Connect. Prueba con otra red, como otra Wi-Fi o datos móviles.",
   "6fe2a1d2cdd2b639": "Puede que esté sobrecargado, en reposo o fuera de la red.",
   "94bf1f38fc8b649e": [["host"], " no confirmó el mensaje en 60 segundos."],
   "43f8b64a91308514": "URL de Git",
@@ -2994,9 +3021,9 @@
   "c0f95819f7b40c4a": "El relay rechazó la solicitud autenticada.",
   "d97bd3895f42af39": "El relay rechazó una prueba de vinculación de entorno caducada.",
   "ef1c3cc4ca798ef0": ["El relay rechazó la prueba de vinculación del entorno (", ["reason"], ")."],
-  "f1d9007e232392b0": "El relay no tiene ningún vínculo activo para este entorno. Si se dio de baja de T3 Connect, vuelve a vincularlo en esa máquina.",
-  "8589743dd6d95593": "El túnel de T3 Connect del entorno aún se está configurando.",
-  "7ce2293d65777d54": "Este entorno solo está vinculado para publicar la actividad de los agentes, así que no puede aceptar conexiones. En ese equipo, abre Ajustes > Compartir y acceso y activa T3 Connect.",
+  "0dc1d13748369909": "El relay no tiene ningún vínculo activo para este entorno. Si se dio de baja de AICodev Connect, vuelve a vincularlo en esa máquina.",
+  "98d8c7405261d65b": "El túnel de AICodev Connect del entorno aún se está configurando.",
+  "629d953c33cde6e5": "Este entorno solo está vinculado para publicar la actividad de los agentes, así que no puede aceptar conexiones. En ese equipo, abre Ajustes > Compartir y acceso y activa AICodev Connect.",
   "0185144978496216": ["El relay rechazó la solicitud de conexión al entorno (", ["reason"], ")."],
   "7862e9408c2e2094": "El relay rechazó la solicitud de conexión al entorno.",
   "a7ae4d73f8f95762": ["El relay no pudo acceder al endpoint del entorno (", ["reason"], ")."],
@@ -3010,10 +3037,10 @@
     "."
   ],
   "0eb6b4d6d8d550e8": ["El relay no puede aprovisionar el endpoint gestionado (", ["reason"], ")."],
-  "9d908d3bc33e3492": [
+  "5af8d1a0edf1722d": [
     "El relay rechazó el vínculo: esta cuenta ya tiene el máximo de ",
     ["maxTunnels"],
-    " túneles gestionados. Desvincula un entorno o vincula una cuenta de pago de T3 Chat en los ajustes de tu cuenta de T3 Connect en la web o en el escritorio. Pro sube el límite predeterminado a ",
+    " túneles gestionados. Desvincula un entorno o vincula una cuenta de pago de T3 Chat en los ajustes de tu cuenta de AICodev Connect en la web o en el escritorio. Pro sube el límite predeterminado a ",
     ["pro"],
     " y Premier a ",
     ["premier"],
@@ -3033,7 +3060,7 @@
   "95690dfe04bff138": ["El relay encontró un error interno (", ["reason"], ")."],
   "451052f59781a678": "Se agotó el tiempo de espera del relay antes de terminar la solicitud (HTTP 504). Vuelve a intentarlo en unos minutos. Si sigue fallando, copia el ID de traza cuando lo informes.",
   "cd1b7f7fe4209f60": ["El relay devolvió un HTTP ", ["status"], " inesperado."],
-  "37a241c2463b328a": "Estuvo sin conexión un tiempo, así que se eliminó su túnel de T3 Connect. Inicia aicodev en ese equipo y actualízalo a la última versión para volver a conectar.",
+  "d9dba2d528f9b4cb": "Estuvo sin conexión un tiempo, así que se eliminó su túnel de AICodev Connect. Inicia aicodev en ese equipo y actualízalo a la última versión para volver a conectar.",
   "2047a3b7ca77f365": "No se pudo cargar la clave de prueba DPoP del relay.",
   "9516251633488486": "Se agotó el tiempo del intercambio del token de acceso DPoP del relay.",
   "1860144bdea16f13": "Se agotó el tiempo al listar los entornos del relay.",
@@ -3084,14 +3111,15 @@
   "732a89aba392f0e2": "El relay concedió ámbitos inesperados al token de acceso DPoP.",
   "5f452876d6f22e93": "No se pudo crear la prueba DPoP del token del relay.",
   "5ccb5d6ac62fb4c4": "No se pudo crear la prueba DPoP de la solicitud al relay.",
-  "6901989f53524711": "No se pudo obtener el token de sesión de T3 Connect.",
-  "33a1468c910c1c59": "Se agotó el tiempo al obtener el token de sesión de T3 Connect.",
-  "8d8c6560ae7c6983": "El token de sesión de T3 Connect no está disponible.",
-  "5dcd1920bf4390e5": "Inicia sesión en T3 Connect antes de dar de baja un entorno.",
-  "90eecee7de5a621f": "Inicia sesión en T3 Connect antes de vincular T3 Chat.",
-  "165d0f587b040a74": "Inicia sesión en T3 Connect antes de desvincular T3 Chat.",
-  "4ab74e5b04bcbbdb": "Inicia sesión en T3 Connect antes de cargar los datos del relay.",
-  "f50c2c167df8c59e": "No se pudieron cargar los datos de T3 Connect.",
+  "7efec03949718d8b": "No se pudo obtener el token de sesión de AICodev Connect.",
+  "1a81bcb9c09709b2": "Se agotó el tiempo al obtener el token de sesión de AICodev Connect.",
+  "a204a4da249026ff": "El token de sesión de AICodev Connect no está disponible.",
+  "56f77c35c62be8e0": "Inicia sesión en AICodev Connect antes de dar de baja un entorno.",
+  "a26b6c694e9deb75": "Inicia sesión en AICodev Connect antes de vincular T3 Chat.",
+  "2269882405c90f16": "Inicia sesión en AICodev Connect antes de desvincular T3 Chat.",
+  "1071e5a94cd164ff": "Inicia sesión en AICodev Connect antes de añadir o rechazar un equipo.",
+  "a24df872a1917a52": "Inicia sesión en AICodev Connect antes de cargar los datos del relay.",
+  "c0b3cdf189a3fe1b": "No se pudieron cargar los datos de AICodev Connect.",
   "3d04fa76db44a4c8": ["Esta conexión requiere ", ["scope"], "."],
   "849d98121b8e81c5": [["host"], " no está conectado."],
   "0521142bfed308ba": [
@@ -3130,6 +3158,7 @@
   "0c2ec130fcde3ee4": [["host"], " envió una configuración del servidor incompatible."],
   "e64a058cde21bcdc": "Actualiza el cliente y el servidor a versiones compatibles.",
   "2682ac8c9cb59733": "Error al subir. Toca para reintentar.",
+  "deea1a9d309c57ed": "No se pudo llegar a ese entorno a través de AICodev Connect con esta cuenta.",
   "e8e07f50232cd188": "0 bytes",
   "355422b3b11276a5": [["size"], " KB"],
   "afdd4f7405c2b82b": [["size"], " MB"],
@@ -3146,7 +3175,6 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' supera el límite de adjuntos de ", ["size"], "."],
-  "7a852a806bf97a90": "No se pudo llegar a ese entorno a través de T3 Connect con esta cuenta.",
   "2cab5cc58b8bf952": "No se han comprobado las versiones de las herramientas del dispositivo.",
   "faf9a54c3da0cfa0": "Device hub",
   "dd60f32ec278b01d": "Herramientas del agente",
@@ -5627,6 +5655,20 @@
       }
     ]
   ],
+  "77016561025c75e7": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Redactó comentarios de AICodev",
+        "declined": "Se rechazó redactar comentarios de AICodev",
+        "failed": "No se pudieron redactar comentarios de AICodev",
+        "inProgress": "Redactando comentarios de AICodev",
+        "other": "Redactando comentarios de AICodev",
+        "stopped": "Se dejó de redactar comentarios de AICodev"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Pensando",
   "e9425ec49c42b470": "Razonamiento",
   "547f96861c267f10": "Archivo leído",
@@ -5646,7 +5688,7 @@
   "dd4c9171aa1932db": "Contexto traspasado",
   "93518930036bf744": "Hilo bifurcado",
   "680804065f42e3a9": "Hilo creado",
-  "40a7e6fe2f6fce24": "Comentarios para el equipo de T3",
+  "21989e36faea972f": "Comentarios para el equipo de AICodev",
   "fd895c390f33d87d": "Mover este hilo",
   "804788512db53b4b": ["Vincular ", ["target"]],
   "3731506899160dae": "Llamada a herramienta",
@@ -5723,9 +5765,9 @@
   "db5c97ba37b447fc": "Ver relay",
   "ab1791be94df42b5": "Inspeccionar la conectividad del relay gestionado.",
   "c4753af3e09f2b90": "Gestionar relay",
-  "33b60e0f1fb5dd0a": "Cambia las preferencias del relé o desvincula T3 Connect.",
+  "8fea89cf7fb13570": "Cambia las preferencias del relé o desvincula AICodev Connect.",
   "131302c65dab486f": "Configurar relé (administrador)",
-  "e1b7c11173f4c01a": "Configura o reemplaza T3 Connect, incluido el emisor de confianza de credenciales de emparejamiento.",
+  "4dba50cbb9b27143": "Configura o reemplaza AICodev Connect, incluido el emisor de confianza de credenciales de emparejamiento.",
   "b71c623f6b725126": "Conéctate a este entorno para ver los permisos de esta sesión.",
   "e15223b5e89cdd51": "Este entorno no aceptó tu sesión. Vuelve a conectar para intentarlo de nuevo.",
   "599f8a0035749616": "No se pudieron verificar tus permisos. Reintentando automáticamente.",
@@ -5761,10 +5803,10 @@
   "2be131c4750e5c2b": "Este enlace apunta a una pull request que aicodev no puede leer.",
   "7e2a2a42f64ae9aa": "Este enlace no tiene prompt.",
   "507a007f23b22da0": "Este enlace apunta a un repositorio que aicodev no puede leer.",
-  "f6dd82054d2c8b75": [
+  "9cd0bb0e69ab5ac2": [
     "Cuando te detengas, ",
     ["environment"],
-    " envía la grabación a OpenRouter. OpenRouter elige quién ejecuta tu modelo. T3 solicita retención de datos cero; tu cuenta de OpenRouter puede permitir la retención por seguridad."
+    " envía la grabación a OpenRouter. OpenRouter elige quién ejecuta tu modelo. AICodev solicita retención de datos cero; tu cuenta de OpenRouter puede permitir la retención por seguridad."
   ],
   "3dddfb8a85fbfab9": [
     "Cuando te detengas, ",
@@ -6304,7 +6346,7 @@
     ["port"],
     " se ejecuta en otro equipo y el reenvío de puertos no está disponible para él ahora."
   ],
-  "fe1dd442722d35a9": "No se pudo leer el estado del vínculo con T3 Connect.",
+  "3c9c90d9a0fd702d": "No se pudo leer el estado del vínculo con AICodev Connect.",
   "1bd3d2043eeca3bf": "No se pudo abrir el almacenamiento de claves DPoP.",
   "2921b05cd53a6a10": "No se pudo leer la clave DPoP.",
   "5794512fbf5eb6cb": "No se pudo escribir la clave DPoP.",
@@ -6338,8 +6380,8 @@
     "No se pudo leer el estado del vínculo del entorno con la nube: ",
     ["detail"]
   ],
-  "f99a177868fc0817": "No se pudo comprobar T3 Connect.",
-  "06a651fec1e45057": ["No se pudo comprobar T3 Connect: ", ["detail"]],
+  "67c04219fd5bff29": "No se pudo comprobar AICodev Connect.",
+  "15d985f4613a8376": ["No se pudo comprobar AICodev Connect: ", ["detail"]],
   "b2c710b504122c28": "No se pudieron actualizar las preferencias de nube del entorno.",
   "8a14edbbeff4ced8": [
     "No se pudieron actualizar las preferencias de nube del entorno: ",
@@ -6347,26 +6389,26 @@
   ],
   "fdbd1c065b321168": "No se pudo desvincular el entorno de la nube.",
   "c95c7a4b64686703": ["No se pudo desvincular el entorno de la nube: ", ["detail"]],
-  "df6ab8940d546eec": "Desconectado localmente, pero T3 Connect no confirmó que eliminó este entorno",
+  "7844412fc2604fcd": "Desconectado localmente, pero AICodev Connect no confirmó que eliminó este entorno",
   "49976d69bc531856": [["name"], " no está configurado."],
   "8644905e6409f91f": ["Falló ", ["url"]],
   "f8df23da823ee450": "No se pudo obtener la prueba de vinculación del entorno.",
   "0bb9f236205a2fd7": ["No se pudo obtener la prueba de vinculación del entorno: ", ["detail"]],
   "e2899c8054fbb173": "No se pudo configurar el acceso del entorno al relay.",
   "c378c8beacc25fb8": ["No se pudo configurar el acceso del entorno al relay: ", ["detail"]],
-  "e8ff40bafb2c5f3f": "Se agotó el tiempo de espera de T3 Connect. Vuelve a intentarlo.",
-  "a5caf3bdb8b7f889": "No se pudo acceder a T3 Connect. Comprueba tu red.",
-  "f8dffda1d3226be0": "T3 Connect no está disponible. Vuelve a intentarlo.",
-  "23b3f2a1a09d7f81": "No se pudo actualizar el acceso a T3 Connect.",
+  "5269d1282daa4bac": "Se agotó el tiempo de espera de AICodev Connect. Vuelve a intentarlo.",
+  "d28d127fcab14e2c": "No se pudo acceder a AICodev Connect. Comprueba tu red.",
+  "5b59f19ae063aaed": "AICodev Connect no está disponible. Vuelve a intentarlo.",
+  "90eacf50219424fc": "No se pudo actualizar el acceso a AICodev Connect.",
   "385a9f8ad88f5675": [["message"], " ID de traza: ", ["traceId"]],
-  "ebd5f3f3d85b74f5": "No se pudo actualizar T3 Connect",
+  "2634c7f9955cc3f4": "No se pudo actualizar AICodev Connect",
   "2ca15ba9ec14d00b": "Copiar ID de traza",
   "a5f88f29cfa6eec8": "Elige primero un entorno.",
-  "1bd57949b37ef271": "Esta conexión necesita permiso para ver y gestionar los ajustes de T3 Connect.",
-  "5bc460c4c96a778f": "Espera hasta que se puedan leer los ajustes actuales de T3 Connect.",
-  "835eef455a42162d": "Desconectado aquí, pero T3 Connect aún lo muestra. Quítalo en Cuenta.",
-  "05b23bfec4b2894d": "Inicia sesión en T3 Connect antes de activar esto.",
-  "36d30c17a8318d98": "Esta conexión necesita permiso para configurar el relé antes de configurar T3 Connect.",
+  "95dd6035a4bf81b4": "Esta conexión necesita permiso para ver y gestionar los ajustes de AICodev Connect.",
+  "a5359145412da313": "Espera hasta que se puedan leer los ajustes actuales de AICodev Connect.",
+  "5f47ba4c1979fea2": "Desconectado aquí, pero AICodev Connect aún lo muestra. Quítalo en Cuenta.",
+  "f82801ad4b9bc21b": "Inicia sesión en AICodev Connect antes de activar esto.",
+  "cde8f8dbc140e0d2": "Esta conexión necesita permiso para configurar el relé antes de configurar AICodev Connect.",
   "4dab407e4b5bb516": "Elige una carpeta en la otra máquina.",
   "36ece9a6a959f73c": "No se pudo iniciar la clonación.",
   "26ae99e654c28a70": "Esta máquina",
@@ -7381,19 +7423,19 @@
   "bc8ab792af1d656f": "Ejecuta en tu equipo:",
   "0ba14e4e920cfa00": "O descarga la app de escritorio",
   "0e79b7a6508a6286": "Después",
-  "363b9991fa23d36b": [
+  "ab29e90e38759834": [
     "Omite la instalación si ya tienes ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "aicodev"
     },
     ". Si no se encuentra",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "aicodev"
     },
     " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
   ],
@@ -7844,19 +7886,19 @@
   "4b615738deb70c94": "Actualizar todo",
   "fcd997c4fbc229c5": "Comando de actualización copiado",
   "8b21f11b7c0996f8": "Comando de reinicio copiado",
-  "9aebed060b7e8b35": [
+  "ea0634a6c9f9aa46": [
     "Ejecuta `",
     ["command"],
     "` en ",
     ["serverLabel"],
-    " y reinicia t3 con tus opciones habituales."
+    " y reinicia aicodev con tus opciones habituales."
   ],
-  "966bdcf0e0beaf09": [
-    "Detén t3 en ",
+  "0c125285af4c1156": [
+    "Detén aicodev en ",
     ["serverLabel"],
     " y vuelve a iniciarlo con `",
     ["command"],
-    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando t3 instalado."
+    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando aicodev instalado."
   ],
   "bb3c0629dd10fa7b": "No se pudo copiar el comando de actualización",
   "5587b92cd71d83b2": [
@@ -8722,8 +8764,8 @@
     ["appVersion"],
     " y vuelve a intentarlo."
   ],
-  "c491de1edb2de01a": "Inicia sesión en T3 Connect para conectar este entorno.",
-  "1ffd2114f5398807": "La sesión de T3 Connect no está disponible.",
+  "11ea66d9039ee2fe": "Inicia sesión en AICodev Connect para conectar este entorno.",
+  "2a071504d0deab54": "La sesión de AICodev Connect no está disponible.",
   "584160a2f4e6cbc8": ["No se pudo cargar la credencial principal del escritorio: ", ["cause"]],
   "a35015b99f6767d7": "Los entornos SSH solo están disponibles en la app de escritorio.",
   "56bf3393b6277ba5": ["No se pudo desconectar el entorno SSH: ", ["cause"]],
@@ -9187,8 +9229,8 @@
   "1b97c33e42a717f1": "El entorno del borrador no está disponible para limpiar la transcripción.",
   "1db011556ef33d67": "Se añadió la transcripción original.",
   "6efe47ed9a984825": "Falló la limpieza de la transcripción",
-  "148bdf408bc16284": "El comando t3 no está disponible.",
-  "1fd1fd941607f813": "No se pudo cargar el estado del comando t3.",
+  "57cbea47c2ab4e44": "El comando aicodev no está disponible.",
+  "3d87d0890fcdadf3": "No se pudo cargar el estado del comando aicodev.",
   "9b0bc9933df21dd0": "El acceso a la red del escritorio no está disponible.",
   "cd762e21e23327b2": "No se pudo cargar el estado de exposición del servidor de escritorio.",
   "fdc822182cb2f080": "No se pudieron cargar los endpoints anunciados del escritorio.",
@@ -9233,12 +9275,12 @@
   "47ab21883dc618d5": "Abre esta página en su propia ventana",
   "9da717fbc5b08a6d": "Por tu seguridad, los inicios de sesión de agentes no se pueden aprobar dentro de otro sitio.",
   "292e4d639a9c548c": "No se pudo cargar el inicio de sesión",
-  "a8a2b3f10923f3d5": "No se cargó el inicio de sesión de T3 Connect. Comprueba tu conexión y vuelve a intentarlo.",
+  "27fb6830d2cb6b37": "No se cargó el inicio de sesión de AICodev Connect. Comprueba tu conexión y vuelve a intentarlo.",
   "8083855caa76e0e9": "Inicio de sesión del agente",
-  "d932b7ebd3eaf0d5": "Conectando con T3 Connect",
+  "a2ff59926ee036e1": "Conectando con AICodev Connect",
   "c676da8becd21c5a": "Un momento mientras se carga tu cuenta.",
   "d6c43dfe20214413": "Inicia sesión para aprobar",
-  "28febb238a1a8954": "Inicia sesión en T3 Connect con la cuenta a la que está vinculado este entorno.",
+  "f0952802b11981f7": "Inicia sesión en AICodev Connect con la cuenta a la que está vinculado este entorno.",
   "f1002e7e5d33605c": "Usar un código de inicio de sesión",
   "5913b58cf86d9b58": "Usar otra cuenta",
   "cbb0ab0547a749c5": "Solo lectura",
@@ -9845,7 +9887,6 @@
   "2b36dc7c5be8ad4e": "Elemento siguiente",
   "49e543f73bb88d18": "Vuelve a conectarte a este entorno y abre de nuevo el contenido.",
   "d6b607cda6d4b09c": "El entorno devolvió una URL de contenido no válida.",
-  "4e0710d19dfc2e7e": "¿Enviar este informe al equipo de T3?",
   "87d0ae0723ba75d1": "Esto es todo lo que sale de tu máquina. No se envía nada hasta que pulses Enviar.",
   "bf19826f81484328": "Incluir la conversación",
   "ddb7e6f8ce99e657": "Solo quien pueda ejecutar agentes en esta máquina puede enviarlo o rechazarlo.",
@@ -11353,6 +11394,7 @@
   "65f3b974446a77d7": "Copiar enlace",
   "46f3ce2313cc1fbf": "Vincular al hilo",
   "3891abbe6d922b98": "Desvincular del hilo",
+  "9addaf9e56789d74": "¿Enviar este informe al equipo de AICodev?",
   "7e82ef7092c343b4": "(invitado)",
   "c1a07f59c7c5db2e": "Reintenta o quita las subidas fallidas antes de guardar.",
   "bd992b8d589981a8": "Supervisado",
@@ -11733,13 +11775,15 @@
   "6c0a71b163b635a6": "Actividades en directo",
   "acde508d4b005bc8": "Cargando clientes móviles",
   "5f22769ea6e0ca23": "Clientes móviles",
+  "c7588540a15c5c64": "Reintentar AICodev Connect",
+  "bf26932dc4bf43da": "Iniciar sesión en AICodev Connect",
   "e3fdf96d0915cc82": "Dispositivos móviles que reciben notificaciones de tus entornos.",
   "fe4e834cd36123fe": "No hay clientes móviles",
-  "e6c0069a083734f9": "Instala aicodev en tu teléfono e inicia sesión en T3 Connect para recibir notificaciones push y Actividades en directo.",
+  "f49555c795fc7feb": "Instala aicodev en tu teléfono e inicia sesión en AICodev Connect para recibir notificaciones push y Actividades en directo.",
   "de111af2fe5653a6": "No se pudieron cargar los clientes móviles",
-  "789f6d23627d33da": "Ajustes de T3 Connect",
-  "095fd3460c161958": "Ya no está en tu cuenta de T3 Connect.",
-  "fba00de8e861f8c1": "Ajustes de T3 Connect",
+  "b4931cf5e38fd152": "Ajustes de AICodev Connect",
+  "a7f6e0118fbc954a": "Ya no está en tu cuenta de AICodev Connect.",
+  "e8505707839ec5bd": "Ajustes de AICodev Connect",
   "9bcc27e193d36027": [
     "¿Quitar ",
     {
@@ -11749,8 +11793,8 @@
     " de este dispositivo?"
   ],
   "e4881cc289fa945c": "Esto olvida aquí su emparejamiento, sus credenciales y sus hilos en caché.",
-  "eb464eca3db75e1b": [
-    "Sigue en tu cuenta de T3 Connect y conserva su plaza de host. Dalo de baja en",
+  "d616da2f20a6aa79": [
+    "Sigue en tu cuenta de AICodev Connect y conserva su plaza de host. Dalo de baja en",
     " ",
     {
       "i": 1,
@@ -11758,8 +11802,8 @@
     },
     " para liberarla."
   ],
-  "2addce828118b02b": [
-    "Esto no cambia tu cuenta de T3 Connect. Para darlo de baja allí, usa",
+  "d22becb001bf5a59": [
+    "Esto no cambia tu cuenta de AICodev Connect. Para darlo de baja allí, usa",
     " ",
     {
       "i": 1,
@@ -11768,8 +11812,8 @@
     "."
   ],
   "3bd17825c03a079e": "Quitar de este dispositivo",
-  "16a86ee8ddca9ea4": [
-    "Vincula una cuenta de pago de T3 Chat para tener más túneles de T3 Connect: hasta ",
+  "19e1819b147a4fa2": [
+    "Vincula una cuenta de pago de T3 Chat para tener más túneles de AICodev Connect: hasta ",
     ["pro"],
     " con Pro y ",
     ["premier"],
@@ -11820,7 +11864,7 @@
     "para tener más túneles"
   ],
   "c62b030942233a2e": "No se pudo cargar el vínculo con T3 Chat",
-  "2b1386a3500f4e07": "Este servidor de T3 Connect no permite vincular T3 Chat.",
+  "82fbd2273d334a4b": "Este servidor de AICodev Connect no permite vincular T3 Chat.",
   "b9c0b9a5bd264b10": [
     "Confirm on",
     " ",
@@ -11831,8 +11875,6 @@
     },
     ", then select Refresh."
   ],
-  "cf09d31e268af127": "Reintentar T3 Connect",
-  "6fa695d3a822bb9e": "Iniciar sesión en T3 Connect",
   "e6c774f715d65012": "Fecha de vinculación no disponible",
   "94faa9bf76c95da8": ["Vinculado el ", ["date"]],
   "d72c13c30407b66f": "Túnel gestionado",
@@ -11841,7 +11883,7 @@
   "531e92cd18322177": "Dando de baja…",
   "69ab232e17f6e4b2": "Dar de baja",
   "5edb5dd2581f34f0": "Servidor dado de baja",
-  "e9942aa9c39c7e16": "Se revocó el acceso a T3 Connect y ahora hay una plaza de host disponible.",
+  "c150ed248f6fafb8": "Se revocó el acceso a AICodev Connect y ahora hay una plaza de host disponible.",
   "899d14ca4313cbfc": "No se pudo dar de baja el servidor.",
   "c99e8d1021a90ea8": "No se pudo dar de baja el servidor",
   "e8205a3b0f0edb04": "Entornos registrados en tu cuenta. Las conexiones de este dispositivo se gestionan en Ajustes.",
@@ -11855,25 +11897,24 @@
     },
     "» se quitará de esta cuenta."
   ],
-  "f5dfd8cd69fc27fd": "Se revocará el acceso a T3 Connect, se quitará cualquier túnel gestionado y quedará disponible una plaza de host. Las conexiones locales de tus dispositivos no cambian.",
+  "f3f52fc031993f6a": "Se revocará el acceso a AICodev Connect, se quitará cualquier túnel gestionado y quedará disponible una plaza de host. Las conexiones locales de tus dispositivos no cambian.",
   "7364ee75aca1673d": "Mejora en T3 Chat",
-  "aba7671e39196e96": "No se pudieron cargar los entornos de T3 Connect",
+  "c9dc899d63babbb2": "No se pudieron cargar los entornos de AICodev Connect",
   "6e9c36110fff2893": "Cargando entornos…",
-  "9a436356fa2081b5": "No hay entornos de T3 Connect",
-  "a781423e2493c002": "Vincula un entorno desde sus ajustes locales para que esté disponible a través de T3 Connect.",
+  "4fc7e9e3430112b2": "No hay entornos de AICodev Connect",
+  "44b8bb8f4e418cb8": "Vincula un entorno desde sus ajustes locales para que esté disponible a través de AICodev Connect.",
   "48beca36dbecf6fa": "No se pudo iniciar la vinculación",
   "242daa80a976a113": "No se pudo desvincular T3 Chat",
-  "afae21a9147c094f": "Ruta de T3 Connect añadida",
   "3012aa4f77a3c1cb": "Entorno añadido",
-  "156c6b6e6375a621": [
+  "d04ab4c192c6e65b": [
     ["environment"],
-    " recurre a T3 Connect cuando no se puede acceder a sus otras rutas."
+    " recurre a AICodev Connect cuando no se puede acceder a sus otras rutas."
   ],
-  "a6a6f858f8f062a2": ["Conectando con ", ["environment"], " a través de T3 Connect."],
-  "a66adbf37d8ff53b": "No se pudo conectar el entorno de T3 Connect.",
+  "8e6d2e1c9f3360ff": ["Conectando con ", ["environment"], " a través de AICodev Connect."],
+  "2ba7459aeaff716b": "No se pudo conectar el entorno de AICodev Connect.",
   "2b8428279389cdb2": "No se pudo conectar el entorno",
   "a96f5ab812199261": "Parece que no tienes conexión.",
-  "8085d385a04ac120": "Guardado sin T3 Connect",
+  "89f7c5b2ad026b74": "Guardado sin AICodev Connect",
   "3f8d665962f5a2a4": "No añadido",
   "129078f5268de503": "Relay en línea",
   "05ef30f104d234b1": "Relay sin conexión",
@@ -11891,21 +11932,21 @@
   "3e2d46acc9008ffa": "The link is missing its authorization request. Re-run `aicodev connect` in your terminal and open the freshly printed URL.",
   "07f8d431b51259fc": "Autorización del navegador",
   "4875506ed308b0d1": "Conectando tu terminal",
-  "1bde34f41322fad2": "Redirigiendo para autorizar T3 Connect para tu CLI…",
-  "b46b0a7d4c171cdd": "Inicia sesión para seguir autorizando T3 Connect para tu CLI.",
+  "8e9d9a7239b2e4dd": "Redirigiendo para autorizar AICodev Connect para tu CLI…",
+  "efe5eeeed6a102b8": "Inicia sesión para seguir autorizando AICodev Connect para tu CLI.",
   "b3a5fbbe45a4bf16": "Publicar",
   "08f25beb431e8577": "Conectar dispositivos",
-  "b0ad338a0a19ec63": "T3 Connect activado",
-  "550072068803281e": "Este entorno está disponible para tus otros dispositivos a través de T3 Connect.",
+  "3f4c6b8fcda00f9f": "AICodev Connect activado",
+  "4d39ea1dfebce86b": "Este entorno está disponible para tus otros dispositivos a través de AICodev Connect.",
   "383fb443fa6bb964": "Este entorno publica la actividad de los agentes en tus clientes móviles.",
-  "0dfb79192e603a95": "Configurar T3 Connect",
+  "121de70393f1093b": "Configurar AICodev Connect",
   "087be4f220cd9c0d": "Activando…",
   "f60a8d6d329437a6": "Publicar este entorno",
-  "f2b1b2f5a90c10f5": "Haz que este entorno esté disponible para tus otros dispositivos a través de T3 Connect.",
+  "c4fa7d37b49a752c": "Haz que este entorno esté disponible para tus otros dispositivos a través de AICodev Connect.",
   "33a5b339776a29de": "Publicar la actividad de los agentes",
   "61b9f342dda10bd9": "Envía la actividad de este entorno a tus clientes móviles para recibir notificaciones push y Actividades en directo.",
   "597e777d938cc3f1": "Requerir aprobación para dispositivos nuevos",
-  "24cb12984b89efcc": "Los dispositivos que inician sesión en tu cuenta de T3 Connect esperan hasta que alguien ya conectado aquí los apruebe.",
+  "f285e5a75710341b": "Los dispositivos que inician sesión en tu cuenta de AICodev Connect esperan hasta que alguien ya conectado aquí los apruebe.",
   "830c0d59f168e295": "Conecta tus dispositivos entre sí. Publica este entorno y conecta el resto, todo en un mismo lugar.",
   "caaf2ca5395728f5": "No volver a mostrar",
   "fb4516dffeebe159": "Terminado",
@@ -11918,8 +11959,8 @@
   "cc1b93a186ef9ecd": "Validando el ejecutable",
   "3d8d39f959fa89d0": "Activando la instalación",
   "3b60fb128c3c1e17": "¿Instalar el cliente del relay?",
-  "41edc74d70da0cb7": "aicodev está preparando este entorno para un acceso seguro a través de T3 Connect.",
-  "8354f22519e72b8c": "aicodev necesita el cliente del relay para que este entorno esté disponible a través de T3 Connect.",
+  "2f917c309b7e02fd": "aicodev está preparando este entorno para un acceso seguro a través de AICodev Connect.",
+  "73f1a5250990326c": "aicodev necesita el cliente del relay para que este entorno esté disponible a través de AICodev Connect.",
   "6ea64dac7a097177": [["step"], " de ", ["total"]],
   "8ad71d41ce8a808e": "Progreso de instalación del cliente del relay",
   "199ed7b68c6acd8b": "Mantén aicodev abierto mientras se instala el cliente del relay.",
@@ -11950,7 +11991,7 @@
   ],
   "7fec460e56c58317": ["Mejora a T3 Chat Premier para tener hasta ", ["premier"], " túneles."],
   "72ed38b42795f9db": [["used"], " de ", ["limit"], " túneles en uso"],
-  "40dbbd6107c419b3": "Túneles de T3 Connect en uso",
+  "03ad2230fbd87d4f": "Túneles de AICodev Connect en uso",
   "be7772d0ebb06b2d": "Cámbiate a Tailscale o consigue más túneles vinculando tu suscripción de T3 Chat (¡lo sentimos!)",
   "a774184c3c531c9b": "Cámbiate a Tailscale o consigue más túneles mejorando tu suscripción de T3 Chat (¡lo sentimos!)",
   "a9a310f1ecb28055": "Cámbiate a Tailscale o da de baja un entorno que ya no uses (¡lo sentimos!)",
@@ -11960,6 +12001,7 @@
   "923433741e1c10a2": "Conectado",
   "55deb73d09aefc3a": "Esperando aprobación…",
   "54749e4dbf685fcb": "Reconectando…",
+  "fef0decc98fe56a3": "Ruta de AICodev Connect añadida",
   "98d972592024c01a": "No se pudo abrir el enlace",
   "66c2203e8ec53f5e": "No se pudo añadir el backend",
   "54012076139dd46f": "No se pudo añadir el backend.",
@@ -12904,7 +12946,7 @@
   "e97ae06dbdd1bb66": "Acceso",
   "11940688ec3a7047": "Conectar",
   "f5ccb1b5c018dcf4": "Conéctate primero a un entorno.",
-  "035b7343f23df8b2": "T3 Connect no está disponible en esta compilación.",
+  "259019dba0079e24": "AICodev Connect no está disponible en esta compilación.",
   "3086b6040d9dca6a": "¿Qué puede hacer la app?",
   "b3ef59c48894e675": ["¿Qué puede hacer ", ["app"], "?"],
   "d3be0244005cb3ff": "Ejecuta comandos y edita archivos sin preguntar",
@@ -12914,16 +12956,16 @@
     "."
   ],
   "cf4ca2ac7999d102": ["Este dispositivo no puede conceder esto en ", ["environment"], "."],
-  "c93c25f45e6809ae": ["El T3 Connect de ", ["environment"], " no tiene conexión"],
-  "9a99e1e22d33fb41": ["No se puede comprobar T3 Connect en ", ["environment"]],
-  "e1c4765720caf75a": "Iniciar sesión en T3 Connect",
+  "70edf4f683e81c25": ["El AICodev Connect de ", ["environment"], " no tiene conexión"],
+  "1640f44551b986e4": ["No se puede comprobar AICodev Connect en ", ["environment"]],
+  "bfaf64e6b2ee9f89": "Iniciar sesión en AICodev Connect",
   "4f22714726648d59": [
     "Las apps como Poke y Claude se ejecutan en la nube. Necesitan una dirección pública para acceder a ",
     ["environment"],
     "."
   ],
-  "411a35d2618dc960": [
-    "T3 Connect da esa dirección a ",
+  "77d62a203a72c511": [
+    "AICodev Connect da esa dirección a ",
     ["environment"],
     ". Cada app sigue necesitando tu aprobación."
   ],
@@ -12931,7 +12973,7 @@
   "3a7ee86cdb480a41": ["Actualiza aicodev en ", ["environment"]],
   "77270e69fabec88c": ["Este dispositivo necesita el permiso Ver relay en ", ["environment"], "."],
   "a9698336bd4db2c3": ["Solución: ", ["fix"]],
-  "36416b5a3acb3ea3": ["Activa T3 Connect en ", ["environment"]],
+  "3ec1556b0dfd0be6": ["Activa AICodev Connect en ", ["environment"]],
   "764176096fdf8d5b": [
     ["environment"],
     " obtiene una dirección https pública, sin configurar el router."
@@ -12939,11 +12981,11 @@
   "8997cba2abc2b94f": "Solo las apps que apruebes pueden usarla. Puedes desactivarla en Ajustes.",
   "e0ba31a8b02bd1a8": "Activar",
   "92fb7ae87f357ba8": "Gestionar túneles",
-  "f035d15b725e7af5": "Cuando la app abra la página de inicio de sesión, elige lo que puede hacer y apruébalo con tu cuenta de T3 Connect.",
-  "815797a8ec35954c": [
+  "88360d78f0c4bda4": "Cuando la app abra la página de inicio de sesión, elige lo que puede hacer y apruébalo con tu cuenta de AICodev Connect.",
+  "df943a727f573026": [
     "Cuando ",
     ["app"],
-    " abra la página de inicio de sesión, elige lo que puede hacer y apruébalo con tu cuenta de T3 Connect."
+    " abra la página de inicio de sesión, elige lo que puede hacer y apruébalo con tu cuenta de AICodev Connect."
   ],
   "c9891dc3d7c338f5": "URL",
   "1f2cb8dd96ddd135": "Mensaje",
@@ -12968,8 +13010,8 @@
   "a25aa3b0fd78e5ae": ["Copiar ", ["label"]],
   "af036929f69c9eca": ["Vinculado: ", ["environments"]],
   "9ec433045537acfc": "Volver a comprobar",
-  "88f60e3d23ebcdd8": "Comprobando T3 Connect…",
-  "5492129175e04f8d": "Tu cuenta de T3 Connect se quedó sin túneles.",
+  "d7436b3cdb410261": "Comprobando AICodev Connect…",
+  "473508e2be7eab04": "Tu cuenta de AICodev Connect se quedó sin túneles.",
   "abe7c2b6aafa22e1": [
     "Reinicia aicodev en ",
     {
@@ -13020,7 +13062,7 @@
   "aad799ddb3be5d22": "URL copiada",
   "066001599b487d19": ["Copiar el mensaje y abrir ", ["app"]],
   "f4b1dbf0f214c2f8": "Mensaje copiado",
-  "1049e069e412a33c": "No se pudo acceder a T3 Connect.",
+  "c5d489bda7a2edb9": "No se pudo acceder a AICodev Connect.",
   "78a3e2dfa09aa9e0": "Este contenido no está disponible. Prueba a volver a abrir la vista previa.",
   "8d312dd412580772": "Vuelve a conectarte a este entorno e inténtalo de nuevo.",
   "8a46b319e4725444": "No se pueden copiar imágenes. Usa una conexión segura del navegador o guarda la imagen.",
@@ -13220,8 +13262,8 @@
   "7f07dbeb56cf7789": ["No se pudieron volver a comprobar los proyectos. ", ["error"]],
   "37594e7aadec2c39": "Teléfono",
   "6aa7e35621c9ba4d": "App de aicodev para iPhone y Android",
-  "d555ef79e7e50037": "Comprobar T3 Connect",
-  "13cf23e550bff7c3": "T3 Connect está activado, pero la app no puede acceder a este equipo.",
+  "d33e829ecae6fcf3": "Comprobar AICodev Connect",
+  "396a334d6fb69ebf": "AICodev Connect está activado, pero la app no puede acceder a este equipo.",
   "2a87380f9cfca8b4": "Sesión iniciada. Comparte este equipo para que la app pueda acceder a él.",
   "cbd74fb932556cd7": "Revisa el comando y pulsa Enter para ejecutarlo.",
   "e0d076c5eb27f9e9": "No se pudo abrir la terminal de configuración.",
@@ -13338,10 +13380,10 @@
   ],
   "98002203d623a309": "Usa aicodev en tu teléfono",
   "7ed7f495f7c07b2b": "Escanea para ver el código fuente de la app móvil en GitHub.",
-  "1b4364ef89b07f35": "No se pudo comprobar T3 Connect.",
+  "e74af7347761a686": "No se pudo comprobar AICodev Connect.",
   "7b10d40dd15938e5": "Tu teléfono puede acceder a este equipo. Inicia sesión en la app con la misma cuenta.",
-  "8330812e7b81f020": "T3 Connect está activado en este equipo. Inicia sesión en la app con la misma cuenta.",
-  "b625d6ba3be34a56": "Inicia sesión en T3 Connect aquí y luego en la app con la misma cuenta.",
+  "807f80478b6852bb": "AICodev Connect está activado en este equipo. Inicia sesión en la app con la misma cuenta.",
+  "01263303bfff70a8": "Inicia sesión en AICodev Connect aquí y luego en la app con la misma cuenta.",
   "fc05a3512bf05489": "Comprobando…",
   "8ea6b18a95b11d41": [
     "Ejecuta",
@@ -13358,7 +13400,7 @@
     "en esta terminal."
   ],
   "9d9b9624c7bd95df": "Otras carpetas",
-  "cf0f6af764c149e2": [
+  "81c8830aa97b6ede": [
     "Añadido a ",
     {
       "i": 1,
@@ -13369,16 +13411,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "aicodev"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "e7620bc58b6f78c2": [
     "Usa ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "aicodev"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",
@@ -15748,8 +15790,8 @@
   "b9ef8b708adba03c": "Usa la configuración SSH local, el agente y los túneles para el backend.",
   "e147ee6a5a38e6cd": "Host",
   "5e11277c0af743da": "Pega aquí una URL de emparejamiento completa para rellenar ambos campos automáticamente.",
-  "4573320c3e8ab4b7": "Esta máquina está en tu cuenta de T3 Connect. Úsala como ruta alternativa.",
-  "7a790e431eace2aa": "Añadir T3 Connect",
+  "a8cd2bcb16dea3f5": "Esta máquina está en tu cuenta de AICodev Connect. Úsala como ruta alternativa.",
+  "526c04af3eec6a5d": "Añadir AICodev Connect",
   "5cb52026e1ff75f1": "Host o alias SSH",
   "41f365a84e96f8ec": "Cargando hosts…",
   "1c39480bc32ff60c": [
@@ -16047,7 +16089,7 @@
   "5247ed94e26abd56": "Restablecer la nomenclatura de ramas al valor predeterminado",
   "9a835a956650e76e": "Nombres de ramas de los worktrees",
   "74676ac4a7cd9524": "Prefijo de rama",
-  "19d337d9daa26d6c": "Por ejemplo, t3 o t3/ produce t3/add-search. Déjalo vacío para no usar prefijo.",
+  "b17c8d3ad036aea7": "Por ejemplo, aicodev o aicodev/ produce aicodev/add-search. Déjalo vacío para no usar prefijo.",
   "d6f4fc131b68cf58": "Restablecer el prefijo de ramas al valor predeterminado",
   "b61b6fd318d4cd4c": "Sin prefijo",
   "ea59a37d51ad7dd7": "Instrucciones para nombrar ramas",
@@ -16271,15 +16313,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "No se pudo instalar t3",
-  "53d25c6a8148e181": "No se pudo quitar t3",
-  "c5e4d388ae5d901d": "No se pudo añadir t3 al PATH",
-  "1a16040e1d2d9b23": [
-    "Otro t3 en ",
+  "589caeb075f9b22f": "No se pudo instalar aicodev",
+  "adb2c5fd84ff9839": "No se pudo quitar aicodev",
+  "eecae6849403d68d": "No se pudo añadir aicodev al PATH",
+  "2535a49576c5c58f": [
+    "Otro aicodev en ",
     ["path"],
     " se ejecuta primero en una terminal nueva. Quítalo para usar el de aicodev."
   ],
-  "d5f25a1104b7f81c": "Ejecuta la CLI de aicodev como `t3` desde cualquier terminal.",
+  "a1dff05b3bdfd1ea": "Ejecuta la CLI de aicodev como `aicodev` desde cualquier terminal.",
   "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
   "08a21c563e58a6e1": [
     "Instalado en ",
@@ -16289,13 +16331,13 @@
     ". Abre una terminal nueva para usarlo."
   ],
   "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
-  "06d1d1d6663b2bf2": [
+  "f1ec50b978a1c7ea": [
     "Instalado en ",
     ["path"],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `aicodev`."
   ],
-  "9fcba6ab75be131d": "Quitar",
-  "5a7141d30e272792": "Instalar",
+  "0aad5430410f4b1c": "Quitar",
+  "efc2ba081eb31b2b": "Instalar",
   "73076e4b1abe7154": "Modelo de OpenRouter",
   "3dd684fce2f7fd48": "Buscar modelos de transcripción",
   "d6a83a50104ff552": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -16443,7 +16485,7 @@
   "c4e68ca143d1cb28": "Cambiar de cuenta",
   "d356add77d113720": "Desconectar",
   "ad6392ce4488c5dc": "Usar la CLI existente",
-  "a7c971fa72a5be93": "Dispositivos de T3 Connect",
+  "3baf8a2ef3558896": "Dispositivos de AICodev Connect",
   "9cadf972da80c2d7": ["¿Revocar ", ["name"], "?"],
   "495adccdce09ec07": "No se pudo revocar el dispositivo",
   "485d8d60c22f0aaa": [
@@ -16474,7 +16516,7 @@
       "v": "v"
     }
   ],
-  "220872060b083701": "Aún no se ha conectado ningún dispositivo a través de T3 Connect.",
+  "d43c43b4c9237945": "Aún no se ha conectado ningún dispositivo a través de AICodev Connect.",
   "4de11659532e840c": "Falló",
   "1bd6cbce8aeaade3": "Sin comprobar",
   "7c40c7c6662797ee": "La API del portapapeles no está disponible al copiar el diagnóstico de la conexión.",
@@ -16607,7 +16649,7 @@
   "320abbac2c297ca3": "¿Activar el acceso a la red?",
   "e3f8e8aa11137a18": "¿Desactivar el acceso a la red?",
   "acfda5e5d71c3edb": "Permite que tus otros dispositivos se conecten a aicodev por la red. Empareja dispositivos para darles acceso. aicodev se reiniciará.",
-  "f89e78a7a2fcb0e7": "Los dispositivos conectados por tu red local se desconectarán. Los túneles existentes, como T3 Connect o HTTPS de Tailscale, siguen funcionando. aicodev se reiniciará.",
+  "141d363689421efb": "Los dispositivos conectados por tu red local se desconectarán. Los túneles existentes, como AICodev Connect o HTTPS de Tailscale, siguen funcionando. aicodev se reiniciará.",
   "cbe80eca0e698d0a": "Reiniciar y activar",
   "2628614d596fcd69": "Reiniciar y desactivar",
   "a2d5eb6f5a1d67ea": "¿Desactivar WSL y volver a Windows?",
@@ -16959,7 +17001,9 @@
   "ead3fcfb887f845b": "Añadir ruta",
   "cc0b642bad761dcd": "En uso",
   "9270e2da9105b813": "Inicio de sesión rechazado",
+  "34aa579eba289e80": "Se elimina cuando cierras sesión en AICodev Connect o cambias de cuenta.",
   "191fa21f1cfda1ef": "El host rechazó el inicio de sesión de este dispositivo. Vuelve a emparejar esta dirección con Añadir ruta.",
+  "72f0684fb433a935": "Empareja esta dirección para que siga funcionando sin AICodev Connect. El host muestra este dispositivo en Compartir y acceso.",
   "219bc3612d646a01": "Quitar ruta",
   "e2095f820dbc3072": ["vía ", ["route"]],
   "b6c07ff58fac32f9": "Este navegador",
@@ -17058,9 +17102,9 @@
       }
     ]
   ],
-  "63227b6956602b1e": [
+  "49e5023863a4220a": [
     ["label"],
-    ", en tu cuenta de T3 Connect, no añadida a esta app. ",
+    ", en tu cuenta de AICodev Connect, no añadida a esta app. ",
     ["status"]
   ],
   "386326d53cb75a3d": [["status"], ". Vínculos desconocidos"],
@@ -17550,8 +17594,8 @@
   "30744965b7824336": "Desactivado",
   "67b629d0f2dcabdb": "Cuando lo pida",
   "7649181bd2173f19": "Automático",
-  "a0027242afc82925": "Los agentes no envían comentarios al equipo de T3.",
-  "b31d39207a6c31c8": "Cuando lo pides, los agentes te muestran un breve informe sobre aicodev y lo envían al equipo de T3 si lo apruebas.",
+  "49d2cf1206346e51": "Los agentes no envían comentarios al equipo de AICodev.",
+  "57cbb8bfb8405fff": "Cuando lo pides, los agentes te muestran un breve informe sobre aicodev y lo envían al equipo de AICodev si lo apruebas.",
   "169839d16297b2e2": "Los agentes también informan por su cuenta de los problemas que encuentran en aicodev, como una herramienta de aicodev que falla.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
@@ -17566,7 +17610,6 @@
   "ce10c93218c1a0df": "Tiñe un grupo de hilos y sus hilos con el color del icono del grupo.",
   "76d55f86413808ad": "Fondo con el color del grupo",
   "0fe6e693462795bc": "beta grupo hilos tinte color fondo resaltar barra lateral tint colour background",
-  "53d1365efb943e75": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en T3 Connect para usar enlaces de invitado.",
   "8d64869059ad6f90": "Enlaces de invitado",
   "3349b033ad8b8658": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio aicodev de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "1c1929d5704758d3": "Entornos vinculados",
@@ -17585,16 +17628,6 @@
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "c883c4e2a030429c": "Las máquinas seleccionadas usan distintos modos de comentarios de agentes.",
   "81db114dcfa23e26": "Comentarios de agentes",
-  "ec7623deed751c05": [
-    "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Requiere T3 Connect: inicia sesión y vincula esta máquina en",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Compartir y acceso"
-    },
-    ". Al desactivarlo se detienen todos los enlaces de invitado."
-  ],
   "fb87f7f9ce41e1c9": [
     "Permite que el panel Dispositivo alquile simuladores y emuladores de tu propio",
     " ",
@@ -18616,7 +18649,7 @@
   ],
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operación",
   "adb67ef9ef66bc02": "Los contadores nativos identifican qué proceso lee o escribe. Estos contadores de nivel de aplicación identifican operaciones conocidas de aicodev para poder relacionar los picos de procesos con rutas concretas de persistencia y registro.",
-  "e3349eb2353ee27c": "La aprobación de nuevos dispositivos está desactivada, así que un dispositivo revocado con sesión iniciada en tu cuenta de T3 Connect puede volver a conectarse por sí solo.",
+  "377a9a579ca62ec1": "La aprobación de nuevos dispositivos está desactivada, así que un dispositivo revocado con sesión iniciada en tu cuenta de AICodev Connect puede volver a conectarse por sí solo.",
   "080160002915c666": "Requerir aprobación para dispositivos nuevos",
   "73dd0f86f5363431": "El dispositivo tiene que aprobarse aquí antes de poder volver a conectarse.",
   "7df42b68a7c35187": ["Reconectando: ", ["error"]],
@@ -18624,7 +18657,10 @@
   "217b8df0fc8e3f8c": "La API del portapapeles no está disponible al copiar la URL de MCP.",
   "1cd9f4b9279781b9": "No se pudo copiar la URL de MCP al portapapeles.",
   "874677ba5dd6e121": "URL de MCP copiada",
-  "1c2db511899e1153": ["Añádela a un agente, p. ej., claude mcp add --transport http t3 ", ["url"]],
+  "1af8c57b06cdd591": [
+    "Añádela a un agente, p. ej., claude mcp add --transport http aicodev ",
+    ["url"]
+  ],
   "2fb402f2177b704f": "No se pudo copiar la URL de MCP",
   "98bf1d8f67015315": "No se pudo copiar el ID de traza",
   "5e7f506d8ccf54bb": "Reiniciando",
@@ -18654,45 +18690,45 @@
     "Túnel conectado. Dale esta URL a un agente alojado, como ChatGPT: ",
     ["url"]
   ],
-  "eda6494582f84615": [
-    "T3 Connect no está disponible ahora. Un agente alojado podrá usar esta URL cuando se recupere el túnel: ",
+  "8e6d280134dd04d8": [
+    "AICodev Connect no está disponible ahora. Un agente alojado podrá usar esta URL cuando se recupere el túnel: ",
     ["url"]
   ],
   "1172f362d3063199": ["Dale esta URL a un agente alojado, como ChatGPT: ", ["url"]],
   "f43cde9caafdd870": ["Dale esta URL a un agente que se ejecute en esta máquina: ", ["url"]],
   "b1c1013f48732aec": ["Dale esta URL a un agente que pueda acceder a este entorno: ", ["url"]],
-  "b8f44a763ace96d3": "Activar T3 Connect",
-  "fc5549cab6822df0": "Tu sesión no tiene permiso para gestionar el acceso a T3 Connect.",
-  "9b086ada248a0cfa": "T3 Connect vinculado",
-  "74d6d38817869b6c": "Túnel de T3 Connect desactivado",
-  "7ef07a30b9120e57": "T3 Connect desvinculado",
-  "9ce3c5d5f38998ec": "Este entorno está disponible a través de T3 Connect.",
+  "81e04d02fa60cb56": "Activar AICodev Connect",
+  "895dacd642166a80": "Tu sesión no tiene permiso para gestionar el acceso a AICodev Connect.",
+  "b3f59346f3e0bdad": "AICodev Connect vinculado",
+  "bd85acc19f17101d": "Túnel de AICodev Connect desactivado",
+  "59a39df929f352af": "AICodev Connect desvinculado",
+  "0aff40fc1908dc71": "Este entorno está disponible a través de AICodev Connect.",
   "5fe066e3511629ad": "Se quitó el túnel gestionado. La publicación de la actividad de agentes sigue activada.",
-  "6268eb400821094a": "Este entorno ya no está disponible a través de T3 Connect.",
+  "40cbf11b8bce9a36": "Este entorno ya no está disponible a través de AICodev Connect.",
   "5039c51daa949346": "Actividad de agentes activada",
   "bb7518996f4e5b4a": "Actividad de agentes desactivada",
   "1dd3bbf9648270cd": "Este entorno dejará de publicar la actividad de agentes.",
   "9e1e1979787e6e67": "Webhooks retenidos sin conexión",
   "2cab47bc07d1607d": "Los webhooks ya no se retienen",
-  "f871334ad1caf132": "T3 Connect guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión.",
+  "dad6d88a076253ea": "AICodev Connect guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión.",
   "286fdd2dd3d73246": "Las solicitudes a un entorno sin conexión ahora fallan. Lo que ya esté retenido se sigue entregando.",
-  "edb54d5ea6d50d9e": "Inicia sesión para que este entorno esté disponible en tus otros dispositivos a través de T3 Connect.",
-  "4f96b56e5ee2e4dc": "Este entorno se quitó de T3 Connect. Actívalo para volver a vincularlo.",
-  "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
-  "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
-  "fecead165d17a845": "T3 Connect no está sincronizado. Este entorno solo está vinculado para publicar la actividad de agentes, así que otros dispositivos no pueden conectarse. Activa T3 Connect para repararlo.",
-  "887b50dd13b2fde5": "This environment was removed from T3 Connect. Run `aicodev connect link` on the host to link it again.",
+  "dc8f47c3ab38597a": "Inicia sesión para que este entorno esté disponible en tus otros dispositivos a través de AICodev Connect.",
+  "765467aaa4a9dc87": "Este entorno se quitó de AICodev Connect. Actívalo para volver a vincularlo.",
+  "40ebc885d6b400e9": "AICodev Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
+  "2433038b1ea509be": "AICodev Connect está activado. Aún no se ha comprobado la accesibilidad.",
+  "c5638b9b9ae8c776": "AICodev Connect no está sincronizado. Este entorno solo está vinculado para publicar la actividad de agentes, así que otros dispositivos no pueden conectarse. Activa AICodev Connect para repararlo.",
+  "70318291d44b630a": "This environment was removed from AICodev Connect. Run `aicodev connect link` on the host to link it again.",
   "8bf0f4931f52f770": "Run `aicodev connect link` on the host, then restart aicodev there.",
   "6e2e0ba1e1976ebf": "Inicia sesión para enviar la actividad a las notificaciones móviles y a las Actividades en directo.",
-  "ca17332d83eb1bd3": "Envía la actividad a las notificaciones móviles y a las Actividades en directo sin T3 Connect.",
+  "15e3193b58d5a1d9": "Envía la actividad a las notificaciones móviles y a las Actividades en directo sin AICodev Connect.",
   "d7034d415686736e": "Publicar la actividad de agentes en los clientes móviles",
-  "27a7289166eacd48": "Guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión y después las entrega. Desactivado: T3 Connect solo reenvía las solicitudes y no guarda nada.",
+  "bf3796711c057393": "Guarda las solicitudes de webhook hasta 24 horas mientras este entorno está sin conexión y después las entrega. Desactivado: AICodev Connect solo reenvía las solicitudes y no guarda nada.",
   "5f669fd5872b89f4": "Retener las solicitudes de webhook mientras este entorno está sin conexión",
-  "3d1d92c9a884cd2a": "Exigir aprobación para nuevos dispositivos de T3 Connect",
+  "c2fe123a034bdcfe": "Exigir aprobación para nuevos dispositivos de AICodev Connect",
   "3bcb3fc1a1c35db7": "Tu sesión no tiene permiso para gestionar el acceso.",
-  "02e1b594e2acb6ed": "T3 Connect",
+  "650aff7d634d5ce7": "AICodev Connect",
   "74e07ef595e2da40": "Para editar estos ajustes, empareja esta conexión con los permisos Ver relay y Gestionar relay.",
-  "381a8aa201ad37bb": "Haz clic en «Añadir entorno» para emparejar otro entorno, o conecta uno desde T3 Connect.",
+  "1834c92e7c3776e0": "Haz clic en «Añadir entorno» para emparejar otro entorno, o conecta uno desde AICodev Connect.",
   "65bd4de1da736b95": "Haz clic en «Añadir entorno» para emparejar otro entorno.",
   "579a261154e2db62": "Copiar URL de MCP",
   "4a1e6124e121d54f": "Copiar ID de traza",
@@ -21292,7 +21328,7 @@
   "97da9f198299a802": "equilibrado rendimiento ahorro de batería avanzado git fetch proveedor estado actualizar host energía monitor inactivo política",
   "2daed4667c7dad3b": "espacio de trabajo predeterminado modo borrador local worktree",
   "bc2c491bd598d957": "Submódulos",
-  "13a80252a23bb8de": "git submodule init recursive top-level none worktree aicodev.json t3.json",
+  "57f20eb3fb80be9c": "git submodule init recursive top-level none worktree aicodev.json",
   "1e665270ce85b8a5": "Iniciar desde el remoto",
   "67470327cb21eb7f": "worktrees nuevos empiezan remoto origin última rama obtenida local",
   "00c6864b8b2efc98": "Añadir proyecto empieza en",
@@ -21306,7 +21342,7 @@
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
   "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
   "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
-  "57e546f4a6e5972e": "Comando t3",
+  "a369d118ef1b1686": "Comando aicodev",
   "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
   "91b2507cf21becbe": "App móvil",
   "9fd00997254ee3c0": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
@@ -21316,7 +21352,7 @@
   "0c46d104588a93ed": "telemetría analítica datos de uso seguimiento legal desactivar",
   "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
   "ed563ada609c0b4a": "registros trazas procesos historial de recursos fallos spans cpu memoria",
-  "6d39b0ef101b8992": "informe error problema t3 equipo enviar comentarios agentes herramientas automático cuando lo pida",
+  "c4b873607d3b774a": "informe error problema aicodev equipo enviar comentarios agentes herramientas automático cuando lo pida",
   "5201b8c26ff58c79": "atajos de teclado teclas rápidas comandos combinaciones json",
   "fd99201d73f2bd1d": "ventana captura captura de pantalla",
   "e3a45cb8f4591ace": "Incluir el texto de la app",
@@ -21366,7 +21402,7 @@
   "6dcb9d27a381bc78": "pull request pr revisión guiada guía recorrido beta experimental",
   "e8e2f9a0ecbe0493": "pull request pr revisión guiada guía resumen mantenedor",
   "2188f8c4a49df39f": "pull request pr revisión guiada guía preferencias gusto prompt personalizado",
-  "461a015c5a76d153": "comandos scripts configuración ejecutar servidor de desarrollo checkout worktree t3.json importar",
+  "4e386267f62a3847": "comandos scripts configuración ejecutar servidor de desarrollo checkout worktree aicodev.json importar",
   "fa837fdbe5649031": "carpetas seguidas multi repo espacio de trabajo code-workspace volver a escanear añadir carpeta",
   "56530cce23d87a06": "Icono del entorno",
   "1101a5eddb2993e3": "máquina glifo barra lateral mac mini studio portátil escritorio servidor nube vm",
@@ -21375,7 +21411,7 @@
   "9664d6196205ab00": "exponer backend remoto emparejamiento máquina local interfaces host reiniciar",
   "e40a92cba662a890": "serve magicdns endpoint remoto seguro red",
   "da569a02e37e8e7a": "windows subsistema linux distro segundo servidor proyectos detener backend de windows reiniciar solo wsl",
-  "8e35418e7d8df684": "túnel gestionado nube otros dispositivos remoto túneles límite t3 chat",
+  "931c8690351e4237": "túnel gestionado nube otros dispositivos remoto túneles límite aicodev chat",
   "cbd886a9eb4918dc": "URL de MCP",
   "7d0153532b939385": "agentes externos chatgpt claude codex alojado bot oauth servidor dirección copiar",
   "2fa9b1ce621d70bd": "aicodev connect devices approve deny trust revoke pairing code security account",
@@ -23054,7 +23090,6 @@
   "d94081fe7365f85b": "No se pudo añadir el equipo:",
   "a91876ba6f77c9da": "No se pudo rechazar el equipo.",
   "9d4f6d521e23b390": "No se pudo rechazar el equipo:",
-  "92ec6fee3f2afee1": "Inicia sesión en T3 Connect antes de añadir o rechazar un equipo.",
   "f86e7e678621647e": "No se pudo añadir el equipo",
   "8b883c038d6b98a6": "No se pudo rechazar el equipo",
   "d87189f4efe88d9a": "Inténtalo de nuevo en un momento.",
@@ -23114,12 +23149,14 @@
     ["host"],
     " no recibió el inicio de sesión de este dispositivo"
   ],
-  "96b19540d3b0d48b": "T3 Connect rechazó la prueba de inicio de sesión de este dispositivo",
+  "30856bb52e548953": "AICodev Connect rechazó la prueba de inicio de sesión de este dispositivo",
   "97cfc09184a4d2b4": [
     "aicodev en ",
     ["host"],
     " rechazó la prueba de inicio de sesión de este dispositivo"
   ],
+  "787f3d33606f6a8c": [["host"], " no está vinculado a tu cuenta de AICodev Connect"],
+  "be5b45061f230e40": "AICodev Connect devolvió un error",
   "99764ff16fb386f2": ["Este dispositivo no tiene permiso para acceder a ", ["host"]],
   "be9d5ee044ff5770": ["aicodev en ", ["host"], " no aceptó este dispositivo"],
   "0aa1b9ad48b91e9d": ["aicodev en ", ["host"], " no respondió"],
@@ -23127,11 +23164,6 @@
     "On ",
     ["host"],
     ", check Settings > Sharing & access or run `aicodev connect status`."
-  ],
-  "f121312ffb55e385": [
-    "La sesión de este dispositivo en ",
-    ["host"],
-    " caducó. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
   ],
   "296de0abdaad2844": [
     "La sesión de este dispositivo en ",
@@ -23154,6 +23186,7 @@
     ["host"],
     "."
   ],
+  "bc3010db5974b36d": "Reintenta. Si sigue fallando, cierra sesión en AICodev Connect y vuelve a iniciar sesión.",
   "16c7db717f07a9cc": [
     "Comprueba si un proxy inverso delante de ",
     ["host"],
@@ -23161,16 +23194,16 @@
     ["host"],
     "."
   ],
-  "2e7dc4607c528a79": "Reintenta. Si sigue fallando, cierra sesión en T3 Connect y vuelve a iniciar sesión.",
   "f6b8265f592c9ff9": [
     "Reintenta. Si sigue fallando, revisa cualquier proxy entre este dispositivo y ",
     ["host"],
     ", o empareja este dispositivo de nuevo."
   ],
-  "cfce15ec99663778": [
-    "El inicio de sesión de este dispositivo en ",
+  "b087538dff2037ee": "Comprueba que este dispositivo ha iniciado sesión en la misma cuenta de AICodev Connect que el host.",
+  "b663515b13ae5847": [
+    "En ",
     ["host"],
-    " no concede el acceso necesario. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
+    ", abre Ajustes > Compartir y acceso y activa AICodev Connect."
   ],
   "be9c037310085460": [
     "El inicio de sesión de este dispositivo en ",
@@ -23179,10 +23212,10 @@
     ["host"],
     " que incluya los permisos necesarios."
   ],
-  "3abbda392980f9a6": [
+  "8882dd32fe0a213b": [
     "aicodev en ",
     ["host"],
-    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
+    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en AICodev Connect y vuelve a iniciar sesión."
   ],
   "57b997ea239b01eb": "El entorno no recibió credenciales para esta solicitud.",
   "4e35f20768655e8d": "La sesión del entorno ha caducado.",
@@ -23366,18 +23399,15 @@
   "e7099a2abf7a2773": "tts texto a voz hablar leer en voz alta voz reproducción Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Siguiendo las solicitudes de incorporación ", ["references"]],
   "8aa9ad39cfb09049": "El relay está limitando las actualizaciones de actividad del agente de este entorno.",
-  "a00650204a67f954": "Solo se puede emparejar directamente una dirección que haya encontrado T3 Connect.",
   "3706b4712aa54731": "Conéctate a este entorno antes de emparejar directamente.",
+  "959e75e67d3085b3": "Conéctate a este entorno mediante AICodev Connect antes de emparejar directamente.",
   "2f27f3ecb9bf8c15": ["El entorno no pudo emitir un código de emparejamiento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este entorno ya no está guardado.",
   "515cd49a93147b17": "Este dispositivo no pudo firmar la solicitud de emparejamiento.",
-  "1ed563e1ec14a8ef": "Empareja esta dirección para que siga funcionando sin T3 Connect. El host muestra este dispositivo en Compartir y acceso.",
+  "cbd6f12b797eb5cd": "Cerraste sesión en AICodev Connect durante el emparejamiento.",
   "621b9cb6cfa5b290": "Emparejar directamente",
-  "4d46008614db6682": "Conéctate a este entorno mediante T3 Connect antes de emparejar directamente.",
   "e495b380581f7b7b": "Actualiza aicodev en este entorno para emparejar directamente.",
-  "392aee0f679754d8": "Cerraste sesión en T3 Connect durante el emparejamiento.",
   "7277ba8fdbec9bf4": "emparejado directamente",
-  "cae9a2562d292fb2": "Se elimina cuando cierras sesión en T3 Connect o cambias de cuenta.",
   "d26940b4c84bc412": "No se pudo emparejar directamente",
   "cf60d69dc03bf548": "Esta ruta se modificó o se eliminó durante el emparejamiento.",
   "7fb949a3145125c8": "Emparejando…",
@@ -23392,6 +23422,7 @@
   "33f48a29f21532b7": "Hilo: abrir en ventana independiente",
   "4d8fc9313e363b2d": "Abre un hilo en su propia ventana desde el menú de su título o con clic derecho.",
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
+  "ba11a4fac71f1ca9": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en AICodev Connect para usar enlaces de invitado.",
   "0419a86dcbff1088": "beta popout emergente separar flotante independiente hilo ventana",
   "1157f537c401b4c1": "Mostrar subagentes",
   "812a2837be6f89a7": "Este hilo aún no tiene subagentes.",
@@ -23559,6 +23590,16 @@
   "66825eec862c9c1c": "Activa solo lo que quieras probar. Puedes desactivar cualquiera de ellas aquí más adelante.",
   "454bb336dd9f898e": "Volver",
   "0cba1f5dd57f69fe": "Entendido",
+  "b2e7de76f83f371e": [
+    "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Requiere AICodev Connect: inicia sesión y vincula esta máquina en",
+    " ",
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Compartir y acceso"
+    },
+    ". Al desactivarlo se detienen todos los enlaces de invitado."
+  ],
   "7fb7ec3e37bcad13": "No se pudo guardar. Inténtalo de nuevo.",
   "a1cf50ddc345b7f3": "Buscar hilos archivados",
   "7396d44bd1e6a2d7": "Borrar búsqueda",
@@ -23590,26 +23631,6 @@
   "f98a3eced4876b0c": "Ocio y vida",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monograma",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Redactó ", ["count"], " informe de comentarios de T3"],
-        "other": ["Redactó ", ["count"], " informes de comentarios de T3"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Intentó redactar ", ["count"], " informe de comentarios de T3"],
-        "other": ["Intentó redactar ", ["count"], " informes de comentarios de T3"]
-      }
-    ]
-  ],
   "ace74fc2673dfe38": [
     [
       "count",
@@ -23627,20 +23648,6 @@
       {
         "one": ["Intentó buscar herramientas de aicodev ", ["count"], " vez"],
         "other": ["Intentó buscar herramientas de aicodev ", ["count"], " veces"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Redactó comentarios de T3",
-        "declined": "Se rechazó redactar comentarios de T3",
-        "failed": "No se pudieron redactar comentarios de T3",
-        "inProgress": "Redactando comentarios de T3",
-        "other": "Redactando comentarios de T3",
-        "stopped": "Se dejó de redactar comentarios de T3"
       }
     ]
   ],

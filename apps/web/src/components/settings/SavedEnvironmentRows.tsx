@@ -59,12 +59,12 @@ import {
   supportsDesktopAppUpdate,
 } from "~/versionSkew";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
-import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
+import { useAICodevConnectTurnOn } from "~/cloud/useAICodevConnectTurnOn";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
 import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
-import { t3ConnectMcpUrl } from "~/cloud/t3ConnectState";
+import { aicodevConnectMcpUrl } from "~/cloud/aicodevConnectState";
 import { useManagedTunnelUsage } from "~/cloud/managedRelayState";
-import { useT3ConnectAccountPage } from "../clerk/T3ConnectAccountPages";
+import { useAICodevConnectAccountPage } from "../clerk/AICodevConnectAccountPages";
 import { TunnelLimitAlert, TunnelUsageMeter, TunnelUsageMeterSkeleton } from "../cloud/TunnelUsage";
 import { environmentCatalog } from "~/connection/catalog";
 import { isLoopbackHostname } from "~/environments/primary/target";
@@ -81,7 +81,7 @@ import {
   ServerUpdateProgress,
 } from "../ServerUpdateAction";
 import { CloudEnvironmentConnectRows } from "../cloud/CloudEnvironmentConnectList";
-import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
+import { useAICodevConnectAuthPrompt } from "../clerk/useAICodevConnectAuthPrompt";
 
 type SavedBackendListRowProps = {
   environment: EnvironmentPresentation;
@@ -147,7 +147,7 @@ function useCopyMcpUrl() {
       toastManager.add({
         type: "success",
         title: gt`MCP URL copied`,
-        description: gt`Add it to an agent, e.g. claude mcp add --transport http t3 ${{ url }}`,
+        description: gt`Add it to an agent, e.g. claude mcp add --transport http aicodev ${{ url }}`,
       });
     },
     onError: (error) => {
@@ -548,7 +548,7 @@ export function LocalEnvironmentMcpUrlRow({ entry }: { readonly entry: Connectio
   const setting = useSearchableSetting();
   const gt = useGT();
   const { copyToClipboard: copyMcpUrl } = useCopyMcpUrl();
-  const tunnelMcpUrl = t3ConnectMcpUrl({
+  const tunnelMcpUrl = aicodevConnectMcpUrl({
     thisMachine: true,
     tunnelHostname: cloudLink.data?.tunnelHostname,
     relayEndpoint: undefined,
@@ -565,7 +565,7 @@ export function LocalEnvironmentMcpUrlRow({ entry }: { readonly entry: Connectio
         tunnelReachability?.status === "reachable"
           ? gt`Tunnel connected. Give this URL to a hosted agent, such as ChatGPT: ${{ url: mcpUrl }}`
           : tunnelReachability?.status === "unreachable"
-            ? gt`T3 Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ${{ url: mcpUrl }}`
+            ? gt`AICodev Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ${{ url: mcpUrl }}`
             : tunnelAvailable
               ? gt`Give this URL to a hosted agent, such as ChatGPT: ${{ url: mcpUrl }}`
               : loopback
@@ -597,7 +597,7 @@ function CloudLinkSwitch({
   const gt = useGT();
   const control = (
     <Switch
-      aria-label={ariaLabel ?? gt`Enable T3 Connect`}
+      aria-label={ariaLabel ?? gt`Enable AICodev Connect`}
       checked={checked}
       disabled={disabled}
       {...(onCheckedChange ? { onCheckedChange } : {})}
@@ -614,9 +614,9 @@ function CloudLinkSwitch({
 }
 
 /** Tunnel meter, plus the upgrade prompt after the relay refuses a tunnel at the cap. */
-function T3ConnectTunnelUsage({ tunnelLimit }: { readonly tunnelLimit: number | null }) {
+function AICodevConnectTunnelUsage({ tunnelLimit }: { readonly tunnelLimit: number | null }) {
   const usage = useManagedTunnelUsage();
-  const accountPage = useT3ConnectAccountPage();
+  const accountPage = useAICodevConnectAccountPage();
   const openAccountPage = accountPage.open;
   // Usage when the relay refused. The relay also counts tunnels still being set up, so only
   // a freed tunnel or a higher cap clears the alert, not a meter that merely shows room.
@@ -642,7 +642,7 @@ function T3ConnectTunnelUsage({ tunnelLimit }: { readonly tunnelLimit: number | 
               <T>Get more tunnels</T>
             </InlineButton>
           ) : usage.used >= usage.limit ? (
-            <InlineButton onClick={() => openAccountPage("t3-connect")}>
+            <InlineButton onClick={() => openAccountPage("aicodev-connect")}>
               <T>Manage tunnels</T>
             </InlineButton>
           ) : null
@@ -660,7 +660,7 @@ function T3ConnectTunnelUsage({ tunnelLimit }: { readonly tunnelLimit: number | 
             <TunnelLimitAlert
               upgrade={usage.upgrade}
               onLinkT3Chat={openAccountPage ? () => openAccountPage("t3-chat") : null}
-              onManageTunnels={openAccountPage ? () => openAccountPage("t3-connect") : null}
+              onManageTunnels={openAccountPage ? () => openAccountPage("aicodev-connect") : null}
             />
           ) : null}
         </div>
@@ -696,7 +696,7 @@ function ConfiguredCloudLinkRow({
     needsRelayConfiguration,
     reconcileCloudState,
   } = useCloudLinkController(environmentId);
-  const { openAuthPrompt } = useT3ConnectAuthPrompt();
+  const { openAuthPrompt } = useAICodevConnectAuthPrompt();
   // The server unlinks and refuses relay changes under such a policy; unlinking stays possible.
   const messages = useMessages();
   const connectDenial = managedCapabilityDenial(
@@ -704,7 +704,7 @@ function ConfiguredCloudLinkRow({
     "connect",
     messages,
   );
-  const turnOn = useT3ConnectTurnOn(environmentId);
+  const turnOn = useAICodevConnectTurnOn(environmentId);
   // Turning on needs relay configuration permission; turning off works from anywhere.
   const showSwitch = turnOn.kind !== "on-host" || managedTunnelActive;
   const [isUpdating, setIsUpdating] = useState(false);
@@ -712,7 +712,7 @@ function ConfiguredCloudLinkRow({
 
   const disabledReason = canManageRelay
     ? null
-    : gt`Your session does not have permission to manage T3 Connect access.`;
+    : gt`Your session does not have permission to manage AICodev Connect access.`;
   const isBusy = isUpdating || isUpdatingPreference;
   const switchDisabled =
     !canManageRelay ||
@@ -720,7 +720,7 @@ function ConfiguredCloudLinkRow({
     cloudLinkState.data === null ||
     cloudLinkState.isPending ||
     isBusy;
-  const configureReason = gt`This connection needs the relay configuration permission to configure T3 Connect.`;
+  const configureReason = gt`This connection needs the relay configuration permission to configure AICodev Connect.`;
   const tunnelNeedsConfigure = needsRelayConfiguration({
     managedTunnel: !managedTunnelActive,
     publish: publishAgentActivity,
@@ -746,7 +746,7 @@ function ConfiguredCloudLinkRow({
   });
   // The server rechecks reachability when the tunnel's 30 s readiness poll changes.
   // Poll while mounted, so a failed read does not stop later ones.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- refreshes the cloud link state on open and every 30 s while mounted
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- refreshes the cloud link state on open and every 30 s while mounted
   useEffect(() => {
     refreshOnOpen();
     const interval = window.setInterval(() => refreshLinkState(), 30_000);
@@ -780,15 +780,15 @@ function ConfiguredCloudLinkRow({
       toastManager.add({
         type: "success",
         title: enabled
-          ? gt`T3 Connect linked`
+          ? gt`AICodev Connect linked`
           : publishAgentActivity
-            ? gt`T3 Connect tunnel disabled`
-            : gt`T3 Connect unlinked`,
+            ? gt`AICodev Connect tunnel disabled`
+            : gt`AICodev Connect unlinked`,
         description: enabled
-          ? gt`This environment is available through T3 Connect.`
+          ? gt`This environment is available through AICodev Connect.`
           : publishAgentActivity
             ? gt`The managed tunnel was removed. Agent activity publishing stays on.`
-            : gt`This environment is no longer available through T3 Connect.`,
+            : gt`This environment is no longer available through AICodev Connect.`,
       });
     }
     setIsUpdating(false);
@@ -822,7 +822,7 @@ function ConfiguredCloudLinkRow({
         type: "success",
         title: enabled ? gt`Webhooks held while offline` : gt`Webhooks no longer held`,
         description: enabled
-          ? gt`T3 Connect keeps webhook requests for up to 24 hours while this environment is offline.`
+          ? gt`AICodev Connect keeps webhook requests for up to 24 hours while this environment is offline.`
           : gt`Requests to an offline environment now fail. Anything already held is still delivered.`,
       });
     }
@@ -833,23 +833,23 @@ function ConfiguredCloudLinkRow({
     <>
       {showSwitch ? (
         <SettingsRow
-          title={setting("t3-connect").title}
+          title={setting("aicodev-connect").title}
           description={
             connectDenial !== undefined && !managedTunnelActive
               ? connectDenial
               : signedOut
-                ? gt`Sign in to make this environment available to your other devices through T3 Connect.`
+                ? gt`Sign in to make this environment available to your other devices through AICodev Connect.`
                 : linkRevoked
-                  ? gt`This environment was removed from T3 Connect. Turn it on to link it again.`
+                  ? gt`This environment was removed from AICodev Connect. Turn it on to link it again.`
                   : managedTunnelActive
                     ? reachability?.status === "unreachable"
-                      ? gt`T3 Connect is on, but other devices cannot reach this environment.`
+                      ? gt`AICodev Connect is on, but other devices cannot reach this environment.`
                       : reachability?.status === "reachable"
-                        ? gt`This environment is available to your other devices through T3 Connect.`
-                        : gt`T3 Connect is on. Reachability has not been checked yet.`
+                        ? gt`This environment is available to your other devices through AICodev Connect.`
+                        : gt`AICodev Connect is on. Reachability has not been checked yet.`
                     : managedTunnelOutOfSync
-                      ? gt`T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.`
-                      : gt`Make this environment available to your other devices through T3 Connect.`
+                      ? gt`AICodev Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn AICodev Connect on to repair it.`
+                      : gt`Make this environment available to your other devices through AICodev Connect.`
           }
           status={operationError ?? cloudLinkState.error ?? reachabilityStatus}
           managed={managedTunnelActive ? undefined : connectDenial}
@@ -867,17 +867,17 @@ function ConfiguredCloudLinkRow({
           }
         >
           {signedOut || connectDenial !== undefined ? null : (
-            <T3ConnectTunnelUsage tunnelLimit={tunnelLimit} />
+            <AICodevConnectTunnelUsage tunnelLimit={tunnelLimit} />
           )}
         </SettingsRow>
       ) : linkRevoked ? (
         <SettingsRow
-          title={setting("t3-connect").title}
-          description={gt`This environment was removed from T3 Connect. Run \`aicodev connect link\` on the host to link it again.`}
+          title={setting("aicodev-connect").title}
+          description={gt`This environment was removed from AICodev Connect. Run \`aicodev connect link\` on the host to link it again.`}
         />
       ) : (
         <SettingsRow
-          title={setting("t3-connect").title}
+          title={setting("aicodev-connect").title}
           description={gt`Run \`aicodev connect link\` on the host, then restart aicodev there.`}
         />
       )}
@@ -887,7 +887,7 @@ function ConfiguredCloudLinkRow({
           description={
             signedOut
               ? gt`Sign in to send activity to mobile notifications and Live Activities.`
-              : gt`Send activity to mobile notifications and Live Activities without T3 Connect.`
+              : gt`Send activity to mobile notifications and Live Activities without AICodev Connect.`
           }
           managed={connectDenial}
           control={
@@ -908,7 +908,7 @@ function ConfiguredCloudLinkRow({
       {managedTunnelActive && !signedOut ? (
         <SettingsRow
           title={setting("hold-webhooks-while-offline").title}
-          description={gt`Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: T3 Connect only forwards requests and stores nothing.`}
+          description={gt`Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: AICodev Connect only forwards requests and stores nothing.`}
           managed={connectDenial}
           control={
             <CloudLinkSwitch
@@ -924,11 +924,11 @@ function ConfiguredCloudLinkRow({
       {managedTunnelActive && connectDeviceApproval ? (
         <SettingsRow
           title={setting("connect-device-approval").title}
-          description={gt`Devices that sign in to your T3 Connect account wait until someone already connected here approves them.`}
+          description={gt`Devices that sign in to your AICodev Connect account wait until someone already connected here approves them.`}
           managed={connectDenial}
           control={
             <CloudLinkSwitch
-              ariaLabel={gt`Require approval for new T3 Connect devices`}
+              ariaLabel={gt`Require approval for new AICodev Connect devices`}
               checked={connectDeviceApproval.required}
               disabled={!connectDeviceApproval.canManage}
               disabledReason={
@@ -969,7 +969,7 @@ export function CloudLinkRow({
   if (!canReadRelay) {
     return (
       <SettingsRow
-        title={gt`T3 Connect`}
+        title={gt`AICodev Connect`}
         description={gt`To edit these settings, pair this connection with both View relay and Manage relay permissions.`}
       />
     );
@@ -996,7 +996,7 @@ function EmptyRemoteEnvironments({ cloudEnabled = true }: { readonly cloudEnable
         </EmptyTitle>
         <EmptyDescription>
           {cloudEnabled
-            ? gt`Click “Add environment” to pair another environment, or connect one from T3 Connect.`
+            ? gt`Click “Add environment” to pair another environment, or connect one from AICodev Connect.`
             : gt`Click “Add environment” to pair another environment.`}
         </EmptyDescription>
       </EmptyHeader>

@@ -2,7 +2,7 @@ import { resolveThreadListRowStatus } from "@aicodev/client-runtime/state/thread
 import type { EnvironmentThreadShell } from "@aicodev/client-runtime/state/models";
 import type { EnvironmentId } from "@aicodev/contracts";
 
-/** Matches ios/T3Intents/T3IntentCatalog.swift. */
+/** Matches ios/AICodevIntents/AICodevIntentCatalog.swift. */
 export interface IntentCatalog {
   readonly updatedAt: string;
   readonly agents: {

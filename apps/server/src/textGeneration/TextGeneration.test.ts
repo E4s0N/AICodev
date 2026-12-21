@@ -88,7 +88,7 @@ const layerEmptySourceControlRegistry = Layer.effect(
     Layer.mergeAll(
       VcsDriverRegistry.layer.pipe(Layer.provide(VcsProcess.layer)),
       TestSourceControlHost.layer(),
-      ServerConfig.layerTest(process.cwd(), { prefix: "t3code-text-generation-test-" }),
+      ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-text-generation-test-" }),
     ),
   ),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),

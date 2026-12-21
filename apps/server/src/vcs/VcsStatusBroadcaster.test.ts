@@ -69,7 +69,7 @@ const remoteStatusWithPr: VcsStatusRemoteResult = {
   pr: {
     number: 2978,
     title: "[codex] Rewrite client connection architecture",
-    url: "https://github.com/pingdotgg/t3code/pull/2978",
+    url: "https://github.com/pingdotgg/aicodev/pull/2978",
     baseRef: "main",
     headRef: "upstream-topic",
     state: "open",
@@ -857,10 +857,10 @@ describe("VcsStatusBroadcaster", () => {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const realDir = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "t3-vcs-auto-pull-real-",
+          prefix: "aicodev-vcs-auto-pull-real-",
         });
         const linkParent = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "t3-vcs-auto-pull-link-",
+          prefix: "aicodev-vcs-auto-pull-link-",
         });
         configuredWorkspaceRoot = path.join(linkParent, "repo-link");
         yield* fileSystem.symlink(realDir, configuredWorkspaceRoot);
@@ -877,7 +877,7 @@ describe("VcsStatusBroadcaster", () => {
   it.effect("waits for an automatic pull before pulling manually in the same checkout", () => {
     const driverLayer = GitVcsDriver.layer.pipe(
       Layer.provide(VcsProcess.layer),
-      Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-overlapping-pull-" })),
+      Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-overlapping-pull-" })),
       Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
     );
 
@@ -1237,7 +1237,7 @@ describe("VcsStatusBroadcaster", () => {
       remoteInvalidationCalls: 0,
       beforeRemoteStatus: Effect.flatMap(References.TracerSpanAnnotations, (annotations) =>
         Effect.sync(() => {
-          routineReads.push(annotations["t3.trace.routine"] === true);
+          routineReads.push(annotations["aicodev.trace.routine"] === true);
         }),
       ),
     };
@@ -2022,7 +2022,7 @@ NodeV8.setFlagsFromString("--expose-gc");
 const collectGarbage = NodeVM.runInNewContext("gc") as () => void;
 // WeakRefs created in a job keep their targets alive until it ends.
 const eventLoopTurn = Effect.promise(
-  // oxlint-disable-next-line t3code/no-real-time-wait-in-tests -- a zero-delay macrotask boundary that ends the job holding the WeakRef targets, not a wait for time
+  // oxlint-disable-next-line aicodev/no-real-time-wait-in-tests -- a zero-delay macrotask boundary that ends the job holding the WeakRef targets, not a wait for time
   () => new Promise<void>((resolve) => setImmediate(resolve)),
 );
 

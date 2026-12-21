@@ -21,7 +21,7 @@ const layer = Layer.mergeAll(
 const setup = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const { process } = yield* SourceControlHost.SourceControlHost;
-  const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cascade-test-" });
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-cascade-test-" });
   const remote = `${root}/remote.git`;
   const work = `${root}/work`;
   const git = (cwd: string, ...args: string[]) =>
@@ -96,7 +96,7 @@ it.layer(layer)("cascadeRebaseStack", (it) => {
     Effect.gen(function* () {
       const repo = yield* setup;
       const fs = yield* FileSystem.FileSystem;
-      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cascade-signing-" });
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-cascade-signing-" });
       // A signing program that always fails, like gpg with no key for aicodev's identity.
       yield* fs.writeFileString(
         `${home}/gitconfig`,
@@ -123,7 +123,7 @@ it.layer(layer)("cascadeRebaseStack", (it) => {
       const repo = yield* setup;
       const fs = yield* FileSystem.FileSystem;
       const { process } = yield* SourceControlHost.SourceControlHost;
-      const scratch = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cascade-squash-" });
+      const scratch = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-cascade-squash-" });
       const run = (...args: string[]) =>
         process
           .run({
@@ -194,7 +194,7 @@ it.layer(layer)("cascadeRebaseStack", (it) => {
       const repo = yield* setup;
       const fs = yield* FileSystem.FileSystem;
       const { process } = yield* SourceControlHost.SourceControlHost;
-      const scratch = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cascade-conflict-" });
+      const scratch = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-cascade-conflict-" });
       const run = (...args: string[]) =>
         process.run({
           operation: "test",

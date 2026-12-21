@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://aicodev.cn/sitemap.xml
-Sitemap: https://aicodev.cn/docs/sitemap.xml

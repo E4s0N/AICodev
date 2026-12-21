@@ -57,7 +57,7 @@ const make = Effect.gen(function* () {
     if (parseThreadSegmentFromAttachmentId(input.bundle.attachmentId) !== "pending") {
       return yield* new OrchestratorMcpFailure({
         code: "invalid_request",
-        message: "The bundle must be a pending upload from t3_attachment_prepare_upload.",
+        message: "The bundle must be a pending upload from aicodev_attachment_prepare_upload.",
       });
     }
     if (!uploadOwners.owns(input.bundle.attachmentId, input.uploadOwner)) {
@@ -86,7 +86,7 @@ const make = Effect.gen(function* () {
       const currentSettings = yield* settings.getSettings.pipe(
         Effect.mapError(
           () =>
-            // oxlint-disable-next-line t3code/require-error-cause -- MCP wire failure with no cause field; the settings read error is not shown to the agent
+            // oxlint-disable-next-line aicodev/require-error-cause -- MCP wire failure with no cause field; the settings read error is not shown to the agent
             new OrchestratorMcpFailure({
               // Known pre-import failure: let the source thread fail cleanly instead of retrying forever.
               code: "invalid_request",

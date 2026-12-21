@@ -153,12 +153,12 @@ const layerBrowserSession = Layer.succeed(
   }),
 );
 
-const environmentLayer = (browserArtifactsDir = "/tmp/t3/dev/browser-artifacts") =>
+const environmentLayer = (browserArtifactsDir = "/tmp/aicodev/dev/browser-artifacts") =>
   Layer.succeed(
     DesktopEnvironment.DesktopEnvironment,
     DesktopEnvironment.DesktopEnvironment.of({
       browserArtifactsDir,
-      dirname: "/tmp/t3/desktop",
+      dirname: "/tmp/aicodev/desktop",
       path: {
         join: (...parts: ReadonlyArray<string>) => parts.join("/"),
       },
@@ -1601,7 +1601,7 @@ describe("PreviewManager", () => {
             message: JSON.stringify({
               id: 1,
               method: "Page.captureScreenshot",
-              sessionId: "t3-preview-page",
+              sessionId: "aicodev-preview-page",
             }),
           }),
         );
@@ -1675,7 +1675,7 @@ describe("PreviewManager", () => {
               id: 1,
               method: "Runtime.evaluate",
               params: { expression: "document.querySelector('a').click()" },
-              sessionId: "t3-preview-page",
+              sessionId: "aicodev-preview-page",
             }),
           }),
         );
@@ -2469,7 +2469,9 @@ describe("PreviewManager", () => {
     ) =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const dir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-preview-artifacts-test-" });
+        const dir = yield* fs.makeTempDirectoryScoped({
+          prefix: "aicodev-preview-artifacts-test-",
+        });
         return yield* Effect.gen(function* () {
           const manager = yield* PreviewManager.PreviewManager;
           return yield* use(manager, dir, fs);
@@ -2577,19 +2579,21 @@ describe("PreviewManager", () => {
   effectIt.effect("reveals only files inside the configured browser artifact directory", () =>
     withManager((manager) =>
       Effect.gen(function* () {
-        yield* manager.revealArtifact("/tmp/t3/dev/browser-artifacts/browser-screenshot-test.png");
+        yield* manager.revealArtifact(
+          "/tmp/aicodev/dev/browser-artifacts/browser-screenshot-test.png",
+        );
 
         expect(showItemInFolder).toHaveBeenCalledWith(
-          "/tmp/t3/dev/browser-artifacts/browser-screenshot-test.png",
+          "/tmp/aicodev/dev/browser-artifacts/browser-screenshot-test.png",
         );
-        const exit = yield* Effect.exit(manager.revealArtifact("/tmp/t3/dev/settings.json"));
+        const exit = yield* Effect.exit(manager.revealArtifact("/tmp/aicodev/dev/settings.json"));
         expect(Exit.isFailure(exit)).toBe(true);
         if (Exit.isSuccess(exit)) return;
         const error = Option.getOrThrow(Cause.findErrorOption(exit.cause));
         expect(error).toMatchObject({
           _tag: "PreviewArtifactPathOutsideDirectoryError",
-          artifactPath: "/tmp/t3/dev/settings.json",
-          artifactDirectory: "/tmp/t3/dev/browser-artifacts",
+          artifactPath: "/tmp/aicodev/dev/settings.json",
+          artifactDirectory: "/tmp/aicodev/dev/browser-artifacts",
         });
         expect("cause" in error).toBe(false);
       }),

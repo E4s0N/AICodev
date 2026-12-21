@@ -10,8 +10,8 @@ import type * as ProcessRunner from "../processRunner.ts";
 
 const QUERY_TIMEOUT = Duration.seconds(10);
 const QUERY_MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
-const KERNEL32 = "t3-peb-kernel32";
-const NTDLL = "t3-peb-ntdll";
+const KERNEL32 = "aicodev-peb-kernel32";
+const NTDLL = "aicodev-peb-ntdll";
 const PROCESS_QUERY_INFORMATION_VM_READ = 0x0410;
 const PROCESS_BASIC_INFORMATION_BYTES = 48;
 const PROCESS_PARAMETERS_BYTES = 0x3f8;
@@ -156,7 +156,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class T3ProcessEnvironment {
+public static class AICodevProcessEnvironment {
   [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int access, bool inherit, int pid);
   [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
   [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr handle, IntPtr address, byte[] buffer, IntPtr size, out IntPtr read);
@@ -196,7 +196,7 @@ public static class T3ProcessEnvironment {
 }
 '@
 foreach ($id in ([Console]::In.ReadToEnd() -split ',')) {
-  $row = [T3ProcessEnvironment]::Describe([int]$id, '${variable}')
+  $row = [AICodevProcessEnvironment]::Describe([int]$id, '${variable}')
   if ($row) { Write-Output $row }
 }
 `;

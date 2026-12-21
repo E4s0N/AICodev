@@ -42,7 +42,7 @@ const SESSION = {
     policy: "remote-reachable",
     bootstrapMethods: [],
     sessionMethods: [],
-    sessionCookieName: "t3_session",
+    sessionCookieName: "aicodev_session",
   },
   scopes: ["orchestration:read"],
 } satisfies AuthSessionState;

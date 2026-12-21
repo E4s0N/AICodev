@@ -116,7 +116,7 @@ const appItem: OrchestrationV2TurnItem = {
   type: "dynamic_tool",
   toolName: "weather.get_weather",
   input: {},
-  output: { t3McpApp: app },
+  output: { aicodevMcpApp: app },
 };
 
 const makeAdapter = (

@@ -49,13 +49,13 @@ export const HostPressure = Schema.Struct({
   cpu: HostPressureLevel,
   /** Work waiting on storage reads and writes. */
   io: HostPressureLevel,
-  /** Free space where T3 keeps its data and worktrees. */
+  /** Free space where AICodev keeps its data and worktrees. */
   disk: HostPressureLevel,
   /** Free bytes on the fullest of those volumes, coarsely rounded; null when unreadable. */
   diskFreeBytes: Schema.NullOr(NonNegativeInt),
   /** The largest agents by the resource under pressure; empty while memory and CPU are calm. */
   heaviestAgents: Schema.Array(HostPressureAgent),
-  /** Null when macOS reports pressure but T3 is below the alert threshold or cannot be measured. */
+  /** Null when macOS reports pressure but AICodev is below the alert threshold or cannot be measured. */
   macOSMemory: Schema.optionalKey(
     Schema.NullOr(
       Schema.Struct({
@@ -128,7 +128,7 @@ export const HostDiskSnapshot = Schema.Struct({
   freeBytes: NonNegativeInt,
   totalBytes: NonNegativeInt,
   /** True when aicodev keeps its data or worktrees on this volume. */
-  isT3Storage: Schema.optionalKey(Schema.Boolean),
+  isAICodevStorage: Schema.optionalKey(Schema.Boolean),
 });
 export type HostDiskSnapshot = typeof HostDiskSnapshot.Type;
 
@@ -164,7 +164,7 @@ export const ResourceTelemetryProcessCategory = Schema.Literals([
   "electron-gpu",
   "electron-utility",
   "resource-monitor",
-  "unknown-t3",
+  "unknown-aicodev",
 ]);
 export type ResourceTelemetryProcessCategory = typeof ResourceTelemetryProcessCategory.Type;
 
@@ -621,7 +621,7 @@ export const ResourceTelemetryGroups = Schema.Struct({
   backend: ResourceTelemetryAggregate,
   electron: ResourceTelemetryAggregate,
   monitor: ResourceTelemetryAggregate,
-  allT3: ResourceTelemetryAggregate,
+  allAICodev: ResourceTelemetryAggregate,
 });
 export type ResourceTelemetryGroups = typeof ResourceTelemetryGroups.Type;
 

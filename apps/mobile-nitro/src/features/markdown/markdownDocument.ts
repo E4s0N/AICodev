@@ -896,7 +896,7 @@ export function inlineVideoLinks<T extends { readonly name: string }>(
     if (shared || targets.has(encoded)) {
       let suffix = 0;
       do {
-        destination = `${encoded}#t3-video-${suffix++}`;
+        destination = `${encoded}#aicodev-video-${suffix++}`;
       } while (rendered.includes(destination) || targets.has(destination));
     }
     if (destination !== href) aliases.push(destination);

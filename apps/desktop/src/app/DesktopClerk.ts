@@ -96,7 +96,7 @@ export const desktopClerkFrontendApiHostname = resolveDesktopClerkFrontendApiHos
     ? undefined
     : __AICODEV_BUILD_CLERK_PUBLISHABLE_KEY__,
 );
-export const desktopClerkConfigured = desktopClerkFrontendApiHostname !== undefined;
+const desktopClerkConfigured = desktopClerkFrontendApiHostname !== undefined;
 
 const decodeLaunchInstanceMetadata = Schema.decodeUnknownOption(
   Schema.Struct({

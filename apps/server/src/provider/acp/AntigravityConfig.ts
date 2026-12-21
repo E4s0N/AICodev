@@ -27,7 +27,7 @@ export function compareAntigravityVersions(
 export const OPEN_MODEL_ACCESS_RELEASE = [1, 5, 1] as const;
 
 /** Whether a runtime that reported its version serves aicodev, not only allowlisted editors. */
-export const antigravityServesT3Code = (version: string) => {
+export const antigravityServesAICodev = (version: string) => {
   const parsed = parseAntigravityVersion(version);
   return parsed === undefined || compareAntigravityVersions(parsed, OPEN_MODEL_ACCESS_RELEASE) >= 0;
 };

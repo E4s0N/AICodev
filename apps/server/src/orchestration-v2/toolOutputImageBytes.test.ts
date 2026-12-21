@@ -78,7 +78,7 @@ describe("stripUnservedToolOutputImageBytes", () => {
     const mcpImage = { type: "image", data: PADDED_BASE64, mimeType: "image/jpeg" };
     const item = toolItem(
       { content: [{ type: "text", text: "captured" }, claudeImage, mcpImage] },
-      "mcp__t3-code__device_screenshot",
+      "mcp__aicodev__device_screenshot",
     );
 
     const stripped = stripUnservedToolOutputImageBytes(item);
@@ -94,7 +94,7 @@ describe("stripUnservedToolOutputImageBytes", () => {
     const panelImage = { type: "image", mimeType: "image/png", data: PNG_BASE64 };
     const item = toolItem(
       {
-        t3McpApp: {
+        aicodevMcpApp: {
           attachmentId: "mcp-app-html",
           server: "grafana",
           tool: "get_panel_image",

@@ -68,7 +68,7 @@ const layerAuth = EnvironmentAuth.layer.pipe(
   Layer.provide(SqlitePersistence.layerMemory),
   Layer.provide(ServerSecretStore.layer),
   Layer.provide(ServerEnvironment.layerIdentity),
-  Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-device-hub-stream-" })),
+  Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-device-hub-stream-" })),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 

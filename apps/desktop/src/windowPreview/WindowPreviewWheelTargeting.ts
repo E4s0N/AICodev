@@ -42,7 +42,7 @@ export interface HigherWindowWheelOcclusionInput {
   readonly windows: ReadonlyArray<WindowPreviewZOrderWindow>;
 }
 
-export const WINDOW_PREVIEW_WHEEL_OCCLUSION_MAX_DISTANCE_PX = 256;
+const WINDOW_PREVIEW_WHEEL_OCCLUSION_MAX_DISTANCE_PX = 256;
 
 const SEARCH_STEPS = [16, 32, 48, 64, 96, 128, 160, 192, 224, 256] as const;
 

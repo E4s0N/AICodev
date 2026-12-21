@@ -124,7 +124,7 @@ it.effect("reads the newest version from the update feed file a mirror publishes
     const requested: string[] = [];
     const mirror = {
       organization: "Example Corp",
-      feedUrl: "https://updates.example.com/t3code/?token=abc",
+      feedUrl: "https://updates.example.com/aicodev/?token=abc",
     };
     const resolve = (
       channel: "stable" | "nightly" | "preview",
@@ -159,9 +159,9 @@ it.effect("reads the newest version from the update feed file a mirror publishes
       "1.4.0",
     );
     assert.deepStrictEqual(requested, [
-      "https://updates.example.com/t3code/latest-mac.yml?token=abc",
-      "https://updates.example.com/t3code/nightly-linux-arm64.yml?token=abc",
-      "https://updates.example.com/t3code/latest.yml?token=abc",
+      "https://updates.example.com/aicodev/latest-mac.yml?token=abc",
+      "https://updates.example.com/aicodev/nightly-linux-arm64.yml?token=abc",
+      "https://updates.example.com/aicodev/latest.yml?token=abc",
     ]);
     // A feed for the wrong track is not trusted to mean the requested one.
     assert.include(
@@ -234,7 +234,7 @@ it.layer(NodeServices.layer)("aicodev update under a managed policy", (it) => {
     Effect.gen(function* () {
       const requested: string[] = [];
       const error = yield* runWithPolicy(
-        { mode: "auto", feedUrl: "https://updates.example.com/t3code" },
+        { mode: "auto", feedUrl: "https://updates.example.com/aicodev" },
         { channel: "stable" },
         HttpClient.make((request) => {
           requested.push(new URL(request.url).origin);
@@ -311,7 +311,7 @@ it.layer(NodeServices.layer)("aicodev update launcher", (it) => {
       yield* fs.writeFileString(onPath, `@echo off\r\n"${launchedAs}" %*`);
       // An edited shim is the user's own wrapper.
       const wrapper = path.join(root, "wrapper bin", "aicodev.cmd");
-      const wrapped = `@echo off\r\nset T3_FLAG=1\r\n"${launchedAs}" %*`;
+      const wrapped = `@echo off\r\nset AICODEV_FLAG=1\r\n"${launchedAs}" %*`;
       yield* fs.makeDirectory(path.dirname(wrapper), { recursive: true });
       yield* fs.writeFileString(wrapper, wrapped);
 
@@ -777,7 +777,7 @@ it.layer(NodeServices.layer)("aicodev update checks the database before switchin
       Effect.provideService(HostProcess.Environment, {
         PATH: "",
         GH_TOKEN: "gh-secret",
-        AICODEV_RELEASE_BASE_URL: "https://mirror.example.com/t3code",
+        AICODEV_RELEASE_BASE_URL: "https://mirror.example.com/aicodev",
       }),
     ),
   );

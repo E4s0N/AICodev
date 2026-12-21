@@ -139,10 +139,10 @@
           "ember",
           "iris",
           "t3-chat-dark",
-          "t3-grove",
-          "t3-ocean",
-          "t3-ember",
-          "t3-iris",
+          "aicodev-grove",
+          "aicodev-ocean",
+          "aicodev-ember",
+          "aicodev-iris",
         ];
         const setThemeColor = (color) => {
           for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
@@ -223,10 +223,10 @@
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           const LEGACY_THEME_IDS = {
             "t3-chat-dark": "t3-chat",
-            "t3-grove": "grove",
-            "t3-ocean": "ocean",
-            "t3-ember": "ember",
-            "t3-iris": "iris",
+            "aicodev-grove": "grove",
+            "aicodev-ocean": "ocean",
+            "aicodev-ember": "ember",
+            "aicodev-iris": "iris",
           };
           const isLegacyT3ChatDark = storedTheme === "t3-chat-dark";
           const themeId =

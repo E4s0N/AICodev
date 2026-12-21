@@ -555,7 +555,7 @@ it.effect("a streamed dictation without dictionary terms is decoded once", () =>
     native.supportsVocabulary = true;
     const stream = yield* speech.startStream({
       ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-      speechHints: ["t3code"],
+      speechHints: ["aicodev"],
     });
     yield* stream.feed(pcm());
     expect(yield* stream.finish).toBe("hello");

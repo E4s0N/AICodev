@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -10,8 +11,8 @@ import Layout from "../layouts/Layout.astro";
       aicodev.cn is the only official AICodev website. Download builds from this site or GitHub releases.
     </p>
     <div class="not-found-actions">
-      <a class="btn btn-primary btn-lg" href="/download">Download AICodev</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+      <a class="btn btn-primary btn-lg" href={sitePath("/download")}>Download AICodev</a>
+      <a class="btn btn-ghost btn-lg" href={sitePath("/")}>Home</a>
     </div>
   </section>
 </Layout>

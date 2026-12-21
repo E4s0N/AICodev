@@ -422,7 +422,7 @@ const startSeededApp = Effect.fn("clientMetrics.startSeededApp")(function* (
       message: `pair exited ${pair.exitCode} without a pairing URL (${pair.stdout.length} characters of output)`,
     });
   }
-  const environmentId = yield* http.get(`${origin}/.well-known/t3/environment`).pipe(
+  const environmentId = yield* http.get(`${origin}/.well-known/aicodev/environment`).pipe(
     Effect.flatMap(HttpClientResponse.filterStatusOk),
     Effect.flatMap(
       HttpClientResponse.schemaBodyJson(Schema.Struct({ environmentId: Schema.String })),
@@ -1738,7 +1738,7 @@ const workRoot = Effect.gen(function* () {
   const environment = yield* HostProcess.Environment;
   const home = environment.HOME ?? environment.USERPROFILE;
   if (home === undefined) return yield* new MetricsError({ message: "HOME is not set" });
-  const root = path.join(home, ".cache", "t3-client-metrics");
+  const root = path.join(home, ".cache", "aicodev-client-metrics");
   yield* fs.makeDirectory(root, { recursive: true });
   return root;
 });

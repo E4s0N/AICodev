@@ -162,7 +162,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
           NodePath.join(home, "runtime/versions/1.0.0/helper"),
         );
 
-        // An upgrade over an older version's link, written through a symlinked T3 home.
+        // An upgrade over an older version's link, written through a symlinked AICodev home.
         await NodeFSP.rm(link);
         await NodeFSP.symlink(NodePath.join(home, "runtime/versions/1.0.0/aicodev"), link);
         await NodeFSP.symlink(home, NodePath.join(root, "alias"));

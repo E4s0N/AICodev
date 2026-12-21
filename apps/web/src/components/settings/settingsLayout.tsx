@@ -467,7 +467,7 @@ export function SettingsRow({
     ? { state: "mixed", summary: gt`Mixed across selected environments` }
     : source === "project"
       ? { state: "overridden", summary: gt`Overridden for this project` }
-      : source === "t3.json"
+      : source === "aicodev.json"
         ? { state: "inherited", summary: gt`Inherited from the repository's aicodev.json` }
         : source === "environment" && scopedKeys.length > 0
           ? {

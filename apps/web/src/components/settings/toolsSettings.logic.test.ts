@@ -5,7 +5,7 @@ import {
 } from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { isAgentMcpServerInT3 } from "./toolsSettings.logic";
+import { isAgentMcpServerInAICodev } from "./toolsSettings.logic";
 
 const transport = { type: "http", url: "https://tracker.example/mcp", headers: [] } as const;
 const agentServer = (name: string): AgentMcpServer => ({
@@ -17,17 +17,17 @@ const agentServer = (name: string): AgentMcpServer => ({
 });
 const saved: McpServerConfig = { enabled: true, transport };
 
-describe("isAgentMcpServerInT3", () => {
+describe("isAgentMcpServerInAICodev", () => {
   it("recognizes the numbered name an import picks for a long or reserved name", () => {
     for (const [name, taken] of [
       ["a".repeat(60), new Set(["a".repeat(48)])],
-      ["t3-code", new Set(["t3-code-2"])],
+      ["aicodev", new Set(["aicodev-2"])],
     ] as const) {
       const server = agentServer(name);
       const imported = suggestMcpServerName(name, taken);
-      expect(isAgentMcpServerInT3(server, { [imported]: saved })).toBe(true);
+      expect(isAgentMcpServerInAICodev(server, { [imported]: saved })).toBe(true);
       expect(
-        isAgentMcpServerInT3(server, {
+        isAgentMcpServerInAICodev(server, {
           [imported]: { ...saved, transport: { ...transport, url: "https://other.example/mcp" } },
         }),
       ).toBe(false);

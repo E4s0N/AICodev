@@ -1,0 +1,4 @@
+interface:
+  display_name: "AICodev App Testing"
+  short_description: "Test web and desktop in AICodev's Browser panel"
+  default_prompt: "Use $test-aicodev-app to verify the affected web or desktop flow through AICodev's Browser panel."

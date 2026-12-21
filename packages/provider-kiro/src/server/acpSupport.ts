@@ -30,7 +30,7 @@ const KIRO_ACP_ARGS = ["acp", "--agent-engine=v3", "--auth-method=cli"] as const
 
 /**
  * Kiro's `autopilot` session option. Off (Supervised), Kiro also asks the user
- * to review a turn's file changes before it ends. Sessions start "on", so T3
+ * to review a turn's file changes before it ends. Sessions start "on", so AICodev
  * sets it from the thread's runtime mode.
  */
 export const KIRO_AUTOPILOT_CONFIG_ID = "autopilot";
@@ -49,7 +49,7 @@ export { KIRO_AGENT_CONFIG_ID, KIRO_SUPPORTED_RUNTIME_MODES } from "./constants.
 /**
  * Autopilot is on only for an unrestricted Full access thread. An explicit
  * approval or sandbox override keeps Kiro Supervised, so its end-of-turn
- * review still reaches the user and every tool prompt reaches T3's policy
+ * review still reaches the user and every tool prompt reaches AICodev's policy
  * check (the same rule as Grok's `grokLaunchRuntimeMode`).
  */
 export function kiroAutopilotValue(policy: {
@@ -101,7 +101,7 @@ export function kiroApprovalOptions(
 }
 
 /**
- * T3's answer to a Kiro permission request. A policy approval may only use
+ * AICodev's answer to a Kiro permission request. A policy approval may only use
  * Kiro's `allow_once`: its `allow_always` saves a consent rule for the whole
  * workspace or wider, which would outlive the thread. When Kiro offers no
  * one-time choice, the request goes to the user instead of persisting a grant.

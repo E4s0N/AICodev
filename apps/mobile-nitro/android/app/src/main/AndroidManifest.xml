@@ -60,7 +60,7 @@
     </provider>
 
     <service
-      android:name="com.margelo.nitro.app.t3platform.T3FirebaseMessagingService"
+      android:name="com.margelo.nitro.app.aicodevplatform.AICodevFirebaseMessagingService"
       android:exported="false">
       <intent-filter>
         <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -130,7 +130,7 @@
     </activity>
 
     <receiver
-      android:name=".T3WidgetExpiryReceiver"
+      android:name=".AICodevWidgetExpiryReceiver"
       android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -138,11 +138,11 @@
     </receiver>
 
     <receiver
-      android:name="com.margelo.nitro.app.t3platform.T3AgentActivityDismissReceiver"
+      android:name="com.margelo.nitro.app.aicodevplatform.AICodevAgentActivityDismissReceiver"
       android:exported="false" />
 
     <receiver
-      android:name="com.margelo.nitro.app.t3platform.T3AgentActivityExpiryReceiver"
+      android:name="com.margelo.nitro.app.aicodevplatform.AICodevAgentActivityExpiryReceiver"
       android:exported="false" />
   </application>
 </manifest>

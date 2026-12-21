@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { EventId, ProjectId, ThreadId } from "@aicodev/contracts";
-import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
+import { parseAICodevProjectFile } from "@aicodev/shared/aicodevProjectFile";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -11,12 +11,12 @@ import { makeThread, threadCreatedEvent } from "../../testkit/PersistenceFixture
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
-import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
+import * as AICodevProjectFileLoader from "../project/AICodevProjectFileLoader.ts";
 import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
 
 const webProjectId = ProjectId.make("project:window-preview-web");
 const webProjectRoot = "/tmp/window-preview-web";
-const webProjectFile = parseT3ProjectFile(
+const webProjectFile = parseAICodevProjectFile(
   JSON.stringify({
     scripts: [
       {
@@ -27,7 +27,7 @@ const webProjectFile = parseT3ProjectFile(
     ],
   }),
 );
-if (webProjectFile === null) throw new Error("test t3.json fixture did not parse");
+if (webProjectFile === null) throw new Error("test aicodev.json fixture did not parse");
 
 const layerStores = Layer.mergeAll(
   ProjectStore.layer,
@@ -37,7 +37,7 @@ const layerStores = Layer.mergeAll(
 const layerTest = WindowPreviewTargets.layer.pipe(
   Layer.provideMerge(layerStores),
   Layer.provide(
-    Layer.succeed(T3ProjectFileLoader.T3ProjectFileLoader, {
+    Layer.succeed(AICodevProjectFileLoader.AICodevProjectFileLoader, {
       load: (workspaceRoot) =>
         Effect.succeed(
           workspaceRoot === webProjectRoot ? Option.some(webProjectFile) : Option.none(),

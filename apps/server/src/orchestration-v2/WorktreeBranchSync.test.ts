@@ -79,12 +79,12 @@ it.effect(
         const sink = yield* EventSink.EventSinkV2;
         const seeded = [
           makeThread(ThreadId.make("generated"), now, {
-            branch: "t3/unify-converter-branches",
+            branch: "aicodev/unify-converter-branches",
             worktreePath: "/worktree",
             updatedAt: DateTime.add(now, { minutes: 1 }),
           }),
           makeThread(ThreadId.make("shared"), now, {
-            branch: "t3/bfc349ae",
+            branch: "aicodev/bfc349ae",
             worktreePath: "/link/worktree",
           }),
           makeThread(ThreadId.make("current"), now, {
@@ -100,7 +100,7 @@ it.effect(
             worktreePath: "/other",
           }),
           makeThread(ThreadId.make("archived"), now, {
-            branch: "t3/bfc349ae",
+            branch: "aicodev/bfc349ae",
             worktreePath: "/worktree",
             archivedAt: now,
           }),
@@ -112,7 +112,7 @@ it.effect(
         yield* Layer.build(
           WorktreeBranchSync.layerWith({
             currentBranch: () => Effect.succeed("union"),
-            branchChanges: Stream.fromIterable([null, "t3/bfc349ae", "union"]).pipe(
+            branchChanges: Stream.fromIterable([null, "aicodev/bfc349ae", "union"]).pipe(
               Stream.map((refName) => ({ cwd: "/worktree", refName })),
               Stream.ensuring(Deferred.succeed(reconciled, undefined)),
             ),
@@ -132,9 +132,9 @@ it.effect(
             ];
           }),
           [
-            ["shared", "union", "t3/bfc349ae", "/link/worktree"],
-            ["generated", "union", "t3/unify-converter-branches", "/worktree"],
-            ["archived", "union", "t3/bfc349ae", "/worktree"],
+            ["shared", "union", "aicodev/bfc349ae", "/link/worktree"],
+            ["generated", "union", "aicodev/unify-converter-branches", "/worktree"],
+            ["archived", "union", "aicodev/bfc349ae", "/worktree"],
           ],
         );
       }).pipe(Effect.provide(layer));

@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["AICodevComposerEditorModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.aicodevcomposereditor.AICodevComposerEditorModule"]
+  }
+}

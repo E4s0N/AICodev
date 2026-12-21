@@ -13,7 +13,7 @@ import {
 import {
   applyThreadToolOverrides,
   isSkillDisabled,
-  isT3McpServer,
+  isAICodevMcpServer,
 } from "@aicodev/shared/agentTools";
 import { resolveProjectSettings } from "@aicodev/shared/projectSettings";
 
@@ -37,9 +37,9 @@ export function resolveAgentTools(
     .filter(([, server]) => server.enabled)
     .map(([name, server]) => ({ name, transport: server.transport }))
     .toSorted((left, right) => left.name.localeCompare(right.name));
-  // A server T3 itself gives the agent has its own switch; the list only reaches the agent's own.
+  // A server AICodev itself gives the agent has its own switch; the list only reaches the agent's own.
   const agentServersOff = settings.disabledAgentMcpServers.filter(
-    (name) => !isT3McpServer(settings, name),
+    (name) => !isAICodevMcpServer(settings, name),
   );
   return agentTools(servers, effective.disabledSkills, agentServersOff);
 }
@@ -69,7 +69,7 @@ const byName = (left: { readonly name: string }, right: { readonly name: string 
 /**
  * What a thread's sessions get, for a client to show. Skills come from the
  * providers' own scans; one a provider's config already turns off is left out,
- * since T3 can only add "off" rules.
+ * since AICodev can only add "off" rules.
  */
 export function listAgentTools(input: {
   readonly settings: ServerSettings;

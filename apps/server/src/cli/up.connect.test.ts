@@ -21,7 +21,7 @@ import { resolveCliAuthConfig } from "./config.ts";
 import { UpConnectHooks, upCommand } from "./up.ts";
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))(
-  "aicodev up with T3 Connect",
+  "aicodev up with AICodev Connect",
   (it) => {
     it.effect("a failed restart after --connect undoes it, then restarts", () =>
       Effect.gen(function* () {

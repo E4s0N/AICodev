@@ -119,8 +119,10 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-appimage-install-" });
-        const appImagePath = path.join(dir, "T3-Code.AppImage");
+        const dir = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "aicodev-appimage-install-",
+        });
+        const appImagePath = path.join(dir, "AICodev.AppImage");
         const stagedPath = path.join(dir, "AICodev-1.0.1.AppImage");
         const fdReportPath = path.join(dir, "relaunched-fds.txt");
         yield* fileSystem.writeFileString(appImagePath, "old AppImage");

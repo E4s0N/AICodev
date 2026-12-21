@@ -185,7 +185,7 @@ const seedUnknownOwnerSubagent = (
 
 const makeSeededThreadsLayer = () => {
   const layerBase = McpToolkitSupport.makeMcpTestBaseLayer({
-    prefix: "t3-mcp-tool-access-",
+    prefix: "aicodev-mcp-tool-access-",
     name: "mcp-tool-access",
     environmentDescriptor: descriptorOf(here, "Here"),
   });
@@ -624,7 +624,7 @@ const makeLinkedProbeServer = () => {
     PeerMcpClient.PeerMcpClient,
     PeerMcpClient.PeerMcpClient.of({
       call: (input) =>
-        // oxlint-disable-next-line t3code/no-inline-schema-compile -- each tool call carries its own response schema
+        // oxlint-disable-next-line aicodev/no-inline-schema-compile -- each tool call carries its own response schema
         Schema.decodeEffect(input.success)({
           ran: `${input.tool} in ${input.environmentId}`,
         }).pipe(Effect.orDie),

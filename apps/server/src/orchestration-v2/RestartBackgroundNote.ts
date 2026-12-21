@@ -306,7 +306,7 @@ export function stoppedPullRequestWatchesNote(links: ReadonlyArray<ThreadPullReq
 }
 
 /**
- * Whether the run before this one on its provider thread failed and T3 interrupted its turn.
+ * Whether the run before this one on its provider thread failed and AICodev interrupted its turn.
  * Claude records that interrupt as the user rejecting the running tool, so the next turn corrects it.
  */
 export function previousTurnInterruptedOnFailure(input: {

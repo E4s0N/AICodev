@@ -116,18 +116,18 @@ describe("link round trips", () => {
       prompt: "Swear count & rating?",
       repository: {
         host: "bitbucket.org",
-        path: "pingdotgg/t3code",
-        url: "https://bitbucket.org/pingdotgg/t3code",
+        path: "pingdotgg/aicodev",
+        url: "https://bitbucket.org/pingdotgg/aicodev",
       },
       provider: "claudeAgent",
       model: "opus",
     });
     const path = promptLinkAppPath(link);
     expect(path).toBe(new URL(link).pathname + new URL(link).search);
-    expect(new URL(link).searchParams.get("repo")).toBe("https://bitbucket.org/pingdotgg/t3code");
+    expect(new URL(link).searchParams.get("repo")).toBe("https://bitbucket.org/pingdotgg/aicodev");
     const parsed = parseNewThreadLink(new URL(link).search, {
       ...noSourceControl,
-      repository: (url) => ({ host: "bitbucket.org", path: "pingdotgg/t3code", url }),
+      repository: (url) => ({ host: "bitbucket.org", path: "pingdotgg/aicodev", url }),
     });
     expect(parsed.ok && parsed.value.kind === "new" && parsed.value.prompt.text).toBe(
       "Swear count & rating?",
@@ -158,8 +158,6 @@ describe("link round trips", () => {
     expect(promptLinkAppPath("https://app.aicodev.cn/threads/env-1/thread-1?prompt=go")).toBe(
       "/env-1/thread-1?prompt=go",
     );
-    // Links copied before the fork's domain migration still open in the app.
-    expect(promptLinkAppPath("https://app.t3.codes/new?prompt=legacy")).toBe("/new?prompt=legacy");
     // The web app's own thread route, reloaded, is no link.
     expect(promptLinkAppPath("https://app.aicodev.cn/env-1/thread-1")).toBeNull();
     expect(promptLinkAppPath("https://app.aicodev.cn/threads/env-1")).toBeNull();

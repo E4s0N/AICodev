@@ -52,8 +52,8 @@ describe("Spec: Webhook Forwarding and Offline Hook Inbox", () => {
             "content-type": "application/octet-stream",
             authorization: "Bearer sender-secret",
             "x-hub-signature-256": "sha256=abc",
-            "x-t3-relay-delivery": "forged-jwt",
-            "x-t3-relay-delivery-id": "forged-id",
+            "x-aicodev-relay-delivery": "forged-jwt",
+            "x-aicodev-relay-delivery-id": "forged-id",
             cookie: "session=1",
             "cf-connecting-ip": "1.2.3.4",
             "x-forwarded-for": "1.2.3.4",
@@ -89,19 +89,19 @@ describe("Spec: Webhook Forwarding and Offline Hook Inbox", () => {
             ]) {
               expect(sent.headers[dropped]).toBeUndefined();
             }
-            expect(sent.headers["x-t3-relay-delivery-id"]).not.toBe("forged-id");
+            expect(sent.headers["x-aicodev-relay-delivery-id"]).not.toBe("forged-id");
             const claims = yield* verifyRelayJwt(RelayHookDeliveryProofPayload, {
               publicKey: state.ctx.config.cloudMintPublicKey,
-              token: sent.headers["x-t3-relay-delivery"]!,
+              token: sent.headers["x-aicodev-relay-delivery"]!,
               typ: RELAY_HOOK_DELIVERY_TYP,
               issuer: Crypto.TEST_RELAY_ISSUER,
-              audience: `t3-env:${box.id}`,
+              audience: `aicodev-env:${box.id}`,
             }).pipe(Effect.provide(RelayRuntime.layerWebcrypto));
             expect(claims).toMatchObject({
               environmentId: box.id,
               hookId: "hook-1",
-              deliveryId: sent.headers["x-t3-relay-delivery-id"],
-              receivedAt: sent.headers["x-t3-relay-received-at"],
+              deliveryId: sent.headers["x-aicodev-relay-delivery-id"],
+              receivedAt: sent.headers["x-aicodev-relay-received-at"],
             });
             const serverSpan = state.ctx.spans.find((s) => s.kind === "server");
             expect(serverSpan?.attributes.get("url.path")).toBe(
@@ -213,7 +213,7 @@ describe("Spec: Webhook Forwarding and Offline Hook Inbox", () => {
             query: `seq=${offlineStatus}`,
             headers: {
               "x-sig": `sig-${offlineStatus}`,
-              "x-t3-relay-delivery-id": "forged-delivery-id",
+              "x-aicodev-relay-delivery-id": "forged-delivery-id",
             },
             body: new Uint8Array([offlineStatus & 0xff, 42]),
           }),
@@ -241,7 +241,9 @@ describe("Spec: Webhook Forwarding and Offline Hook Inbox", () => {
             "?seq=530",
           ]);
           expect(delivered[0]?.headers["x-sig"]).toBe("sig-502");
-          expect(delivered[0]?.headers["x-t3-relay-delivery-id"]).not.toBe("forged-delivery-id");
+          expect(delivered[0]?.headers["x-aicodev-relay-delivery-id"]).not.toBe(
+            "forged-delivery-id",
+          );
           expect(Array.from(delivered[0]!.bodyBytes)).toEqual([502 & 0xff, 42]);
         }),
 

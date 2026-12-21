@@ -60,10 +60,10 @@ describe("filesystem read access", () => {
 
 describe("filesystem browse model", () => {
   it("derives the browse target and navigation state", () => {
-    expect(getFilesystemBrowsePath("~/projects/t3")).toEqual({
+    expect(getFilesystemBrowsePath("~/projects/aicodev")).toEqual({
       isBrowsing: true,
       directoryPath: "~/projects/",
-      filterQuery: "t3",
+      filterQuery: "aicodev",
       parentPath: "~/",
       canBrowseUp: true,
     });
@@ -104,17 +104,19 @@ describe("filesystem browse model", () => {
     });
     expect(getFilesystemBrowseTabCompletion([], "x")).toBeNull();
     // The list also shows substring and fuzzy matches; Tab completes only the typed name.
-    expect(getFilesystemBrowseTabCompletion([entry("t3code"), entry("my-t3code")], "t3")).toEqual({
-      name: "t3code",
-      isComplete: true,
-    });
+    expect(getFilesystemBrowseTabCompletion([entry("aicodev"), entry("my-aicodev")], "ai")).toEqual(
+      {
+        name: "aicodev",
+        isComplete: true,
+      },
+    );
     expect(
       getFilesystemBrowseTabCompletion(
         [entry("OpenSourced"), entry("OpenAI"), entry("reopen"), entry("photos")],
         "op",
       ),
     ).toEqual({ name: "Open", isComplete: false });
-    expect(getFilesystemBrowseTabCompletion([entry("t3code")], "tcd")).toBeNull();
+    expect(getFilesystemBrowseTabCompletion([entry("aicodev")], "tcd")).toBeNull();
     // A decomposed and a composed name share their composed prefix.
     expect(
       getFilesystemBrowseTabCompletion([entry("e\u0301clair"), entry("\u00e9cole")], "\u00e9"),
@@ -186,7 +188,7 @@ describe("browse navigation", () => {
 });
 
 describe("browse entry filtering", () => {
-  const entries = ["my-t3code", "t3code", "cotton", "T3Code-old", ".aicodev", "docs"].map(
+  const entries = ["my-aicodev", "aicodev", "cotton", "AICodev-old", ".aicodev", "docs"].map(
     (name) => ({
       name,
       fullPath: `~/code/${name}`,
@@ -196,9 +198,9 @@ describe("browse entry filtering", () => {
     filterFilesystemBrowseEntries(entries, query).visibleEntries.map((entry) => entry.name);
 
   it("matches substrings and subsequences, best match first", () => {
-    expect(names("code")).toEqual(["t3code", "T3Code-old", "my-t3code"]);
-    expect(names("t3c")).toEqual(["t3code", "T3Code-old", "my-t3code"]);
-    expect(names("tcd")).toEqual(["t3code", "T3Code-old", "my-t3code"]);
+    expect(names("code")).toEqual(["aicodev", "AICodev-old", "my-aicodev"]);
+    expect(names("aic")).toEqual(["aicodev", "AICodev-old", "my-aicodev"]);
+    expect(names("acd")).toEqual(["aicodev", "AICodev-old", "my-aicodev"]);
     expect(names("xyz")).toEqual([]);
   });
 

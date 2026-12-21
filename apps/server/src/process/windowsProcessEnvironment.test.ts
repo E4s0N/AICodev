@@ -13,7 +13,7 @@ const nativeHost =
 
 it.live.skipIf(!nativeHost)("reads process environments through FFI without PowerShell", () =>
   Effect.gen(function* () {
-    const marker = "t3-peb-native-test-marker";
+    const marker = "aicodev-peb-native-test-marker";
     const child = yield* Effect.acquireRelease(
       Effect.sync(() =>
         NodeChildProcess.spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", marker], {
@@ -36,7 +36,7 @@ it.live.skipIf(!nativeHost)("reads process environments through FFI without Powe
       runner,
       process.env,
       [pid, process.pid, 999_999_999],
-      "t3code_agent_thread_id",
+      "aicodev_agent_thread_id",
     );
     const childRow = found?.get(pid);
     assert.strictEqual(childRow?.parentPid, process.pid);

@@ -207,7 +207,7 @@ const layerGit = GitVcsDriver.layer.pipe(
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
-/** A real git worktree on `branch`, as T3 creates for a thread before renaming its branch. */
+/** A real git worktree on `branch`, as AICodev creates for a thread before renaming its branch. */
 const makeWorktree = Effect.fn("ProviderEventIngestorRegressions.makeWorktree")(function* (
   branch: string,
 ) {
@@ -290,7 +290,7 @@ describe("Regressions: Provider Event Ingestion", () => {
             id: "screenshot",
             type: "dynamic_tool",
             status: "completed",
-            toolName: "mcp__t3-code__device_screenshot",
+            toolName: "mcp__aicodev__device_screenshot",
             input: {},
             output: {
               content: [
@@ -491,9 +491,9 @@ describe("Regressions: Provider Event Ingestion", () => {
     Effect.gen(function* () {
       const parent = Thread.ref(`worktree-parent-${renamed ? "renamed" : "kept"}`);
       const child = Thread.ref(`worktree-child-${renamed ? "renamed" : "kept"}`);
-      const branch = renamed ? "t3/abcd1234" : "child-feature";
+      const branch = renamed ? "aicodev/abcd1234" : "child-feature";
       const worktree = yield* makeWorktree(branch);
-      // T3 renamed the temporary branch before this child's creation committed.
+      // AICodev renamed the temporary branch before this child's creation committed.
       if (renamed) yield* worktree.renameBranch("generated-branch");
       return yield* story(
         Story.when(Thread.create(parent, { branch, worktreePath: worktree.worktreePath })),

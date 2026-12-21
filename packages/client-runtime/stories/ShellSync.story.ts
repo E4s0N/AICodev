@@ -39,9 +39,9 @@ const {
 
 const TEST_PR_LINK: ThreadPullRequestLink = {
   host: "github.com",
-  repository: "t3tools/t3code",
+  repository: "e4s0n/aicodev",
   number: 42,
-  url: "https://github.com/t3tools/t3code/pull/42",
+  url: "https://github.com/e4s0n/aicodev/pull/42",
   source: "manual",
   linkedAt: "2026-06-20T00:00:00.000Z",
   snapshot: null,
@@ -51,7 +51,7 @@ const TEST_PR_LINK: ThreadPullRequestLink = {
 const STALE_PR_LINK: ThreadPullRequestLink = {
   ...TEST_PR_LINK,
   number: 99,
-  url: "https://github.com/t3tools/t3code/pull/99",
+  url: "https://github.com/e4s0n/aicodev/pull/99",
 };
 
 describe("Spec: Environment Shell Synchronization", () => {

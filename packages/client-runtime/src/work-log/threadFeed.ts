@@ -50,11 +50,11 @@ import {
 } from "./presentation.ts";
 import type { ToolCallVisibility } from "@aicodev/contracts/settings";
 import {
-  resolveT3McpToolDefinition,
-  type T3McpToolLogo,
-  type T3McpToolPresentation,
-} from "@aicodev/shared/t3McpToolPresentation";
-import { resolveT3McpToolPresentation } from "@aicodev/shared/t3McpToolPresentationCopy";
+  resolveAICodevMcpToolDefinition,
+  type AICodevMcpToolLogo,
+  type AICodevMcpToolPresentation,
+} from "@aicodev/shared/aicodevMcpToolPresentation";
+import { resolveAICodevMcpToolPresentation } from "@aicodev/shared/aicodevMcpToolPresentationCopy";
 import type {
   ChatAttachment,
   EnvironmentId,
@@ -134,7 +134,7 @@ export interface ThreadFeedActivity {
     | "warning"
     | "wrench"
     | "zap";
-  readonly logo: T3McpToolLogo | null;
+  readonly logo: AICodevMcpToolLogo | null;
   readonly toolLike: boolean;
   readonly prominent: boolean;
   readonly status: "success" | "failure" | "neutral" | null;
@@ -281,7 +281,7 @@ type ThreadFeedEntryContent =
       readonly toolIcon?: WorkLogPresentationEntry["toolIcon"];
       /** The group's tool source, so a client can show an icon the provider didn't send. */
       readonly toolSourceKey?: string;
-      readonly summaryToolIcon?: "browser" | "device" | "t3-code" | "pull-request";
+      readonly summaryToolIcon?: "browser" | "device" | "aicodev" | "pull-request";
       readonly hasFailure: boolean;
       readonly live: boolean;
       readonly shimmer: boolean;
@@ -707,19 +707,19 @@ function itemIcon(item: OrchestrationV2TurnItem): ThreadFeedActivity["icon"] {
 function itemToolPresentation(
   item: OrchestrationV2TurnItem,
   resolve: M,
-): T3McpToolPresentation | null {
+): AICodevMcpToolPresentation | null {
   if (item.type !== "dynamic_tool") {
     return null;
   }
   return (
-    resolveT3McpToolPresentation(item.toolName, item.input, resolve) ??
-    resolveT3McpToolPresentation(item.title, item.input, resolve)
+    resolveAICodevMcpToolPresentation(item.toolName, item.input, resolve) ??
+    resolveAICodevMcpToolPresentation(item.title, item.input, resolve)
   );
 }
 
 function itemSummary(
   item: OrchestrationV2TurnItem,
-  toolPresentation: T3McpToolPresentation | null,
+  toolPresentation: AICodevMcpToolPresentation | null,
   resolve: M,
   locale?: string,
 ): string {
@@ -779,7 +779,7 @@ function itemSummary(
     case "secret_request":
       return item.label;
     case "feedback_request":
-      return resolve(msg("Feedback for the T3 team"));
+      return resolve(msg("Feedback for the AICodev team"));
     case "handoff_request":
       return resolve(msg("Move this thread"));
     case "link_request":
@@ -1287,7 +1287,7 @@ function groupAdjacentActivities(
         item.type === "dynamic_tool" &&
         item.runId !== null &&
         (item.status === "running" || item.status === "completed") &&
-        resolveT3McpToolDefinition(item.toolName)?.summaryAction === "delegate" &&
+        resolveAICodevMcpToolDefinition(item.toolName)?.summaryAction === "delegate" &&
         !workEntryDisplayIndicatesToolFailure(entry.activity.workEntry)
       ) {
         const output = compactDynamicToolOutput(item.output);

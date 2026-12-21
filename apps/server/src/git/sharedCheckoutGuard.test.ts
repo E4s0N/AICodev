@@ -113,7 +113,7 @@ describe("assertCheckoutIdle", () => {
     const databaseLayer = Layer.fresh(SqlitePersistence.layerMemory);
     const layerPlatform = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
     const layerServerConfig = ServerConfig.layerTest(process.cwd(), {
-      prefix: "t3-shared-guard-",
+      prefix: "aicodev-shared-guard-",
     }).pipe(Layer.provide(layerPlatform));
     const layerServerSettings = ServerSettings.layerTest();
     const layerVcsDriver = GitVcsDriver.layer.pipe(
@@ -500,7 +500,7 @@ describe("assertCheckoutIdle", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const tempRoot = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "t3-shared-guard-test-",
+        prefix: "aicodev-shared-guard-test-",
       });
       const workspace = path.join(tempRoot, "workspace");
       const otherWorkspace = path.join(tempRoot, "other-workspace");
@@ -516,7 +516,7 @@ describe("assertCheckoutIdle", () => {
         yield* fileSystem.makeDirectory(dir, { recursive: true });
       }
       yield* fileSystem.writeFileString(
-        path.join(workspace, "t3.json"),
+        path.join(workspace, "aicodev.json"),
         JSON.stringify({ ignoreRepositories: ["ignored-repo"] }),
       );
 

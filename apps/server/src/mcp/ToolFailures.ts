@@ -18,7 +18,7 @@ const isOrchestratorFailure = Schema.is(OrchestratorMcpFailure);
  * Where an error whose tag covers several causes declares a finer closed code. The getter must
  * pick from a fixed list in the source, never build the code from a value.
  */
-export const FailureCode: unique symbol = Symbol.for("t3/mcp/FailureCode");
+export const FailureCode: unique symbol = Symbol.for("aicodev/mcp/FailureCode");
 
 /**
  * A declared failure's closed code: the code the error declares under `FailureCode`, else the

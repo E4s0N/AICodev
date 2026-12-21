@@ -15,8 +15,8 @@ import {
   type ServerSettings,
   type ThreadId,
 } from "@aicodev/contracts";
-import { isAgentMcpServerOff, isT3McpServer } from "@aicodev/shared/agentTools";
-import { T3UIKit } from "app-t3uikit";
+import { isAgentMcpServerOff, isAICodevMcpServer } from "@aicodev/shared/agentTools";
+import { AICodevUIKit } from "app-aicodevuikit";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-i18n";
 import { Atom } from "effect/reactivity";
@@ -24,7 +24,7 @@ import { useRef, useState } from "react";
 import { renderRoot, Text, ViewController } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { t3Platform } from "../../platform/native.ts";
+import { aicodevPlatform } from "../../platform/native.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
 import { threadEnvironment } from "../../state/threads.ts";
@@ -85,9 +85,9 @@ const sheetTargetAtom = Atom.make<(SheetTarget & { readonly session: number }) |
   Atom.keepAlive,
 );
 let sheet: ViewController | undefined;
-let native: T3UIKit | undefined;
+let native: AICodevUIKit | undefined;
 let sessions = 0;
-const uikit = () => (native ??= new T3UIKit());
+const uikit = () => (native ??= new AICodevUIKit());
 
 function openMcpSignInSheet(target: SheetTarget) {
   const session = ++sessions;
@@ -142,11 +142,11 @@ function McpSignIn(props: {
   const canDismiss = useEnvironmentScope(props.environmentId, AuthSettingsWriteScope);
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(props.environmentId));
   const dismissedServers = settings?.dismissedMcpSignIns;
-  // A server T3 gives agents is switched in Settings; the agent's own one is turned off.
+  // A server AICodev gives agents is switched in Settings; the agent's own one is turned off.
   // Codex config overrides split keys on every dot, so a dotted name cannot be turned off there.
   const ownServer =
     settings != null &&
-    !isT3McpServer(settings, props.target.server) &&
+    !isAICodevMcpServer(settings, props.target.server) &&
     !props.target.server.includes(".");
   const [url, setUrl] = useState<string | null>(null);
   const callbackUrl = useRef("");
@@ -198,7 +198,7 @@ function McpSignIn(props: {
       setUrl(page);
     }
     setBusy(false);
-    if (!(await t3Platform().openURL(page)))
+    if (!(await aicodevPlatform().openURL(page)))
       setError(mNow(msg("Could not open the sign-in page.")));
   };
   const finish = async () => {

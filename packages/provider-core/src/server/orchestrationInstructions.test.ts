@@ -1,15 +1,15 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import {
-  T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
-  T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
-  T3_CODE_ORCHESTRATION_INSTRUCTIONS,
-  t3AcpPromptWithInstructions,
-  t3OrchestrationPrompt,
-  t3OrchestrationSystemPrompt,
+  AICODEV_BROWSER_TOOL_INSTRUCTIONS,
+  AICODEV_DEVICE_TOOL_INSTRUCTIONS,
+  AICODEV_ORCHESTRATION_INSTRUCTIONS,
+  aicodevAcpPromptWithInstructions,
+  aicodevOrchestrationPrompt,
+  aicodevOrchestrationSystemPrompt,
 } from "./orchestrationInstructions.ts";
 
-describe("T3 device instructions", () => {
+describe("AICodev device instructions", () => {
   it.each([
     ["device", "## aicodev devices"],
     ["browser", "## aicodev browser"],
@@ -21,9 +21,9 @@ describe("T3 device instructions", () => {
         readonly orchestrationDelivered: boolean;
         readonly delivered: boolean;
       }) =>
-        t3OrchestrationPrompt({
+        aicodevOrchestrationPrompt({
           prompt: "Check the login screen.",
-          hasT3Mcp: true,
+          hasAICodevMcp: true,
           hasDeviceTools: tool === "device" && input.granted,
           hasBrowserTools: tool === "browser" && input.granted,
           orchestrationDelivered: input.orchestrationDelivered,
@@ -32,14 +32,14 @@ describe("T3 device instructions", () => {
         });
       const block =
         tool === "device"
-          ? T3_CODE_DEVICE_TOOL_INSTRUCTIONS
-          : T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim();
+          ? AICODEV_DEVICE_TOOL_INSTRUCTIONS
+          : AICODEV_BROWSER_TOOL_INSTRUCTIONS.trim();
       assert.include(
-        t3OrchestrationSystemPrompt(true, tool === "device", tool === "browser"),
+        aicodevOrchestrationSystemPrompt(true, tool === "device", tool === "browser"),
         block,
       );
-      assert.notInclude(t3OrchestrationSystemPrompt(true, false, false), heading);
-      assert.isUndefined(t3OrchestrationSystemPrompt(false, true, true));
+      assert.notInclude(aicodevOrchestrationSystemPrompt(true, false, false), heading);
+      assert.isUndefined(aicodevOrchestrationSystemPrompt(false, true, true));
 
       assert.include(
         prompt({ granted: true, orchestrationDelivered: false, delivered: false }),
@@ -52,7 +52,7 @@ describe("T3 device instructions", () => {
 
       const late = prompt({ granted: true, orchestrationDelivered: true, delivered: false });
       assert.include(late, block);
-      assert.notInclude(late, T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim());
+      assert.notInclude(late, AICODEV_ORCHESTRATION_INSTRUCTIONS.trim());
       assert.equal(
         prompt({ granted: true, orchestrationDelivered: true, delivered: true }),
         "Check the login screen.",
@@ -62,9 +62,9 @@ describe("T3 device instructions", () => {
 
   it("send a provider's own guidance to a conversation that already had the rest", () => {
     const providerRun = (providerInstructionsDelivered: boolean) =>
-      t3OrchestrationPrompt({
+      aicodevOrchestrationPrompt({
         prompt: "Check the login screen.",
-        hasT3Mcp: true,
+        hasAICodevMcp: true,
         hasDeviceTools: false,
         hasBrowserTools: false,
         orchestrationDelivered: true,
@@ -74,36 +74,36 @@ describe("T3 device instructions", () => {
         providerInstructionsDelivered,
       });
     assert.include(providerRun(false), "Mark awaited shells.");
-    assert.notInclude(providerRun(false), T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim());
+    assert.notInclude(providerRun(false), AICODEV_ORCHESTRATION_INSTRUCTIONS.trim());
     assert.equal(providerRun(true), "Check the login screen.");
   });
 
   it("reach ACP agents again when device access changes mid-thread", () => {
     const state = {
       interactionMode: "default",
-      hasT3Mcp: true,
+      hasAICodevMcp: true,
       hasDeviceTools: false,
       hasBrowserTools: false,
     } as const;
-    const withDevices = t3AcpPromptWithInstructions({
+    const withDevices = aicodevAcpPromptWithInstructions({
       prompt: "Check the login screen.",
       state: { ...state, hasDeviceTools: true },
       previousState: state,
     });
     for (const hasBrowserTools of [false, true]) {
       const next = { ...state, hasBrowserTools };
-      const text = t3AcpPromptWithInstructions({
+      const text = aicodevAcpPromptWithInstructions({
         prompt: "Hi.",
         state: next,
         previousState: state,
       });
       assert.equal(text.includes("## aicodev browser"), hasBrowserTools);
       assert.equal(
-        t3AcpPromptWithInstructions({ prompt: "Again.", state: next, previousState: next }),
+        aicodevAcpPromptWithInstructions({ prompt: "Again.", state: next, previousState: next }),
         "Again.",
       );
       assert.notInclude(
-        t3AcpPromptWithInstructions({
+        aicodevAcpPromptWithInstructions({
           prompt: "No browser.",
           state,
           previousState: { ...state, hasBrowserTools: true },
@@ -111,18 +111,21 @@ describe("T3 device instructions", () => {
         "## aicodev browser",
       );
     }
-    assert.include(withDevices, T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
+    assert.include(withDevices, AICODEV_DEVICE_TOOL_INSTRUCTIONS);
     assert.equal(
-      t3AcpPromptWithInstructions({ prompt: "Again.", state, previousState: state }),
+      aicodevAcpPromptWithInstructions({ prompt: "Again.", state, previousState: state }),
       "Again.",
     );
-    assert.notInclude(t3AcpPromptWithInstructions({ prompt: "Hi.", state }), "## aicodev devices");
-    const withProxy = t3AcpPromptWithInstructions({
+    assert.notInclude(
+      aicodevAcpPromptWithInstructions({ prompt: "Hi.", state }),
+      "## aicodev devices",
+    );
+    const withProxy = aicodevAcpPromptWithInstructions({
       prompt: "Render a chart.",
       state: { ...state, toolExposure: "deferred-proxy" },
     });
     assert.include(withProxy, "including `delegate_task`");
     assert.include(withProxy, "tool_call({ name, arguments })");
-    assert.notInclude(t3AcpPromptWithInstructions({ prompt: "Hi.", state }), "tool_call(");
+    assert.notInclude(aicodevAcpPromptWithInstructions({ prompt: "Hi.", state }), "tool_call(");
   });
 });

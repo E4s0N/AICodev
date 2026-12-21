@@ -69,7 +69,7 @@ import {
   summarizeNativeProtocolPayload,
 } from "@aicodev/provider-core/server/nativeProtocolLogging";
 import { mergeProviderInstanceEnvironment } from "@aicodev/provider-core/server/instanceEnvironment";
-import { t3OrchestrationSystemPrompt } from "@aicodev/provider-core/server/orchestrationInstructions";
+import { aicodevOrchestrationSystemPrompt } from "@aicodev/provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@aicodev/provider-core/server/runtimeInstructions";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "./providerErrorMessage.ts";
@@ -345,7 +345,7 @@ function renderOpenCodeCompactionTail(messages: ReadonlyArray<OpenCodeMessageWit
 
 // Metadata on the compacted copy's tail message naming the session it was copied from; earlier
 // turns' message ids live there, since a fork gives every message a new id.
-const OPENCODE_COMPACTED_FROM = "t3CompactedFrom";
+const OPENCODE_COMPACTED_FROM = "aicodevCompactedFrom";
 const isCompactionSource = Schema.is(
   Schema.Struct({
     id: Schema.String,
@@ -482,7 +482,7 @@ interface OpenCodeSubagentContext {
   launch: ToolPart | null;
 }
 
-/** Root work OpenCode began with no T3 turn, such as a background task's result; held until a run admits it. */
+/** Root work OpenCode began with no AICodev turn, such as a background task's result; held until a run admits it. */
 interface OpenCodeWake {
   readonly events: Array<OpenCodeEvent>;
   // A user message alone can be a late update; only a busy root is work worth a run.
@@ -855,17 +855,17 @@ function permissionRuleEquals(
 }
 
 /**
- * Separates the parent rules T3 writes into a child from the child's own rules, so a restarted
+ * Separates the parent rules AICodev writes into a child from the child's own rules, so a restarted
  * server can drop stale parent rules. OpenCode names tools with `[A-Za-z0-9_-]` only, so no tool
  * has this permission, and an `ask` is neither forwarded to grandchildren nor an allow config adds.
  */
 const OPENCODE_CHILD_RULES_MARKER = {
-  permission: "t3code/child-rules",
+  permission: "aicodev/child-rules",
   pattern: "*",
   action: "ask",
 } as const;
 
-/** The denies T3 writes for any policy below full access; in a child they came from its parent. */
+/** The denies AICodev writes for any policy below full access; in a child they came from its parent. */
 const OPENCODE_POLICY_DENIES: PermissionRuleset = [
   { permission: "*", pattern: "*", action: "deny" },
   ...OPENCODE_RESTRICTED_PERMISSIONS.map((permission) => ({
@@ -879,7 +879,7 @@ const OPENCODE_POLICY_DENIES: PermissionRuleset = [
 
 /**
  * Children inherit only deny/external-directory rules; restore parent policy while retaining agent restrictions.
- * `previousParentRules` are the parent rules already written into `childRules` by a T3 that wrote no marker.
+ * `previousParentRules` are the parent rules already written into `childRules` by a AICodev that wrote no marker.
  * The last matching rule wins, so a child keeps only its own denies: anything else could widen the parent policy.
  */
 export function openCodeChildPermissionRules(
@@ -1225,16 +1225,16 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         });
 
         const mcpSession = yield* mcpSessions.read(input.threadId);
-        const hasT3Mcp = mcpSession !== undefined && !connection.external;
-        const orchestrationSystemPrompt = t3OrchestrationSystemPrompt(
-          hasT3Mcp,
+        const hasAICodevMcp = mcpSession !== undefined && !connection.external;
+        const orchestrationSystemPrompt = aicodevOrchestrationSystemPrompt(
+          hasAICodevMcp,
           mcpSession?.capabilities?.has("device") === true,
           mcpSession?.capabilities?.has("preview") === true,
         );
-        if (hasT3Mcp) {
+        if (hasAICodevMcp) {
           yield* OpenCodeRuntime.runOpenCodeSdk("mcp.add", () =>
             client.mcp.add({
-              name: "t3-code",
+              name: "aicodev",
               config: {
                 type: "remote",
                 url: mcpSession.endpoint,
@@ -1244,9 +1244,9 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             }),
           );
         }
-        // A server T3 starts serves this session alone. An external one shares
+        // A server AICodev starts serves this session alone. An external one shares
         // added servers with every client in the directory, including threads
-        // that switched them off, so it gets none, like T3's own. One that fails
+        // that switched them off, so it gets none, like AICodev's own. One that fails
         // to register must not stop the session.
         yield* Effect.forEach(
           connection.external ? [] : (mcpSession?.tools?.servers ?? []),
@@ -1307,7 +1307,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         const variantCache: OpenCodeRuntime.OpenCodeVariantCache = new Map();
         // OpenCode reads its config once per server; undefined until read.
         let compactionConfig: { readonly value: OpenCodeCompactionConfig | undefined } | undefined;
-        // A server T3 did not start may run with another output cap; OpenCode does not report it.
+        // A server AICodev did not start may run with another output cap; OpenCode does not report it.
         const outputTokenMax =
           (connection.external
             ? undefined
@@ -1791,7 +1791,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             const resumedChild = knownChild?.parentSubagent == null ? undefined : knownChild;
             const resumingUnknownChild =
               resumedChild === undefined && recordString(input, "task_id") === childSessionId;
-            // A child T3 wrote before the marker existed holds parent rules T3 no longer knows.
+            // A child AICodev wrote before the marker existed holds parent rules AICodev no longer knows.
             const childPermission = openCodeChildPermissionRules(
               parentRules,
               nativeChildSession.permission ?? [],
@@ -3147,7 +3147,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             onRunEndedWithoutStarting: () => stopWake(state, wake),
           });
 
-        // Callers hold eventPermit. A root user message with no T3 turn starts a wake; its work stays
+        // Callers hold eventPermit. A root user message with no AICodev turn starts a wake; its work stays
         // held, with that of children no turn has claimed yet, until startTurn takes it.
         const acceptEvent = Effect.fnUntraced(function* (event: OpenCodeEvent) {
           const sessionId = sessionWorkEventSessionId(event);
@@ -3765,7 +3765,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               buildRuntimeInstructions({
                 harness: "OpenCode",
                 model: turn.modelSelection.model,
-                agentFeedback: hasT3Mcp ? turn.agentFeedback : "off",
+                agentFeedback: hasAICodevMcp ? turn.agentFeedback : "off",
                 runtimePolicy: turn.runtimePolicy,
               }),
             ]

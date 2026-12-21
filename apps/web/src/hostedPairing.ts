@@ -14,7 +14,7 @@ export function configuredHostedAppUrl(): string {
   return activeHostedAppUrl() ?? DEFAULT_HOSTED_APP_URL;
 }
 
-export function activeHostedAppUrl(): string | null {
+function activeHostedAppUrl(): string | null {
   const url = URL.parse(import.meta.env.VITE_HOSTED_APP_URL?.trim() ?? "");
   return url?.protocol === "https:" && !url.username && !url.password ? url.origin : null;
 }
@@ -86,7 +86,7 @@ export function buildHostedPairingUrl(input: {
 export function buildHostedChannelSelectionUrl(input: {
   readonly channel: HostedAppChannel;
 }): string {
-  const url = new URL("/__t3code/channel", configuredHostedAppUrl());
+  const url = new URL("/__aicodev/channel", configuredHostedAppUrl());
   url.searchParams.set("channel", input.channel);
   return url.toString();
 }

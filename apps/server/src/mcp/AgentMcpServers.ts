@@ -1,6 +1,6 @@
 /**
  * Reads the MCP servers agents load from their own config files, so Settings → Tools can offer
- * to add them to T3's list. Read-only: T3 never writes a provider's config.
+ * to add them to AICodev's list. Read-only: AICodev never writes a provider's config.
  */
 import {
   ProviderDriverKind,
@@ -103,7 +103,7 @@ function jsonEntry(name: string, entry: unknown, project?: string): FoundMcpServ
   const url = stringOf(entry.url) ?? stringOf(entry.serverUrl) ?? stringOf(entry.httpUrl);
   if (url === undefined) return undefined;
   if (entry.type === "sse") return found(name, undefined, { ...common, unsupported: "sse" });
-  // Claude's WebSocket servers aren't HTTP ones, and T3 has no transport for them.
+  // Claude's WebSocket servers aren't HTTP ones, and AICodev has no transport for them.
   if (entry.type === "ws") return undefined;
   const headers = variables(entry.headers, valuesToEnter, (header) => `${header} header`);
   return found(name, { type: "http", url, headers }, common);
@@ -172,9 +172,9 @@ export function parseCodexToml(text: string): ReadonlyArray<FoundMcpServer> {
       disabled: entry.enabled === false,
     };
     // Names Codex passes through from its own environment, skipping unset ones: an empty default
-    // keeps T3 from leaving the whole server out over one.
+    // keeps AICodev from leaving the whole server out over one.
     const passedThrough = (Array.isArray(entry.env_vars) ? entry.env_vars : []).flatMap((item) => {
-      // Codex also takes `{ name, source }`; T3 starts the server on its own host either way.
+      // Codex also takes `{ name, source }`; AICodev starts the server on its own host either way.
       const variable =
         typeof item === "string" ? item : isRecord(item) ? stringOf(item.name) : undefined;
       return variable === undefined ? [] : [{ name: variable, value: `\${${variable}:-}` }];
@@ -262,7 +262,7 @@ const configFiles = Effect.gen(function* () {
   ] satisfies ReadonlyArray<ConfigFile>;
 });
 
-/** Two files name the same server when everything T3 would save matches. */
+/** Two files name the same server when everything AICodev would save matches. */
 function sameServerKey({ name, transport, unsupported }: Omit<FoundMcpServer, "disabled">) {
   if (transport === undefined) return [name, unsupported].join("\n");
   const values = transport.type === "stdio" ? transport.env : transport.headers;
@@ -340,7 +340,7 @@ const listFrom = Effect.fn("AgentMcpServers.listFrom")(function* (
         merged.set(key, { server: { ...server, sources, dropped }, sources, dropped });
       } else {
         existing.sources.push(source);
-        // Every file's settings T3 leaves out are named, not just the first's.
+        // Every file's settings AICodev leaves out are named, not just the first's.
         for (const setting of server.dropped) {
           if (!existing.dropped.includes(setting)) existing.dropped.push(setting);
         }

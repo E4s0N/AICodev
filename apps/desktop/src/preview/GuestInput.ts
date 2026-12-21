@@ -35,7 +35,7 @@ const FOCUSED_UNREADABLE_FRAME = `function () {
 const EDITING_COMMANDS = new Set(["selectAll", "undo", "redo"]);
 
 /** The queued key's keydown watch, read once its key events have reached the page. */
-const KEY_DOWN = "globalThis.__t3PreviewKeyDown";
+const KEY_DOWN = "globalThis.__aicodevPreviewKeyDown";
 
 const editingCommands = (params: Record<string, unknown>) =>
   Array.isArray(params["commands"])
@@ -140,7 +140,7 @@ const releaseObject = (debuggee: Electron.Debugger, objectId?: string, sessionId
   debuggee.sendCommand("Runtime.releaseObject", { objectId }, sessionId).catch(() => {});
 };
 
-const HOST_COMPOSITION = "globalThis.__t3PreviewComposition";
+const HOST_COMPOSITION = "globalThis.__aicodevPreviewComposition";
 
 /** A first press may arrive mid-composition, before we have ever captured focus. */
 export const trackHostComposition = (host: Electron.WebContents) =>
@@ -158,7 +158,7 @@ export const trackHostComposition = (host: Electron.WebContents) =>
   })()`);
 
 /** Host focus shared by the presses in flight in one window, so a later press keeps the field an earlier one saved. */
-const HOST_FOCUS = "globalThis.__t3PreviewFocus";
+const HOST_FOCUS = "globalThis.__aicodevPreviewFocus";
 
 /** A CDP pointer press focuses the guest's native view even with focus emulation enabled. */
 const sendPointerPress = async (

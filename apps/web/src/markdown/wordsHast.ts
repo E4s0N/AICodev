@@ -482,7 +482,7 @@ function parseSource(
     if (options.escapeHtml || options.skipHtml || !source.includes("<br />")) {
       for (const { element } of hardBreaks) markdownHardBreaks.add(element);
     } else {
-      const rawBreakTag = `<br data-t3-raw-br-${Math.random().toString(36).slice(2)} />`;
+      const rawBreakTag = `<br data-aicodev-raw-br-${Math.random().toString(36).slice(2)} />`;
       const probed = tokenize(
         decoder.decode(
           renderToHtml(
@@ -735,7 +735,7 @@ function codexDirective(node: Element, walk: Walk, inLink: boolean): ElementCont
   };
 }
 
-const INLINE_PREFIX = "t3-markdown-inline-prefix ";
+const INLINE_PREFIX = "aicodev-markdown-inline-prefix ";
 
 function stripPositions(node: ElementContent) {
   delete node.position;
@@ -1279,8 +1279,8 @@ function insightSource(text: string, options: RenderOptions): InsightSource | nu
   };
   findCode(parse(text, options));
   const nonce = Math.random().toString(36).slice(2);
-  const marker = new RegExp(String.raw`^\[!T3-INSIGHT-${nonce}-(\d+)\](?:\r?\n)?`);
-  const anywhere = new RegExp(String.raw`\[!T3-INSIGHT-${nonce}-(\d+)\]`, "g");
+  const marker = new RegExp(String.raw`^\[!AICodev-INSIGHT-${nonce}-(\d+)\](?:\r?\n)?`);
+  const anywhere = new RegExp(String.raw`\[!AICodev-INSIGHT-${nonce}-(\d+)\]`, "g");
   const lines = text.split(/(?<=\n)|(?<=\r)(?!\n)/u);
   const skipped = new Set<number>();
   for (;;) {
@@ -1305,7 +1305,7 @@ function insightSource(text: string, options: RenderOptions): InsightSource | nu
             indent = opening[1] ?? "";
             opened++;
             unopened.add(lineIndex);
-            output = `> [!T3-INSIGHT-${nonce}-${lineIndex}]${ending}`;
+            output = `> [!AICodev-INSIGHT-${nonce}-${lineIndex}]${ending}`;
           }
         } else {
           const closing = inCode ? null : INSIGHT_CLOSING.exec(value);
@@ -1605,7 +1605,7 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
     options,
     mathEnabled,
     math: new Map(),
-    mathKey: `t3-math-${Math.random().toString(36).slice(2)}`,
+    mathKey: `aicodev-math-${Math.random().toString(36).slice(2)}`,
     insightMarker: insights?.marker ?? null,
     breakHeadings: options.breaks && !hasRawHeading(source, renderOptions),
   };

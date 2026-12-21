@@ -604,13 +604,13 @@ const makeFakeExternalHttp = (
           serverVersion: "0.0.0-story",
           capabilities: { repositoryIdentity: true },
         };
-        if (parsed.pathname === "/api/t3-connect/health") {
+        if (parsed.pathname === "/api/aicodev-connect/health") {
           const verified = yield* verifyRelayJwt(HostRelayHealthClaims, {
             token: proofToken,
             publicKey: cloudMintPublicKey,
             typ: RELAY_HEALTH_REQUEST_TYP,
             issuer: Crypto.TEST_RELAY_ISSUER,
-            audience: `t3-env:${host.environmentId}`,
+            audience: `aicodev-env:${host.environmentId}`,
           }).pipe(Effect.provide(RelayRuntime.layerWebcrypto), Effect.result);
           if (Result.isFailure(verified)) {
             return jsonResponse({ error: "invalid_relay_jwt" }, 401);
@@ -623,7 +623,7 @@ const makeFakeExternalHttp = (
             checkedAt,
             proof: yield* signer.signJwt(
               {
-                iss: `t3-env:${host.environmentId}`,
+                iss: `aicodev-env:${host.environmentId}`,
                 sub: host.environmentId,
                 aud: Crypto.TEST_RELAY_ISSUER,
                 jti: NodeCrypto.randomUUID(),
@@ -640,13 +640,13 @@ const makeFakeExternalHttp = (
           };
           return jsonResponse(body);
         }
-        if (parsed.pathname === "/api/t3-connect/mint-credential") {
+        if (parsed.pathname === "/api/aicodev-connect/mint-credential") {
           const verified = yield* verifyRelayJwt(HostRelayMintClaims, {
             token: proofToken,
             publicKey: cloudMintPublicKey,
             typ: RELAY_MINT_REQUEST_TYP,
             issuer: Crypto.TEST_RELAY_ISSUER,
-            audience: `t3-env:${host.environmentId}`,
+            audience: `aicodev-env:${host.environmentId}`,
           }).pipe(Effect.provide(RelayRuntime.layerWebcrypto), Effect.result);
           if (Result.isFailure(verified)) {
             return jsonResponse({ error: "invalid_relay_jwt" }, 401);
@@ -659,7 +659,7 @@ const makeFakeExternalHttp = (
             expiresAt,
             proof: yield* signer.signJwt(
               {
-                iss: `t3-env:${host.environmentId}`,
+                iss: `aicodev-env:${host.environmentId}`,
                 sub: host.environmentId,
                 aud: Crypto.TEST_RELAY_ISSUER,
                 jti: NodeCrypto.randomUUID(),
@@ -732,13 +732,13 @@ const makeFakeExternalHttp = (
       if (parsed.hostname === "aicodev.cn") {
         logBoundaryCall(`t3chat ${request.method} ${parsed.pathname}`);
         const parsedBody = decodeJsonOrText(bodyText || "{}") as { readonly clerkUserId?: string };
-        if (parsed.pathname === "/api/t3code/link") {
+        if (parsed.pathname === "/api/aicodev/link") {
           const link = parsedBody.clerkUserId
             ? (t3ChatLinks.get(parsedBody.clerkUserId) ?? null)
             : null;
           return HttpClientResponse.fromWeb(request, jsonResponse({ link }));
         }
-        if (parsed.pathname === "/api/t3code/unlink") {
+        if (parsed.pathname === "/api/aicodev/unlink") {
           if (parsedBody.clerkUserId) t3ChatUnlinks.push(parsedBody.clerkUserId);
           return HttpClientResponse.fromWeb(request, jsonResponse({ ok: true }));
         }

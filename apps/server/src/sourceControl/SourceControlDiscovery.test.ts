@@ -84,7 +84,7 @@ const layerDiscovery = Layer.effect(
   Layer.provideMerge(VcsDriverRegistry.layer),
   Layer.provideMerge(Layer.succeed(VcsProcess.VcsProcess, VcsProcess.VcsProcess.of({ run }))),
   Layer.provideMerge(
-    ServerConfig.layerTest(process.cwd(), { prefix: "t3-source-control-discovery-" }),
+    ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-source-control-discovery-" }),
   ),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );

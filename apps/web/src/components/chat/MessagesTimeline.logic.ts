@@ -79,7 +79,7 @@ import {
 import type { ThreadRunSummary } from "@aicodev/client-runtime/state/shell";
 import type { ThreadHistoryGapSeam } from "@aicodev/client-runtime/state/threads";
 import type { ToolCallVisibility } from "@aicodev/contracts/settings";
-import { resolveT3McpToolDefinition } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolDefinition } from "@aicodev/shared/aicodevMcpToolPresentation";
 import { compactDynamicToolOutput } from "@aicodev/shared/toolOutput";
 import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@aicodev/shared/htmlRender";
 import { mcpAppReferencesEqual, type McpAppReference } from "@aicodev/shared/mcpApp";
@@ -1737,7 +1737,7 @@ function withoutSubagentDelegationRows(entries: ReadonlyArray<TimelineEntry>) {
       item?.type !== "dynamic_tool" ||
       item.runId === null ||
       (item.status !== "running" && item.status !== "completed") ||
-      resolveT3McpToolDefinition(item.toolName)?.summaryAction !== "delegate"
+      resolveAICodevMcpToolDefinition(item.toolName)?.summaryAction !== "delegate"
     )
       return true;
     const output = compactDynamicToolOutput(item.output);

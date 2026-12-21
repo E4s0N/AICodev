@@ -365,7 +365,7 @@ it.effect(
         DesktopCliShim.renderCliShim({
           target: { kind: "appimage", appImage: removedAppImage, executableName: "aicodev" },
           shimPath: launcher,
-          t3Home: baseDir,
+          aicodevHome: baseDir,
         }),
       );
       yield* fs.writeFileString(updatedAppImage, "", { mode: 0o755 });

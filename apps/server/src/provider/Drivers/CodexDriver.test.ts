@@ -49,7 +49,7 @@ import * as ProviderCredentialStore from "../ProviderCredentialStore.ts";
 import * as ProviderHostLive from "../ProviderHostLive.ts";
 
 const layerDeps = ServerConfig.layerTest(process.cwd(), {
-  prefix: "t3-codex-driver-maintenance-",
+  prefix: "aicodev-codex-driver-maintenance-",
 }).pipe(
   Layer.provideMerge(IdAllocator.layer),
   Layer.provideMerge(McpProviderSessions.layer),
@@ -314,7 +314,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
         Effect.provide(
           ServerSecretStore.layer.pipe(
             Layer.provide(
-              ServerConfig.layerTest(process.cwd(), { prefix: "t3-codex-driver-secrets-" }),
+              ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-codex-driver-secrets-" }),
             ),
           ),
         ),
@@ -419,7 +419,9 @@ it.layer(layerTest)("CodexDriver", (it) => {
       Effect.provide(
         ServerSecretStore.layer.pipe(
           Layer.provide(
-            ServerConfig.layerTest(process.cwd(), { prefix: "t3-codex-driver-outdated-secrets-" }),
+            ServerConfig.layerTest(process.cwd(), {
+              prefix: "aicodev-codex-driver-outdated-secrets-",
+            }),
           ),
         ),
       ),
@@ -434,7 +436,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const tempDir = yield* fs
-          .makeTempDirectoryScoped({ prefix: "t3-codex-driver-" })
+          .makeTempDirectoryScoped({ prefix: "aicodev-codex-driver-" })
           .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
         const sharedHome = path.join(tempDir, "codex-home");
         const shadowHome = path.join(tempDir, "codex-shadow");
@@ -470,7 +472,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-driver-" });
+      const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-codex-driver-" });
       const sharedHome = path.join(tempDir, "codex home");
       const shadowHome = path.join(tempDir, "codex shadow");
       const launches: Array<
@@ -532,7 +534,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-driver-" });
+      const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-codex-driver-" });
       for (const [index, account] of ["work", "personal", "work "].entries()) {
         const codexHome = path.join(tempDir, account);
         const instance = yield* CodexDriver.create({
@@ -569,7 +571,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const tempDir = yield* fs
-          .makeTempDirectoryScoped({ prefix: "t3-codex-installer-" })
+          .makeTempDirectoryScoped({ prefix: "aicodev-codex-installer-" })
           .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
         const installPath = path.join(tempDir, ...fixture.installSegments);
         const realBinaryPath = path.join(
@@ -625,7 +627,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const tempDir = yield* fs
-        .makeTempDirectoryScoped({ prefix: "t3-codex-mise-shim-" })
+        .makeTempDirectoryScoped({ prefix: "aicodev-codex-mise-shim-" })
         .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
       const brewPrefix = path.join(tempDir, "homebrew");
       const brewPath = path.join(brewPrefix, "bin", "brew");
@@ -722,7 +724,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
   it.effect("ends idle retention and probes again when auth.json in the Codex home changes", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const codexHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-auth-watch-" });
+      const codexHome = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-codex-auth-watch-" });
       const watchedPath = yield* Deferred.make<string>();
       const homeEvents = yield* Queue.unbounded<FileSystem.WatchEvent>();
       const probes = yield* Queue.unbounded<void>();
@@ -776,7 +778,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const parent = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-home-change-" });
+      const parent = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-codex-home-change-" });
       const codexHome = path.join(parent, "home");
       yield* fs.makeDirectory(codexHome, { mode: 0o700 });
       let homeWatches = 0;
@@ -839,7 +841,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const parent = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-missing-home-" });
+      const parent = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-codex-missing-home-" });
       const codexHome = path.join(parent, "fresh");
       const homeChecks = yield* Queue.unbounded<boolean>();
       const watchedPath = yield* Deferred.make<string>();

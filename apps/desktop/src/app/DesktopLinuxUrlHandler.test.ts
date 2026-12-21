@@ -26,10 +26,10 @@ interface RecordedRegistration {
 const ICON_BYTES = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 const HANDLER_PATH = "/home/alice/.local/share/cn.aicodev.desktop/open-url";
 const CURRENT_HANDLER = DesktopLinuxUrlHandler.renderAppImageUrlHandler({
-  appImagePath: "/home/alice/Applications/T3-Code.AppImage",
+  appImagePath: "/home/alice/Applications/AICodev.AppImage",
   executablePath: process.execPath,
   pid: process.pid,
-  t3Home: Option.none(),
+  aicodevHome: Option.none(),
 });
 
 const makeEnvironment = (path: Path.Path, overrides: Record<string, unknown> = {}) =>
@@ -41,8 +41,8 @@ const makeEnvironment = (path: Path.Path, overrides: Record<string, unknown> = {
     linuxDesktopEntryName: "cn.aicodev.desktop.desktop",
     linuxApplicationsDir: "/home/alice/.local/share/applications",
     desktopLauncherPath: Option.none(),
-    appImagePath: Option.some("/home/alice/Applications/T3-Code.AppImage"),
-    configuredT3Home: Option.none(),
+    appImagePath: Option.some("/home/alice/Applications/AICodev.AppImage"),
+    configuredAICodevHome: Option.none(),
     path,
     ...overrides,
   } as unknown as DesktopEnvironment.DesktopEnvironment["Service"]);
@@ -265,11 +265,11 @@ describe("DesktopLinuxUrlHandler", () => {
       const refreshed = emptyRecording();
       yield* runRegister(refreshed, {
         existingHandler: CURRENT_HANDLER,
-        environment: { configuredT3Home: Option.some("/home/alice/T3's $HOME") },
+        environment: { configuredAICodevHome: Option.some("/home/alice/AICodev's $HOME") },
       });
       assert.include(
         refreshed.files[0]?.content,
-        `[ -n "$AICODEV_HOME" ] || export AICODEV_HOME='/home/alice/T3'"'"'s $HOME'`,
+        `[ -n "$AICODEV_HOME" ] || export AICODEV_HOME='/home/alice/AICodev'"'"'s $HOME'`,
       );
       assert.deepEqual(refreshed.renames, [{ from: refreshed.files[0]?.path, to: HANDLER_PATH }]);
     });

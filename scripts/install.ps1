@@ -18,7 +18,7 @@ $ErrorActionPreference = "Stop"
 
 $repo = "E4s0N/AICodev"
 $baseUrl = if ($env:AICODEV_RELEASE_BASE_URL) { $env:AICODEV_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
-$t3Home = if ($env:AICODEV_HOME) { $env:AICODEV_HOME } else { Join-Path $HOME ".aicodev" }
+$aicodevHome = if ($env:AICODEV_HOME) { $env:AICODEV_HOME } else { Join-Path $HOME ".aicodev" }
 $binDir = if ($env:AICODEV_INSTALL_BIN_DIR) { $env:AICODEV_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
 # Absolute, so PATH never gets a folder that changes with the working directory.
 $binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)
@@ -164,7 +164,7 @@ if ($version -match '-preview\.') {
 
 $stem = "AICodev-$version-win32-$arch"
 $archive = "$stem.zip"
-$versionsDir = Join-Path $t3Home "runtime\versions"
+$versionsDir = Join-Path $aicodevHome "runtime\versions"
 $targetDir = Join-Path $versionsDir $version
 $marker = Join-Path $targetDir ".install-complete"
 
@@ -243,7 +243,7 @@ if (Test-Path -LiteralPath $shim) {
 # non-ASCII characters in the user's home path.
 [System.IO.File]::WriteAllText($shim, "@echo off`r`n`"$(Join-Path $targetDir 'aicodev.exe')`" %*", (New-Object System.Text.UTF8Encoding $false))
 # Pruning keeps what this shim points at; a background service cannot see $binDir otherwise.
-$launchers = Join-Path $t3Home "runtime\launchers"
+$launchers = Join-Path $aicodevHome "runtime\launchers"
 $shimPath = (Resolve-Path -LiteralPath $shim).Path
 if (-not ((Test-Path $launchers) -and ((Get-Content $launchers) -contains $shimPath))) {
   [System.IO.File]::AppendAllText($launchers, "$shimPath`r`n", (New-Object System.Text.UTF8Encoding $false))

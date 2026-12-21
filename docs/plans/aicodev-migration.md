@@ -52,8 +52,8 @@
 - [x] 将工作区内的 `@t3tools/*` 改为 `@aicodev/*`，中继包 `t3code-relay` 改为 `aicodev-relay`。同步依赖、导入、工作区过滤器、构建配置、锁文件、CI 和测试。保留第三方包名及必要的开源署名。
 - [x] 将 [服务端包和命令](../../apps/server/package.json) 及 [CLI 入口](../../apps/server/src/binCli.ts) 从 `t3` 改为 `aicodev`。同步桌面命令安装器、SSH 引导、服务管理、安装脚本、更新包名和帮助文案。确认 npm 名称和发布权限，避免覆盖原版命令。
 - [x] 将 `T3CODE_*` 改为 `AICODEV_*`，覆盖启动器、构建变量、示例环境文件和部署配置。旧版数据路径、认证与更新配置不自动继承。
-- [x] 新项目使用 `aicodev.json` 和对应的 Schema 地址。兼容读取旧 `t3.json`，两者同时存在时优先新文件并提示用户，不自动改写已有仓库。
-- [x] 逐项检查 MCP 工具名、历史工具记录、远端协议和自动化脚本。保留历史记录解析能力，涉及通信变更时先定义版本兼容策略，避免直接替换序列化字段。
+- [x] 项目配置只读写 `aicodev.json` 和 `.aicodev/vcs.json`。升级前请自行迁移旧文件，应用不会改写已有仓库。
+- [x] MCP 使用 `aicodev` 和 `aicodev-direct`，移除旧服务名解析。使用旧名称的授权规则、自动化脚本和工具选择器需要同步更新。
 - [ ] 核对 [桌面打包](../../scripts/build-desktop-artifact.ts)、GitHub Releases、安装脚本、Linux 包、更新清单、签名及校验和。使用自己的发布凭据和测试渠道验证安装与升级，不复用上游发布任务或商店地址。
 - [ ] 同步官网、文档、各端翻译和实际截图。发布前补齐适用于 AICodev 的隐私政策、服务条款及支持渠道，保留 [许可证](../../LICENSE) 和 [商标说明](../../TRADEMARK.md)。
 
@@ -93,15 +93,16 @@
 ## 2026-12-20 实施与验证记录
 
 - 完成工作区包、导入、锁文件、服务标识、环境变量、CLI/npm 启动器、安装脚本、服务单元、资源监控与截图原生辅助程序、CI 仓库保护的同步重命名。Windows 任务计划、Linux systemd 单元和 macOS LaunchAgent 使用独立的 `aicodev` 标识；服务内环境变量也改为 `AICODEV_*`。
-- 完成 `aicodev.json` 的新增读取路径，并在服务端项目加载、工作区与任务目录、图标、MCP、Git 引用读取以及 Web 设置/脚本读取中保留旧 `t3.json` 兜底；两者并存时优先新文件并记录警告。新增 `/schema/aicodev.json`，旧 schema 路由保留。
+- 服务端、Git 引用、MCP、Web、桌面和移动端统一读取 `aicodev.json`，编辑器使用 `/schema/aicodev.json`。
 - 本地元数据、移动端 Nitro 连接目录缓存、移动端数据库/通知与原生缓存路径改用独立名称；Web、桌面、移动端和 Nitro 的云端入口继续由完整配置门控，未配置时不初始化对应 Clerk/中继客户端。
 - 重新生成 `apps/web`、`apps/mobile`（含 Nitro）与 `apps/desktop` 的翻译目录并通过根目录 `i18n:check`。官网安装脚本副本已由源脚本重新同步。
-- 已通过的定向验证包括：服务端 `T3ProjectFileLoader.test.ts`、`publicConfig.test.ts`、`FeedbackReport.test.ts`，Web 云配置/托管配对/项目配置/设置搜索测试，共享 `promptLinks`、`desktopAppControl`、`t3ProjectFile` 测试，桌面身份/用户目录/后端配置/Electron 协议测试，以及 `vp run check --fix` 对 server、packages、desktop、web、mobile、mobile-nitro 修改源的检查。`build-npm-launcher.test.ts` 在 Windows 的适用用例通过，`install.test.ts` 由平台条件跳过。
+- 已通过的定向验证包括：服务端 `AICodevProjectFileLoader.test.ts`、`publicConfig.test.ts`、`FeedbackReport.test.ts`，Web 云配置/托管配对/项目配置/设置搜索测试，共享 `promptLinks`、`desktopAppControl`、`t3ProjectFile` 测试，桌面身份/用户目录/后端配置/Electron 协议测试，以及 `vp run check --fix` 对 server、packages、desktop、web、mobile、mobile-nitro 修改源的检查。`build-npm-launcher.test.ts` 在 Windows 的适用用例通过，`install.test.ts` 由平台条件跳过。
 - 未完成：正式签名包与干净环境安装、Linux/macOS 原生辅助程序实机验证、Windows 服务/单实例及真实浏览器与移动设备的端到端验收、无云配置正式构建的网络抓包。部分 Windows 本地测试因无法创建符号链接/命名管道或后台进程文件占用而不可判定，不能据此宣称对应平台验收通过。
-- 保留的旧标识仅限兼容读取、历史记录解析、第三方/上游仓库坐标及内部工具规则，例如 `t3.json` 回退、`t3code://` 旧深度链接、`t3-thread://v2` 线程链接、历史 MCP 工具名、`E4s0N/AICodev` 发布仓库、`t3code/*` lint 规则和 `t3code` 第三方归属字符串。MCP 工具名未直接替换，以免破坏历史记录与自动化调用。
+- 旧深链、历史消息归属、旧 profile、旧分支识别和旧 MCP 名称不再兼容。内部 lint 规则改为 `aicodev/*`。上游署名和引用真实问题的链接保持原址。
 - 第二轮域名与 Logo 清理已将生产配置、官网/文档/安全与商标页面、Relay 邮件模板与默认账号地址、指标脚本、测试夹具和发布工作流中的旧域名迁移到 `aicodev.cn` 及其子域名，并将根项目配置改为 `aicodev.json`。打包图标源文件、Web/移动端字标组件与原生图片资源改用 `aicodev` 文件名；重新制作了移动端深色启动页/Nitro 欢迎图，替换了官网、README 和文档中带 “T3 Code” 旧字标的截图（局部修图，非重新截取），并删除了未使用的旧概念图。Android 模块 group、Nitro Kotlin 源目录、KDE/Niri D-Bus 路径与标识、原生日志/队列标签以及移动端测试脚本中的应用 ID 和深度链接一并迁移到 `cn.aicodev.*` / `aicodev`。
-- 域名残留审计目前只剩宿主链接兼容解析的 4 处故意保留引用（`packages/shared` 的两个解析器及各自测试），用于继续打开迁移前已分享的链接；新生成的链接均使用 `app.aicodev.cn`。`t3` 线程协议、历史 MCP 工具名、内部模块名和第三方署名不属于对外域名/Logo，继续保留。
+- 项目自有名称统一为 AICodev，远程连接功能使用 AICodev Connect。旧托管链接与旧项目 Schema 路由已经移除。线程链接改用 `aicodev-thread`，工具、环境变量和原生模块同步改名。部署时须一起升级客户端和服务端，重新构建原生应用，并更新脚本中的工具名、链接与环境变量。第三方 T3 Chat、上游署名和外部依赖版本保留原名。
 - 修复 Android 冷启动红屏：`expo-observe` 的原生模块在启动时强制读取 `extra.eas.projectId`，移除上游 Expo 项目 ID 后仍被静态导入并初始化。现已移除该依赖、JS 导入和 `eas.observe` 配置，崩溃上报入口暂时关闭；待自有 EAS 项目和凭据配置完成后再启用。重新执行开发版 Android prebuild、Gradle debug 构建并安装到 `emulator-5554`，冷启动进入“Add environment”页面，未再出现 `Project ID is required` 或 HostFunction 异常。
 - 将原生客户端本地缓存、日志目录和相关构建脚本从 `~/.cache/t3code` 改为 `~/.cache/aicodev`，同时更新测试、文档、场景与 iOS source map 临时文件路径；本机已有缓存已移动到新目录。新的构建日志输出到 `C:\Users\tk\.cache\aicodev\native-clients\logs`。
 - 展示名称统一为 `AICodev`：官网和文档站的标题、导航与正文，桌面/Web/移动端及 Nitro 的应用显示名、窗口标题、清单和原生字符串，以及 README、商标、安全文档和用户文档中的展示文案。官网构建产物的标题与导航已核对为 `AICodev`。桌面安装包、AppImage、WSL 运行时和 CLI 发布包的文件名前缀改为 `AICodev-`，同步更新下载器、安装脚本、更新清单、AUR 配方和测试夹具；域名、包名、CLI 命令、环境变量、应用 ID、协议、存储键和内部可执行文件名保持原样。
-- 2026-12-21 追加审计：将 GitHub 仓库守卫、安装/更新地址、桌面更新 feed、CI/发布包过滤和文档链接统一到 `E4s0N/AICodev`；修复 `.env.example` 与官网的 `AICODEV_*` 变量、Web 启动主题脚本和其余 Web 存储键、npm 发布元数据的 `aicodev` 字段、移动端场景/工作流误用的桌面 App ID、服务与遥测名称、受管策略路径与模板，以及新生成的 PR 分支前缀。VCS 项目配置读写优先 `.aicodev/vcs.json`，继续回退读取旧 `.t3code/vcs.json`。仍需保留的 `t3code` 仅限旧深链、历史归属与 MCP 解析、旧 `t3.json`/`.t3code` 兼容读取、peer-link OAuth 标识、内部 lint 规则与类型名，以及部分测试夹具；云端资源名和 AUR 包名仍待正式发布方案决定。
+- 2026-12-21 追加审计：将 GitHub 仓库守卫、安装/更新地址、桌面更新 feed、CI/发布包过滤和文档链接统一到 `E4s0N/AICodev`；修复 `.env.example` 与官网的 `AICODEV_*` 变量、Web 启动主题脚本和其余 Web 存储键、npm 发布元数据的 `aicodev` 字段、移动端场景/工作流误用的桌面 App ID、服务与遥测名称、受管策略路径与模板，以及新生成的 PR 分支前缀。Peer link OAuth 使用 `aicodev-peer-link`，两端应同步升级并重新授权。
+- **待部署**：仓库已改用 `aicodev-bin`、`aicodev-nightly-bin`、`aicodev-marketing` 和新的 Cloudflare、AWS 资源名。上线前需准备独立的资源、密钥、角色和权限，确认中继与账号服务支持新路径，并将 `task-cache.aicodev.cn` 绑定到新 Worker。仓库改名不会迁移线上数据。

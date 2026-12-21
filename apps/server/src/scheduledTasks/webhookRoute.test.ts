@@ -65,7 +65,7 @@ const relayProof = Effect.fn("relayProof")(function* (claims: {
     typ: RELAY_HOOK_DELIVERY_TYP,
     payload: {
       iss: relayIssuer,
-      aud: `t3-env:${claims.environmentId}`,
+      aud: `aicodev-env:${claims.environmentId}`,
       sub: claims.environmentId,
       jti: `proof:${claims.deliveryId}`,
       iat: now,
@@ -92,7 +92,7 @@ const makeWebhookRouteHarness = (
       PlatformNodeCrypto.layerSignature,
     );
     const layerConfig = ServerConfig.layerTest("/repo", {
-      prefix: "t3-webhook-route-",
+      prefix: "aicodev-webhook-route-",
     }).pipe(Layer.provide(layerNode));
     const layerSecretStore = ServerSecretStore.layer.pipe(
       Layer.provide(layerConfig),
@@ -220,8 +220,8 @@ describe("webhook route", () => {
         const send = (path: string, headers: Record<string, string>) =>
           Effect.promise(() => handler(post(path, "{}", headers)));
         const relayHeaders = {
-          "x-t3-relay-delivery-id": "relay-1",
-          "x-t3-relay-received-at": receivedAt,
+          "x-aicodev-relay-delivery-id": "relay-1",
+          "x-aicodev-relay-received-at": receivedAt,
         };
         const forged = NodeCrypto.generateKeyPairSync("ed25519", {
           privateKeyEncoding: { format: "pem", type: "pkcs8" },
@@ -240,15 +240,18 @@ describe("webhook route", () => {
           hookId: "id",
           privateKey: forged.privateKey,
         });
-        yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-t3-relay-delivery": proof });
+        yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-aicodev-relay-delivery": proof });
         yield* send("/api/hooks/id/tok", relayHeaders);
-        yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-t3-relay-delivery": forgedProof });
         yield* send("/api/hooks/id/tok", {
           ...relayHeaders,
-          "x-t3-relay-delivery-id": "relay-2",
-          "x-t3-relay-delivery": proof,
+          "x-aicodev-relay-delivery": forgedProof,
         });
-        yield* send("/api/hooks/other/tok", { ...relayHeaders, "x-t3-relay-delivery": proof });
+        yield* send("/api/hooks/id/tok", {
+          ...relayHeaders,
+          "x-aicodev-relay-delivery-id": "relay-2",
+          "x-aicodev-relay-delivery": proof,
+        });
+        yield* send("/api/hooks/other/tok", { ...relayHeaders, "x-aicodev-relay-delivery": proof });
         expect(received.map((request) => request.relayDeliveryId)).toEqual([
           "relay-1",
           undefined,
@@ -277,7 +280,7 @@ describe("webhook route", () => {
         const response = yield* Effect.promise(() =>
           handler(
             new Request("http://env.local/api/hooks/id/tok", {
-              headers: { Cookie: "t3_session=session-secret", "x-github-event": "push" },
+              headers: { Cookie: "aicodev_session=session-secret", "x-github-event": "push" },
             }),
           ),
         );

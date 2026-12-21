@@ -58,7 +58,7 @@ export function projectMcpServerConfigs(
 }
 
 /**
- * The Labs gateway being off is stated once for the section, so rows still group by whether T3
+ * The Labs gateway being off is stated once for the section, so rows still group by whether AICodev
  * holds a sign-in or can sign in once the gateway is on.
  */
 export function classifyMcpServerGroup(server: McpGatewayServer): McpServerGroup {
@@ -209,11 +209,11 @@ function sameVariables(found: McpServerTransport, saved: McpServerTransport): bo
 }
 
 /**
- * Added when T3 has the server at the same address and variables under the agent's name, or the
+ * Added when AICodev has the server at the same address and variables under the agent's name, or the
  * `-<n>` name an import picks when that one is taken; a different server sharing the name is still
  * offered.
  */
-export function isAgentMcpServerInT3(
+export function isAgentMcpServerInAICodev(
   server: AgentMcpServer,
   configs: Readonly<Record<string, McpServerConfig>>,
 ): boolean {
@@ -233,7 +233,7 @@ export function sortAgentMcpServers(
 ): ReadonlyArray<AgentMcpServer> {
   const rank = (server: AgentMcpServer) => {
     if (server.transport === undefined) return 2;
-    return isAgentMcpServerInT3(server, configs) ? 1 : 0;
+    return isAgentMcpServerInAICodev(server, configs) ? 1 : 0;
   };
   return servers.toSorted(
     (left, right) => rank(left) - rank(right) || left.name.localeCompare(right.name),

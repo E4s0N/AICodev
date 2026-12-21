@@ -2,7 +2,7 @@ import type { OrchestrationV2TurnItem } from "@aicodev/contracts";
 import { splitsSurrogatePair } from "@aicodev/shared/assistantCitations";
 import { parseGrepOutput } from "@aicodev/shared/grepOutput";
 import { HTML_RENDER_TOOL_NAME } from "@aicodev/shared/htmlRender";
-import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolId } from "@aicodev/shared/aicodevMcpToolPresentation";
 import {
   commandDescription,
   formatReadToolLabel,
@@ -53,10 +53,11 @@ type ToolItemBase = Omit<
 function openCodeToolProjectionKind(
   toolName: string,
 ): "command_execution" | "file_change" | "file_search" | "web_search" | "dynamic_tool" {
-  if (toolName.startsWith("mcp__") || resolveT3McpToolId(toolName) !== null) return "dynamic_tool";
-  // OpenCode 2 registers the user's MCP servers as `t3u-<digest>-<server>`, so their tool names
+  if (toolName.startsWith("mcp__") || resolveAICodevMcpToolId(toolName) !== null)
+    return "dynamic_tool";
+  // OpenCode 2 registers the user's MCP servers as `aicodevu-<digest>-<server>`, so their tool names
   // say nothing about what the tool does.
-  if (toolName.startsWith("t3u-")) return "dynamic_tool";
+  if (toolName.startsWith("aicodevu-")) return "dynamic_tool";
   const normalized = toolName.toLowerCase();
   if (normalized === "todowrite") {
     return "dynamic_tool";

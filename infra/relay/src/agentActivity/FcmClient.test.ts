@@ -49,7 +49,7 @@ const config = {
 const input = {
   token: "device-token",
   packageName: "cn.aicodev.mobile.dev",
-  data: { t3_kind: "agent_activity", active: "true" },
+  data: { aicodev_kind: "agent_activity", active: "true" },
   alert: false,
 };
 
@@ -133,7 +133,7 @@ describe("FCM delivery", () => {
             android: {
               priority: "HIGH",
               ttl: "300s",
-              collapse_key: "t3-agent-activity",
+              collapse_key: "aicodev-agent-activity",
               restricted_package_name: input.packageName,
             },
           },

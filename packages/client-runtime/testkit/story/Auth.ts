@@ -80,7 +80,7 @@ const takeCountSnapshot = (state: ClientStoryState, ref: HostRef): CountSnapshot
   const host = state.host(ref);
   const byPath = (path: string) => host.httpRequests.filter((r) => r.pathname === path).length;
   return {
-    descriptorFetches: byPath("/.well-known/t3/environment"),
+    descriptorFetches: byPath("/.well-known/aicodev/environment"),
     wsTicketFetches: byPath("/api/auth/websocket-ticket/rpc"),
     tokenExchanges: byPath("/oauth/token"),
     hostHttpRequests: host.httpRequests.length,

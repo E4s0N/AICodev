@@ -28,7 +28,7 @@ const EXTRA_OWNERS = [
   [/^native\/kde-snap-shot\//, ["@aicodev/desktop"]],
   [/^native\/libghostty-vt\//, ["@aicodev/web", "@aicodev/mobile-nitro"]],
   // apps/server/src/cloud/ConnectReachability.test.ts checks the guide's headings.
-  [/^docs\/user\/t3-connect-troubleshooting\.md$/, ["@aicodev/cli"]],
+  [/^docs\/user\/aicodev-connect-troubleshooting\.md$/, ["@aicodev/cli"]],
   // apps/mobile-nitro imports/bundles/symlinks shared catalogs, assets, browser streams, and native sources from apps/mobile.
   [/^apps\/mobile\/gt\.config\.json$/, ["@aicodev/mobile-nitro"]],
   [/^apps\/mobile\/src\/i18n\/translations\//, ["@aicodev/mobile-nitro"]],
@@ -37,9 +37,9 @@ const EXTRA_OWNERS = [
     /^apps\/mobile\/src\/features\/(browser\/preview-stream|devices\/device-stream)\.browser\.ts$/,
     ["@aicodev/mobile-nitro"],
   ],
-  [/^apps\/mobile\/modules\/(t3-highlights|t3-terminal)\//, ["@aicodev/mobile-nitro"]],
+  [/^apps\/mobile\/modules\/(aicodev-highlights|aicodev-terminal)\//, ["@aicodev/mobile-nitro"]],
   [
-    /^apps\/mobile\/modules\/t3-preview-tunnel\/ios\/T3SocksListener\.swift$/,
+    /^apps\/mobile\/modules\/aicodev-preview-tunnel\/ios\/AICodevSocksListener\.swift$/,
     ["@aicodev/mobile-nitro"],
   ],
 ];

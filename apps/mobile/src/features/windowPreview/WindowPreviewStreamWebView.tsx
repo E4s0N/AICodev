@@ -125,7 +125,7 @@ function WindowPreviewStreamDocumentView({
   const active = useRef(false);
   const failed = useRef(false);
   const sentTransform = useRef<string | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pushes local-only zoom/pan into the page video whenever the transform changes
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- pushes local-only zoom/pan into the page video whenever the transform changes
   useEffect(() => {
     if (!active.current) return;
     const atFit = localView.scale === 1 && localView.offsetX === 0 && localView.offsetY === 0;
@@ -141,13 +141,13 @@ function WindowPreviewStreamDocumentView({
     });
     if (code !== null) webView.current?.injectJavaScript(`${code}; true;`);
   }, [epoch, localView, webView]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stops the WebView media bridge when this view unmounts
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- stops the WebView media bridge when this view unmounts
   useLayoutEffect(() => {
     active.current = true;
     const view = webView.current;
     return () => {
       active.current = false;
-      view?.injectJavaScript("window.T3WindowPreviewStream?.stop(); true;");
+      view?.injectJavaScript("window.AICodevWindowPreviewStream?.stop(); true;");
     };
   }, [webView]);
   const reportError = (code: WindowPreviewStreamErrorCode) => {

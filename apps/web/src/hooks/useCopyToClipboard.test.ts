@@ -35,7 +35,7 @@ describe("writeTextToClipboard", () => {
     const items = write.mock.calls[0]![0] as Array<{ data: Record<string, Blob> }>;
     const html = await items[0]!.data["text/html"]!.text();
     expect(html).toContain(rich);
-    expect(html).toContain("data-t3-context-fragment=");
+    expect(html).toContain("data-aicodev-context-fragment=");
   });
 });
 
@@ -77,9 +77,9 @@ describe("resolveActiveReferenceCopyTarget", () => {
   };
   const linkedPr: ThreadPullRequestLink = {
     host: "github.com",
-    repository: "pingdotgg/t3code",
+    repository: "pingdotgg/aicodev",
     number: 99,
-    url: "https://github.com/pingdotgg/t3code/pull/99",
+    url: "https://github.com/pingdotgg/aicodev/pull/99",
     source: "manual",
     linkedAt: "2026-01-01T00:00:00.000Z",
     snapshot: null,
@@ -140,10 +140,10 @@ describe("resolveActiveReferenceCopyTarget", () => {
     expect(
       resolveActiveReferenceCopyTarget({
         activeSurface: {
-          id: "pull-request:github.com:pingdotgg/t3code#14",
+          id: "pull-request:github.com:pingdotgg/aicodev#14",
           kind: "pull-request",
           projectId: "proj-1",
-          repository: "pingdotgg/t3code",
+          repository: "pingdotgg/aicodev",
           number: 14,
         },
         pullRequestUrl: null,

@@ -100,7 +100,7 @@ export function WelcomeScreen(props: {
               layout={{ flexShrink: 1 }}
             >
               {cloudConfigured
-                ? m(msg`Sign in to ${{ product: "T3 Connect" }}`)
+                ? m(msg`Sign in to ${{ product: "AICodev Connect" }}`)
                 : m(msg("Add Environment"))}
             </Text>
             <Icon name="arrow.right" size={17} color={colors.background} />

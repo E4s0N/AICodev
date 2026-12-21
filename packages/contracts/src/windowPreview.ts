@@ -24,7 +24,7 @@ export const WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH = 128;
 export const WINDOW_PREVIEW_MAX_SDP_SIGNALS_PER_EPOCH = 8;
 export const WINDOW_PREVIEW_MAX_RETAINED_ENDED_SESSIONS = 32;
 export const WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH = 64;
-export const WINDOW_PREVIEW_MAX_WHEEL_DELTA = 1_200;
+const WINDOW_PREVIEW_MAX_WHEEL_DELTA = 1_200;
 
 export const WindowPreviewSessionId = TrimmedNonEmptyString.pipe(
   Schema.brand("WindowPreviewSessionId"),

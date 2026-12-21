@@ -7,13 +7,13 @@ import type {
 } from "@aicodev/contracts";
 import { expect } from "e2e";
 
-import { test, WEB } from "./t3.ts";
+import { test, WEB } from "./aicodev.ts";
 
 test(
   "A late Load more response does not restore rows removed by Refresh",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("demo");
+  async ({ aicodev, app, browser, screen }) => {
+    await aicodev.project("demo");
     await browser.addInitScript(() => {
       const cursorKey = "github.com example/demo";
       let refreshed = false;
@@ -98,7 +98,7 @@ test(
       };
     });
 
-    await t3.open("/issues");
+    await aicodev.open("/issues");
     const loadMore = screen.getByRole("button", "Load more", { exact: true });
     await loadMore.tap();
     await screen.getByText("Older issue", { exact: true }).waitFor();

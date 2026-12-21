@@ -149,7 +149,7 @@ it.effect.each([
     expect(result.loads).toEqual([LOAD]);
     expect(result.profile).toBe(input.written);
     expect(result.output).toContain(input.said);
-    expect(result.output).toContain("This host is ready for T3's browser.");
+    expect(result.output).toContain("This host is ready for AICodev's browser.");
   }),
 );
 
@@ -178,7 +178,7 @@ it.effect.each([
     expected: { thread: [OAUTH_URL], host: [OAUTH_URL], printed: [onHost(OAUTH_URL)] },
   },
   {
-    label: "opens on this host when T3 cannot",
+    label: "opens on this host when AICodev cannot",
     env: { AICODEV_THREAD_ID: "thread-1", BROWSER: "/aicodev/bin/aicodev-browser", Browser: "x" },
     url: OAUTH_URL,
     thread: "fails" as const,

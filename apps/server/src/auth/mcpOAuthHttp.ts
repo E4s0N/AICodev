@@ -88,7 +88,7 @@ export const layerWithLinkState = <E = never>(
       const environmentAuth = yield* EnvironmentAuth.EnvironmentAuth;
       const serverEnvironment = yield* ServerEnvironment.ServerEnvironmentIdentity;
       const hostedAppUrl = yield* hostedAppUrlConfig.pipe(Effect.orElseSucceed(() => undefined));
-      // T3 Connect serves this host, so the owner can approve on the hosted app by signing in there.
+      // AICodev Connect serves this host, so the owner can approve on the hosted app by signing in there.
       const hostedApprovalUrl = (issuer: string, search: string) =>
         readLinkState().pipe(
           Effect.flatMap((state) =>

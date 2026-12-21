@@ -326,7 +326,9 @@ const layerSessionStore = SessionStore.layer.pipe(
       getEnvironmentId: Effect.succeed(environmentId),
     }),
   ),
-  Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-milestone-events-test-" })),
+  Layer.provide(
+    ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-milestone-events-test-" }),
+  ),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 

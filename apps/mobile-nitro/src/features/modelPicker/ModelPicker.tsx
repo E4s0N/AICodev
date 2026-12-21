@@ -23,7 +23,7 @@ import {
   resolveModelFavoriteSlug,
   resolveModelPreferences,
 } from "@aicodev/shared/serverSettings";
-import { T3UIKit } from "app-t3uikit";
+import { AICodevUIKit } from "app-aicodevuikit";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import {
@@ -1038,8 +1038,8 @@ function ModelPickerContent() {
   );
 }
 
-let native: T3UIKit | undefined;
-const uikit = () => (native ??= new T3UIKit());
+let native: AICodevUIKit | undefined;
+const uikit = () => (native ??= new AICodevUIKit());
 let sheet: ViewController | undefined;
 
 function presentModelSheet(target: PickerTarget): void {

@@ -1,8 +1,8 @@
 import NitroUIApp
 import NitroUIDev
 import NitroUIRuntime
-import T3Platform
-import T3UIKit
+import AICodevPlatform
+import AICodevUIKit
 import UIKit
 import os
 
@@ -19,12 +19,12 @@ final class AppDelegate: NitroUIAppDelegate {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     Self.markStartupPhase("App delegate entered")
-    T3StartupPrefetch.shared.start()
-    T3RenderWarmup.start()
+    AICodevStartupPrefetch.shared.start()
+    AICodevRenderWarmup.start()
     nitroUIRegisterAppModules()
     registerDevLoader()
-    T3AppEvents.shared.install()
-    T3IntentsBridge.install()
+    AICodevAppEvents.shared.install()
+    AICodevIntentsBridge.install()
     // apps/mobile's GLASS_HEADER_OPTIONS: transparent bar with no hairline shadow and 18 pt heavy title.
     let barAppearance = UINavigationBarAppearance()
     if #available(iOS 26.0, *) {
@@ -50,28 +50,28 @@ final class AppDelegate: NitroUIAppDelegate {
     _ application: UIApplication,
     didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
   ) {
-    T3AppEvents.shared.didRegisterForRemoteNotifications(deviceToken: deviceToken)
+    AICodevAppEvents.shared.didRegisterForRemoteNotifications(deviceToken: deviceToken)
   }
 
   func application(
     _ application: UIApplication,
     didFailToRegisterForRemoteNotificationsWithError error: Error
   ) {
-    T3AppEvents.shared.didFailToRegisterForRemoteNotifications(error: error)
+    AICodevAppEvents.shared.didFailToRegisterForRemoteNotifications(error: error)
   }
 
   override var keyCommands: [UIKeyCommand]? {
-    T3HardwareKeyboardManager.shared.keyCommands()
+    AICodevHardwareKeyboardManager.shared.keyCommands()
   }
 
   override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-    if action == T3HardwareKeyboardManager.commandSelector {
-      return T3HardwareKeyboardManager.shared.canPerform(sender: sender)
+    if action == AICodevHardwareKeyboardManager.commandSelector {
+      return AICodevHardwareKeyboardManager.shared.canPerform(sender: sender)
     }
     return super.canPerformAction(action, withSender: sender)
   }
 
-  @objc func handleT3HardwareKeyboardCommand(_ sender: UIKeyCommand) {
-    T3HardwareKeyboardManager.shared.handle(sender)
+  @objc func handleAICodevHardwareKeyboardCommand(_ sender: UIKeyCommand) {
+    AICodevHardwareKeyboardManager.shared.handle(sender)
   }
 }

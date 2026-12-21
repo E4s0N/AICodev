@@ -18,7 +18,7 @@ import {
   toolOutputImageBlocks,
   toolOutputImages,
 } from "@aicodev/shared/toolOutput";
-import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolId } from "@aicodev/shared/aicodevMcpToolPresentation";
 import { replaceThreadLinks, threadLinkCandidates } from "@aicodev/shared/threadLinks";
 import * as DateTime from "effect/DateTime";
 
@@ -28,7 +28,10 @@ export function threadReadTarget(
   item: OrchestrationV2TurnItem | undefined,
   sourceEnvironmentId: EnvironmentId,
 ) {
-  if (item?.type !== "dynamic_tool" || resolveT3McpToolId(item.toolName) !== "t3_thread_read") {
+  if (
+    item?.type !== "dynamic_tool" ||
+    resolveAICodevMcpToolId(item.toolName) !== "aicodev_thread_read"
+  ) {
     return null;
   }
   const input = isRecord(item.input) ? item.input : undefined;

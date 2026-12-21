@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site";
 import Layout from "../layouts/Layout.astro";
 
 const documents = [
@@ -37,7 +38,7 @@ const documents = [
 
     <nav class="document-list" aria-label="Legal documents">
       {documents.map((document) => (
-        <a href={document.href} class="document-card">
+        <a href={sitePath(document.href)} class="document-card">
           <span class="document-number">{document.number}</span>
           <span class="document-copy">
             <strong>{document.title}</strong>

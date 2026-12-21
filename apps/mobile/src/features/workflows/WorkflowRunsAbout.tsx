@@ -57,7 +57,7 @@ export function WorkflowRunsAbout(props: { readonly item: WorkflowRunsAboutInput
                 </Text>
               )}
             </View>
-            <Text className={cn("font-t3-medium text-xs", WORKFLOW_TONE_CLASS[state.tone])}>
+            <Text className={cn("font-aicodev-medium text-xs", WORKFLOW_TONE_CLASS[state.tone])}>
               {state.word}
             </Text>
             <SymbolView name="chevron.right" size={12} tintColorClassName="accent-icon-muted" />

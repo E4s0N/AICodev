@@ -7,7 +7,7 @@ import * as Option from "effect/Option";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
-import * as T3ProjectFileLoader from "../project/T3ProjectFileLoader.ts";
+import * as AICodevProjectFileLoader from "../project/AICodevProjectFileLoader.ts";
 
 export type WindowPreviewTargetResolution =
   | {
@@ -58,7 +58,9 @@ const make = Effect.gen(function* () {
   const projects = yield* ProjectStore.ProjectStoreV2;
   const threads = yield* ProjectionStore.ProjectionStoreV2;
   const portDiscovery = yield* Effect.serviceOption(PortScanner.PortDiscovery);
-  const projectFileLoader = yield* Effect.serviceOption(T3ProjectFileLoader.T3ProjectFileLoader);
+  const projectFileLoader = yield* Effect.serviceOption(
+    AICodevProjectFileLoader.AICodevProjectFileLoader,
+  );
 
   const resolve: WindowPreviewTargets["Service"]["resolve"] = Effect.fn(
     "WindowPreviewTargets.resolve",

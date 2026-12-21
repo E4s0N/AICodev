@@ -87,7 +87,7 @@ const handoff: OrchestrationV2ContextHandoff = {
   summaryText: "",
   history: {
     messages,
-    coverage: "Historical context; retrieve thread:handoff with t3_thread_read.",
+    coverage: "Historical context; retrieve thread:handoff with aicodev_thread_read.",
     omittedItems: 0,
   },
   createdByProviderInstanceId: null,
@@ -684,7 +684,7 @@ describe("handoff delivery", () => {
     }),
   );
 
-  // https://github.com/pingdotgg/t3code/issues/48600
+  // https://github.com/pingdotgg/aicodev/issues/48600
   it.effect("fits a short retry handoff into a large window that has not reached compaction", () =>
     Effect.gen(function* () {
       const resumed: OrchestrationV2ProviderThread = {

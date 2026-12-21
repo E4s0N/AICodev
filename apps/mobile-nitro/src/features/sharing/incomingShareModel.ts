@@ -1,5 +1,5 @@
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@aicodev/contracts";
-import type { IncomingSharePayload } from "app-t3platform";
+import type { IncomingSharePayload } from "app-aicodevplatform";
 
 export interface ParsedIncomingShare {
   readonly fingerprint: string;

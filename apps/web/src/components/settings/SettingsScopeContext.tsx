@@ -1,5 +1,9 @@
-import { type EnvironmentId, PROJECT_FILE_NAMES, type T3ProjectFile } from "@aicodev/contracts";
-import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
+import {
+  type EnvironmentId,
+  AICODEV_PROJECT_FILE_NAME,
+  type AICodevProjectFile,
+} from "@aicodev/contracts";
+import { parseAICodevProjectFile } from "@aicodev/shared/aicodevProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useMessages } from "gt-react";
@@ -28,28 +32,19 @@ type ProjectFileMember = readonly [
 const memberProjectFilesAtom = Atom.family((membersKey: string) => {
   const members = JSON.parse(membersKey) as ReadonlyArray<ProjectFileMember>;
   return Atom.make((get) => {
-    const files = new Map<string, T3ProjectFile | null>();
+    const files = new Map<string, AICodevProjectFile | null>();
     for (const [environmentId, workspaceRoot, physicalProjectKey] of members) {
-      let data = null;
-      let pending = false;
-      for (const relativePath of PROJECT_FILE_NAMES) {
-        const result = get(getProjectFileQueryAtom(environmentId, workspaceRoot, relativePath));
-        if (result.waiting) {
-          pending = true;
-          break;
-        }
-        const candidate =
-          get(optimisticFileAtom(environmentId, workspaceRoot, relativePath))?.data ??
-          AsyncResult.getOrElse(result, () => null);
-        if (candidate !== null && candidate.exists !== false) {
-          data = candidate;
-          break;
-        }
-      }
-      if (pending) continue;
+      const relativePath = AICODEV_PROJECT_FILE_NAME;
+      const result = get(getProjectFileQueryAtom(environmentId, workspaceRoot, relativePath));
+      if (result.waiting) continue;
+      const data =
+        get(optimisticFileAtom(environmentId, workspaceRoot, relativePath))?.data ??
+        AsyncResult.getOrElse(result, () => null);
       files.set(
         physicalProjectKey,
-        data === null || data.truncated ? null : parseT3ProjectFile(data.contents),
+        data === null || data.exists === false || data.truncated
+          ? null
+          : parseAICodevProjectFile(data.contents),
       );
     }
     return files;

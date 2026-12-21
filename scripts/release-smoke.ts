@@ -17,23 +17,23 @@ const workspaceFiles = [
   "apps/desktop/package.json",
   "apps/web/package.json",
   "apps/mobile/package.json",
-  "apps/mobile/modules/t3-highlights/package.json",
-  "apps/mobile/modules/t3-source-text/package.json",
-  "apps/mobile/modules/t3-review-diff/package.json",
-  "apps/mobile/modules/t3-terminal/package.json",
+  "apps/mobile/modules/aicodev-highlights/package.json",
+  "apps/mobile/modules/aicodev-source-text/package.json",
+  "apps/mobile/modules/aicodev-review-diff/package.json",
+  "apps/mobile/modules/aicodev-terminal/package.json",
   "apps/mobile-nitro/package.json",
-  "apps/mobile-nitro/Modules/T3Clerk/package.json",
-  "apps/mobile-nitro/Modules/T3Highlights/package.json",
-  "apps/mobile-nitro/Modules/T3Markdown/package.json",
-  "apps/mobile-nitro/Modules/T3Platform/package.json",
-  "apps/mobile-nitro/Modules/T3ReviewDiff/package.json",
-  "apps/mobile-nitro/Modules/T3Terminal/package.json",
-  "apps/mobile-nitro/Modules/T3UIKit/package.json",
-  "apps/mobile-nitro/Modules/T3Voice/package.json",
+  "apps/mobile-nitro/Modules/AICodevClerk/package.json",
+  "apps/mobile-nitro/Modules/AICodevHighlights/package.json",
+  "apps/mobile-nitro/Modules/AICodevMarkdown/package.json",
+  "apps/mobile-nitro/Modules/AICodevPlatform/package.json",
+  "apps/mobile-nitro/Modules/AICodevReviewDiff/package.json",
+  "apps/mobile-nitro/Modules/AICodevTerminal/package.json",
+  "apps/mobile-nitro/Modules/AICodevUIKit/package.json",
+  "apps/mobile-nitro/Modules/AICodevVoice/package.json",
   "apps/docs/package.json",
   "apps/marketing/package.json",
   "infra/relay/package.json",
-  "oxlint-plugin-t3code/package.json",
+  "oxlint-plugin-aicodev/package.json",
   "packages/audio-cpp/package.json",
   "packages/client-runtime/package.json",
   "packages/contracts/package.json",
@@ -230,7 +230,7 @@ function assertMissing(path: string, message: string): void {
   }
 }
 
-const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-release-smoke-"));
+const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "aicodev-release-smoke-"));
 
 try {
   NodeChildProcess.execFileSync(

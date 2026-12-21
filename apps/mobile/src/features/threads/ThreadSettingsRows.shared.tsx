@@ -88,7 +88,7 @@ export function ModelRowContent(
             <Text
               className={cn(
                 "min-w-0 shrink text-base text-foreground",
-                props.selected ? "font-t3-semibold" : "font-t3-medium",
+                props.selected ? "font-aicodev-semibold" : "font-aicodev-medium",
               )}
               numberOfLines={props.labelNumberOfLines}
             >
@@ -96,14 +96,14 @@ export function ModelRowContent(
             </Text>
             {props.option.isDefault ? (
               <View className="rounded-md bg-foreground/[0.07] px-1.5 py-0.5">
-                <Text className="text-3xs font-t3-semibold text-foreground-muted">
+                <Text className="text-3xs font-aicodev-semibold text-foreground-muted">
                   {gt({ context: "badge on the default model" })`Default`}
                 </Text>
               </View>
             ) : null}
             {props.option.isLegacy ? (
               <View className="rounded-md bg-foreground/[0.05] px-1.5 py-0.5">
-                <Text className="text-3xs font-t3-medium text-foreground-muted">
+                <Text className="text-3xs font-aicodev-medium text-foreground-muted">
                   {gt({ context: "badge on an older model" })`Legacy`}
                 </Text>
               </View>

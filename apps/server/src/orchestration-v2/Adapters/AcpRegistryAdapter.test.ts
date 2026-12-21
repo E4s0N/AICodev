@@ -29,7 +29,7 @@ import {
 } from "@aicodev/provider-acp/testing";
 import { makeProviderFailure } from "@aicodev/provider-core/server/failure";
 import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
-import { t3AcpPromptWithInstructions } from "@aicodev/provider-core/server/orchestrationInstructions";
+import { aicodevAcpPromptWithInstructions } from "@aicodev/provider-core/server/orchestrationInstructions";
 import * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
 import type { ProviderContinuationRequest } from "@aicodev/provider-core/server/ProviderContinuationRequests";
 import * as ProviderEventLoggers from "@aicodev/provider-core/server/ProviderEventLoggers";
@@ -100,7 +100,11 @@ const selectOpt = (
 
 const toSessionUpdate = (update: Record<string, unknown>): EffectAcpSchema.SessionUpdate =>
   (update.sessionUpdate === "subagent_update" || update.sessionUpdate === "session_message"
-    ? { sessionUpdate: "_t3_unknown", originalSessionUpdate: update.sessionUpdate, raw: update }
+    ? {
+        sessionUpdate: "_aicodev_unknown",
+        originalSessionUpdate: update.sessionUpdate,
+        raw: update,
+      }
     : update) as unknown as EffectAcpSchema.SessionUpdate;
 
 const u = {
@@ -294,7 +298,8 @@ const openRegistryHarness = Effect.fn("openRegistryHarness")(function* (
   options: OpenRegistryHarnessOptions = {},
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
-  const cwd = options.cwd ?? (yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-acp-reg-" }));
+  const cwd =
+    options.cwd ?? (yield* fileSystem.makeTempDirectoryScoped({ prefix: "aicodev-acp-reg-" }));
   const instanceId = options.instanceId ?? ProviderInstanceId.make("acp-registry-test");
   const threadId = options.threadId ?? ThreadId.make("thread-acp-registry-test");
   const settings = yield* decodeRegistrySettings(
@@ -1013,24 +1018,24 @@ describe("AcpRegistryAdapter", () => {
       const http = (authorization: string, exposure: string) => [
         {
           type: "http",
-          name: "t3-code",
+          name: "aicodev",
           url: endpoint,
           headers: [
             { name: "Authorization", value: authorization },
-            { name: "t3-tool-exposure", value: exposure },
+            { name: "aicodev-tool-exposure", value: exposure },
           ],
         },
       ];
       const stdio = (authorization: string, proxy: boolean) => [
         {
-          name: "t3-code",
+          name: "aicodev",
           command: selfInvocation.command,
           args: [...selfInvocationArgs(selfInvocation, ["acp-mcp-bridge"])],
           env: [
             { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-            { name: "T3_ACP_MCP_ENDPOINT", value: endpoint },
-            { name: "T3_ACP_MCP_AUTHORIZATION", value: authorization },
-            ...(proxy ? [{ name: "T3_ACP_MCP_TOOL_EXPOSURE", value: "deferred-proxy" }] : []),
+            { name: "AICODEV_ACP_MCP_ENDPOINT", value: endpoint },
+            { name: "AICODEV_ACP_MCP_AUTHORIZATION", value: authorization },
+            ...(proxy ? [{ name: "AICODEV_ACP_MCP_TOOL_EXPOSURE", value: "deferred-proxy" }] : []),
           ],
         },
       ];
@@ -1038,7 +1043,7 @@ describe("AcpRegistryAdapter", () => {
       const copilot = yield* inspectTransport({ agentId: "github-copilot-cli" });
       assert.deepEqual(copilot.initial.httpMcpServers, http("Bearer opened-token", "deferred"));
       assert.deepEqual(copilot.initial.acpMcpServers, [
-        { type: "acp", name: "t3-code", serverId: "t3-code" },
+        { type: "acp", name: "aicodev", serverId: "aicodev" },
       ]);
       assert.deepEqual(copilot.initial.mcpServers, stdio("Bearer opened-token", false));
       assert.deepEqual(
@@ -1050,9 +1055,9 @@ describe("AcpRegistryAdapter", () => {
         copilot.initial.processEnvironment?.AICODEV_THREAD_ID,
         "thread-acp-registry-mcp-transport",
       );
-      assert.equal(copilot.initial.processEnvironment?.T3_ACP_MCP_ENDPOINT, endpoint);
+      assert.equal(copilot.initial.processEnvironment?.AICODEV_ACP_MCP_ENDPOINT, endpoint);
       assert.equal(
-        copilot.initial.processEnvironment?.T3_ACP_MCP_AUTHORIZATION,
+        copilot.initial.processEnvironment?.AICODEV_ACP_MCP_AUTHORIZATION,
         "Bearer opened-token",
       );
 
@@ -1090,11 +1095,11 @@ describe("AcpRegistryAdapter", () => {
             type: "text",
             text:
               n === 1
-                ? t3AcpPromptWithInstructions({
+                ? aicodevAcpPromptWithInstructions({
                     prompt: "test prompt",
                     state: {
                       interactionMode: "default",
-                      hasT3Mcp: false,
+                      hasAICodevMcp: false,
                       hasDeviceTools: false,
                       hasBrowserTools: false,
                     },
@@ -2014,7 +2019,8 @@ describe("AcpRegistryAdapter", () => {
           [
             "grandchild",
             u.term("nested-terminal", {
-              command: "/usr/bin/node /srv/t3/bin.ts acp-mcp-call orchestrator_capabilities {}",
+              command:
+                "/usr/bin/node /srv/aicodev/bin.ts acp-mcp-call orchestrator_capabilities {}",
             }),
           ],
           ["grandchild", u.termChunk("nested-terminal", "{}\n")],
@@ -2077,7 +2083,7 @@ describe("AcpRegistryAdapter", () => {
                 i.type === "dynamic_tool" &&
                 i.nativeItemRef?.nativeId === "agent-1:session:grandchild:tool:terminal-tool" &&
                 i.threadId === resumedRow?.childThreadId &&
-                i.toolName === "t3-code.orchestrator_capabilities",
+                i.toolName === "aicodev.orchestrator_capabilities",
             ),
         );
         assert.isTrue(yield* reg.harness.session.hasPendingBackgroundWork!);
@@ -2461,7 +2467,7 @@ describe("AcpRegistryAdapter", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-reg-elicit-" });
+        const dir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "aicodev-reg-elicit-" });
         const expectedResult =
           typeof fixture.expected === "function" ? fixture.expected(dir, path) : fixture.expected;
         let preparedAnswers = fixture.answers;

@@ -12,7 +12,7 @@ import {
 import { Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
 
-import { t3Platform } from "../platform/native.ts";
+import { aicodevPlatform } from "../platform/native.ts";
 import { appAtomRegistry } from "./registry.ts";
 
 /**
@@ -60,7 +60,7 @@ let writes: Promise<void> = Promise.resolve();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 function load() {
-  loading ??= t3Platform()
+  loading ??= aicodevPlatform()
     .readCacheFile(DRAFTS_FILE)
     .catch(() => undefined)
     .then((raw) => {
@@ -120,7 +120,10 @@ function scheduleSave() {
                 ],
           ),
         );
-        return t3Platform().writeCacheFile(DRAFTS_FILE, encodeDocument({ version: 1, drafts }));
+        return aicodevPlatform().writeCacheFile(
+          DRAFTS_FILE,
+          encodeDocument({ version: 1, drafts }),
+        );
       })
       // A failed write leaves the draft in memory; the next edit writes again.
       .catch(() => undefined);

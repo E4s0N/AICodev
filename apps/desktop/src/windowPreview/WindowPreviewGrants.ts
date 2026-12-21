@@ -26,7 +26,7 @@ export interface WindowPreviewGrantStore {
   }) => Promise<void>;
 }
 
-export const WINDOW_PREVIEW_GRANTS_MAX = 64;
+const WINDOW_PREVIEW_GRANTS_MAX = 64;
 
 const grantKey = (input: { readonly projectId: string; readonly sourceId: string }): string =>
   `${input.projectId}\u0000${input.sourceId}`;

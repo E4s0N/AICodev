@@ -89,7 +89,7 @@ describe("publicProxy", () => {
     Effect.gen(function* () {
       const interfaces: ReturnType<typeof NodeOS.networkInterfaces> = {
         ...NodeOS.networkInterfaces(),
-        "t3-test": [
+        "aicodev-test": [
           {
             address: OWN_PUBLIC_IPV4,
             netmask: "255.255.255.0",

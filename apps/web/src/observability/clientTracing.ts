@@ -57,7 +57,7 @@ const CLIENT_TRACING_RESOURCE = {
     "service.namespace": "aicodev",
     "service.instance.id": ClientTracer.serviceInstanceId,
     ...releaseResourceAttributes(RELEASE_CHANNEL),
-    "service.runtime": "t3-web",
+    "service.runtime": "aicodev-web",
     "aicodev.client.surface": isElectron ? "desktop" : "web",
     "service.version": APP_VERSION,
     ...browserResourceAttributes(),

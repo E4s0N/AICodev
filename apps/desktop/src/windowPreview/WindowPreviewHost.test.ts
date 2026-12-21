@@ -92,7 +92,7 @@ const makeFakePort = (): {
     const renderGoneListeners: Array<() => void> = [];
     const window: FakeWindow = {
       options,
-      mediaSourceId: `window:t3-self-${state.windows.length + 1}`,
+      mediaSourceId: `window:aicodev-self-${state.windows.length + 1}`,
       ipcHandlers,
       ipcListeners,
       sent,

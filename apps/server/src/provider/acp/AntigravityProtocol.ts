@@ -4,7 +4,7 @@ import type {
   UserInputQuestion,
 } from "@aicodev/contracts";
 import { isWorkspaceImagePreviewPath } from "@aicodev/shared/filePreview";
-import { resolveT3McpToolId } from "@aicodev/shared/t3McpToolPresentation";
+import { resolveAICodevMcpToolId } from "@aicodev/shared/aicodevMcpToolPresentation";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
@@ -618,7 +618,7 @@ function antigravityClientReadPath(update: {
 
 /**
  * The agent never completes a subagent's `client_view_file` call, then fails every open call
- * with the next unrelated step error. Report reads T3 served as completed instead.
+ * with the next unrelated step error. Report reads AICodev served as completed instead.
  */
 export function makeAntigravityReadRepair() {
   type Outcome = "served" | "refused";
@@ -636,7 +636,7 @@ export function makeAntigravityReadRepair() {
     },
     /**
      * Each `fs/read_text_file` request answers the oldest open read of its path, in order.
-     * Returns the call a served read completes, so T3 can report it without waiting.
+     * Returns the call a served read completes, so AICodev can report it without waiting.
      */
     attempted: (path: string, served: boolean) => {
       const outcome = served ? "served" : "refused";
@@ -717,11 +717,11 @@ function stripAntigravityToolSummary(value: unknown): unknown {
 }
 
 /**
- * agy adds its own `toolSummary` to MCP call arguments. T3 records its MCP results under the
+ * agy adds its own `toolSummary` to MCP call arguments. AICodev records its MCP results under the
  * arguments it received, so the summary is dropped before the shared adapter matches them.
- * Untitled updates cannot be identified and are stripped too; titled non-T3 calls keep it.
+ * Untitled updates cannot be identified and are stripped too; titled non-AICodev calls keep it.
  */
-function withoutT3McpToolSummary(
+function withoutAICodevMcpToolSummary(
   update: Extract<
     EffectAcpSchema.SessionNotification["update"],
     { readonly sessionUpdate: "tool_call" | "tool_call_update" }
@@ -741,7 +741,7 @@ function withoutT3McpToolSummary(
     });
     if (
       identity === undefined ||
-      resolveT3McpToolId(`${identity.server}.${identity.tool}`) === null
+      resolveAICodevMcpToolId(`${identity.server}.${identity.tool}`) === null
     ) {
       return rawInput;
     }
@@ -750,7 +750,11 @@ function withoutT3McpToolSummary(
 }
 
 /** Stands in for a content entry the size limits removed or cut, so its paths read as unknown. */
-const UNREAD_TOOL_CONTENT = { type: "_t3_unknown", originalType: "unread", raw: null } as const;
+const UNREAD_TOOL_CONTENT = {
+  type: "_aicodev_unknown",
+  originalType: "unread",
+  raw: null,
+} as const;
 
 function namesSamePaths(
   sent: { readonly content: ReadonlyArray<unknown> },
@@ -832,7 +836,7 @@ export function normalizeAntigravitySessionUpdate(
               update.rawInput,
               withSentRawInputPaths(
                 update.rawInput,
-                sanitizeAntigravityToolPayload(withoutT3McpToolSummary(update)),
+                sanitizeAntigravityToolPayload(withoutAICodevMcpToolSummary(update)),
               ),
               update.status,
             ),

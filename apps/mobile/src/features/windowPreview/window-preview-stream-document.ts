@@ -145,7 +145,7 @@ export function windowPreviewStreamDocument(
   // Only the validated epoch crosses into the page; extra fields never reach the document.
   const safeConfiguration = JSON.stringify({ epoch: rawEpoch }).replace(/</g, "\\u003c");
   const safeScript = script.replace(/<\/script/gi, "<\\/script");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="${WINDOW_PREVIEW_STREAM_CSP}"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;pointer-events:none}</style></head><body><script>(function(){var failed=false;function fail(){if(failed)return;failed=true;try{if(window.T3WindowPreviewStream&&typeof window.T3WindowPreviewStream.stop==="function")window.T3WindowPreviewStream.stop()}catch(e){}try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"error",code:"offer_failed",detail:"page_error"}))}catch(e){}}window.addEventListener("error",fail);window.addEventListener("unhandledrejection",fail);window.__t3WindowPreviewFail=fail})();\n${safeScript}\ntry{if(window.T3WindowPreviewStream&&typeof window.T3WindowPreviewStream.start==="function"){window.T3WindowPreviewStream.start(${safeConfiguration})}else{window.__t3WindowPreviewFail()}}catch(e){window.__t3WindowPreviewFail()}</script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="${WINDOW_PREVIEW_STREAM_CSP}"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;pointer-events:none}</style></head><body><script>(function(){var failed=false;function fail(){if(failed)return;failed=true;try{if(window.AICodevWindowPreviewStream&&typeof window.AICodevWindowPreviewStream.stop==="function")window.AICodevWindowPreviewStream.stop()}catch(e){}try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"error",code:"offer_failed",detail:"page_error"}))}catch(e){}}window.addEventListener("error",fail);window.addEventListener("unhandledrejection",fail);window.__aicodevWindowPreviewFail=fail})();\n${safeScript}\ntry{if(window.AICodevWindowPreviewStream&&typeof window.AICodevWindowPreviewStream.start==="function"){window.AICodevWindowPreviewStream.start(${safeConfiguration})}else{window.__aicodevWindowPreviewFail()}}catch(e){window.__aicodevWindowPreviewFail()}</script></body></html>`;
 }
 
 /**
@@ -157,7 +157,7 @@ export function windowPreviewStreamInjection(
   command: unknown,
 ): string | null {
   if (!isWindowPreviewStreamEpoch(currentEpoch) || !isRecord(command)) return null;
-  const target = "window.T3WindowPreviewStream";
+  const target = "window.AICodevWindowPreviewStream";
   const method = command["method"];
   if (method === "stop") return `${target}?.stop()`;
   if (method === "setPaused") {

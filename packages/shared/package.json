@@ -249,9 +249,9 @@
       "types": "./src/projectSettings.ts",
       "import": "./src/projectSettings.ts"
     },
-    "./t3ProjectFile": {
-      "types": "./src/t3ProjectFile.ts",
-      "import": "./src/t3ProjectFile.ts"
+    "./aicodevProjectFile": {
+      "types": "./src/aicodevProjectFile.ts",
+      "import": "./src/aicodevProjectFile.ts"
     },
     "./orchestrationTiming": {
       "types": "./src/orchestrationTiming.ts",
@@ -533,13 +533,13 @@
       "types": "./src/orchestrationV2Timeline.ts",
       "import": "./src/orchestrationV2Timeline.ts"
     },
-    "./t3McpToolPresentation": {
-      "types": "./src/t3McpToolPresentation.ts",
-      "import": "./src/t3McpToolPresentation.ts"
+    "./aicodevMcpToolPresentation": {
+      "types": "./src/aicodevMcpToolPresentation.ts",
+      "import": "./src/aicodevMcpToolPresentation.ts"
     },
-    "./t3McpToolPresentationCopy": {
-      "types": "./src/t3McpToolPresentationCopy.ts",
-      "import": "./src/t3McpToolPresentationCopy.ts"
+    "./aicodevMcpToolPresentationCopy": {
+      "types": "./src/aicodevMcpToolPresentationCopy.ts",
+      "import": "./src/aicodevMcpToolPresentationCopy.ts"
     },
     "./Array": {
       "types": "./src/Array.ts",

@@ -135,13 +135,12 @@ export function buildAgentActivityWidgetPayload(
     return {
       props: {
         text: agentActivityText(0, resolve),
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
         title: "AICodev",
         subtitle:
           source.kind === "signed-out"
-            ? resolve(msg`Sign in to ${{ product: "T3 Connect" }} to see agents`)
+            ? resolve(msg`Sign in to ${{ product: "AICodev Connect" }} to see agents`)
             : source.kind === "unavailable"
-              ? resolve(msg`Couldn't reach ${{ product: "T3 Connect" }}`)
+              ? resolve(msg`Couldn't reach ${{ product: "AICodev Connect" }}`)
               : source.kind === "loading"
                 ? resolve(msg("Loading agents…"))
                 : resolve(msg("No active agents")),

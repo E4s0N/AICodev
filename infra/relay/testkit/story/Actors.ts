@@ -365,7 +365,7 @@ export const User = {
       readonly endpoint?: {
         readonly httpBaseUrl: string;
         readonly wsBaseUrl: string;
-        readonly providerKind: "manual" | "cloudflare_tunnel" | "t3_relay";
+        readonly providerKind: "manual" | "cloudflare_tunnel" | "aicodev_relay";
       };
       readonly registerResponder?: boolean;
     },
@@ -433,7 +433,7 @@ export const User = {
       readonly endpoint?: {
         readonly httpBaseUrl: string;
         readonly wsBaseUrl: string;
-        readonly providerKind: "manual" | "cloudflare_tunnel" | "t3_relay";
+        readonly providerKind: "manual" | "cloudflare_tunnel" | "aicodev_relay";
       };
       readonly registerResponder?: boolean;
     },
@@ -1282,7 +1282,7 @@ export const Cloudflare = {
   ): Runner.StoryStep =>
     step("cloudflare", label ?? `seed ${specs.length} managed tunnels`, (state) =>
       Effect.gen(function* () {
-        const prefix = `t3coderelay-managedendpoint-${Crypto.TEST_NAMESPACE}-`;
+        const prefix = `aicodevrelay-managedendpoint-${Crypto.TEST_NAMESPACE}-`;
         const nowIso = DateTime.formatIso(yield* DateTime.now);
         const linkRows: Array<typeof RelaySchema.relayEnvironmentLinks.$inferInsert> = [];
         const allocationRows: Array<

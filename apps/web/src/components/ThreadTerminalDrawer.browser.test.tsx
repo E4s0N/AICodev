@@ -526,7 +526,7 @@ it("only activates terminal paths confirmed to exist on their environment", asyn
     act(() => fixture.surfaceOptions.at(-1)!.onLinkHover!(text, ...fallbacks));
 
   expect(canActivate("https://example.com")).toBe(true);
-  for (const branch of ["t3/fix-html-image-details", "t3/fix-html-…mage-details"]) {
+  for (const branch of ["aicodev/fix-html-image-details", "aicodev/fix-html-…mage-details"]) {
     const candidates = extractTerminalLinks(branch);
     expect(candidates.length).toBeGreaterThan(0);
     for (const candidate of candidates) {

@@ -58,7 +58,7 @@ function DiskTooltip({
   const diskCount = storage.disks.length;
   const hasWarning = diskPressure === "severe" || diskPressure === "elevated";
   const warningFreeBytes =
-    storage.primarySource === "t3"
+    storage.primarySource === "aicodev"
       ? pressureFreeBytes != null
         ? Math.min(storage.primary.freeBytes, pressureFreeBytes)
         : storage.primary.freeBytes
@@ -126,8 +126,7 @@ function DiskTooltip({
             <div key={disk.mount} className="col-span-3 grid grid-cols-subgrid items-baseline">
               <span className="flex min-w-0 items-baseline gap-1.5">
                 <span className="truncate text-foreground">{disk.displayName}</span>
-                {disk.isT3Storage ? (
-                  // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+                {disk.isAICodevStorage ? (
                   <span className="shrink-0 text-3xs text-muted-foreground">AICodev</span>
                 ) : null}
               </span>

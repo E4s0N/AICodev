@@ -1,4 +1,4 @@
-import { ActivityIndicatorView } from "app-t3uikit";
+import { ActivityIndicatorView } from "app-aicodevuikit";
 import { registerView, type SharedViewProps, viewPropsSetters } from "nitro-ui-renderer";
 
 declare module "nitro-ui-renderer" {

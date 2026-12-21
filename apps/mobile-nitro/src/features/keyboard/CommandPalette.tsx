@@ -27,7 +27,7 @@ import {
 } from "@aicodev/shared/paletteSearch";
 import { searchMatchHintLabel } from "@aicodev/shared/paletteSearchCopy";
 import { POP_DIRECTIONAL_ISOLATE, textDirectionIsolate } from "@aicodev/shared/textDirection";
-import { T3UIKit } from "app-t3uikit";
+import { AICodevUIKit } from "app-aicodevuikit";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import {
@@ -911,8 +911,8 @@ const paletteThreadShellsAtom = quietThreadShellList(
   { followOpens: true },
 );
 
-let nativeUIKit: T3UIKit | undefined;
-const uikit = () => (nativeUIKit ??= new T3UIKit());
+let nativeUIKit: AICodevUIKit | undefined;
+const uikit = () => (nativeUIKit ??= new AICodevUIKit());
 let paletteController: ViewController | undefined;
 
 export function registerCommandPaletteCommandRunner(

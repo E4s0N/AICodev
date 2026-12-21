@@ -26,12 +26,12 @@ form button{background:#c3d4ff;color:#142346;font-weight:600}video{width:100%;ma
 <video muted autoplay playsinline hidden></video>
 </main>
 <footer><output role="status">仅限本机 ADB 转发 · 无音频</output><button id="zoom" hidden>放大</button></footer>
-<script>${script}</script><script>T3WindowStream.start()</script></html>`,
+<script>${script}</script><script>AICodevWindowStream.start()</script></html>`,
 };
 
 export function WindowPreviewLab() {
   const [open, setOpen] = useState(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- register the native Expo menu and close media when Android backgrounds the app
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- register the native Expo menu and close media when Android backgrounds the app
   useEffect(() => {
     void registerDevMenuItems([
       { name: "Window Preview Lab", shouldCollapse: true, callback: () => setOpen(true) },

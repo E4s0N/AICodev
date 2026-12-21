@@ -281,7 +281,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
 
   const autoControlSession = useRef<string | null>(null);
   const startControl = useEffectEvent(requestControl);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- acquire the remote lease once after the first frame, never on release or resume
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- acquire the remote lease once after the first frame, never on release or resume
   useEffect(() => {
     const session = state.session;
     if (
@@ -597,7 +597,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
 
   const sessionId =
     state.phase === "ended" || state.phase === "failed" ? null : (state.session?.sessionId ?? null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps one server session stream open while a preview session is active
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- keeps one server session stream open while a preview session is active
   useEffect(() => {
     if (sessionId === null) return;
     const atom = windowPreviewEnvironment.subscribe({
@@ -620,7 +620,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const stopForLifecycle = useEffectEvent(() => {
     stopActiveSession();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- releases the remote capture and local video when the app backgrounds or the route loses focus
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- releases the remote capture and local video when the app backgrounds or the route loses focus
   useEffect(() => {
     if (focused && foreground) return;
     stopForLifecycle();
@@ -638,7 +638,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
       void stopSessionById(current.session.sessionId);
     }
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sends the stop RPC and releases the WebView when the route unmounts
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- sends the stop RPC and releases the WebView when the route unmounts
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -650,7 +650,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const stopForGate = useEffectEvent(() => {
     stopActiveSession();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- releases an active session when capability or permission gates stop passing while mounted
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- releases an active session when capability or permission gates stop passing while mounted
   useEffect(() => {
     if (gate.kind === "ready") return;
     stopForGate();
@@ -659,7 +659,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const startFromGate = useEffectEvent(() => {
     void startAttempt();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the host for approval once the gates pass while the viewer is visible and idle
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- asks the host for approval once the gates pass while the viewer is visible and idle
   useEffect(() => {
     if (gate.kind !== "ready" || !focused || !foreground) return;
     if (stateRef.current.phase !== "idle") return;
@@ -669,7 +669,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const retryRecompiling = useEffectEvent(() => {
     void startAttempt();
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors one bounded automatic recompile recovery episode into the UI across transient request failures
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- mirrors one bounded automatic recompile recovery episode into the UI across transient request failures
   useEffect(() => {
     let active = false;
     let keepBudget = false;
@@ -722,7 +722,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
     state.ended?.locallyRequested,
     state.failure,
   ]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- automatically retries a recompiling preview or transient request failure on a timer while the viewer stays focused and foregrounded
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- automatically retries a recompiling preview or transient request failure on a timer while the viewer stays focused and foregrounded
   useEffect(() => {
     if (!recompilingRecovery || gate.kind !== "ready" || !focused || !foreground) {
       return;
@@ -758,7 +758,7 @@ export function useWindowPreviewViewer(options: WindowPreviewViewerOptions): Win
   const mediaPaused = media?.paused ?? false;
   const mediaKey = media?.key ?? null;
   const pausedAppliedRef = useRef(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pauses and resumes the packaged video element as the session enters and leaves the paused phase
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- pauses and resumes the packaged video element as the session enters and leaves the paused phase
   useEffect(() => {
     if (mediaKey === null) {
       pausedAppliedRef.current = false;

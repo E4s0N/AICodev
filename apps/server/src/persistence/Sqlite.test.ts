@@ -28,7 +28,7 @@ it.effect("upgrades an existing database on a read-write worker connection", () 
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-upgrade-" });
+    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-sqlite-upgrade-" });
     const dbPath = path.join(tempDir, "state.sqlite");
     const recorded = makeRecordingSqliteClientLayer();
 
@@ -79,7 +79,7 @@ it.effect("upgrades an existing database on a read-write worker connection", () 
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
-const ownT3Home = Effect.fn(function* () {
+const ownAICodevHome = Effect.fn(function* () {
   const { serverRuntimeStatePath } = yield* ServerConfig.ServerConfig;
   // An empty home, so no boot service installed on this machine is read.
   const home = yield* (yield* FileSystem.FileSystem).makeTempDirectoryScoped();
@@ -109,14 +109,14 @@ const latestRecordedMigrationId = Effect.gen(function* () {
   return rows[0]?.id;
 });
 
-const layerT3Home = ServerConfig.layerTest(process.cwd(), { prefix: "t3-sqlite-cli-" });
+const layerAICodevHome = ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-sqlite-cli-" });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig", (it) => {
   it.effect("does not migrate an aicodev home a running server owns", () =>
     Effect.gen(function* () {
       const recorded = BUILD_MIGRATION_HEAD - 1;
       yield* migrateTo(recorded);
-      yield* ownT3Home();
+      yield* ownAICodevHome();
 
       const opened = yield* Effect.void.pipe(
         Effect.provide(SqlitePersistence.layerCliConfig),
@@ -128,7 +128,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig",
       if (opened._tag === "Failure") {
         assert.instanceOf(opened.failure, SqlitePersistence.ServerOwnsDatabaseError);
       }
-    }).pipe(Effect.scoped, Effect.provide(layerT3Home)),
+    }).pipe(Effect.scoped, Effect.provide(layerAICodevHome)),
   );
 
   it.effect("rejects a newer schema before changing the journal mode or clearing statistics", () =>
@@ -150,7 +150,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig",
       );
       assert.include(failure.message, "FutureLayout");
       assert.deepEqual(yield* fs.readFile(dbPath), before);
-    }).pipe(Effect.provide(layerT3Home)),
+    }).pipe(Effect.provide(layerAICodevHome)),
   );
 
   it.effect("refuses a migration committed only in the WAL without checkpointing it", () =>
@@ -182,15 +182,15 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig",
       expect(recorded.opened.some((config) => !config.readonly)).toBe(false);
       assert.deepEqual(yield* fs.readFile(dbPath), main);
       assert.deepEqual(yield* fs.readFile(`${dbPath}-wal`), wal);
-    }).pipe(Effect.provide(layerT3Home)),
+    }).pipe(Effect.provide(layerAICodevHome)),
   );
 
   it.effect("opens a current aicodev home while a running server owns it", () =>
     Effect.gen(function* () {
       yield* migrateTo();
-      yield* ownT3Home();
+      yield* ownAICodevHome();
 
       yield* Effect.void.pipe(Effect.provide(SqlitePersistence.layerCliConfig));
-    }).pipe(Effect.scoped, Effect.provide(layerT3Home)),
+    }).pipe(Effect.scoped, Effect.provide(layerAICodevHome)),
   );
 });

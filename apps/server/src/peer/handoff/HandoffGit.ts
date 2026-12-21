@@ -1,14 +1,14 @@
 import {
   MAX_HANDOFF_SUBAGENT_BRANCHES,
-  PROJECT_FILE_NAMES,
+  AICODEV_PROJECT_FILE_NAME,
   VcsProcessTimeoutError,
-  type T3ProjectFile,
+  type AICodevProjectFile,
   type WorktreeSubmodules,
 } from "@aicodev/contracts";
 import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as KeyedLock from "@aicodev/shared/KeyedLock";
 import { resolveProjectFileBackedSetting } from "@aicodev/shared/projectSettings";
-import { parseT3ProjectFile } from "@aicodev/shared/t3ProjectFile";
+import { parseAICodevProjectFile } from "@aicodev/shared/aicodevProjectFile";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -79,7 +79,7 @@ export interface HandoffExtra {
 }
 
 /** Branches a move makes there for work that came from a subagent's own checkout. */
-export const MOVED_BRANCH_PREFIX = "t3code/moved/";
+export const MOVED_BRANCH_PREFIX = "aicodev/moved/";
 
 /** `cwd` has no commit to hand off. */
 export class HandoffNotARepositoryError extends Schema.TaggedError<HandoffNotARepositoryError>()(
@@ -190,7 +190,7 @@ export class HandoffGit extends Context.Service<
       readonly branch: string | null;
       readonly tip: string;
       readonly snapshot: string;
-      /** Project's saved worktreeSubmodules setting; null falls back to repoRoot's HEAD:t3.json. */
+      /** Project's saved worktreeSubmodules setting; null falls back to repoRoot's HEAD:aicodev.json. */
       readonly submodules?: WorktreeSubmodules | null | undefined;
       /** True when the move arrived over a non-full-access peer link. */
       readonly fenced?: boolean | undefined;
@@ -360,7 +360,7 @@ const withGitConfigs = (
   return env;
 };
 
-const handoffRef = (handoffId: string, name: string) => `refs/t3code/handoff/${handoffId}/${name}`;
+const handoffRef = (handoffId: string, name: string) => `refs/aicodev/handoff/${handoffId}/${name}`;
 
 /**
  * The checkout holds what another machine sent, and a repository can keep its hooks in the
@@ -368,7 +368,7 @@ const handoffRef = (handoffId: string, name: string) => `refs/t3code/handoff/${h
  */
 const NO_HOOKS_ARGS = ["-c", "core.hooksPath=/dev/null", "-c", "submodule.recurse=false"];
 
-const SUBMODULE_PROBE_BRANCH = "t3-handoff-init";
+const SUBMODULE_PROBE_BRANCH = "aicodev-handoff-init";
 
 /** Git 2.55+ event-level switches that shut off hooks even from unseen conditional includes. */
 const HOOK_EVENT_DISABLES: ReadonlyArray<readonly [string, string]> = [
@@ -1301,7 +1301,7 @@ const make = Effect.gen(function* () {
     const taken = yield* snapshotWorkingTree({
       topLevel,
       tip,
-      indexPath: path.join(gitDir, `t3-handoff-index-${indexName}`),
+      indexPath: path.join(gitDir, `aicodev-handoff-index-${indexName}`),
       message: "Uncommitted work when its thread moved",
       extra: true,
       env: yield* noHooksEnvFor(topLevel),
@@ -1356,7 +1356,7 @@ const make = Effect.gen(function* () {
     const branch = branchName.exitCode === 0 ? branchNameFromHeadRef(branchName.stdout) : null;
     const gitDir = yield* outPath(topLevel, ["rev-parse", "--path-format=absolute", "--git-dir"]);
     const packNoHooksEnv = yield* noHooksEnvFor(topLevel);
-    const indexPath = path.join(gitDir, `t3-handoff-index-${input.handoffId}`);
+    const indexPath = path.join(gitDir, `aicodev-handoff-index-${input.handoffId}`);
     const { snapshot, staged, indexTree, tree, tipTree } = yield* snapshotWorkingTree({
       topLevel,
       tip,
@@ -1555,16 +1555,14 @@ const make = Effect.gen(function* () {
 
   const resolveDestinationSubmoduleMode = Effect.fn("HandoffGit.resolveDestinationSubmoduleMode")(
     function* (repoRoot: string, savedSetting: WorktreeSubmodules | null | undefined) {
-      let projectFile: T3ProjectFile | null = null;
+      let projectFile: AICodevProjectFile | null = null;
       if (savedSetting == null) {
         // Read repoRoot's own HEAD so incoming bundle content cannot override destination policy.
-        for (const fileName of PROJECT_FILE_NAMES) {
-          const result = yield* git(repoRoot, ["show", `HEAD:${fileName}`], {
-            allowNonZeroExit: true,
-          }).pipe(Effect.orElseSucceed(() => null));
-          if (result === null || result.exitCode !== 0) continue;
-          projectFile = result.stdoutTruncated ? null : parseT3ProjectFile(result.stdout);
-          break;
+        const result = yield* git(repoRoot, ["show", `HEAD:${AICODEV_PROJECT_FILE_NAME}`], {
+          allowNonZeroExit: true,
+        }).pipe(Effect.orElseSucceed(() => null));
+        if (result !== null && result.exitCode === 0 && !result.stdoutTruncated) {
+          projectFile = parseAICodevProjectFile(result.stdout);
         }
       }
       return resolveProjectFileBackedSetting(

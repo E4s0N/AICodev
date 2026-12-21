@@ -1,6 +1,6 @@
-import { GITHUB_REPOSITORY_URL } from "./site";
+import { GITHUB_REPOSITORY_URL, sitePath } from "./site";
 
-export const SITE_ORIGIN = "https://aicodev.cn";
+const SITE_ORIGIN = new URL(sitePath("/"), import.meta.env.SITE).href.replace(/\/$/, "");
 export const SITE_NAME = "AICodev";
 export const SITE_TAGLINE = "The open-source control plane for coding agents";
 
@@ -14,7 +14,7 @@ const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 
-export const absoluteUrl = (pathname: string): string => new URL(pathname, SITE_ORIGIN).href;
+export const absoluteUrl = (pathname: string): string => SITE_ORIGIN + pathname;
 
 export const organizationJsonLd = (): JsonLd => ({
   "@type": "Organization",

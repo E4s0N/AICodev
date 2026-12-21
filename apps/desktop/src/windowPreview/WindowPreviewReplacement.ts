@@ -30,7 +30,7 @@ export type WindowPreviewReplacementMatch =
  * processes. A deeper common ancestor (agent host, terminal emulator, explorer) only proves the
  * same login session, not the same task launching the replacement.
  */
-export const WINDOW_PREVIEW_REPLACEMENT_ANCESTOR_DEPTH = 4;
+const WINDOW_PREVIEW_REPLACEMENT_ANCESTOR_DEPTH = 4;
 
 export const normalizeWindowPreviewProcessPath = (value: string): string => {
   let trimmed = value.trim();

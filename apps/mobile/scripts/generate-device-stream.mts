@@ -19,7 +19,7 @@ async function generateWebViewScript(
       minify: true,
       lib: {
         entry: NodePath.join(mobileRoot, "src/features", feature, `${stem}.browser.ts`),
-        name: `T3${name}Stream`,
+        name: `AICodev${name}Stream`,
         formats: ["iife"],
       },
     },

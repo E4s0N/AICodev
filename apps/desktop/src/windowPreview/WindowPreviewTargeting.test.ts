@@ -152,11 +152,11 @@ describe("window preview auto targeting", () => {
 
   it("selects the browser window that came to the foreground after opening a preview URL", () => {
     const before = [
-      source("window:t3", "aicodev (Dev)", "D:\\T3\\electron.exe"),
+      source("window:aicodev", "aicodev (Dev)", "D:\\AICodev\\electron.exe"),
       source("window:edge", "New tab - Microsoft Edge", "C:\\Program Files\\Edge\\msedge.exe"),
     ];
     const after = [
-      source("window:t3", "aicodev (Dev)", "D:\\T3\\electron.exe"),
+      source("window:aicodev", "aicodev (Dev)", "D:\\AICodev\\electron.exe"),
       source("window:edge", "Vite + React - Microsoft Edge", "C:\\Program Files\\Edge\\msedge.exe"),
     ];
     expect(
@@ -164,8 +164,8 @@ describe("window preview auto targeting", () => {
         before,
         after,
         foregroundSourceId: "window:edge",
-        previousForegroundSourceId: "window:t3",
-        ownSourceIds: new Set(["window:t3"]),
+        previousForegroundSourceId: "window:aicodev",
+        ownSourceIds: new Set(["window:aicodev"]),
       })?.id,
     ).toBe("window:edge");
   });
@@ -204,13 +204,13 @@ describe("window preview auto targeting", () => {
     ).toBe("window:chrome");
   });
 
-  it("never selects T3's own windows", () => {
-    const own = new Set(["window:t3"]);
+  it("never selects AICodev's own windows", () => {
+    const own = new Set(["window:aicodev"]);
     expect(
       chooseBrowserWindowSource({
         before: [],
-        after: [source("window:t3", "aicodev (Dev)", "D:\\T3\\electron.exe")],
-        foregroundSourceId: "window:t3",
+        after: [source("window:aicodev", "aicodev (Dev)", "D:\\AICodev\\electron.exe")],
+        foregroundSourceId: "window:aicodev",
         previousForegroundSourceId: null,
         ownSourceIds: own,
       }),

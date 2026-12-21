@@ -126,7 +126,7 @@ const makeTildeProviderFixtures = Effect.fn(
   const homePath = yield* HostProcess.HomeDirectory;
   const fixtureDir = yield* fileSystem.makeTempDirectoryScoped({
     directory: homePath,
-    prefix: ".t3-provider-path-test-",
+    prefix: ".aicodev-provider-path-test-",
   });
   yield* fileSystem.writeFileString(
     path.join(fixtureDir, "package.json"),
@@ -500,7 +500,7 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
           enabled: true,
           environment: [
             {
-              name: "T3_CODEX_COLLAB_SCRIPT",
+              name: "AICODEV_CODEX_COLLAB_SCRIPT",
               value: fixtures.codexScriptPath,
               sensitive: false,
             },
@@ -552,7 +552,9 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
           [claudeId]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             enabled: true,
-            environment: [{ name: "T3_CLAUDE_SETTINGS_UNSUPPORTED", value: "1", sensitive: false }],
+            environment: [
+              { name: "AICODEV_CLAUDE_SETTINGS_UNSUPPORTED", value: "1", sensitive: false },
+            ],
             config: makeClaudeConfig({
               enabled: true,
               binaryPath: fixtures.claudeBinaryPath,
@@ -788,7 +790,7 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
         driver: ProviderDriverKind.make("claudeAgent"),
         enabled: true,
         ...(usageAccess === undefined ? {} : { usageAccess }),
-        environment: [{ name: "T3_CLAUDE_RESET_MARKER", value: marker, sensitive: false }],
+        environment: [{ name: "AICODEV_CLAUDE_RESET_MARKER", value: marker, sensitive: false }],
         config: makeClaudeConfig({
           enabled: true,
           binaryPath: fixtures.claudeBinaryPath,
@@ -867,7 +869,9 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
           environment: [
             {
               name:
-                state === "signed-out" ? "T3_CLAUDE_LOGIN_MARKER" : "T3_CLAUDE_USAGE_FAILS_UNTIL",
+                state === "signed-out"
+                  ? "AICODEV_CLAUDE_LOGIN_MARKER"
+                  : "AICODEV_CLAUDE_USAGE_FAILS_UNTIL",
               value: recovered,
               sensitive: false,
             },

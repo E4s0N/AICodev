@@ -23,7 +23,7 @@ running while you work.
 Open **View → Use Custom Frontend…** in the desktop app. On Windows and Linux, tap **Alt** to show the menu. Paste a development server URL or a build folder path, then choose **Trust and Use**. AICodev remembers this choice on this device.
 
 - **Live edits** — In a compatible AICodev checkout, run `vp run dev:web` and paste the **Local** URL. React and CSS changes usually appear without a page reload. Changes outside a component can reload the whole window.
-- **Built files** — Paste the full path to the folder containing `index.html`, such as `~/projects/t3code/apps/web/dist`, or choose **Browse…**. AICodev watches the folder and reloads when the build changes.
+- **Built files** — Paste the full path to the folder containing `index.html`, such as `~/projects/aicodev/apps/web/dist`, or choose **Browse…**. AICodev watches the folder and reloads when the build changes.
 
 Use a checkout compatible with your desktop app and servers. The URL option requires AICodev’s Vite plugin. For other build tools, use a build folder.
 
@@ -31,7 +31,7 @@ Use a checkout compatible with your desktop app and servers. The URL option requ
 
 Check **About AICodev** for your installed version. If there’s a matching release tag, start your branch from that tag. The installed app supplies the desktop bridge and local server, so a newer frontend can expect features they don’t have yet. When the app updates, [bring your fork up to date](#keep-your-fork-up-to-date).
 
-Follow the [development guide](../operations/00_development.md) to set up Vite+. Start the build from the root of your checkout.
+Follow the [development guide](https://github.com/E4s0N/AICodev/blob/main/docs/operations/00_development.md) to set up Vite+. Start the build from the root of your checkout.
 
 ```sh
 vp i
@@ -67,9 +67,9 @@ conflicts you resolved before I reload.
 5. Rebuild the way the user runs their fork. For a build folder, run `vp build` in `apps/web`, or restart `vp build --watch`. The window reloads when the new `index.html` lands. For `vp run dev:web`, restart Vite. The window reconnects on its own.
 6. Report the new tag, the conflicts you resolved and anything left for the user to check.
 
-## Use your existing T3 Connect sign-in
+## Use your existing AICodev Connect sign-in
 
-The desktop app keeps your sign-in when you switch frontends. If your frontend has no T3 Connect settings, it uses the public settings bundled with the desktop app. This works with both `vp run dev:web` and a build folder. You can leave `.env` alone.
+The desktop app keeps your sign-in when you switch frontends. If your frontend has no AICodev Connect settings, it uses the public settings bundled with the desktop app. This works with both `vp run dev:web` and a build folder. You can leave `.env` alone.
 
 If your fork configures its own deployment, supply the full set of Clerk and relay settings, and use a desktop build configured for that deployment too. The installed app only allows sign-in scripts from its own Clerk deployment. AICodev keeps the two deployments separate. Older frontends need a rebuild from a version that supports desktop defaults.
 

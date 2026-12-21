@@ -16,7 +16,10 @@ import { expandHomePath } from "@aicodev/provider-core/server/pathExpansion";
 import { splitsSurrogatePair } from "@aicodev/shared/assistantCitations";
 import * as HostProcess from "@aicodev/shared/HostProcess";
 import { fromLenientJson } from "@aicodev/shared/schemaJson";
-import { parseT3ProjectFile, readProjectFileFromDirectory } from "@aicodev/shared/t3ProjectFile";
+import {
+  parseAICodevProjectFile,
+  readProjectFileFromDirectory,
+} from "@aicodev/shared/aicodevProjectFile";
 import * as Context from "effect/Context";
 import { directoryCandidateNames } from "@aicodev/shared/directoryEntries";
 import * as Effect from "effect/Effect";
@@ -285,7 +288,7 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
   );
   const entries = yield* readEntries(root).pipe(
     Effect.mapError(
-      // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; clients show only this detail
+      // oxlint-disable-next-line aicodev/require-error-cause -- RPC wire error with no cause field; clients show only this detail
       () => new WorkspaceFoldersError({ operation: "scan", detail: `Could not read ${root}.` }),
     ),
   );
@@ -383,7 +386,7 @@ export const discoverFolders = Effect.fn("WorkspaceFolders.discover")(function* 
   const { realPath, ownsHistory } = yield* folderProbes;
   const root = path.resolve(expandHomePath(workspaceRoot.trim(), yield* HostProcess.HomeDirectory));
   const selected = yield* readProjectFileFromDirectory(root).pipe(Effect.orElseSucceed(() => null));
-  const ignored = (parseT3ProjectFile(selected?.contents ?? "")?.ignoreRepositories ?? []).map(
+  const ignored = (parseAICodevProjectFile(selected?.contents ?? "")?.ignoreRepositories ?? []).map(
     (entry) => path.resolve(root, entry),
   );
   // Everything the scan could find would be dropped, so skip the walk.
@@ -468,7 +471,7 @@ const make = Effect.gen(function* () {
   const readProject = Effect.fn("WorkspaceFolders.readProject")(function* (projectId: ProjectId) {
     const row = yield* projects.get(projectId).pipe(
       Effect.mapError(
-        // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; clients show only this detail
+        // oxlint-disable-next-line aicodev/require-error-cause -- RPC wire error with no cause field; clients show only this detail
         () => new WorkspaceFoldersError({ operation: "list", detail: "Failed to read project." }),
       ),
     );

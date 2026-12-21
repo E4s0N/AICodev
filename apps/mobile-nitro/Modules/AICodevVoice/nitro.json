@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "aicodevvoice"],
+  "apple": {
+    "moduleName": "AICodevVoice"
+  },
+  "android": {
+    "namespace": ["app", "aicodevvoice"],
+    "cxxLibName": "AICodevVoice"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

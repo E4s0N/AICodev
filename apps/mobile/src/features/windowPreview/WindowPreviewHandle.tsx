@@ -71,7 +71,7 @@ export function WindowPreviewHandle(props: {
         className="min-h-14 min-w-14 flex-row items-center justify-center gap-2 px-3"
       >
         {props.tools ? (
-          <AppText className="text-xs font-t3-medium text-primary-text">{props.tools}</AppText>
+          <AppText className="text-xs font-aicodev-medium text-primary-text">{props.tools}</AppText>
         ) : null}
         <SymbolView name="ellipsis" size={22} tintColorClassName="accent-icon" type="monochrome" />
         <View className="absolute right-2 top-2">{props.status}</View>

@@ -141,7 +141,7 @@ const makeSpeechService = (overrides: Partial<SpeechService.SpeechService["Servi
     }),
   );
 
-const serverConfigLayer = ServerConfig.layerTest(process.cwd(), { prefix: "t3-speech-http-" });
+const serverConfigLayer = ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-speech-http-" });
 const serverSettingsLayer = ServerSettings.ServerSettingsService.layerTest();
 const nodeLayer = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
 const sourceControlRegistryLayer = Layer.effect(

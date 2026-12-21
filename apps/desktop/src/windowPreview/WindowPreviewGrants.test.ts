@@ -49,7 +49,7 @@ describe("window preview grants", () => {
   });
 
   it("persists grants across store instances and tolerates a corrupt file", async () => {
-    const directory = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-grants-test-"));
+    const directory = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "aicodev-grants-test-"));
     tempDirectories.push(directory);
     const filePath = NodePath.join(directory, "nested", "window-preview-grants.json");
     const first = makeFileWindowPreviewGrantStore(filePath);
@@ -77,7 +77,7 @@ describe("window preview grants", () => {
     expect(rows[0]?.sourceId).toBe("window:6");
     expect(rows.at(-1)?.sourceId).toBe("window:69");
 
-    const directory = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-grants-test-"));
+    const directory = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "aicodev-grants-test-"));
     tempDirectories.push(directory);
     const filePath = NodePath.join(directory, "window-preview-grants.json");
     await NodeFSP.writeFile(

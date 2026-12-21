@@ -19,18 +19,18 @@ set -eu
 
 repo="E4s0N/AICodev"
 base_url="${AICODEV_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
-t3_home="${AICODEV_HOME:-$HOME/.aicodev}"
-case "$t3_home" in
+aicodev_home="${AICODEV_HOME:-$HOME/.aicodev}"
+case "$aicodev_home" in
   /*) ;;
   *)
     # Preserve cwd's trailing newlines; trim only pwd's newline and the sentinel.
-    t3_cwd="$(pwd -P && printf .)"
-    t3_home="${t3_cwd%??}/$t3_home"
+    aicodev_cwd="$(pwd -P && printf .)"
+    aicodev_home="${aicodev_cwd%??}/$aicodev_home"
     ;;
 esac
 bin_dir="${AICODEV_INSTALL_BIN_DIR:-$HOME/.local/bin}"
 # Trailing slashes would put `//` in the paths the aicodev command guard compares.
-while [ "${t3_home%/}" != "$t3_home" ] && [ "$t3_home" != / ]; do t3_home="${t3_home%/}"; done
+while [ "${aicodev_home%/}" != "$aicodev_home" ] && [ "$aicodev_home" != / ]; do aicodev_home="${aicodev_home%/}"; done
 while [ "${bin_dir%/}" != "$bin_dir" ] && [ "$bin_dir" != / ]; do bin_dir="${bin_dir%/}"; done
 # Absolute, so the PATH hint never adds a folder that changes with the working directory.
 case "$bin_dir" in /*) ;; *) bin_dir="$PWD/$bin_dir" ;; esac
@@ -217,7 +217,7 @@ esac
 
 stem="AICodev-${version}-${platform}-${arch}"
 archive="${stem}.tar.gz"
-versions_dir="${t3_home}/runtime/versions"
+versions_dir="${aicodev_home}/runtime/versions"
 target_dir="${versions_dir}/${version}"
 
 if [ -f "${target_dir}/.install-complete" ] && [ "$(cat "${target_dir}/.install-complete")" = "$version" ]; then
@@ -275,7 +275,7 @@ launcher_script() {
   printf '%s%s%s' "$launcher_head" "${quoted%x}" "$launcher_tail"
 }
 # The executable an unedited launcher script at $1 runs; a user's own wrapper prints nothing.
-script_t3() {
+script_aicodev() {
   [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c < "$1")" -le 4096 ] || return 0
   contents="$(cat "$1"; printf x)"
   contents="${contents%x}"
@@ -289,7 +289,7 @@ script_t3() {
 # Replace only this home's own aicodev launchers: into its versions, or the desktop app's launcher.
 # Anything else (a user's script, a copied binary) belongs to someone else.
 # Exactly <versions>/<version>/aicodev ($1 under $2), never another program inside a version.
-version_t3() {
+version_aicodev() {
   case "$1" in "$2"/*) ;; *) return 1 ;; esac
   case "${1#"$2"/}" in */*/*) return 1 ;; */aicodev) return 0 ;; *) return 1 ;; esac
 }
@@ -302,7 +302,7 @@ if [ -e "${bin_dir}/aicodev" ] || [ -L "${bin_dir}/aicodev" ]; then
     existing="$(readlink "${bin_dir}/aicodev" 2>/dev/null || true)"
     case "$existing" in /*) ;; *) existing="${bin_dir}/${existing}" ;; esac
   else
-    existing="$(script_t3 "${bin_dir}/aicodev")"
+    existing="$(script_aicodev "${bin_dir}/aicodev")"
   fi
   if [ -n "$existing" ]; then
     # Through a symlinked aicodev home the path names the alias; resolve its folder to compare.
@@ -311,11 +311,11 @@ if [ -e "${bin_dir}/aicodev" ] || [ -L "${bin_dir}/aicodev" ]; then
     case "$existing" in
       */./* | */../* | */. | */..) ;;
       *)
-        if version_t3 "$existing" "$versions_dir" || version_t3 "$existing" "$real_versions_dir" ||
-          [ "$existing" = "${t3_home}/bin/aicodev" ]; then owned=true; fi
+        if version_aicodev "$existing" "$versions_dir" || version_aicodev "$existing" "$real_versions_dir" ||
+          [ "$existing" = "${aicodev_home}/bin/aicodev" ]; then owned=true; fi
         ;;
     esac
-    if [ -n "$existing_dir" ] && version_t3 "${existing_dir}/${existing##*/}" "$real_versions_dir"; then
+    if [ -n "$existing_dir" ] && version_aicodev "${existing_dir}/${existing##*/}" "$real_versions_dir"; then
       owned=true
     fi
   fi
@@ -339,7 +339,7 @@ rm -f "$launcher_tmp"
 trap - EXIT
 # Pruning keeps what this launcher points at; a background service cannot see bin_dir otherwise.
 launcher="$(CDPATH='' cd -P -- "$bin_dir" && pwd)/aicodev"
-launchers="${t3_home}/runtime/launchers"
+launchers="${aicodev_home}/runtime/launchers"
 grep -qxF "$launcher" "$launchers" 2>/dev/null || printf '%s\n' "$launcher" >> "$launchers"
 if "$interactive"; then printf '\r\033[2K' >&2; fi
 printf '  %sInstalled aicodev %s%s\n\n' "$green" "$version" "$reset" >&2
@@ -377,11 +377,11 @@ if [ -n "$path_rest" ]; then
 fi
 # An aicodev earlier on PATH runs instead; the PATH command adds this folder last.
 # A PATH entry with a trailing slash gives `dir//aicodev`.
-first_t3="$(command -v aicodev 2>/dev/null | tr -s / || true)"
-case "$first_t3" in "" | "${bin_dir}/aicodev") first_t3= ;; esac
-if [ -n "$first_t3" ]; then
+first_aicodev="$(command -v aicodev 2>/dev/null | tr -s / || true)"
+case "$first_aicodev" in "" | "${bin_dir}/aicodev") first_aicodev= ;; esac
+if [ -n "$first_aicodev" ]; then
   shown="$(printf '%sx' "${bin_dir}/aicodev" | sed "s/'/'\\\\''/g")"
-  printf "  Another aicodev at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_t3" "$bold" "${shown%x}" "$reset"
+  printf "  Another aicodev at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_aicodev" "$bold" "${shown%x}" "$reset"
 else
   case ":${PATH}:" in
     *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %saicodev%s to use aicodev here, or %saicodev up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;

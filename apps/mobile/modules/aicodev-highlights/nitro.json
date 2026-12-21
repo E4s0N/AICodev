@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["aicodevhighlights"],
+  "ios": {
+    "iosModuleName": "AICodevHighlightsNative"
+  },
+  "android": {
+    "androidNamespace": ["aicodevhighlights"],
+    "androidCxxLibName": "aicodevhighlights"
+  },
+  "autolinking": {
+    "AICodevHighlights": {
+      "all": {
+        "language": "c++",
+        "implementationClassName": "HybridAICodevHighlights"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "Vendor"]
+}

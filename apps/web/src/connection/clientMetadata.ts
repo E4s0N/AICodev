@@ -77,7 +77,7 @@ export function clientPresentationMetadata(input: {
 }): AuthClientPresentationMetadata {
   if (input.desktopBridge !== undefined) {
     return {
-      // oxlint-disable-next-line t3code/no-untranslated-copy -- client label stored on the server
+      // oxlint-disable-next-line aicodev/no-untranslated-copy -- client label stored on the server
       label: "AICodev Desktop",
       deviceType: "desktop",
       os: clientOsFromElectronPlatform(input.desktopBridge.getClientPlatform()),
@@ -87,7 +87,7 @@ export function clientPresentationMetadata(input: {
   }
 
   return {
-    // oxlint-disable-next-line t3code/no-untranslated-copy -- client label stored on the server
+    // oxlint-disable-next-line aicodev/no-untranslated-copy -- client label stored on the server
     label: "AICodev Web",
     deviceType: browserDeviceType(input.identity),
     os: browserClientOs(input.identity),

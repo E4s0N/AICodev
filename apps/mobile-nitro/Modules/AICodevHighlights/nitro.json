@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "aicodevhighlights"],
+  "apple": {
+    "moduleName": "AICodevHighlights"
+  },
+  "android": {
+    "namespace": ["app", "aicodevhighlights"],
+    "cxxLibName": "AICodevHighlights"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/lexer"]
+}

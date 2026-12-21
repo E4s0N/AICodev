@@ -90,7 +90,7 @@ describe("IssueTrackerConnections", () => {
             ),
     };
     const configLayer = ServerConfig.layerTest(process.cwd(), {
-      prefix: "t3-issue-tracker-connections-test-",
+      prefix: "aicodev-issue-tracker-connections-test-",
     });
     const layer = IssueTrackerConnections.layer.pipe(
       Layer.provideMerge(IssueTrackerBindings.layer),

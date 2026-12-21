@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "aicodevuikit"],
+  "apple": {
+    "moduleName": "AICodevUIKit"
+  },
+  "android": {
+    "namespace": ["app", "aicodevuikit"],
+    "cxxLibName": "AICodevUIKit"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

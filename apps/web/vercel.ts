@@ -34,7 +34,7 @@ export const config: VercelConfig = {
     "npm install -g vite-plus && vp exec -w -- env pnpm_config_store_dir=.pnpm-store vp install --ignore-scripts --filter '@aicodev/scripts...' --filter '@aicodev/web...'",
   routes: [
     {
-      src: "/__t3code/channel",
+      src: "/__aicodev/channel",
       has: [matchers.query("channel", "nightly")],
       transforms: CLEAN_CHANNEL_QUERY_TRANSFORMS,
       headers: {
@@ -44,7 +44,7 @@ export const config: VercelConfig = {
       status: 302,
     },
     {
-      src: "/__t3code/channel",
+      src: "/__aicodev/channel",
       transforms: CLEAN_CHANNEL_QUERY_TRANSFORMS,
       headers: {
         Location: "/",

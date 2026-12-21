@@ -155,11 +155,11 @@ describe("parseAppLink", () => {
   it("extracts prompt-prefill query params for /new and /threads/:env/:id", () => {
     expect(
       parseAppLink(
-        "https://app.aicodev.cn/new?prompt=Fix+the+bug&repo=pingdotgg/t3code&provider=codex&model=gpt-5",
+        "https://app.aicodev.cn/new?prompt=Fix+the+bug&repo=pingdotgg/aicodev&provider=codex&model=gpt-5",
       ),
     ).toEqual({
       kind: "new-chat",
-      promptSearch: "prompt=Fix+the+bug&repo=pingdotgg%2Ft3code&provider=codex&model=gpt-5",
+      promptSearch: "prompt=Fix+the+bug&repo=pingdotgg%2Faicodev&provider=codex&model=gpt-5",
     });
     expect(parseAppLink("aicodev://threads/env-1/thread-1?prompt=Follow+up")).toEqual({
       kind: "thread",

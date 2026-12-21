@@ -63,7 +63,7 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
   const onViewChangeRef = useRef(onViewChange);
   const gesturesRef = useRef<WindowPreviewControlGestures | null>(null);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps native responder callbacks on the current target geometry and mode while a gesture is in flight
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- keeps native responder callbacks on the current target geometry and mode while a gesture is in flight
   useEffect(() => {
     geometryRef.current = geometry;
     sendRef.current = send;
@@ -72,7 +72,7 @@ export function WindowPreviewControlLayer(props: WindowPreviewControlLayerProps)
     viewTransformRef.current = viewTransform;
     onViewChangeRef.current = onViewChange;
   }, [geometry, send, dragMode, modifiers, viewTransform, onViewChange]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- creates one gesture controller per mounted layer and clears held input on unmount
+  // oxlint-disable-next-line aicodev/no-unreasoned-state-sync -- creates one gesture controller per mounted layer and clears held input on unmount
   useEffect(() => {
     const gestures = createWindowPreviewControlGestures({
       getLayout: () => layoutRef.current,
