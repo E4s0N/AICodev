@@ -410,9 +410,9 @@ export default defineConfig({
       "apps/mobile/ios/**",
       "apps/mobile/uniwind-types.d.ts",
       // Vendored and generated C.
-      "apps/mobile/modules/t3-highlights/Vendor/**",
-      "apps/mobile/modules/t3-highlights/cpp/generated/**",
-      "apps/mobile/modules/t3-highlights/nitrogen/generated/**",
+      "apps/mobile/modules/aicodev-highlights/Vendor/**",
+      "apps/mobile/modules/aicodev-highlights/cpp/generated/**",
+      "apps/mobile/modules/aicodev-highlights/nitrogen/generated/**",
       "apps/mobile-nitro/Modules/AICodevHighlights/lexer/Vendor/**",
       "apps/mobile-nitro/Modules/AICodevHighlights/lexer/generated/**",
       "*.icon/**",
