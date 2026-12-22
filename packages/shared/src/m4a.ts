@@ -9,7 +9,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HostProcess from "./HostProcess.ts";
 import { SpawnExecutableResolution } from "./shell.ts";
 
-export const findVoiceDecoder = Effect.gen(function* () {
+const findVoiceDecoder = Effect.gen(function* () {
   const resolve = yield* SpawnExecutableResolution;
   const platform = yield* HostProcess.Platform;
   const env = yield* HostProcess.Environment;
