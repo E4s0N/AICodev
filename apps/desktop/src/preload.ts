@@ -7,6 +7,7 @@ import type {
   DesktopPreviewRecordingInputEvent,
   DesktopPreviewTabState,
   DesktopSnapShotEvent,
+  DesktopWindowPreviewState,
 } from "@aicodev/contracts";
 import { exposeClerkBridge } from "@clerk/electron/preload";
 import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
@@ -137,6 +138,27 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     const handler = () => listener();
     ipcRenderer.on(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
     return () => ipcRenderer.removeListener(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
+  },
+  windowPreview: {
+    getState: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_GET_STATE_CHANNEL),
+    onStateChange: (listener) => {
+      const handler = (_event: Electron.IpcRendererEvent, state: unknown) => {
+        if (typeof state !== "object" || state === null) return;
+        const candidate = state as Partial<DesktopWindowPreviewState>;
+        if (
+          typeof candidate.active !== "boolean" ||
+          typeof candidate.controlActive !== "boolean" ||
+          typeof candidate.title !== "string"
+        ) {
+          return;
+        }
+        listener(candidate as DesktopWindowPreviewState);
+      };
+      ipcRenderer.on(IpcChannels.WINDOW_PREVIEW_STATE_CHANNEL, handler);
+      return () => ipcRenderer.removeListener(IpcChannels.WINDOW_PREVIEW_STATE_CHANNEL, handler);
+    },
+    stopSharing: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_STOP_CHANNEL),
+    forgetWindow: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_FORGET_CHANNEL),
   },
   onSystemResume: (listener) => {
     const handler = () => listener();

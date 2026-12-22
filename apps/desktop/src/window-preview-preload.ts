@@ -107,6 +107,16 @@ const hostBridge: WindowPreviewHostBridge = {
       (value) => (typeof value === "boolean" ? value : null),
       listener,
     ),
+  onStopRequested: (listener) => {
+    const handler = () => listener();
+    ipcRenderer.on(WINDOW_PREVIEW_IPC.stopRequested, handler);
+    return () => ipcRenderer.removeListener(WINDOW_PREVIEW_IPC.stopRequested, handler);
+  },
+  onForgetRequested: (listener) => {
+    const handler = () => listener();
+    ipcRenderer.on(WINDOW_PREVIEW_IPC.forgetRequested, handler);
+    return () => ipcRenderer.removeListener(WINDOW_PREVIEW_IPC.forgetRequested, handler);
+  },
   onOffer: (listener) => subscribe(WINDOW_PREVIEW_IPC.offer, parseOffer, listener),
   onIce: (listener) => subscribe(WINDOW_PREVIEW_IPC.viewerIce, parseViewerIce, listener),
 };

@@ -21,6 +21,8 @@ export const WINDOW_PREVIEW_IPC = {
   captureEnded: "window-preview:capture-ended",
   controlActive: "window-preview:control-active",
   capturePaused: "window-preview:capture-paused",
+  stopRequested: "window-preview:stop-requested",
+  forgetRequested: "window-preview:forget-requested",
   offer: "window-preview:offer",
   viewerIce: "window-preview:viewer-ice",
 } as const;
@@ -136,6 +138,8 @@ export interface WindowPreviewHostBridge {
   readonly captureEnded: () => void;
   readonly onControlActive: (listener: (active: boolean) => void) => () => void;
   readonly onCapturePaused: (listener: (paused: boolean) => void) => () => void;
+  readonly onStopRequested?: (listener: () => void) => () => void;
+  readonly onForgetRequested?: (listener: () => void) => () => void;
   readonly onOffer: (listener: (offer: WindowPreviewOffer) => void) => () => void;
   readonly onIce: (listener: (ice: WindowPreviewViewerIce) => void) => () => void;
 }

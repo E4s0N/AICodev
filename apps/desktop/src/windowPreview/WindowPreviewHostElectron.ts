@@ -30,6 +30,12 @@ import {
   windowPreviewKeyUpLParam,
 } from "./WindowPreviewKeyboardInput.ts";
 import { deliverWindowPreviewText } from "./WindowPreviewTextInput.ts";
+import { WINDOW_PREVIEW_STATE_CHANNEL } from "../ipc/channels.ts";
+import {
+  activateWindowPreviewDesktopSession,
+  releaseWindowPreviewDesktopSession,
+  updateWindowPreviewDesktopState,
+} from "./WindowPreviewDesktopControl.ts";
 import type {
   OpenWindowPreviewOptions,
   WindowPreviewCaptureAuthorization,
@@ -651,6 +657,26 @@ const openPreviewWindow = (
   view.setVisible(false);
   main.contentView.addChildView(view);
   let sharing = false;
+  let sharingTitle = "";
+  const sessionId = Symbol("windowPreview");
+  const publishState = (next: {
+    readonly active: boolean;
+    readonly controlActive: boolean;
+    readonly title: string;
+  }) => {
+    if (!updateWindowPreviewDesktopState(sessionId, next)) return;
+    if (!main.isDestroyed()) main.webContents.send(WINDOW_PREVIEW_STATE_CHANNEL, next);
+  };
+  const publishInactive = () => {
+    if (!releaseWindowPreviewDesktopSession(sessionId)) return;
+    if (!main.isDestroyed()) {
+      main.webContents.send(WINDOW_PREVIEW_STATE_CHANNEL, {
+        active: false,
+        controlActive: false,
+        title: "",
+      });
+    }
+  };
   const layout = () => {
     if (main.isDestroyed() || contents.isDestroyed()) return;
     const bounds = main.getContentBounds();
@@ -676,6 +702,7 @@ const openPreviewWindow = (
     placement = undefined;
   };
   const destroy = () => {
+    publishInactive();
     stopPlacement();
     if (!main.isDestroyed()) main.contentView.removeChildView(view);
     if (!contents.isDestroyed()) contents.close();
@@ -709,6 +736,7 @@ const openPreviewWindow = (
   powerMonitor.on("suspend", suspend);
   powerMonitor.on("resume", resume);
   contents.once("destroyed", () => {
+    publishInactive();
     stopPlacement();
     main.off("resize", layout);
     main.off("closed", destroy);
@@ -832,6 +860,9 @@ const openPreviewWindow = (
       },
     },
     send: (channel, payload) => {
+      if (sharing && channel === WINDOW_PREVIEW_IPC.controlActive && typeof payload === "boolean") {
+        publishState({ active: true, controlActive: payload, title: sharingTitle });
+      }
       if (!contents.isDestroyed()) contents.send(channel, payload);
     },
     loadHtml: (html) => {
@@ -845,11 +876,21 @@ const openPreviewWindow = (
     onRenderGone: (listener) => {
       contents.on("render-process-gone", listener);
     },
-    showSharing: () => {
+    showSharing: (title) => {
       if (contents.isDestroyed() || main.isDestroyed()) return;
+      sharingTitle = title;
+      activateWindowPreviewDesktopSession(sessionId, {
+        stop: () => {
+          if (!contents.isDestroyed()) contents.send(WINDOW_PREVIEW_IPC.stopRequested);
+        },
+        forget: () => {
+          if (!contents.isDestroyed()) contents.send(WINDOW_PREVIEW_IPC.forgetRequested);
+        },
+      });
       sharing = true;
       layout();
-      view.setVisible(true);
+      view.setVisible(false);
+      publishState({ active: true, controlActive: false, title });
     },
     destroy,
     isDestroyed: () => contents.isDestroyed(),

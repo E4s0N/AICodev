@@ -88,6 +88,8 @@
   let offIce = null;
   let offControlActive = null;
   let offCapturePaused = null;
+  let offStopRequested = null;
+  let offForgetRequested = null;
   let capturePaused = false;
   let initialized = false;
   let disposed = false;
@@ -981,6 +983,10 @@
     }
     offControlActive?.();
     offControlActive = null;
+    offStopRequested?.();
+    offStopRequested = null;
+    offForgetRequested?.();
+    offForgetRequested = null;
     if (offCapturePaused) {
       offCapturePaused();
       offCapturePaused = null;
@@ -1055,6 +1061,12 @@
     dom.readOnlyBadge.dataset.active = String(active);
   });
   offCapturePaused = host.onCapturePaused(handleCapturePaused);
+  if (typeof host.onStopRequested === "function") {
+    offStopRequested = host.onStopRequested(requestStop);
+  }
+  if (typeof host.onForgetRequested === "function") {
+    offForgetRequested = host.onForgetRequested(requestForget);
+  }
   if (typeof host.onOffer === "function") offOffer = host.onOffer(handleOffer);
   if (typeof host.onIce === "function") offIce = host.onIce(handleIce);
   void initialize().catch(() => {

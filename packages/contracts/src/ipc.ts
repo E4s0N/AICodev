@@ -1128,6 +1128,13 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+export const DesktopWindowPreviewStateSchema = Schema.Struct({
+  active: Schema.Boolean,
+  controlActive: Schema.Boolean,
+  title: Schema.String,
+});
+export type DesktopWindowPreviewState = typeof DesktopWindowPreviewStateSchema.Type;
+
 export interface DesktopBridge {
   isCustomFrontend?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
@@ -1146,6 +1153,12 @@ export interface DesktopBridge {
   restartAudioService?: () => Promise<boolean>;
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
+  windowPreview?: {
+    getState: () => Promise<DesktopWindowPreviewState>;
+    onStateChange: (listener: (state: DesktopWindowPreviewState) => void) => () => void;
+    stopSharing: () => Promise<void>;
+    forgetWindow: () => Promise<void>;
+  };
   onSystemResume: (listener: () => void) => () => void;
   onTrackpadScrollBegin: (listener: () => void) => () => void;
   onTrackpadScrollEnd: (listener: () => void) => () => void;
