@@ -3,7 +3,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { act, render, stubGlobal } from "../../../test/render";
-import { WindowPreviewRecordingButton } from "./WindowPreviewRecordingButton";
+import { WindowPreviewControlStatus } from "./WindowPreviewControlStatus";
 
 interface PreviewState {
   readonly active: boolean;
@@ -31,34 +31,39 @@ function makeBridge(initial: PreviewState) {
   };
 }
 
-it("flashes while controlling, shows the recording prompt and sharing actions, then grays out", async () => {
-  const preview = makeBridge({ active: true, controlActive: true, title: "Sharing Desktop" });
+it("appears only while controlling, shows the control actions, and disappears when control ends", async () => {
+  const preview = makeBridge({ active: true, controlActive: false, title: "Sharing Desktop" });
   using _bridge = stubGlobal("desktopBridge", {
     windowPreview: preview.bridge,
   } as unknown as DesktopBridge);
-  await using screen = await render(<WindowPreviewRecordingButton />);
-  const button = screen.getByRole("button", { name: "Record remote control" });
+  await using screen = await render(<WindowPreviewControlStatus />);
+  const controlButton = () => screen.getByRole("button", { name: "Remote control active" });
 
-  await expect.element(button).toBeEnabled();
+  await expect.element(controlButton()).not.toBeInTheDocument();
+
+  await act(() => preview.set({ active: true, controlActive: true, title: "Sharing Desktop" }));
+  const button = controlButton();
+  await expect.element(button).toBeVisible();
   await vi.waitFor(() =>
-    expect(button.element().querySelector('[class*="animate-pulse"]')).not.toBeNull(),
+    expect(button.element().querySelector('[class*="animate-ping"]')).not.toBeNull(),
   );
 
   await userEvent.click(button);
-  await expect.element(page.getByText("Recording", { exact: true })).toBeVisible();
-  await expect.element(page.getByText(/Recording is not available yet/)).toBeVisible();
+  await expect
+    .element(page.getByText("Another device is controlling a window on this computer."))
+    .toBeVisible();
   await expect.element(page.getByText("Sharing Desktop")).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Stop sharing" }));
   expect(preview.bridge.stopSharing).toHaveBeenCalledTimes(1);
 
   await act(() => preview.set({ active: true, controlActive: false, title: "Sharing Desktop" }));
-  await expect.element(button).toBeEnabled();
-  expect(button.element().querySelector('[class*="animate-pulse"]')).toBeNull();
-  await userEvent.click(button);
-  await expect.element(page.getByText(/Remote control has ended/)).toBeVisible();
+  await expect.element(controlButton()).not.toBeInTheDocument();
+
+  await act(() => preview.set({ active: true, controlActive: true, title: "Sharing Desktop" }));
+  await userEvent.click(controlButton());
   await userEvent.click(page.getByRole("button", { name: "Forget window" }));
   expect(preview.bridge.forgetWindow).toHaveBeenCalledTimes(1);
 
   await act(() => preview.set({ active: false, controlActive: false, title: "" }));
-  await expect.element(button).toBeDisabled();
+  await expect.element(controlButton()).not.toBeInTheDocument();
 });

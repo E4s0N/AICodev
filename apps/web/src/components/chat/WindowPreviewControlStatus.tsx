@@ -1,8 +1,6 @@
-import { CircleIcon } from "lucide-react";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
-import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "../ui/popover";
 
@@ -18,7 +16,7 @@ const INACTIVE_STATE: WindowPreviewState = {
   title: "",
 };
 
-export function WindowPreviewRecordingButton() {
+export function WindowPreviewControlStatus() {
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<WindowPreviewState>(INACTIVE_STATE);
@@ -32,7 +30,7 @@ export function WindowPreviewRecordingButton() {
     const update = (next: WindowPreviewState) => {
       if (!current) return;
       setState(next);
-      if (!next.active) setOpen(false);
+      if (!next.active || !next.controlActive) setOpen(false);
     };
     const unsubscribe = bridge.onStateChange(update);
     void bridge
@@ -45,9 +43,9 @@ export function WindowPreviewRecordingButton() {
     };
   }, [bridge]);
 
-  if (!bridge) return null;
-
   const controlling = state.active && state.controlActive;
+  if (!bridge || !controlling) return null;
+
   const stopSharing = () => {
     setOpen(false);
     void bridge.stopSharing().catch(() => {});
@@ -58,32 +56,23 @@ export function WindowPreviewRecordingButton() {
   };
 
   return (
-    <Popover open={open && state.active} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
             type="button"
-            variant="ghost"
-            size="icon-sm"
-            disabled={!state.active}
-            aria-label={gt`Record remote control`}
-            title={gt`Record remote control`}
-            data-window-preview-record
-            className="relative [-webkit-app-region:no-drag]"
+            variant="outline"
+            size="sm"
+            aria-label={gt`Remote control active`}
+            title={gt`Remote control active`}
+            data-window-preview-control
+            className="shrink-0 [-webkit-app-region:no-drag]"
           >
-            <span
-              className={cn(
-                "inline-flex size-6 items-center justify-center rounded-md",
-                controlling
-                  ? "bg-destructive/10 text-destructive motion-safe:animate-pulse"
-                  : "text-muted-foreground",
-              )}
-            >
-              <CircleIcon
-                aria-hidden
-                className={cn("size-3.5 fill-current", !controlling && "opacity-60")}
-              />
+            <span className="relative inline-flex size-2 shrink-0" aria-hidden>
+              <span className="absolute inline-flex size-full rounded-full bg-destructive opacity-50 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-destructive" />
             </span>
+            <span className="text-xs font-medium">{gt`Remote control active`}</span>
           </Button>
         }
       />
@@ -91,18 +80,13 @@ export function WindowPreviewRecordingButton() {
         <div className="flex flex-col gap-3">
           <div className="flex items-start gap-2.5">
             <span
-              className={cn(
-                "mt-1 inline-flex size-2.5 shrink-0 rounded-full",
-                controlling ? "bg-destructive" : "bg-muted-foreground/50",
-              )}
+              className="mt-1 inline-flex size-2.5 shrink-0 rounded-full bg-destructive"
               aria-hidden
             />
             <div className="min-w-0">
-              <PopoverTitle>{gt`Recording`}</PopoverTitle>
+              <PopoverTitle>{gt`Remote control active`}</PopoverTitle>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                {controlling
-                  ? gt`Recording is not available yet. This remote-control session will not save a video.`
-                  : gt`Remote control has ended. You can still stop sharing or forget this window.`}
+                {gt`Another device is controlling a window on this computer.`}
               </p>
             </div>
           </div>
