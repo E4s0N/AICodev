@@ -8,6 +8,7 @@ buildscript {
 apply plugin: 'com.android.library'
 apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'expo-module-gradle-plugin'
 
 group = 'cn.aicodev.nativecontrols'
 version = '0.0.0'
