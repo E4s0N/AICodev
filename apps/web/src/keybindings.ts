@@ -27,7 +27,7 @@ import {
 import { isElectron } from "./env";
 import { isEditableFocused } from "./lib/editableFocus";
 import { projectScriptIdFromCommand } from "./projectScripts";
-import { getKeyboardLayoutMap } from "./keyboardLayout";
+import { getKeyboardLayoutMap } from "@aicodev/shared/keyboardLayout";
 
 export type { ShortcutModifierStateLike } from "@aicodev/shared/keybindings";
 export function shortcutKeyFromEvent(

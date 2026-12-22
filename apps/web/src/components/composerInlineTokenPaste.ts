@@ -16,7 +16,7 @@ import {
   threadLinkContextReferences,
 } from "@aicodev/shared/composerContextReferences";
 
-import { restorePastedMarkdownLinks } from "~/markdown-clipboard";
+import { restorePastedMarkdownLinks } from "@aicodev/shared/markdownClipboard";
 import { readThreadShell } from "~/state/entities";
 
 const threadTitle = (ref: ScopedThreadRef) => readThreadShell(ref)?.title;

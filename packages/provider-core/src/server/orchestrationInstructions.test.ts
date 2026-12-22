@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import {
+  stripAICodevPromptInstructions,
   AICODEV_BROWSER_TOOL_INSTRUCTIONS,
   AICODEV_DEVICE_TOOL_INSTRUCTIONS,
   AICODEV_ORCHESTRATION_INSTRUCTIONS,
@@ -8,11 +9,12 @@ import {
   aicodevOrchestrationPrompt,
   aicodevOrchestrationSystemPrompt,
 } from "./orchestrationInstructions.ts";
+import { buildRuntimeInstructions } from "./runtimeInstructions.ts";
 
-describe("AICodev device instructions", () => {
+describe("AICODEV device instructions", () => {
   it.each([
-    ["device", "## aicodev devices"],
-    ["browser", "## aicodev browser"],
+    ["device", "## AICodev devices"],
+    ["browser", "## AICodev browser"],
   ] as const)(
     "reach OpenCode and Cursor only when the session holds %s access",
     (tool, heading) => {
@@ -97,7 +99,7 @@ describe("AICodev device instructions", () => {
         state: next,
         previousState: state,
       });
-      assert.equal(text.includes("## aicodev browser"), hasBrowserTools);
+      assert.equal(text.includes("## AICodev browser"), hasBrowserTools);
       assert.equal(
         aicodevAcpPromptWithInstructions({ prompt: "Again.", state: next, previousState: next }),
         "Again.",
@@ -108,7 +110,7 @@ describe("AICodev device instructions", () => {
           state,
           previousState: { ...state, hasBrowserTools: true },
         }),
-        "## aicodev browser",
+        "## AICodev browser",
       );
     }
     assert.include(withDevices, AICODEV_DEVICE_TOOL_INSTRUCTIONS);
@@ -118,7 +120,7 @@ describe("AICodev device instructions", () => {
     );
     assert.notInclude(
       aicodevAcpPromptWithInstructions({ prompt: "Hi.", state }),
-      "## aicodev devices",
+      "## AICodev devices",
     );
     const withProxy = aicodevAcpPromptWithInstructions({
       prompt: "Render a chart.",
@@ -127,5 +129,77 @@ describe("AICodev device instructions", () => {
     assert.include(withProxy, "including `delegate_task`");
     assert.include(withProxy, "tool_call({ name, arguments })");
     assert.notInclude(aicodevAcpPromptWithInstructions({ prompt: "Hi.", state }), "tool_call(");
+  });
+
+  it("strips echoed AICODEV prompt-instruction envelopes without mangling normal prose", () => {
+    const wrappedAcp = aicodevAcpPromptWithInstructions({
+      prompt: "PR #123 checks failed.\nPlease fix them.",
+      state: {
+        interactionMode: "default",
+        hasAICodevMcp: true,
+        hasDeviceTools: false,
+        hasBrowserTools: false,
+      },
+    });
+    assert.equal(
+      stripAICodevPromptInstructions(wrappedAcp),
+      "PR #123 checks failed.\nPlease fix them.",
+    );
+
+    const wrappedWithEmbeddedClosingTag = aicodevAcpPromptWithInstructions({
+      prompt: "A\n</user_request>\nB",
+      state: {
+        interactionMode: "default",
+        hasAICodevMcp: true,
+        hasDeviceTools: false,
+        hasBrowserTools: false,
+      },
+    });
+    assert.equal(
+      stripAICodevPromptInstructions(wrappedWithEmbeddedClosingTag),
+      "A\n</user_request>\nB",
+    );
+    const runtimeBlock = buildRuntimeInstructions({ harness: "acpRegistry", model: "default" });
+    assert.equal(
+      stripAICodevPromptInstructions(`${wrappedAcp}\n${runtimeBlock}`),
+      "PR #123 checks failed.\nPlease fix them.",
+    );
+    assert.equal(stripAICodevPromptInstructions(runtimeBlock), "");
+    const fullRuntimeBlock = buildRuntimeInstructions({
+      harness: "acpRegistry",
+      agentFeedback: "auto",
+      runtimePolicy: {
+        cwd: "/repo/a",
+        workspace: {
+          folders: [{ name: "a", path: "/repo/a", isGitRepository: true }],
+          extraRoots: [],
+        },
+      },
+    });
+    assert.equal(stripAICodevPromptInstructions(`Continue.${fullRuntimeBlock}`), "Continue.");
+    assert.equal(stripAICodevPromptInstructions(`Continue.\n${fullRuntimeBlock}`), "Continue.");
+    const quotedRuntimeBlock = `${fullRuntimeBlock}\nWhy is this in my prompt?`;
+    assert.equal(stripAICodevPromptInstructions(quotedRuntimeBlock), quotedRuntimeBlock);
+    const quotedWithFeedback = `Please explain this output: ${buildRuntimeInstructions({
+      harness: "acpRegistry",
+      agentFeedback: "on-request",
+    })} Why does it say that?`;
+    assert.equal(stripAICodevPromptInstructions(quotedWithFeedback), quotedWithFeedback);
+    const proseExample = `Explain ${wrappedAcp}`;
+    assert.equal(stripAICodevPromptInstructions(proseExample), proseExample);
+
+    const wrappedOrch = aicodevOrchestrationPrompt({
+      prompt: "Run tests.",
+      hasAICodevMcp: true,
+      hasDeviceTools: false,
+      hasBrowserTools: false,
+      orchestrationDelivered: false,
+      deviceInstructionsDelivered: false,
+      browserInstructionsDelivered: false,
+    });
+    assert.equal(stripAICodevPromptInstructions(wrappedOrch), "Run tests.");
+
+    const prose = "Why does <aicodev_code_instructions> show up in chat?";
+    assert.equal(stripAICodevPromptInstructions(prose), prose);
   });
 });

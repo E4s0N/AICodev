@@ -9,6 +9,7 @@ import {
   type McpAppHost,
   type McpAppHostContext,
 } from "@aicodev/client-runtime/mcp-apps";
+import { scopeThreadRef } from "@aicodev/client-runtime/environment";
 import { squashAtomCommandFailure } from "@aicodev/client-runtime/state/runtime";
 import {
   clampMcpAppHeight,
@@ -27,6 +28,7 @@ import { useEffect, useRef, useState, type FocusEvent, type ToggleEvent } from "
 import { flushSync } from "react-dom";
 
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
+import { useOpenLink } from "~/browser/useOpenLink";
 import { APP_BASE_NAME, APP_VERSION } from "~/branding";
 import { isConfirmDialogActive, requestConfirmDialog } from "~/confirmDialog";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
@@ -61,11 +63,11 @@ const fullscreenSupported =
   typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype;
 
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
-// Exclude activation left by input elsewhere in AICodev.
+// Exclude activation left by input elsewhere in AICODEV.
 const PAGE_ACTIVATION_MS = 5_000;
 
 // Frame input does not bubble here. An app can refocus itself, so focus
-// alone cannot exclude activation from input elsewhere in AICodev.
+// alone cannot exclude activation from input elsewhere in AICODEV.
 let lastPageInputAt = Number.NEGATIVE_INFINITY;
 if (typeof window !== "undefined") {
   const note = () => {
@@ -181,10 +183,12 @@ export function McpAppFrame(props: {
 
   const navigate = useNavigate();
   const view = useOwnerWindow();
+  const openLink = useOpenLink(scopeThreadRef(props.environmentId, props.conversationThreadId));
   // Read live values without rebuilding the host and losing the app session.
   const readLive = useStableCallback(() => ({
     navigate,
     fromPopout: view !== window,
+    openLink,
     theme,
     width,
     props,
@@ -250,7 +254,7 @@ export function McpAppFrame(props: {
         platform: isElectron ? "desktop" : "web",
         locale: navigator.language,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        userAgent: `aicodev/${APP_VERSION}`,
+        userAgent: `t3-code/${APP_VERSION}`,
         deviceCapabilities: {
           touch: window.matchMedia("(pointer: coarse)").matches,
           hover: window.matchMedia("(hover: hover)").matches,
@@ -266,7 +270,7 @@ export function McpAppFrame(props: {
       flushSync(() => setDisplayMode("inline"));
       const approved = await requestConfirmDialog(message);
       if (approved === undefined) {
-        throw new McpAppHostRefusal({ message: "AICodev could not ask for approval here." });
+        throw new McpAppHostRefusal({ message: "AICODEV could not ask for approval here." });
       }
       return approved;
     };
@@ -344,7 +348,7 @@ export function McpAppFrame(props: {
           });
           return;
         }
-        window.open(url, "_blank", "noopener,noreferrer");
+        await readLive().openLink(url);
       },
       sendMessage: async (text) => {
         const send = readLive().props.onSendMessage;

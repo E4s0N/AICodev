@@ -29,6 +29,7 @@ import * as AdapterHarness from "@aicodev/provider-testing/adapterHarness";
 import { AgentScope } from "@aicodev/shared/AgentScope";
 import * as HostProcess from "@aicodev/shared/HostProcess";
 import { compactDynamicToolOutput, toolOutputImages } from "@aicodev/shared/toolOutput";
+import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -74,7 +75,7 @@ import {
   PI_AICODEV_PREPARED_COMPACTION_COMMAND,
   PI_AICODEV_SERVICE_TIER_COMMAND,
 } from "./mcpExtensionSource.ts";
-import { makePiRpcConnection } from "./rpc.ts";
+import { makePiRpcConnection, PiRpcTimeoutError } from "./rpc.ts";
 
 const layerTest = AdapterHarness.testLayer();
 const decodeQuestions = Schema.decodeUnknownSync(Schema.Array(OrchestrationV2UserInputQuestion));
@@ -665,7 +666,7 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "stops provider-initiated work that has no AICodev turn owner",
+    "stops provider-initiated work that has no AICODEV turn owner",
     Effect.gen(function* () {
       const { fake, harness } = yield* openPi();
       yield* fake.emit(pi.agentStart);
@@ -740,7 +741,7 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "injects the AICodev MCP extension and bearer when a session exists",
+    "injects the AICODEV MCP extension and bearer when a session exists",
     Effect.gen(function* () {
       yield* (yield* McpProviderSessions.McpProviderSessions).set({
         environmentId: EnvironmentId.make("environment-pi-mcp"),
@@ -754,7 +755,7 @@ describe("PiAdapter", () => {
       const { fake } = yield* openPiSession();
       const { args, env } = fake.lastSpawn();
       const extensions = args.flatMap((arg, i) => (arg === "--extension" ? [args[i + 1]] : []));
-      assert.isTrue(extensions.some((file) => file?.endsWith("pi-aicodev-mcp-extension.ts")));
+      assert.isTrue(extensions.some((file) => file?.endsWith("pi-t3-mcp-extension.ts")));
       assert.notInclude(args, "--no-extensions");
       // A thread's long-lived process keeps Pi's startup model refresh unless the user opts out.
       assert.notInclude(args, "--offline");
@@ -1535,7 +1536,7 @@ describe("PiAdapter", () => {
           { content, structuredContent: structured },
         ],
         [
-          "mcp__aicodev__preview_snapshot",
+          "mcp__t3-code__preview_snapshot",
           {
             content,
             structuredContent: { content, structuredContent: { threadId: "child-thread" } },
@@ -1554,7 +1555,7 @@ describe("PiAdapter", () => {
           { content, structuredContent: { content: ["domain content"], ready: true } },
         ],
         [
-          "mcp__aicodev__preview_snapshot",
+          "mcp__t3-code__preview_snapshot",
           { content: twoText, structuredContent: { content: twoText }, details: preview },
           { content: twoText },
         ],
@@ -1673,7 +1674,7 @@ describe("PiAdapter", () => {
         const bridge = yield* Effect.promise(() =>
           loadMcpBridge({ modern: true, result: { content, structuredContent: metadata } }),
         );
-        const tool = bridge.tools.find((entry) => entry.name === "mcp__aicodev__preview_snapshot")!;
+        const tool = bridge.tools.find((entry) => entry.name === "mcp__t3-code__preview_snapshot")!;
         const result = yield* Effect.promise(() => tool.execute("screenshot", {}));
         assert.deepEqual(result.structuredContent, { content, structuredContent: metadata });
 
@@ -2295,7 +2296,7 @@ describe("PiAdapter", () => {
       );
       assert.deepEqual(forkedEntries(), ["u3"]);
 
-      // An adopted wake precedes its AICodev turn, but follows turn 1 and its steer.
+      // An adopted wake precedes its AICODEV turn, but follows turn 1 and its steer.
       fake.queueEntries(UNCAPTURED_TREE);
       yield* rollBackToFirst(uncapturedTurns(id));
       assert.deepEqual(forkedEntries(), ["u3", "u2"]);
@@ -3239,7 +3240,11 @@ describe("PiAdapter", () => {
         model: "openai/model-a",
         promptSuggestions: Effect.succeed(true),
       });
-      const turn = yield* thread.startTurn("Add a subtract function.");
+      const turn = yield* beginTurn(thread, fake, "Review this change.", {
+        createdBy: "agent",
+        creationSource: "mcp",
+      });
+      yield* turn.steer("Add a subtract function.");
       yield* fake.takeRequest("prompt");
       yield* fake.emitTurnEnd();
       assert.equal((yield* turn.awaitTerminal()).status, "completed");
@@ -3878,6 +3883,47 @@ describe("PiRpc framing", () => {
       ),
     );
   });
+
+  it.effect("fails the pending request when its response is oversized instead of timing out", () =>
+    Effect.gen(function* () {
+      const stdout = yield* Queue.unbounded<Uint8Array>();
+      const requested = yield* Deferred.make<void>();
+      const spawner = ChildProcessSpawner.make(() =>
+        Effect.succeed(
+          makeFakeChildHandle({
+            stdin: Sink.forEach(() => Deferred.succeed(requested, undefined)),
+            stdout: Stream.fromQueue(stdout),
+          }),
+        ),
+      );
+      const connection = yield* makePiRpcConnection({
+        command: "pi",
+        args: ["--mode", "rpc"],
+        cwd: undefined,
+        env: {},
+      }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
+
+      const listing = yield* connection
+        .request({ type: "get_entries" }, 15_000)
+        .pipe(Effect.exit, Effect.forkScoped);
+      yield* Deferred.await(requested);
+      const push = (text: string) =>
+        Queue.offer(stdout, new TextEncoder().encode(text)).pipe(Effect.asVoid);
+      yield* push(
+        '{"id":"t3-0","type":"response","command":"get_entries","success":true,"data":{"entries":[{"text":"',
+      );
+      const chunk = new TextEncoder().encode("x".repeat(8 * 1024 * 1024));
+      for (let i = 0; i < 32; i++) yield* Queue.offer(stdout, chunk);
+      yield* push('"}]}}\n{"type":"after_oversized"}\n');
+      assert.equal((yield* Queue.take(connection.events))["type"], "after_oversized");
+
+      yield* TestClock.adjust(Duration.millis(15_000));
+      const exit = yield* Fiber.join(listing);
+      assert.isTrue(Exit.isFailure(exit));
+      const error = Exit.isFailure(exit) ? Cause.squash(exit.cause) : undefined;
+      assert.notInstanceOf(error, PiRpcTimeoutError);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
 });
 
 describe("PiRpc early process exit", () => {

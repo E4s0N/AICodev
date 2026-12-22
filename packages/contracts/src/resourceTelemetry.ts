@@ -49,13 +49,13 @@ export const HostPressure = Schema.Struct({
   cpu: HostPressureLevel,
   /** Work waiting on storage reads and writes. */
   io: HostPressureLevel,
-  /** Free space where AICodev keeps its data and worktrees. */
+  /** Free space where AICODEV keeps its data and worktrees. */
   disk: HostPressureLevel,
   /** Free bytes on the fullest of those volumes, coarsely rounded; null when unreadable. */
   diskFreeBytes: Schema.NullOr(NonNegativeInt),
   /** The largest agents by the resource under pressure; empty while memory and CPU are calm. */
   heaviestAgents: Schema.Array(HostPressureAgent),
-  /** Null when macOS reports pressure but AICodev is below the alert threshold or cannot be measured. */
+  /** Null when macOS reports pressure but AICODEV is below the alert threshold or cannot be measured. */
   macOSMemory: Schema.optionalKey(
     Schema.NullOr(
       Schema.Struct({
@@ -127,8 +127,10 @@ export const HostDiskSnapshot = Schema.Struct({
   label: Schema.optionalKey(TrimmedNonEmptyString),
   freeBytes: NonNegativeInt,
   totalBytes: NonNegativeInt,
-  /** True when aicodev keeps its data or worktrees on this volume. */
+  /** True when AICodev keeps its data or worktrees on this volume. */
   isAICodevStorage: Schema.optionalKey(Schema.Boolean),
+  /** A Windows drive mounted in WSL can also hold the distro's virtual disk. */
+  isWslDrive: Schema.optionalKey(Schema.Boolean),
 });
 export type HostDiskSnapshot = typeof HostDiskSnapshot.Type;
 

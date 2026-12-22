@@ -1,8 +1,16 @@
+import { AuthSettingsWriteScope, type EnvironmentId } from "@aicodev/contracts";
 import {
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  SourceControlProviderKind,
-} from "@aicodev/contracts";
+  asksAfterPrompts,
+  GITHUB_STAR_PROMPT_DISMISSED_KEY,
+  GITHUB_STAR_PROMPT_IDLE_MS,
+  GITHUB_STAR_PROMPT_SENT_KEY,
+  GITHUB_STAR_PROMPT_URL,
+  githubStarPromptRepository,
+  isStarPromptDismissed,
+  isWaitingForServerSettings,
+  starPromptServersToStamp,
+  type StarPromptServer,
+} from "@aicodev/client-runtime/github-star-prompt";
 import { runAtomCommand } from "@aicodev/client-runtime/state/runtime";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
@@ -32,23 +40,10 @@ import { environmentSession, sessionHasScope } from "../state/session";
 import { sourceControlEnvironment } from "../state/sourceControl";
 import { toastManager } from "./ui/toast";
 
-// Separate keys so a count written by another tab can never undo a dismissal.
-const SENT_KEY = "aicodev:github-star-prompt:sent";
-const DISMISSED_KEY = "aicodev:github-star-prompt:dismissed";
-const REPOSITORY = "E4s0N/AICodev";
-const PROMPTS_BEFORE_ASKING = 5;
-const IDLE_MS = 30_000;
+const SENT_KEY = GITHUB_STAR_PROMPT_SENT_KEY;
+const DISMISSED_KEY = GITHUB_STAR_PROMPT_DISMISSED_KEY;
 // User-driven actions (send, navigate, type, scroll) start with one of these; touch fires pointerdown.
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel", "focus"] as const;
-
-interface StarPromptServer {
-  readonly environmentId: EnvironmentId;
-  /** Null while disconnected. */
-  readonly generation: number | null;
-  /** Null until the server's settings load. */
-  readonly dismissed: boolean | null;
-  readonly canWriteSettings: boolean;
-}
 
 const starPromptServersAtom = Atom.make((get): ReadonlyArray<StarPromptServer> =>
   [...get(environmentCatalog.catalogValueAtom).entries.keys()].map((environmentId) => ({
@@ -84,19 +79,12 @@ function readLocalStorageDismissed(): boolean {
 }
 
 function isDismissedAnywhere(): boolean {
-  return (
-    dismissedThisSession ||
-    readLocalStorageDismissed() ||
-    getClientSettings().githubStarPromptDismissed ||
-    appAtomRegistry.get(starPromptServersAtom).some((server) => server.dismissed === true)
-  );
-}
-
-// Asking before a connected server reports its settings could repeat a prompt it already dismissed.
-function isWaitingForServerSettings(): boolean {
-  return appAtomRegistry
-    .get(starPromptServersAtom)
-    .some((server) => server.generation !== null && server.dismissed === null);
+  return isStarPromptDismissed({
+    session: dismissedThisSession,
+    localStorage: readLocalStorageDismissed(),
+    clientSettings: getClientSettings().githubStarPromptDismissed,
+    servers: appAtomRegistry.get(starPromptServersAtom),
+  });
 }
 
 /** Copies a dismissal found in any store to local storage, client settings, and every connected server. */
@@ -121,11 +109,10 @@ function syncDismissal(): void {
         clientSettingsWriteInFlight = false;
       });
   }
-  for (const { environmentId, generation, dismissed, canWriteSettings } of appAtomRegistry.get(
-    starPromptServersAtom,
+  for (const { environmentId, generation } of starPromptServersToStamp(
+    appAtomRegistry.get(starPromptServersAtom),
+    stampedGenerations,
   )) {
-    if (generation === null || dismissed !== false || !canWriteSettings) continue;
-    if (stampedGenerations.get(environmentId) === generation) continue;
     stampedGenerations.set(environmentId, generation);
     void runAtomCommand(
       appAtomRegistry,
@@ -167,7 +154,7 @@ function showStarPrompt(environmentId: EnvironmentId, m: M) {
   const openInBrowser = () => {
     close();
     void readLocalApi()
-      ?.shell.openExternal(`https://github.com/${REPOSITORY}`)
+      ?.shell.openExternal(GITHUB_STAR_PROMPT_URL)
       .catch(() => undefined);
   };
   const starInPlace = async () => {
@@ -184,7 +171,7 @@ function showStarPrompt(environmentId: EnvironmentId, m: M) {
       toastManager.update(id, {
         type: "success",
         title: m(msg("Thanks for the star!")),
-        description: m(msg("It really helps aicodev grow.")),
+        description: m(msg("It really helps AICodev grow.")),
         timeout: 5_000,
         actionProps: undefined,
         data: {},
@@ -200,7 +187,7 @@ function showStarPrompt(environmentId: EnvironmentId, m: M) {
     });
   };
   const id = toastManager.add({
-    title: m(msg("Enjoying aicodev?")),
+    title: m(msg("Enjoying AICodev?")),
     description: m(msg("Give us a star on GitHub to let us know!")),
     timeout: 0,
     onClose: () => {
@@ -247,7 +234,7 @@ function waitForIdle() {
         if (!document.hasFocus() || document.activeElement?.matches("iframe, webview")) return;
         for (const type of ACTIVITY_EVENTS) window.removeEventListener(type, restart, true);
         resolve();
-      }, IDLE_MS);
+      }, GITHUB_STAR_PROMPT_IDLE_MS);
     };
     for (const type of ACTIVITY_EVENTS) {
       window.addEventListener(type, restart, { capture: true, passive: true });
@@ -259,11 +246,7 @@ function waitForIdle() {
 // The server's GitHub account stands in for the user's; it may not be theirs on a shared server.
 const starInput = (environmentId: EnvironmentId) => ({
   environmentId,
-  input: {
-    provider: SourceControlProviderKind.make("github"),
-    host: "github.com",
-    repository: REPOSITORY,
-  },
+  input: githubStarPromptRepository,
 });
 
 async function alreadyStarred(environmentId: EnvironmentId) {
@@ -296,14 +279,16 @@ export async function recordPromptSent(environmentId: EnvironmentId): Promise<vo
   try {
     const sent = (getLocalStorageItem(SENT_KEY, Schema.Number) ?? 0) + 1;
     setLocalStorageItem(SENT_KEY, sent, Schema.Number);
-    if (sent <= PROMPTS_BEFORE_ASKING) return;
+    if (!asksAfterPrompts(sent)) return;
   } catch {
     // Storage that cannot be read or written cannot track prompt counts reliably, so never ask.
     return;
   }
   promptCheckInFlight = true;
   try {
-    const canAsk = () => !isDismissedAnywhere() && !isWaitingForServerSettings();
+    const canAsk = () =>
+      !isDismissedAnywhere() &&
+      !isWaitingForServerSettings(appAtomRegistry.get(starPromptServersAtom));
     const hydrated = await ensureClientSettingsHydrated().then(
       () => true,
       () => false,

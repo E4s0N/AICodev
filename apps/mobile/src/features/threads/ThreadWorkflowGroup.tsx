@@ -1,4 +1,5 @@
 import { scopeThreadRef } from "@aicodev/client-runtime/environment";
+import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { resolveProviderInstanceDisplayName } from "@aicodev/client-runtime/state/provider-instance-display";
 import {
   isActiveSubagentStatus,
@@ -89,7 +90,7 @@ export function ThreadWorkflowGroup(props: {
           <>
             <Text
               textRole="label"
-              className={cn("shrink-0 font-aicodev-medium", SUBAGENT_TONE_TEXT_CLASS[tone])}
+              className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[tone])}
             >
               {statusLabel}
             </Text>
@@ -237,10 +238,7 @@ function WorkflowMemberRow(props: {
         <>
           <Text
             textRole="label"
-            className={cn(
-              "shrink-0 font-aicodev-medium",
-              SUBAGENT_TONE_TEXT_CLASS[presentation.tone],
-            )}
+            className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[presentation.tone])}
           >
             {presentation.statusLabel}
           </Text>
@@ -345,7 +343,10 @@ function useElapsedLabel(timing: ElapsedTiming): string | null {
     running && timing.startedAt ? Date.parse(timing.startedAt) : null,
   );
   const messages = useMessages();
+  const locale = useFormattingLocale();
   const elapsedMs = deriveSubagentElapsedMs(timing, nowMs);
   if (elapsedMs === null || (!running && elapsedMs === 0)) return null;
-  return running ? formatLiveDuration(elapsedMs, messages) : formatDuration(elapsedMs, messages);
+  return running
+    ? formatLiveDuration(elapsedMs, messages, locale)
+    : formatDuration(elapsedMs, messages);
 }

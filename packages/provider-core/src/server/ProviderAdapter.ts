@@ -1,3 +1,6 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- reuse keys need a synchronous SHA-256; Crypto.digest is effectful.
+import * as NodeCrypto from "node:crypto";
+
 import type { OrchestrationV2HistoricalMessage } from "@aicodev/contracts";
 import {
   type AgentFeedbackMode,
@@ -39,6 +42,7 @@ import {
   TurnItemId,
 } from "@aicodev/contracts";
 import * as Context from "effect/Context";
+import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
@@ -71,12 +75,40 @@ export const ProviderAdapterRuntimePolicy = Schema.Struct({
   sandboxPolicy: Schema.optional(Schema.Unknown),
   /**
    * The administrator's ceiling, when a managed policy sets one. `runtimeMode` is already under
-   * it; adapters use it to refuse native mode choices a user makes beside aicodev's own.
+   * it; adapters use it to refuse native mode choices a user makes beside AICodev's own.
    */
   maxRuntimeMode: Schema.optional(RuntimeMode),
   workspace: Schema.optional(ProviderAdapterRuntimeWorkspace),
+  /**
+   * Variables the workspace adds to the agent's processes, such as `GH_TOKEN` for the GitHub
+   * login Settings chose for its repository. Secret until the adapter hands them to a process.
+   */
+  environment: Schema.optional(Schema.Record(Schema.String, Schema.Redacted(Schema.String))),
 });
 export type ProviderAdapterRuntimePolicy = typeof ProviderAdapterRuntimePolicy.Type;
+
+/** The policy's workspace variables as plain values, for a process's environment. */
+export function runtimePolicyEnvironment(
+  policy: Pick<ProviderAdapterRuntimePolicy, "environment"> | null | undefined,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(policy?.environment ?? {}).map(([name, value]) => [name, Redacted.value(value)]),
+  );
+}
+
+/** Tells processes started with different workspace variables apart, without holding a secret. */
+export function runtimePolicyEnvironmentKey(
+  policy: Pick<ProviderAdapterRuntimePolicy, "environment"> | null | undefined,
+): string {
+  return JSON.stringify(
+    Object.entries(policy?.environment ?? {})
+      .toSorted(([left], [right]) => left.localeCompare(right))
+      .map(([name, value]) => [
+        name,
+        NodeCrypto.createHash("sha256").update(Redacted.value(value)).digest("hex"),
+      ]),
+  );
+}
 
 export const ProviderAdapterTurnMessage = Schema.Struct({
   messageId: MessageId,
@@ -521,9 +553,9 @@ export class ProviderAdapterEventStreamError extends Schema.TaggedError<Provider
   {
     driver: ProviderDriverKind,
     providerSessionId: ProviderSessionId,
-    /** Set when AICodev closed the session because this thread detached from it, not the provider. */
+    /** Set when AICODEV closed the session because this thread detached from it, not the provider. */
     detachedThreadId: Schema.optional(ThreadId),
-    /** Set when AICodev raised this itself; unset when the adapter reported its runtime failing. */
+    /** Set when AICODEV raised this itself; unset when the adapter reported its runtime failing. */
     raisedByAICodev: Schema.optional(Schema.Boolean),
     cause: Schema.optional(Schema.Defect()),
   },
@@ -593,6 +625,8 @@ export interface ProviderAdapterOpenSessionInput {
   readonly providerSessionId: ProviderSessionId;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapterRuntimePolicy;
+  /** Providers that negotiate suggestions at initialization need the opening turn's eligibility. */
+  readonly initialTurnAllowsPromptSuggestions?: boolean;
   /** Labs flag, read live: emit `prompt_suggestion.updated` after completed turns, where the provider can. */
   readonly promptSuggestions?: Effect.Effect<boolean>;
   /** Labs flag, read live: compact a thread's context beside the turn, where the provider can. */
@@ -669,6 +703,11 @@ export interface ProviderAdapterSteerInput {
   readonly modelSelection?: ModelSelection;
   /** The thread's MCP app notes; the adapter sends those the agent has not seen yet. */
   readonly appContext?: ProviderAdapterTurnInput["appContext"];
+  /**
+   * The orchestrator sends this steer again as a turn if the provider never reads it. Report one
+   * that could not be submitted as `cancelled`, and tell nobody to resend one dropped unread.
+   */
+  readonly requeuedIfUnread?: boolean;
 }
 
 export interface ProviderAdapterInterruptInput {
@@ -807,7 +846,7 @@ export interface ProviderAdapterMcpSignIn {
     readonly callbackUrl: string;
   }) => Effect.Effect<void, ProviderMcpSignInError | ProviderAdapterError>;
   /**
-   * Connects a server again in the live session, after AICodev signed it in for the gateway. A
+   * Connects a server again in the live session, after AICODEV signed it in for the gateway. A
    * provider without it reopens the session instead.
    */
   readonly reconnect?: (input: {
@@ -944,8 +983,15 @@ export interface ProviderAdapterSessionRuntime {
   readonly discardPreparedCompaction?: (
     prepared: ProviderAdapterPreparedCompaction,
   ) => Effect.Effect<void>;
+  /**
+   * Compaction retains user input verbatim, so delegated results and other threads' messages
+   * arrive as references the agent reads with a tool.
+   */
+  readonly prefersMessageReferences?: boolean;
   /** Whether the running provider can confirm which restart prompt it recorded. */
   readonly supportsRestartSteerReceipts?: () => boolean;
+  /** Native steers stay pending from submission until this session reports a receipt. */
+  readonly reportsSteerAcceptance?: boolean;
   readonly steerTurn: (
     input: ProviderAdapterSteerInput,
   ) => Effect.Effect<void, ProviderAdapterError>;

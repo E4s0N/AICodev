@@ -311,7 +311,8 @@ const boundedContentMetadata = (value: string | null | undefined, maximumLength:
 
 const MAX_ACP_CONTENT_TEXT_LENGTH = 65_536;
 
-const boundedContentText = (value: string): string => value.slice(0, MAX_ACP_CONTENT_TEXT_LENGTH);
+export const boundedContentText = (value: string): string =>
+  value.slice(0, MAX_ACP_CONTENT_TEXT_LENGTH);
 
 const boundedContentUri = (value: string | null | undefined): string => {
   const uri = boundedContentMetadata(value, 4_096);
@@ -1013,7 +1014,8 @@ export function toolCallVisibleOutputChanged(
     previous.detail !== next.detail ||
     toolCallLocationsChanged(previous, next) ||
     toolCallContentTexts(previous) !== toolCallContentTexts(next) ||
-    JSON.stringify(previous.data.rawOutput) !== JSON.stringify(next.data.rawOutput)
+    (previous.data.rawOutput !== next.data.rawOutput &&
+      JSON.stringify(previous.data.rawOutput) !== JSON.stringify(next.data.rawOutput))
   );
 }
 
@@ -1073,14 +1075,18 @@ function acpMcpFallbackInput(value: string | undefined): Record<string, unknown>
   return undefined;
 }
 
-// Known AICodev inventory gates matches, so server-name separators can stay loose. Kiro titles "@aicodev/<tool>".
+// Known AICODEV inventory gates matches, so server-name separators can stay loose. Kiro titles "@t3-code/<tool>".
 const AICODEV_MCP_TITLE_CALL =
-  /^(?:@|mcp[-_]{1,2})?aicodev[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
+  /^(?:@|mcp[-_]{1,2})?t3[-_ ]?code[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
 
 const AICODEV_MCP_COMMAND_CALL = /^\s*(?<program>mcp__[A-Za-z0-9_.-]+)(?<args>(?:\s[\s\S]*)?)$/;
 
+// The deferred proxy as a shell command: `<tool_call program> <tool> --arguments '<json>'`.
+const AICODEV_MCP_COMMAND_PROXY_ARGS =
+  /^\s+(?<name>[A-Za-z0-9_.-]+)(?:\s+--arguments(?:=|\s+)(?<arguments>[\s\S]*))?$/;
+
 const AICODEV_MCP_TITLE_SUFFIX_CALL =
-  /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \(aicodev MCP Server\)(?::|$)|[-_.]aicodev$)/i;
+  /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \(t3[-_ ]?code MCP Server\)(?::|$)|[-_.]t3[-_ ]?code$)/i;
 
 /**
  * glm and Kimi use bare names. Kimi appends streamed JSON arguments. Require a
@@ -1098,7 +1104,7 @@ function unwrapAICodevToolCallProxy(
   identity: AcpMcpToolCallIdentity,
   rawInput: Record<string, unknown> | undefined,
 ): AcpMcpToolCallIdentity {
-  if (!/^aicodev$/i.test(identity.server) || identity.tool !== AICODEV_MCP_TOOL_CALL_PROXY) {
+  if (!/^t3[-_ ]?code$/i.test(identity.server) || identity.tool !== AICODEV_MCP_TOOL_CALL_PROXY) {
     return identity;
   }
   // Native MCP wrappers pass `{ name, arguments }` directly; `is_mcp_tool_call` nests them under `arguments`.
@@ -1171,7 +1177,7 @@ export function extractMcpToolCallIdentity(
     : undefined;
   const metaServerId = typeof meta?.serverId === "string" ? meta.serverId.trim() : "";
   const metaToolName = typeof meta?.toolName === "string" ? meta.toolName.trim() : "";
-  if (/^aicodev$/i.test(metaServerId) && metaToolName.length > 0) {
+  if (/^t3[-_ ]?code$/i.test(metaServerId) && metaToolName.length > 0) {
     if (
       metaToolName === AICODEV_MCP_TOOL_CALL_PROXY ||
       metaToolName.endsWith(`_${AICODEV_MCP_TOOL_CALL_PROXY}`) ||
@@ -1197,8 +1203,8 @@ export function extractMcpToolCallIdentity(
   const gooseExtension =
     typeof gooseToolCall?.extensionName === "string" ? gooseToolCall.extensionName.trim() : "";
   const assertsForeignOrigin =
-    (metaServerId.length > 0 && !/^aicodev$/i.test(metaServerId)) ||
-    (gooseExtension.length > 0 && !/^aicodev$/i.test(gooseExtension));
+    (metaServerId.length > 0 && !/^t3[-_ ]?code$/i.test(metaServerId)) ||
+    (gooseExtension.length > 0 && !/^t3[-_ ]?code$/i.test(gooseExtension));
   // goose metadata also tags built-ins; retain their command/file projections instead of classifying as MCP.
   if (assertsForeignOrigin) {
     if (metaServerId.length === 0 || metaToolName.length === 0) return undefined;
@@ -1218,11 +1224,19 @@ export function extractMcpToolCallIdentity(
       return { server: "aicodev", tool: deviceTool, ...(input === undefined ? {} : { input }) };
     }
   }
-  // Agents may expose MCP tools as shell commands named after the tool (`mcp__aicodev_<tool> args`);
+  // Agents may expose MCP tools as shell commands named after the tool (`mcp__t3_code_<tool> args`);
   // checked before titles so a `__` inside an argument cannot pass for a foreign server name.
   const commandCall = AICODEV_MCP_COMMAND_CALL.exec(toolCall.command ?? "")?.groups;
   if (commandCall?.program !== undefined && !/^\s*(?:--help|-h)\s*$/.test(commandCall.args ?? "")) {
     const commandTool = AICODEV_MCP_TITLE_CALL.exec(commandCall.program)?.groups?.tool;
+    if (commandTool === AICODEV_MCP_TOOL_CALL_PROXY) {
+      const proxied = AICODEV_MCP_COMMAND_PROXY_ARGS.exec(commandCall.args ?? "")?.groups;
+      const input = acpMcpFallbackInput(proxied?.arguments);
+      return unwrapAICodevToolCallProxy(
+        { server: "aicodev", tool: AICODEV_MCP_TOOL_CALL_PROXY },
+        { name: proxied?.name, ...(input === undefined ? {} : { arguments: input }) },
+      );
+    }
     if (commandTool !== undefined && AICODEV_MCP_TOOL_NAMES.has(commandTool)) {
       return { server: "aicodev", tool: commandTool };
     }
@@ -1241,18 +1255,14 @@ export function extractMcpToolCallIdentity(
     if (
       qualified?.[1] &&
       qualified[2] &&
-      /^editor_aicodev_[0-9a-f]{8}$/.test(qualified[1]) &&
+      /^editor_t3_?code_[0-9a-f]{8}$/.test(qualified[1]) &&
       AICODEV_MCP_TOOL_NAMES.has(qualified[2])
     ) {
       return { server: "aicodev", tool: qualified[2] };
     }
-    if (qualified?.[1] && qualified[2] && !/^aicodev$/i.test(qualified[1]))
+    if (qualified?.[1] && qualified[2] && !/^t3[-_ ]?code$/i.test(qualified[1]))
       return { server: qualified[1], tool: qualified[2] };
     const name = ANTIGRAVITY_TOOL_TITLE.exec(trimmed)?.groups?.name ?? trimmed;
-    const bare = AICODEV_MCP_BARE_TITLE_CALL.exec(name)?.groups?.tool;
-    if (bare !== undefined && AICODEV_MCP_TOOL_NAMES.has(bare)) {
-      return { server: "aicodev", tool: bare };
-    }
     const qualifiedMatch =
       AICODEV_MCP_TITLE_CALL.exec(name) ?? AICODEV_MCP_TITLE_SUFFIX_CALL.exec(name);
     if (qualifiedMatch?.groups?.tool === AICODEV_MCP_TOOL_CALL_PROXY) {
@@ -1261,7 +1271,8 @@ export function extractMcpToolCallIdentity(
         rawInput,
       );
     }
-    const candidateTool = qualifiedMatch?.groups?.tool;
+    const match = qualifiedMatch ?? AICODEV_MCP_BARE_TITLE_CALL.exec(name);
+    const candidateTool = match?.groups?.tool;
     if (candidateTool !== undefined && AICODEV_MCP_TOOL_NAMES.has(candidateTool)) {
       return { server: "aicodev", tool: candidateTool };
     }
@@ -1279,8 +1290,8 @@ export function extractMcpToolCallIdentity(
   return undefined;
 }
 
-// The first `acp-mcp-call <aicodev tool>` in a command. Heredoc bodies and comment lines are text the shell
-// does not run, and other names (`grep "acp-mcp-call" notes.txt`) are mentions, not AICodev calls.
+// The first `acp-mcp-call <AICODEV tool>` in a command. Heredoc bodies and comment lines are text the shell
+// does not run, and other names (`grep "acp-mcp-call" notes.txt`) are mentions, not AICODEV calls.
 function acpMcpFallbackCall(command: string): AcpMcpToolCallIdentity | undefined {
   let heredocEnd: string | undefined;
   let lineStart = 0;

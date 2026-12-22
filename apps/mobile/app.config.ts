@@ -260,7 +260,7 @@ const config: ExpoConfig = {
     appleTeamId: repoEnv.AICODEV_APPLE_TEAM_ID?.trim() || undefined,
     associatedDomains,
     entitlements: {
-      "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
+      "keychain-access-groups": [`$(AppIdentifierPrefix)${iosBundleIdentifier}`],
     },
     infoPlist: {
       UISupportedInterfaceOrientations: [

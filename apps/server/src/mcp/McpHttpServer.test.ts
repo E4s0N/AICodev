@@ -46,6 +46,7 @@ import * as Feedback from "../feedback/FeedbackService.ts";
 import * as GitManager from "../git/GitManager.ts";
 import * as ServerHttp from "../http.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
+import * as PullRequestSyncReactor from "../orchestration-v2/PullRequestSyncReactor.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
 import * as PullRequestFilesViewed from "../persistence/PullRequestFilesViewed.ts";
@@ -134,13 +135,18 @@ const makeLayerPullRequestsSupport = (
       }),
     ),
   ).pipe(Layer.provide(layerPullRequests));
+  const layerGitManager = GitManager.layer.pipe(Layer.provide(layerPullRequestsOverride));
   return Layer.mergeAll(
     layerPullRequestsOverride,
     PullRequestReviewGuideService.layer.pipe(
       Layer.provide(PullRequestReviewGuides.layer),
       Layer.provide(layerPullRequestsOverride),
     ),
-    GitManager.layer.pipe(Layer.provide(layerPullRequestsOverride)),
+    layerGitManager,
+    PullRequestSyncReactor.layer.pipe(
+      Layer.provide(layerGitManager),
+      Layer.provide(layerPullRequestsOverride),
+    ),
     WorkspaceFolders.layer,
   ).pipe(Layer.provideMerge(layerSupport));
 };
@@ -195,9 +201,7 @@ const layerTest = McpHttpServer.layerPreviewToolkit.pipe(
   Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
   Layer.provideMerge(McpToolAccessTestkit.liveThreadsLayer),
   Layer.provideMerge(PreviewAutomationBroker.layer),
-  Layer.provideMerge(
-    ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-mcp-http-server-test-" }),
-  ),
+  Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-http-server-test-" })),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
@@ -307,7 +311,7 @@ const layerRecordingTools = (calls: Array<unknown>) => {
   ).pipe(
     Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
     Layer.provide(layerLiveThreadShell),
-    Layer.provide(makeLayerMcpSupport("aicodev-mcp-http-server-test-")),
+    Layer.provide(makeLayerMcpSupport("t3-mcp-http-server-test-")),
     Layer.provideMerge(NodeServices.layer),
   );
 };
@@ -652,7 +656,7 @@ it.effect("bounds large ARIA trees without dropping every server locator", () =>
     Effect.gen(function* () {
       const accessibilityTree = Array.from(
         { length: 2_000 },
-        (_, index) => `- button "删除 ${index}" [ref=aicodev-snapshot-e${index}]`,
+        (_, index) => `- button "删除 ${index}" [ref=t3-snapshot-e${index}]`,
       ).join("\n");
       const visibleText = Array.from({ length: 700 }, (_, index) => `Row ${index} value`).join(
         "\n",
@@ -669,7 +673,7 @@ it.effect("bounds large ARIA trees without dropping every server locator", () =>
         visibleText: string;
       };
       expect(metadata.visibleText.slice(0, 1_000)).toBe(visibleText.slice(0, 1_000));
-      expect(metadata.accessibilityTree).toContain("[ref=aicodev-snapshot-e0]");
+      expect(metadata.accessibilityTree).toContain("[ref=t3-snapshot-e0]");
       expect(metadata.accessibilityTree.length).toBeLessThan(accessibilityTree.length);
       const body = result.content[1];
       expect(Buffer.byteLength(body?.type === "text" ? body.text : "", "utf8")).toBeLessThanOrEqual(
@@ -1034,7 +1038,7 @@ it.effect("admits provider and OAuth client credentials and points only clients 
         ),
         Layer.provide(ServerHttp.layerBrowserApiCors),
         Layer.provide(
-          ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-mcp-origin-test-" }).pipe(
+          ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-origin-test-" }).pipe(
             Layer.provide(NodeServices.layer),
           ),
         ),
@@ -1155,11 +1159,9 @@ it.effect("accepts case-insensitive MCP bearer schemes and diagnoses rejected cr
     Layer.provideMerge(layerEnvironment),
     Layer.provideMerge(Sqlite.layerMemory),
     Layer.provide(ServerSecretStore.layer),
-    Layer.provide(ManagedPolicy.layerTest()),
+    Layer.provideMerge(ManagedPolicy.layerTest()),
     Layer.provideMerge(ServerEnvironment.layerIdentity),
-    Layer.provide(
-      ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-mcp-auth-header-test-" }),
-    ),
+    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-auth-header-test-" })),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
   return Effect.scoped(
@@ -1276,9 +1278,7 @@ it.effect("gives outside clients an upload URL on the origin their request reach
         Layer.provide(
           AssetSigner.layer.pipe(
             Layer.provideMerge(ServerSecretStore.layer),
-            Layer.provideMerge(
-              ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-mcp-upload-" }),
-            ),
+            Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-upload-" })),
             Layer.provideMerge(DocumentText.layer),
             Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
           ),
@@ -1356,7 +1356,7 @@ it.effect("offers agent feedback tools only while the setting is on, to every cl
         capabilities: new Set(["orchestration"]),
       });
       const agentToken = agentIssued.config.authorizationHeader.slice("Bearer ".length);
-      // Any OAuth client can register under the label `aicodev feedback` signs in with.
+      // Any OAuth client can register under the label `t3 feedback` signs in with.
       const cliScope: McpInvocationContext.McpInvocationScope = {
         environmentId,
         requestNamespace: "cliToken",
@@ -1455,19 +1455,20 @@ it.effect("offers agent feedback tools only while the setting is on, to every cl
           arguments: { kind: "bug", subject: "", expected: "a", actual: "b", workaround: "" },
         });
 
-      expect(yield* found).toEqual([]);
-      for (const token of [agentToken, "cliToken"]) {
-        expect(yield* listed(token)).toEqual([]);
-        // `aicodev feedback` turns exactly this answer into the Labs message.
-        expect(yield* report(token)).toMatchObject({
-          error: { code: -32602, message: "Tool 'aicodev_feedback' not found" },
-        });
-      }
-
-      yield* settings.updateSettings({ agentFeedback: { mode: "on-request" } });
+      expect((yield* settings.getSettings).agentFeedback.mode).toBe("on-request");
       expect(yield* found).toEqual(expect.arrayContaining(["aicodev_feedback"]));
       for (const token of [agentToken, "cliToken"]) {
         expect(yield* listed(token)).toEqual(["aicodev_feedback"]);
+      }
+
+      yield* settings.updateSettings({ agentFeedback: { mode: "off" } });
+      expect(yield* found).toEqual([]);
+      for (const token of [agentToken, "cliToken"]) {
+        expect(yield* listed(token)).toEqual([]);
+        // `t3 feedback` turns exactly this answer into the feedback-off message.
+        expect(yield* report(token)).toMatchObject({
+          error: { code: -32602, message: "Tool 'aicodev_feedback' not found" },
+        });
       }
     }),
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
@@ -1481,7 +1482,7 @@ it.effect(
         const registryContext = yield* Layer.build(layerSessionRegistry);
         const registry = Context.get(registryContext, McpSessionRegistry.McpSessionRegistry);
         const supportContext = yield* Layer.build(
-          makeLayerPullRequestsSupport("aicodev-mcp-pr-list-", (projectId) =>
+          makeLayerPullRequestsSupport("t3-mcp-pr-list-", (projectId) =>
             Effect.succeed(projectId !== "project-noForgeToken"),
           ),
         );
@@ -1584,7 +1585,7 @@ it.effect("waits on a thread's unanswered forge lookup once, not once per MCP re
       const registry = Context.get(registryContext, McpSessionRegistry.McpSessionRegistry);
       // A `gh auth token` stuck on the secret service never hands back an answer in time.
       const supportContext = yield* Layer.build(
-        makeLayerPullRequestsSupport("aicodev-mcp-pr-hung-", () =>
+        makeLayerPullRequestsSupport("t3-mcp-pr-hung-", () =>
           Effect.suspend(() => {
             lookups += 1;
             return lookups === 1
@@ -1671,7 +1672,7 @@ it.effect("waits on a thread's unanswered forge lookup once, not once per MCP re
 );
 
 it.effect(
-  "narrows an OAuth client's modes to the AICodev-Mode-Limit it sends, and never widens them",
+  "narrows an OAuth client's modes to the AICODEV-Mode-Limit it sends, and never widens them",
   () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -1680,7 +1681,7 @@ it.effect(
           environmentId,
           requestNamespace: "client:linked",
           thread: undefined,
-          client: { sessionId: "linked", label: "aicodev · laptop", access: "auto" },
+          client: { sessionId: "linked", label: "AICodev · laptop", access: "auto" },
           capabilities: new Set(["orchestration"]),
           issuedAt: 1,
         };
@@ -1749,13 +1750,13 @@ it.effect(
             ]),
           ),
         );
-        /** Starts a thread as the client, with `limit` as AICodev-Mode-Limit; the HTTP status or the outcome. */
+        /** Starts a thread as the client, with `limit` as AICODEV-Mode-Limit; the HTTP status or the outcome. */
         const start = (limit: string | undefined, args: Record<string, string> = {}) =>
           Effect.gen(function* () {
             const headers = {
               accept: "application/json, text/event-stream",
               authorization: `Bearer ${clientToken}`,
-              ...(limit === undefined ? {} : { "aicodev-mode-limit": limit }),
+              ...(limit === undefined ? {} : { "t3-mode-limit": limit }),
             };
             const initialize = yield* httpClient.post("/mcp", {
               headers,
@@ -1920,7 +1921,7 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
       ).pipe(
         Layer.provide(layerDevice),
         Layer.provide(layerLiveThreadShell),
-        Layer.provide(makeLayerMcpSupport("aicodev-mcp-proxy-test-")),
+        Layer.provide(makeLayerMcpSupport("t3-mcp-proxy-test-")),
         Layer.provide(Layer.succeedContext(registryContext)),
       );
       yield* HttpRouter.serve(serverLayer, { disableListenLog: true, disableLogger: true }).pipe(
@@ -1932,7 +1933,7 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
           const headers = {
             accept: "application/json, text/event-stream",
             authorization: `Bearer ${token}`,
-            ...(exposure === undefined ? {} : { "aicodev-tool-exposure": exposure }),
+            ...(exposure === undefined ? {} : { "t3-tool-exposure": exposure }),
           };
           const initialize = yield* httpClient.post("/mcp", {
             headers,

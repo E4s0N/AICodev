@@ -5,6 +5,7 @@ import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as NetService from "@aicodev/shared/Net";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as References from "effect/References";
 import * as Runtime from "effect/Runtime";
@@ -39,9 +40,15 @@ import type { triageCommand } from "./cli/triage.ts";
 import type { uninstallCommand } from "./cli/uninstall.ts";
 import type { connectCommand, statusCommand, upCommand } from "./cli/up.ts";
 import type { updateCommand } from "./cli/update.ts";
+import type { usageCommand } from "./cli/usage.ts";
 import type { workflowCommand } from "./cli/workflow.ts";
+import { isServerRunning } from "./cli/serverStop.ts";
 import { hasCloudPublicConfig } from "./cloud/hasCloudPublicConfig.ts";
-import { extendConnectionAttemptTimeout, keepOutboundFetchOnHttp1 } from "./outboundHttp.ts";
+import {
+  extendConnectionAttemptTimeout,
+  keepOutboundFetchOnHttp1,
+  trustSystemCertificates,
+} from "./outboundHttp.ts";
 
 const layerCliRuntime = Layer.mergeAll(
   NodeServices.layer,
@@ -67,7 +74,7 @@ const connectUnavailableCommand = Command.make("connect", {
   Command.withHandler(() =>
     Effect.fail(
       new CliError.ShowHelp({
-        commandPath: ["aicodev", "connect"],
+        commandPath: ["t3", "connect"],
         errors: [new ConnectPublicConfigMissingError({ cause: connectPublicConfigMissingMessage })],
       }),
     ),
@@ -77,7 +84,7 @@ const connectUnavailableCommand = Command.make("connect", {
 const helpCommand = Command.make("help").pipe(
   Command.withDescription("Show command help."),
   Command.withHandler(() =>
-    Effect.fail(new CliError.ShowHelp({ commandPath: ["aicodev"], errors: [] })),
+    Effect.fail(new CliError.ShowHelp({ commandPath: ["t3"], errors: [] })),
   ),
 );
 
@@ -125,6 +132,7 @@ type LoadedCliSubcommand =
   | typeof projectCommand
   | typeof threadCommand
   | typeof feedbackCommand
+  | typeof usageCommand
   | typeof workflowCommand
   | typeof upCommand
   | typeof statusCommand
@@ -162,37 +170,37 @@ function makeSubcommandEntries(
     helpCommand,
     {
       name: "acp-mcp-bridge",
-      description: "Bridge aicodev's MCP endpoint to stdio for ACP agents.",
+      description: "Bridge AICodev's MCP endpoint to stdio for ACP agents.",
       unlisted: true,
       load: () => import("./cli/acpMcpBridge.ts").then((m) => m.acpMcpBridgeCommand),
     },
     {
       name: "acp-mcp-call",
-      description: "Call one aicodev MCP tool from an ACP agent terminal.",
+      description: "Call one AICodev MCP tool from an ACP agent terminal.",
       unlisted: true,
       load: () => import("./cli/acpMcpBridge.ts").then((m) => m.acpMcpCallCommand),
     },
     {
       name: "start",
-      description: "Same as `aicodev`.",
+      description: "Same as `t3`.",
       unlisted: true,
       load: () => import("./cli/serverCommand.ts").then((m) => m.startCommand),
     },
     {
       name: "serve",
-      shortDescription: "Run aicodev in this terminal, with no browser.",
+      shortDescription: "Run AICodev in this terminal, with no browser.",
       description:
-        "Run aicodev in this terminal without opening a browser, and print pairing details. The background service runs this too, without printing them: pair with `aicodev pair`. To set up access from your other devices, run `aicodev up`.",
+        "Run AICodev in this terminal without opening a browser, and print pairing details. The background service runs this too, without printing them: pair with `t3 pair`. To set up access from your other devices, run `t3 up`.",
       load: () => import("./cli/serverCommand.ts").then((m) => m.serveCommand),
     },
     {
       name: "app",
-      description: "Open a project in the running aicodev desktop app.",
+      description: "Open a project in the running AICodev desktop app.",
       load: () => import("./cli/app.ts").then((m) => m.appCommand),
     },
     {
       name: "pair",
-      description: "Mint a pairing token for a running aicodev server and print it as a QR code.",
+      description: "Mint a pairing token for a running AICodev server and print it as a QR code.",
       load: () => import("./cli/pair.ts").then((m) => m.pairCommand),
     },
     {
@@ -203,7 +211,7 @@ function makeSubcommandEntries(
     {
       name: "environment",
       description:
-        "Name this environment, or link other aicodev environments so agents here can work there.",
+        "Name this environment, or link other AICodev environments so agents here can work there.",
       load: () => import("./cli/environment.ts").then((m) => m.environmentCommand),
     },
     {
@@ -213,7 +221,7 @@ function makeSubcommandEntries(
     },
     {
       name: "browser",
-      description: "Open pages in AICodev's browser and set it up on this host.",
+      description: "Open pages in AICODEV's browser and set it up on this host.",
       load: () => import("./cli/browser.ts").then((m) => m.browserCommand),
     },
     {
@@ -227,9 +235,14 @@ function makeSubcommandEntries(
       load: () => import("./cli/thread.ts").then((m) => m.threadCommand),
     },
     {
+      name: "usage",
+      description: "Read usage and subscription limits as JSON from the running local server.",
+      load: () => import("./cli/usage.ts").then((m) => m.usageCommand),
+    },
+    {
       name: "feedback",
       description:
-        "Send feedback about aicodev to the aicodev team. Needs Agent feedback set to Automatic in Settings > Labs; to approve a report first, ask your agent in a thread.",
+        "Send feedback about AICodev to the AICODEV team. Set Agent feedback to Automatic in Settings > Maintenance to send from the CLI. To review a report first, ask your agent in a thread.",
       load: () => import("./cli/feedback.ts").then((m) => m.feedbackCommand),
     },
     {
@@ -239,9 +252,9 @@ function makeSubcommandEntries(
     },
     {
       name: "up",
-      shortDescription: "Set up remote access and the aicodev background service.",
+      shortDescription: "Set up remote access and the AICodev background service.",
       description:
-        "Set up remote access and the aicodev background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
+        "Set up remote access and the AICodev background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
       load: () => import("./cli/up.ts").then((m) => m.upCommand),
     },
     {
@@ -251,24 +264,24 @@ function makeSubcommandEntries(
     },
     {
       name: "service",
-      description: "Manage the aicodev background service.",
+      description: "Manage the AICodev background service.",
       load: () => import("./cli/service.ts").then((m) => m.serviceCommand),
     },
     {
       name: "update",
       description:
-        "Download a newer aicodev and switch this machine to it, including the background service when one is installed.",
+        "Download a newer t3 and switch this machine to it, including the background service when one is installed.",
       load: () => import("./cli/update.ts").then((m) => m.updateCommand),
     },
     {
       name: "install",
-      description: "Install this version as the `aicodev` command.",
+      description: "Install this version as the `t3` command.",
       load: () => import("./cli/install.ts").then((m) => m.installCommand),
     },
     {
       name: "uninstall",
       description:
-        "Remove aicodev from this machine: the background service, the launcher, and every downloaded version. Your projects and threads are kept.",
+        "Remove t3 from this machine: the background service, the launcher, and every downloaded version. Your projects and threads are kept.",
       load: () => import("./cli/uninstall.ts").then((m) => m.uninstallCommand),
     },
     serviceLauncherCommand,
@@ -305,7 +318,7 @@ function makeSubcommandEntries(
     {
       name: "doctor",
       description:
-        "Inspect this aicodev data directory and repair it. Pauses and restarts the background service as needed.",
+        "Inspect this AICodev data directory and repair it. Pauses and restarts the background service as needed.",
       load: () => import("./cli/doctor.ts").then((m) => m.doctorCommand),
     },
     {
@@ -316,14 +329,14 @@ function makeSubcommandEntries(
     {
       name: "triage",
       description:
-        "Investigate an aicodev problem on this machine with Claude Code, Codex, or Antigravity, and help file a good issue.",
+        "Investigate a AICodev problem on this machine with Claude Code, Codex, or Antigravity, and help file a good issue.",
       load: () => import("./cli/triage.ts").then((m) => m.triageCommand),
     },
     cloudEnabled
       ? {
           name: "connect",
           description:
-            "Set up AICodev Connect for this machine. Same as `aicodev up --connect`. With --for, ask a signed-in device to add it instead of signing in here.",
+            "Set up AICodev Connect for this machine. Same as `t3 up --connect`. With --for, ask a signed-in device to add it instead of signing in here.",
           load: () => import("./cli/up.ts").then((m) => m.connectCommand),
         }
       : connectUnavailableCommand,
@@ -369,9 +382,9 @@ async function buildCli({
     }),
   );
 
-  return Command.make("aicodev", { ...sharedServerCommandFlags }).pipe(
+  return Command.make("t3", { ...sharedServerCommandFlags }).pipe(
     Command.withDescription(
-      "Run aicodev in this terminal and open it in your browser. To use it from your other devices, run `aicodev up`.",
+      "Run AICodev in this terminal and open it in your browser. To use it from your other devices, run `t3 up`.",
     ),
     Command.withHandler((flags) =>
       Effect.promise(() => import("./cli/serverCommand.ts")).pipe(
@@ -403,6 +416,7 @@ export const runCliWith = (
 export function runCli() {
   extendConnectionAttemptTimeout();
   keepOutboundFetchOnHttp1();
+  trustSystemCertificates();
   const args = process.argv.slice(2);
   // A child started over IPC (a service launcher) has no one to answer.
   const interactive =
@@ -424,6 +438,13 @@ export function runCli() {
             ),
       );
 
+  // runMain treats SIGTERM like Ctrl-C and exits 130; a supervisor stopping the server is a clean exit.
+  let terminated = false;
+  const onSigterm = () => {
+    terminated = true;
+  };
+  process.on("SIGTERM", onSigterm);
+
   maybeOfferInstall.pipe(
     // The offer handles its own errors; even an unexpected defect must not stop the command.
     Effect.catchDefect(() => Effect.succeed(true)),
@@ -444,6 +465,20 @@ export function runCli() {
         ? Effect.void
         : Effect.logError(cause).pipe(Effect.provideService(References.LogToStderr, true)),
     ),
-    NodeRuntime.runMain({ disableErrorReporting: true }),
+    NodeRuntime.runMain({
+      disableErrorReporting: true,
+      teardown: (exit, onExit) => {
+        process.removeListener("SIGTERM", onSigterm);
+        if (
+          terminated &&
+          isServerRunning() &&
+          Exit.isFailure(exit) &&
+          Cause.hasInterruptsOnly(exit.cause)
+        ) {
+          return onExit(0);
+        }
+        return Runtime.defaultTeardown(exit, onExit);
+      },
+    }),
   );
 }

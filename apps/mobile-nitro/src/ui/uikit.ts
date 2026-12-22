@@ -13,9 +13,10 @@ export function dismissKeyboard(): void {
   native.dismiss();
 }
 
-export function androidBottomChromeLine(): number {
+/** See AICodevUIKit.bottomBarLine. */
+export function bottomBarLine(): number | undefined {
   native ??= new AICodevUIKit();
-  return native.androidBottomChromeLine();
+  return native.bottomBarLine();
 }
 
 export function isListScrolling(): boolean {
@@ -79,7 +80,7 @@ export function presentImageViewer(
       saved: m(msg("Saved to Photos")),
       saveFailed: m(msg("Could not save image")),
       saveFailedDetail: m(msg("Try again.")),
-      photosDenied: m(msg("Allow aicodev to add photos in Settings.")),
+      photosDenied: m(msg("Allow AICodev to add photos in Settings.")),
       ok: m(msg("OK")),
       counter: m(msg`${{ position }} of ${{ total }}`),
     },
@@ -360,6 +361,12 @@ export function shareFile(bytes: Uint8Array, fileName: string): Promise<boolean>
   return native.shareFile(Base64.encode(bytes), fileName);
 }
 
+/** The system viewer over one cache file: Quick Look on iOS, an app the user picks on Android. */
+export function previewCacheFile(path: string, name: string): void {
+  native ??= new AICodevUIKit();
+  native.previewCacheFiles([path], [name], 0);
+}
+
 const LIBRARY_IMAGE_MIME_TYPE = /^image\/(png|jpe?g|gif|webp|heic|heif)$/i;
 // Photos only takes the containers AVFoundation reads; Android's MediaStore takes any of these.
 const LIBRARY_VIDEO_MIME_TYPE =
@@ -379,7 +386,7 @@ export function mediaLibraryKind(mimeType: string): "image" | "video" | null {
   return null;
 }
 
-/** Saves an image or video URL to Photos on iOS, or Pictures/Movies/aicodev on Android. */
+/** Saves an image or video URL to Photos on iOS, or Pictures/Movies/AICodev on Android. */
 export function saveToMediaLibrary(
   url: string,
   mimeType: string,

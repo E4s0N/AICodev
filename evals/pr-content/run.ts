@@ -164,7 +164,7 @@ const fixtures = [
   })),
   {
     id: "conventional-commits-title",
-    source: "pingdotgg/t3code#40562: Conventional Commits style dropped the prefix from PR titles",
+    source: "pingdotgg/aicodev#40562: Conventional Commits style dropped the prefix from PR titles",
     launchArgs: undefined,
     titlePrefix: undefined,
     producedBy: undefined,
@@ -191,7 +191,7 @@ const fixtures = [
   {
     id: "empty-body-instructions",
     source:
-      "pingdotgg/t3code#48743: custom instructions for an empty description still got Summary and Testing",
+      "pingdotgg/aicodev#48743: custom instructions for an empty description still got Summary and Testing",
     launchArgs: undefined,
     titlePrefix: undefined,
     producedBy: undefined,

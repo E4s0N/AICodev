@@ -45,7 +45,6 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
-import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as TestClock from "effect/testing/TestClock";
 
@@ -64,8 +63,8 @@ const instanceId = ProviderInstanceId.make("opencode");
 const threadId = ThreadId.make("thread:opencode2-adapter");
 const providerSessionId = ProviderSessionId.make("provider-session:opencode2-adapter");
 const STEER_MSG_ID = MessageId.make(`message:${threadId}:steer:1`);
-const STEER_ID = `msg_aicodev_steer_${SESSION}:${STEER_MSG_ID}`;
-const turnNativeId = (n: number) => `msg_aicodev_turn_${SESSION}:attempt:${threadId}:${n}`;
+const STEER_ID = `msg_t3_steer_${SESSION}:${STEER_MSG_ID}`;
+const turnNativeId = (n: number) => `msg_t3_turn_${SESSION}:attempt:${threadId}:${n}`;
 const bigPickle: ModelSelection = { instanceId, model: "opencode/big-pickle" };
 const defaultModel = { id: "big-pickle", providerID: "opencode", variant: "default" };
 const testLayer = AdapterHarness.testLayer();
@@ -90,6 +89,12 @@ const reply = (operation: string, data: unknown): ProviderReplayEntry => ({
 });
 const req = (op: string, input?: unknown, res: unknown = null) => [out(op, input), reply(op, res)];
 const reqData = (op: string, input: unknown, data: unknown) => req(op, input, { data });
+const listMcp = (name: string, status: string) =>
+  req(
+    "mcp.list",
+    { "location[directory]": WORK },
+    { location: { directory: WORK }, data: [{ name, status: { status } }] },
+  );
 const ev = (
   type: string,
   data: Record<string, unknown>,
@@ -112,9 +117,9 @@ const ev = (
 });
 
 const mcpRules = [
-  rule("aicodev-*", "*", "deny"),
-  rule("aicodev-c26f2f1fb6fbbcc2_*", "*", "allow"),
-  rule("aicodevu-*", "*", "deny"),
+  rule("t3-code-*", "*", "deny"),
+  rule("t3-code-c26f2f1fb6fbbcc2_*", "*", "allow"),
+  rule("t3u-*", "*", "deny"),
 ];
 const aicodevRules = [rule("*", "*", "allow"), ...mcpRules];
 const buildPaths = [
@@ -1705,7 +1710,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   );
 
   it.effect(
-    "moves session on worktree change and forgets thread when deleted outside AICodev",
+    "moves session on worktree change and forgets thread when deleted outside AICODEV",
     () =>
       Effect.gen(function* () {
         const target = "/work/opencode2-feature";
@@ -1782,7 +1787,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       assert.equal(ended.status, "failed");
       assert.equal(
         ended.failure?.message,
-        "OpenCode is waiting on a request aicodev couldn't answer.",
+        "OpenCode is waiting on a request AICodev couldn't answer.",
       );
       assert.equal(response._tag, s.outcome);
     }),
@@ -2168,7 +2173,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     (delivery) =>
       Effect.gen(function* () {
         const nextId = MessageId.make(`message:${threadId}:steer:2`);
-        const nextInbox = `msg_aicodev_steer_${SESSION}:${nextId}`;
+        const nextInbox = `msg_t3_steer_${SESSION}:${nextId}`;
         const reconnect = reconnected(
           {},
           "succeeded",
@@ -2550,50 +2555,48 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
-  it.effect.each([
-    "html_preview",
-    "mcp__acme__edit_document",
-    "aicodevu-1a2b3c4d-github_search_issues",
-  ])("keeps MCP %s as a dynamic tool through its lifecycle", (toolName) =>
-    Effect.gen(function* () {
-      const name = toolName === "html_preview" ? `aicodev-web_${toolName}` : toolName;
-      const input = { html: "<p>Preview</p>" };
-      const { harness, thread } = yield* openResumed([
-        ...promptSeq(),
-        ...toolOk(
-          "call-wait",
-          name,
-          input,
+  it.effect.each(["html_preview", "mcp__acme__edit_document", "t3u-1a2b3c4d-github_search_issues"])(
+    "keeps MCP %s as a dynamic tool through its lifecycle",
+    (toolName) =>
+      Effect.gen(function* () {
+        const name = toolName === "html_preview" ? `t3-code-web_${toolName}` : toolName;
+        const input = { html: "<p>Preview</p>" };
+        const { harness, thread } = yield* openResumed([
+          ...promptSeq(),
+          ...toolOk(
+            "call-wait",
+            name,
+            input,
+            [
+              { type: "text", text: "Reviewed" },
+              { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
+            ],
+            {},
+            true,
+          ),
+          execOk(),
+        ]);
+        yield* thread.turn("hi");
+        const items = harness
+          .eventsOf("turn_item.updated")
+          .flatMap((e) =>
+            e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
+          );
+        assert.deepEqual(
+          items.map((i) => [i.type, i.status]),
           [
-            { type: "text", text: "Reviewed" },
-            { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
+            ["dynamic_tool", "running"],
+            ["dynamic_tool", "running"],
+            ["dynamic_tool", "completed"],
           ],
-          {},
-          true,
-        ),
-        execOk(),
-      ]);
-      yield* thread.turn("hi");
-      const items = harness
-        .eventsOf("turn_item.updated")
-        .flatMap((e) =>
-          e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
         );
-      assert.deepEqual(
-        items.map((i) => [i.type, i.status]),
-        [
-          ["dynamic_tool", "running"],
-          ["dynamic_tool", "running"],
-          ["dynamic_tool", "completed"],
-        ],
-      );
-      const last = items.at(-1);
-      assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
-      assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
-      assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
-        { mimeType: "image/png", data: "iVBORw0KGgo=" },
-      ]);
-    }),
+        const last = items.at(-1);
+        assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
+        assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
+        assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
+          { mimeType: "image/png", data: "iVBORw0KGgo=" },
+        ]);
+      }),
   );
 
   it.effect.each(["completed", "error", "cancelled"] as const)(
@@ -2692,7 +2695,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
-        const server = "aicodev-c26f2f1fb6fbbcc2";
+        const server = "t3-code-c26f2f1fb6fbbcc2";
         const pages = [
           { html: "<p>orbits</p>", title: "Orbits", height: 480 },
           { html: "<p>scale</p>", title: "Scale", height: 1490 },
@@ -2769,7 +2772,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
                 tc("search", { query: "html" }),
                 tc(`${server}.html_preview`, { html: pages[0]!.html, width: 728 }),
                 tc(`${server}.html_render`, pages[0]!),
-                tc("aicodev-thread_other.html_render", pages[1]!),
+                tc("t3-code-thread_other.html_render", pages[1]!),
                 tc(`${server}.html_render`, pages[1]!),
               ],
               truncated: false,
@@ -2903,13 +2906,13 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   );
 
   it.effect(
-    "re-registers AICodev MCP each turn, drops instructions on failure, and names servers within limits",
+    "re-registers AICODEV MCP each turn, drops instructions on failure, and names servers within limits",
     () =>
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
         yield* setMcpSession(mcp);
-        const server = "aicodev-c26f2f1fb6fbbcc2";
+        const server = "t3-code-c26f2f1fb6fbbcc2";
         const addAICodev = out("mcp.add", {
           server,
           "location[directory]": WORK,
@@ -2956,11 +2959,11 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         ];
         const names = yield* Effect.forEach(ids, aicodevMcpServerName);
         for (const name of names) {
-          assert.match(name, /^aicodev-[0-9a-f]{16}$/);
+          assert.match(name, /^t3-code-[0-9a-f]{16}$/);
           for (const tool of AICODEV_MCP_TOOL_NAMES) assert.isAtMost(`${name}_${tool}`.length, 64);
         }
         assert.equal(new Set(names).size, ids.length);
-        assert.equal(names[0], "aicodev-63abb5df2b188bdd");
+        assert.equal(names[0], "t3-code-63abb5df2b188bdd");
         assert.equal(yield* aicodevMcpServerName(threadId), server);
       }),
   );
@@ -2969,7 +2972,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     Effect.gen(function* () {
       const mcp = yield* McpProviderSessions.McpProviderSessions;
       yield* Effect.addFinalizer(() => mcp.clear(threadId));
-      const uMcp = (s: string) => `aicodevu-c26f2f1f-${s}`;
+      const uMcp = (s: string) => `t3u-c26f2f1f-${s}`;
       const setTools = (servers: ReadonlyArray<string>, disabledSkills: ReadonlyArray<string>) =>
         setMcpSession(mcp, {
           servers: servers.map((name) => ({
@@ -2995,12 +2998,16 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             ...disabled.map((s) => rule("skill", s, "deny")),
           ],
         });
-      const addMcp = (s: string) =>
-        req("mcp.add", {
-          server: uMcp(s),
-          "location[directory]": WORK,
-          config: { type: "remote", url: `https://${s}.example/mcp` },
-        });
+      const addMcp = (s: string, res?: unknown) =>
+        req(
+          "mcp.add",
+          {
+            server: uMcp(s),
+            "location[directory]": WORK,
+            config: { type: "remote", url: `https://${s}.example/mcp`, disabled: true },
+          },
+          res,
+        );
       const rmMcp = (s: string, res: unknown = null) =>
         req("mcp.remove", { server: uMcp(s), "location[directory]": WORK }, res);
       yield* setTools(["docs", "docs_wiki"], ["grill-me"]);
@@ -3012,6 +3019,10 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           ...rulesOut(["docs", "docs_wiki"], ["grill-me"]),
           ...addMcp("docs"),
           ...addMcp("docs_wiki"),
+          ...listMcp(uMcp("docs"), "disabled"),
+          // Still up from before AICODEV restarted. Connecting it would restart it.
+          ...listMcp(uMcp("docs_wiki"), "connected"),
+          ...req("mcp.connect", { server: uMcp("docs"), "location[directory]": WORK }),
           ...req("session.instructions.entry.put", {
             sessionID: SESSION,
             key: "aicodev",
@@ -3022,10 +3033,17 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           ...rulesOut(["docs"], ["grill-me"], ["docs_wiki"]),
           ...rmMcp("docs_wiki", { status: 500, body: { message: "busy" } }),
           ...addMcp("docs"),
+          ...listMcp(uMcp("docs"), "connected"),
           ...promptSeq("<any>", PROMPT_ID),
           ...reconnected({}, "succeeded"),
           ...rmMcp("docs_wiki"),
+          // One lost answer to an add and one to a list do not leave the server disabled.
+          ...addMcp("docs", { status: 500, body: { message: "busy" } }),
           ...addMcp("docs"),
+          ...req("mcp.list", "<any>", { status: 500, body: { message: "busy" } }),
+          ...addMcp("docs"),
+          ...listMcp(uMcp("docs"), "disabled"),
+          ...req("mcp.connect", { server: uMcp("docs"), "location[directory]": WORK }),
           ...promptSeq(),
           execOk(),
           ...rmMcp("docs", { status: 500, body: { message: "busy" } }),
@@ -3047,13 +3065,13 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   );
 
   it.effect(
-    "registers multiple user MCP servers concurrently so slow additions share one timeout window",
+    "starts each user MCP server on its own, so one that hangs holds up no other and only one turn",
     () =>
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
-        const uMcp = (s: string) => `aicodevu-c26f2f1f-${s}`;
-        const servers = ["alpha", "beta", "gamma", "delta"];
+        const uMcp = (s: string) => `t3u-c26f2f1f-${s}`;
+        const servers = ["alpha", "beta", "gamma"];
         yield* setMcpSession(mcp, {
           servers: servers.map((name) => ({
             name,
@@ -3062,6 +3080,13 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           disabledSkills: [],
           fingerprint: servers.join(","),
         });
+        const target = (s: string) => ({ server: uMcp(s), "location[directory]": WORK });
+        const add = (s: string) =>
+          req("mcp.add", {
+            ...target(s),
+            config: { type: "remote", url: `https://${s}.example/mcp`, disabled: true },
+          });
+        const addAlpha = yield* Deferred.make<void>();
         const harness = yield* openHarness(
           [
             ...opening,
@@ -3076,17 +3101,12 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
                   .toSorted((x, y) => x.action.length - y.action.length),
               ],
             }),
-            ...servers.flatMap((s) =>
-              req(
-                "mcp.add",
-                {
-                  server: uMcp(s),
-                  "location[directory]": WORK,
-                  config: { type: "remote", url: `https://${s}.example/mcp` },
-                },
-                "<hang>",
-              ),
-            ),
+            // OpenCode is slow to add alpha, and beta hangs.
+            ...servers.flatMap((s) => add(s)),
+            ...listMcp(uMcp("beta"), "disabled"),
+            ...listMcp(uMcp("gamma"), "disabled"),
+            ...req("mcp.connect", target("beta"), "<hang>"),
+            ...req("mcp.connect", target("gamma")),
             ...req("session.instructions.entry.put", {
               sessionID: SESSION,
               key: "aicodev",
@@ -3094,26 +3114,33 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             }),
             ...promptSeq(),
             execOk(),
-            ...servers.flatMap((s) =>
-              req("mcp.remove", { server: uMcp(s), "location[directory]": WORK }),
-            ),
+            // Alpha and beta are still starting.
+            ...add("gamma"),
+            ...listMcp(uMcp("gamma"), "connected"),
+            ...promptSeq(),
+            execOk(),
+            // The end of alpha's add must not bring alpha back.
+            ...servers.flatMap((s) => req("mcp.remove", target(s))),
           ],
-          { external: true },
+          {
+            external: true,
+            beforeResponse: (path) =>
+              path.endsWith("/t3u-c26f2f1f-alpha") ? Deferred.await(addAlpha) : Effect.void,
+          },
         );
         const thread = yield* harness.ensureThread({
           existingProviderThread: baseProviderThread(yield* DateTime.now),
         });
-        const started = yield* thread.startTurn("hi").pipe(Effect.forkScoped);
-        // 4 hanging adds share one 5s timeout window rather than waiting 4 x 5s = 20s sequentially.
-        yield* TestClock.adjust("6 seconds");
-        const turn = yield* Fiber.join(started).pipe(Effect.timeoutOption("1 second"));
-        assert.isTrue(
-          Option.isSome(turn),
-          "startTurn did not finish within a single MCP timeout window",
-        );
-        if (Option.isSome(turn)) {
-          assert.equal((yield* turn.value.awaitTerminal()).status, "completed");
+        for (const wait of ["6 seconds", "0 millis"] as const) {
+          const started = yield* thread.startTurn("hi").pipe(Effect.forkScoped);
+          yield* TestClock.adjust(wait);
+          assert.equal((yield* (yield* Fiber.join(started)).awaitTerminal()).status, "completed");
         }
+        const unloaded = yield* harness.session.unloadThread!({
+          providerThread: thread.currentProviderThread(),
+        }).pipe(Effect.forkScoped({ startImmediately: true }));
+        yield* Deferred.succeed(addAlpha, undefined);
+        yield* Fiber.join(unloaded);
       }),
   );
 
@@ -3122,9 +3149,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     (external) =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-          prefix: "aicodev oc2 #images-",
-        });
+        const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3 oc2 #images-" });
         const [screenshot, chart, missing, unsupported] = [
           imgAttach("12345678", "screen shot.png"),
           imgAttach("abcdefab", "chart.webp", "image/webp"),
@@ -3206,7 +3231,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-          prefix: "aicodev-oc2-stopped-image-",
+          prefix: "t3-oc2-stopped-image-",
         });
         const image = imgAttach("12345678", "screen.png");
         const path = resolveAttachmentPath({ attachmentsDir, attachment: image })!;
@@ -3312,9 +3337,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
   it.effect("does not prompt after Stop when a steer waits on the adapter lock", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const attachmentsDir = yield* fs.makeTempDirectoryScoped({
-        prefix: "aicodev-oc2-stop-lock-",
-      });
+      const attachmentsDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-oc2-stop-lock-" });
       const image = imgAttach("12345678", "screen.png");
       const path = resolveAttachmentPath({ attachmentsDir, attachment: image })!;
       yield* fs.writeFileString(path, "data");
@@ -3592,7 +3615,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     () =>
       Effect.gen(function* () {
         const now = yield* DateTime.now;
-        const dropped = "msg_aicodev_turn_run-attempt:dropped:1";
+        const dropped = "msg_t3_turn_run-attempt:dropped:1";
         const rollbackHeld = yield* Deferred.make<void>();
         const releaseRollback = yield* Deferred.make<void>();
         let listCount = 0;
@@ -3699,8 +3722,8 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     Effect.gen(function* () {
       const now = yield* DateTime.now;
       const [tFirst, tSecond] = [
-        `msg_aicodev_turn_${SESSION}:attempt:first`,
-        `msg_aicodev_turn_${SESSION}:attempt:second`,
+        `msg_t3_turn_${SESSION}:attempt:first`,
+        `msg_t3_turn_${SESSION}:attempt:second`,
       ];
       const harness = yield* openHarness([
         ...opening,
@@ -3821,9 +3844,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             sessionID: FORK,
             permissions: [
               rule("*", "*", "allow"),
-              rule("aicodev-*", "*", "deny"),
-              rule("aicodev-7c81f4ba96860743_*", "*", "allow"),
-              rule("aicodevu-*", "*", "deny"),
+              rule("t3-code-*", "*", "deny"),
+              rule("t3-code-7c81f4ba96860743_*", "*", "allow"),
+              rule("t3u-*", "*", "deny"),
             ],
           }),
           ...req("session.move", { sessionID: FORK, directory: target }),
@@ -3893,7 +3916,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           sessionID: SESSION,
           item: { type: "user", payload: { text, files: [] }, delivery: "steer" },
         });
-      const late = `msg_aicodev_turn_${SESSION}:attempt:late`;
+      const late = `msg_t3_turn_${SESSION}:attempt:late`;
       const { harness, thread } = yield* openResumed([
         inboxPrompt(late, "mine"),
         inboxPrompt("msg_external_a", "first?"),

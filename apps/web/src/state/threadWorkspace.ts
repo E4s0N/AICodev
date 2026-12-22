@@ -1,6 +1,6 @@
 import { scopedThreadKey } from "@aicodev/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@aicodev/client-runtime/state/models";
-import { threadCanStartHandoff } from "@aicodev/client-runtime/state/peerLinks";
+import { threadCanChangeProject } from "@aicodev/client-runtime/state/peerLinks";
 import type {
   EnvironmentId,
   ProjectId,
@@ -83,17 +83,12 @@ export function closeThreadWorkspaceDialog(request: ThreadWorkspaceDialogRequest
   }
 }
 
-export function readCanMoveThreadWorkspace(environmentId: EnvironmentId) {
-  return appAtomRegistry.get(canMoveThreadWorkspaceAtom(environmentId));
-}
-
 /** The limits "Move to project" in the thread menu and a drop on a project folder share. */
 export function canMoveThreadWorkspace(
   thread: Pick<EnvironmentThreadShell, "environmentId" | "lineage" | "handoff">,
 ) {
   return (
-    thread.lineage.relationshipToParent !== "subagent" &&
-    threadCanStartHandoff(thread.handoff) &&
-    readCanMoveThreadWorkspace(thread.environmentId)
+    threadCanChangeProject(thread) &&
+    appAtomRegistry.get(canMoveThreadWorkspaceAtom(thread.environmentId))
   );
 }

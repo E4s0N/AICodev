@@ -70,6 +70,7 @@
   "a2b6a9bf7a33afb7": "Zmień folder projektu",
   "e7bd97e7e42f893c": "Wybierz folder roboczy",
   "84b2622c626d0b01": "Praca subagenta",
+  "8e13d7c081a05ceb": "Edit group",
   "b66171431b1948db": "Uporządkuj wątki",
   "39727ba5f67a4a40": ["Wątek na ", ["label"]],
   "92e0c20d16914811": "Etykiety",
@@ -457,6 +458,7 @@
   "434e56cd74e98446": "Wstrzymaj",
   "da538f16f19de0d3": "Wczytywanie…",
   "c8f628c10dd40f1c": "Odtwarzaj",
+  "55d6547d5a55c878": "This audio could not be played. Try again or save it to open in another app.",
   "8d035762fcba998e": "Tabela ograniczona do pierwszych 100 wierszy i 30 kolumn. Źródło pokazuje resztę.",
   "a7723be8b02333ac": "Brak podglądu dla tego pliku",
   "f21cba54359bc29e": "Nie udało się wyrenderować pliku.",
@@ -464,15 +466,17 @@
   "92b38d7625968c1e": "Nieprawidłowe hasło. Spróbuj ponownie.",
   "3f88500d7601f8a7": "Ten plik wymaga hasła.",
   "bbd1f0ff713dfe01": "Odblokuj",
+  "6d55f7af5d5b5d2c": "Open",
   "e415d3fa370ee1ca": "Otwórz w przeglądarce",
   "67e986f069cdaa44": "Otwórz w Safari",
   "6a46665bf291e113": "Udostępnij",
+  "e7f5f1c91048079e": "Open it in your browser or share it to another app.",
   "aaa8d2ef5b9ce1ab": "Zapisz film",
   "e5d6452f7cc33d19": "Zapisz obraz",
   "803b8be95bc84f86": ["Zapisano w ", ["folder"]],
   "adf5b34fa8c2558e": "Nie udało się zapisać filmu",
   "5d9ec13a4496fad2": "Nie udało się zapisać obrazu",
-  "66221f80b4b40595": "Zezwól aplikacji aicodev na dodawanie zdjęć w Ustawieniach.",
+  "d737b3d52cfc4434": "Allow AICodev to add photos in Settings.",
   "02a856cd05be1a3a": "Udostępnij",
   "a2abf7c762846f68": "Obraz",
   "0b303b3ba7026e1f": "Pliki",
@@ -686,6 +690,7 @@
       }
     ]
   ],
+  "5941295d99a5750d": [["count"], " machines have disk I/O waits"],
   "363c45212a7c270b": [
     [
       "count",
@@ -702,17 +707,18 @@
   "17cd422cc04c96ad": [["name"], " ma mało pamięci"],
   "73c1c19ec2b2398d": "Prawie brak miejsca na dysku",
   "ac73cf5a2fe2e009": ["Na ", ["name"], " prawie brak miejsca na dysku"],
+  "761dcc4ab9495a43": "Disk I/O waits",
+  "7a223883fd320bba": ["Disk I/O waits on ", ["name"]],
   "d931ea4a823c5243": "Maszyna przeciążona",
   "20de429f218cecde": [["name"], " jest przeciążona"],
   "cc68f10e6c5a1150": "Agenci ciągle czekają, aż system zwolni pamięć, więc mogą przestać odpowiadać. Zatrzymanie największego agenta pomoże pozostałym.",
   "86bfd4007360f1b2": "Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.",
-  "b2238d4efaee7649": [
-    "Zostało ",
+  "7b35c1636c09fdc3": [
     ["free"],
-    " tam, gdzie aicodev trzyma dane i worktree. Gdy miejsce się skończy, agenci przestaną działać. Usuń niepotrzebne worktree."
+    " left where AICodev keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
-  "79c1175191d93fb9": "Praca przez większość czasu czeka na wolny procesor, więc agenci i kompilacje działają wolno.",
-  "a6932d527b6e3772": "Praca przez większość czasu czeka na odczyty i zapisy dysku, więc agenci działają wolno.",
+  "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
+  "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
   "8331636ba4228be0": [["agent"], " (współdzielony)"],
   "c1063e828b48acfd": "Nie udało się wymusić zatrzymania agenta",
   "64fc680292b5ee66": "Wymusić zatrzymanie agenta?",
@@ -734,6 +740,7 @@
   "70989c70aca57392": "Niewysłane",
   "52bae2226f9ab016": "Usuń",
   "f2c2d92538d121a6": "Niepowodzenie",
+  "0f5b427987aa98b9": "Draft",
   "886e14ffa9ebceea": "Wyśle po ponownym połączeniu",
   "a71dbfe78544267d": ["Usuń ", ["title"]],
   "f633934087f0e639": "Przypięte",
@@ -758,6 +765,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Działające",
+  "7a5fe3b80532692e": "Snooze group",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -771,6 +779,12 @@
     ]
   ],
   "9b51a3499fc09585": "Niestandardowe…",
+  "41a56c46e2dd681d": "Unpin group",
+  "4da8560a17b4d404": "Pin group",
+  "11808094777900f8": "Reopen group",
+  "6e8a03b314b28718": "Settle group",
+  "dabce79473702a2b": "Wake group",
+  "eb14d290369ac632": "Snooze group…",
   "9f6b439458af058c": "Łączenie",
   "6709f3d2bb833134": "Łączenie ponownie",
   "7ca97056e5a14fad": "Offline",
@@ -887,11 +901,6 @@
   "97be0bc26acbaf9b": "Nie udało się przenieść wątku",
   "81e765a9d8205e0d": "Serwer tego środowiska nie obsługuje jeszcze zmieniania kolejności tych wątków. Zaktualizuj serwer, aby je ułożyć.",
   "a43197fc01c3931b": "Nie udało się przenieść wątku.",
-  "2c48d0c6ee3cc9ec": "teraz",
-  "be0b1613de92e6ea": [["count"], " min"],
-  "2623428ac6566efa": [["count"], " godz."],
-  "0494da6b334ce1dc": [["count"], " d."],
-  "740d0e527a516259": [["count"], "w"],
   "b4ccae094c938f64": "Wątek dokończony",
   "a8fc51f0b2663813": "Wątek uśpiony",
   "01d4c303ea0528cd": "Wątek odpięty",
@@ -920,8 +929,6 @@
   "49e9fd60a80f16b4": ["Stan zgłoszenia, ", ["state"]],
   "10970e64555d9978": "Stan zgłoszenia",
   "dba9c00ab2c89e1a": "Nieznany autor",
-  "1f2a1a01291a134d": ["Closed ", ["time"], " ago"],
-  "e6b4b5bdcd6e1fdd": ["Opened ", ["time"], " ago"],
   "da726a0e478a93bd": "Edytuj",
   "c250e7baa84197cf": "Dodaj etykiety",
   "f44329dc97a47c84": "brak",
@@ -998,6 +1005,7 @@
   "0e3278a840d97202": "Wiersze wątków",
   "03bc8a7318d5c286": "Zarządzaj środowiskami",
   "c1d65ff684515b18": "Zaplanowane zadania",
+  "66029954dc3532cb": "MCP servers",
   "6c6f3fe0e66aed59": "Użycie",
   "3ef2f40a87c9dfca": "Zarchiwizowane wątki",
   "2ea232f9a98b7594": "Przełącz inspektor",
@@ -1238,6 +1246,10 @@
   "f4cb675704a7484e": "Reload the changes before adding line comments.",
   "f54278ce75bb9ab5": "Jump to file",
   "0ad6e26fba455611": "Zmienione pliki",
+  "21143872c444ccc5": "Could not load artifacts",
+  "3a72b1fe5eb40903": "No artifacts for this revision",
+  "8a1f9bbe21d7c3c8": "Previous",
+  "5eb8c8980296dbfb": "Next",
   "61ae015856b50086": "Couldn't load changes",
   "7bd4bc60d5154717": "Wczytywanie zmian",
   "0a0fade1731c8f3d": "No text changes",
@@ -1394,8 +1406,8 @@
     ", który odwróci te zmiany?"
   ],
   "f1a92226021b1db2": "Prywatne",
-  "635cf59a04929016": ["Updated ", ["time"], " ago"],
   "d87f14c8d9a1e099": "Przegląd",
+  "bbb056dfb2f5537f": "Artifacts",
   "1fbb9b3b758e0d32": "Przewodnik",
   "abe99a26b344810d": "Zatwierdź workflowy",
   "b0476c8482e006fa": [
@@ -1631,6 +1643,7 @@
   "aab252b6f21fd9e3": "Edytuj",
   "a23adc330fb9a3a3": "Pokaż mniej",
   "c269e209043238c5": "Pokaż więcej",
+  "01bec54f937f8e44": "Searching users…",
   "9ff8fea51677383d": "Kontrole zakończone",
   "157fff4c984665e4": "Kontrole nie przechodzą",
   "e4069c27c3532b77": "Kontrole trwają",
@@ -2291,9 +2304,9 @@
   "db330a304b3c7a17": "Nie połączono",
   "f642a2c310cf519a": "Cleared.",
   "cb3de01825167957": "Could not clear the cache.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
-  "fc4c03fcf791c13d": [
-    "This device caches each environment's thread list, opened threads and server config under ",
+  "9e2624f11f648c4c": "This device caches each environment's thread list, opened threads, their images and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
+  "e82d9cb4f8739fb0": [
+    "This device caches each environment's thread list, opened threads, their images and server config under ",
     ["path"],
     " so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low."
   ],
@@ -2549,19 +2562,20 @@
   "27c4ea0622dd8d08": "Nie połączono jeszcze żadnych środowisk.",
   "20fb17df3ae85930": "Tap + to add one.",
   "30744965b7824336": "Wyłączone",
-  "49d2cf1206346e51": "Agenci nie wysyłają feedbacku zespołowi AICodev.",
+  "1c803dda6c28dab3": "Agents send no feedback to the AICODEV team.",
   "67b629d0f2dcabdb": "Gdy zapytam",
   "0c642bfe7530bfda": "Gdy zapytasz, widzisz krótki raport i wysyłasz go po zatwierdzeniu.",
   "7649181bd2173f19": "Automatycznie",
-  "204e9e9b45214f30": "Agenci zgłaszają też samodzielnie problemy aicodev, na które trafiają.",
+  "3a50a4fffb758bd8": "Agents also report AICodev problems they hit on their own.",
+  "81db114dcfa23e26": "Agent feedback",
+  "84629ebbe25ce4a5": ["Agent feedback · ", ["label"]],
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Szybki checkout worktree",
-  "fe2e8dc38d57b130": "Na Macu klonuj nowe worktree z checkoutu zapisanego w pamięci podręcznej w folderze domowym aicodev zamiast zapisywać każdy plik. Używa normalnego checkoutu Gita, gdy się nie da. Wyłączenie usuwa pamięć podręczną.",
+  "b204826addf24b40": "On a Mac, clone new worktrees from a checkout cached in the AICODEV home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "bfe8496c33b2169d": "Kompaktowanie w tle",
-  "8c09d9d968c6363c": "Raporty trafiają do zespołu AICodev. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
+  "889c35cc22f62748": "MCP gateway",
+  "c18d7122bf88f39a": "AICodev handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once AICodev knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
-  "115808deb6cce3ae": "Beta: Feedback agentów",
-  "0679c5c182b11ff5": ["Beta: Feedback agentów · ", ["label"]],
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "55e1dbf06069a49a": "Kolejność kart",
   "2d1af586539c9b77": "Ukryte",
@@ -2775,6 +2789,7 @@
   "ee3624f690dee81b": "Uruchom teraz",
   "fd18f42dccbb6610": "Usunąć zadanie?",
   "323911d52a848a99": "Nowe zaplanowane zadanie",
+  "6c58d7f5133ae3a8": "Start from an example",
   "151c342d587d346a": "To zadanie już nie istnieje.",
   "acd51e3666266cfb": "Wybierz model",
   "a24d19fb446705f6": "Brak dostępnych modeli",
@@ -2946,6 +2961,8 @@
   "8a0d63098b57730b": "Domyślny obszar roboczy",
   "87116d3aa4641da2": "Domyślne uprawnienia",
   "6e01051c277edcf0": "Strumieniowanie odpowiedzi",
+  "ab8c13ed56c1c28b": "Suggest next prompt",
+  "8c876bf61f962449": "Show a predicted next message in the empty composer after a turn, for providers that support it. Tab uses it on web and desktop, Space on mobile. Each is an extra cached request on your plan. Open threads may need a restart to pick up a change.",
   "080216bcb7953282": "Przeglądarka podglądu",
   "cc274ca68179cb42": "Dostęp agenta do przeglądarki",
   "f10b70ce3d236ea6": "Pozwalaj agentom używać przeglądarki podglądu w aplikacji.",
@@ -2989,6 +3006,7 @@
   "cc219dda86f357ab": "Wznawiaj przerwane wątki po aktualizacji lub ponownym uruchomieniu.",
   "ed2b58aa84b4ca1c": "Nie usypiaj, gdy pracują agenci",
   "6422aaf10e826a7a": "Powstrzymuj komputer przed usypianiem, gdy pracują agenci. Zamknięcie pokrywy laptopa nadal go usypia.",
+  "b37fe5f2d414f627": "Reports go to the AICODEV team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "b35682794f0edef1": "Połączenia",
   "4e964b04f15beae1": "Konto AICodev",
   "d29aa6295b2ed960": "zaloguj się",
@@ -3073,11 +3091,18 @@
   "732ee0e54c1a3a7a": "domyślne uprawnienia",
   "be92b27f88d00bca": "strumieniowanie odpowiedzi",
   "1bc077d73c9484de": "dostęp do przeglądarki",
+  "df8a013dbb54d56e": "suggest next prompt",
+  "a68b70b8c6e78dfc": "tab complete",
+  "04e194d3cc7ae81e": "autocomplete",
   "9ee8326c8132871d": "automatyczne dokańczanie",
   "e3e59889b55da4b1": "automatyzacje",
   "d1b6ae22b856c2b1": "harmonogram",
   "2a2660f4ff5ab85f": "cykliczne",
   "ce60d0ef054940d7": "webhook",
+  "6d094f19f872ffda": "Tools",
+  "ee8e6f38359d106a": "MCP servers",
+  "5eaae12d8b0208db": "gateway",
+  "57f61620a52a9a16": "connector",
   "6eefc4a4a2fea182": "Kod",
   "ecba5df38e97ffdd": "Projekty",
   "820956969bef9b61": "projekt",
@@ -3237,6 +3262,8 @@
   "410063bc7b926619": "Ikona i nazwa",
   "195f45e34fcbb18e": "Tylko ikona",
   "b647f53a6b1b9128": "Icon",
+  "99787fcc8906b220": "Emoji",
+  "9f218771174cc38d": "Monogram",
   "75ade74292559f5e": "Góra",
   "0406a08168fb1f93": "Środek",
   "a115c2a37255cde3": "Dół",
@@ -3296,6 +3323,12 @@
     ["environment"]
   ],
   "a30f97d7f85ecb99": "Selected",
+  "eeb001ea5e6cefc8": "Could not unload the model",
+  "dc6f407ba5e69d41": "Model memory",
+  "64b7380f4187297c": "The speech engine is busy.",
+  "0f9626425493a0bf": "No speech model is loaded.",
+  "7a04546cd84a02fd": "The model reloads the next time you transcribe.",
+  "4e571ddcd370f1fc": "Unload now",
   "de8c535b20542f32": "Zapomnij",
   "c067130b3f0daf9d": ["Zapomnij ", ["title"]],
   "7fd64dbb5d3ef423": "Dostawca chmury",
@@ -3455,7 +3488,7 @@
   ],
   "5b811fe10c8da6b8": "Not available yet",
   "fc230b458d2e6847": ["Nie znaleziono wydania ", ["channel"], "."],
-  "78df58cc2dc1674f": "Poproś agenta o widżet, np. „widżet z moimi otwartymi PR-ami”. Następnie dodaj widżet aicodev do ekranu początkowego i wybierz go.",
+  "8e93c7ee05f2de86": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the AICodev widget to your Home Screen and pick it.",
   "eef2e73fa6620cea": "pinned by the markdown fork",
   "5da8957fc626070a": ["vendored in ", ["module"]],
   "eb98e651a49c646d": "bundled native library",
@@ -3628,8 +3661,9 @@
   "334d39ccc4da3883": "Enter values securely",
   "60bdf5a1798475b3": "Enter securely",
   "11635de46626cc0f": "Odrzuć",
+  "92f19f81e57fe244": "Feedback for the AICODEV team",
+  "df78ebe09192eb42": "Send this report to the AICODEV team?",
   "21989e36faea972f": "Informacja zwrotna dla zespołu AICodev",
-  "2f3c32f3a1f26f11": "Wysłać ten raport do zespołu AICodev?",
   "b8cf226928423636": "To wszystko, co opuszcza Twoją maszynę. Nic nie zostanie wysłane, dopóki nie dotkniesz Wyślij.",
   "840a2c62208b6191": "Dołącz rozmowę",
   "3edaf4f782a485b3": "Tylko ktoś, kto może uruchamiać agentów na tej maszynie, może go wysłać lub odrzucić.",
@@ -3655,6 +3689,7 @@
   "dd49d96a064a7fc3": "Cytuj w odpowiedzi",
   "9291d0f6e8eeb956": "Biblioteka zdjęć",
   "bff221736dc3a885": "Wybierz pliki",
+  "bb79a7ca8beeecaf": "Add Secret",
   "cfa7bb72203c70a8": "Dodaj załącznik",
   "d6515e16e908a762": "Zrób zdjęcie lub nagraj film",
   "a1aa5adb2216d8b8": ["Zatwierdzenie od ", ["title"]],
@@ -3673,8 +3708,10 @@
   "d373676784a91203": "zamknięty",
   "24b2406e0c651daa": "scalony",
   "4dd0ee6dfdf759be": "Przełącz model",
+  "d081e3732b61a373": "Add a key or password, kept out of chat",
   "7622fc5f36567f48": "Zadaj pytanie poboczne w nowym czacie bocznym",
   "fc03ea4f0b8998b7": "To samo co /side",
+  "18617c48ad63b6fb": "Fork from the last response",
   "1569c234ac53787a": "Rozpocznij nową sesję",
   "a1959ad320a84f28": "Polecenia",
   "3625049ca3119da9": "Umiejętności",
@@ -3813,7 +3850,7 @@
   "6d49600afc9dede2": "Brak wiadomości czekających w tej kolejce.",
   "509a461bc24d0107": "Załączniki",
   "7ac271fd763812bc": "Wiadomość w kolejce",
-  "13184502ad76cbf0": "Wysłane przez aicodev",
+  "c43961411079ca68": "Sent by AICodev",
   "79dc8f0e03d92a29": "Edytowanie",
   "a4a5a4c55a65e00d": ["Działania dla wiadomości w kolejce ", ["number"]],
   "30acc752519ca54c": "Wyślij teraz",
@@ -4059,6 +4096,15 @@
   "4cf9f622f256004d": "Brak folderu roboczego",
   "16b4c53c12aac779": "Wybierz folder",
   "82bae19370780d87": "Sprawdź ponownie",
+  "0019e97b2f3494a0": "Turn on",
+  "5a70c52c37b2e98c": "Servers from your agents' own configs. Add one to AICodev from web or desktop.",
+  "9f91196ac3d30cab": "Reading your agents' configs…",
+  "8deba54eb5e045d1": "Couldn't read your agents' configs",
+  "c0de756bfd28035a": "No MCP servers found",
+  "db6d9be9e4adf903": "None of Claude, Codex, Grok Build, Kiro, Antigravity or fx names one in its config.",
+  "5b58929ccaaf1135": "SSE transport",
+  "a3ba384b5455dd76": "Added",
+  "cef1b6a90a93731d": "Unsupported",
   "fcd156036dc2d6e9": "Nie udało się zmienić obszaru roboczego.",
   "771498d98b72af60": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
   "c2998382ff71411f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
@@ -4094,6 +4140,7 @@
   "9993eae2878cea04": "Kompaktowanie kontekstu",
   "c00fece8b9e39d92": "Ładowanie wcześniejszej aktywności…",
   "98445e1881643eb7": "Wczytaj wcześniejszą aktywność",
+  "f583165987358d39": "Waiting to retry.",
   "d78f456d2f703d4b": ["Wznawia ", ["date"], "."],
   "d9bd02973d2041d5": ["Resetuj ", ["date"], "."],
   "08dda9f2f412fd4b": ["Resetuje ", ["date"], "."],
@@ -4104,6 +4151,7 @@
   "7d916906b652735a": "Żądanie skopiowane. Wyślij je do administratora swojego obszaru roboczego.",
   "f67e08a6379e5113": "Twój obszar roboczy osiągnął limit używania planu ChatGPT w innych aplikacjach. Skopiuj żądanie, aby poprosić administratora obszaru roboczego o zwiększenie limitów użycia.",
   "b152a7ea4ea18e5b": "Sprawdź swoje ustawienia użycia w ChatGPT.",
+  "248c22f54b1a8665": "Usage limit reached. Waiting to retry.",
   "b67b773912cc66c3": ["Osiągnięto limit użycia. Wznawia się ", ["date"], "."],
   "848872c6a6fcce86": ["Osiągnięto limit użycia. Resetuj ", ["date"], "."],
   "e071a7d8652e5d25": ["Osiągnięto limit użycia. Resetuje się ", ["date"], "."],
@@ -4153,6 +4201,22 @@
   "e83195b8efce45d6": "Czat boczny nie jest już dostępny.",
   "9f2c6d51d49ab51c": "Nie udało się ustawić trybu uprawnień czatu bocznego.",
   "ca4a81232e0343af": "Nie udało się wysłać wiadomości czatu bocznego.",
+  "cc40fa7b1a0a2f5b": "Save this key privately?",
+  "2cb9e12025a5b275": "Save these keys privately?",
+  "be73d131bed13c80": [
+    ["names"],
+    " looks like an API key. Save it to a private file and the chat shows only its name. The agent's commands can read it for 24 hours."
+  ],
+  "fc14e544fd463669": [
+    ["names"],
+    " look like API keys. Save them to private files and the chat shows only their names. The agent's commands can read them for 24 hours."
+  ],
+  "3e18133e696d7e8c": "Paste as text",
+  "f68ff0d3f701cb10": "Save privately",
+  "045c9363e47784ef": "Could not save the secret. Try again.",
+  "be8d454af1a073e6": "The key was taken out of your draft. Paste it again to retry.",
+  "701a74d85479226f": "Add a secret",
+  "8d152cc8a5489b5d": "Value",
   "f79e35cb72c72980": "Kolejka",
   "106be1e8dc6f2be8": "Steruj",
   "c09ec4b564598a2f": "Uruchom ponownie",
@@ -4296,7 +4360,6 @@
   "71c5c59d780cc21a": "Transkrypcja głosowa nie powiodła się.",
   "d5c3087874b4aaba": "Nie udało się wysłać odpowiedzi",
   "a39bd5adbd093b60": "Potrzebuje Ciebie",
-  "d468c34ed4d4c170": ["asked ", ["time"]],
   "b309ef79a47395cb": "Dlaczego, w jednym zdaniu. Towarzyszy dowolnej odpowiedzi, którą wybierzesz.",
   "2aba4111ef8b63ea": [["choice"], " needs a reason."],
   "c1b3a8d67bf48697": "Najpierw zapytaj agenta",
@@ -4312,7 +4375,6 @@
   "c5b5baa12282ba8b": "Nie może kontynuować, dopóki jego wersja workflow nie zostanie ponownie zarejestrowana.",
   "3c1a42111c032ddc": "Czeka, aż je wznowisz.",
   "a5c7dbc7c3a4452d": "Próbuje ponownie samodzielnie, albo wznowić je teraz.",
-  "9c37dfce9fdbb448": [["workflow"], " · started ", ["time"]],
   "cc1e7cb932c643db": "Ładowanie kroków uruchomienia…",
   "2f5a7fc2b59e90be": "Ładowanie uruchomienia…",
   "1560ba9b106abab6": "Nie udało się załadować uruchomienia",
@@ -4325,9 +4387,6 @@
   "6f9212ed860d178f": "Gotowe",
   "8594db67359d5fac": ["Odpowiedziano ", ["choice"]],
   "65ce18ed9e68a629": ["Odpowiedziano ", ["choice"], ": ", ["reason"]],
-  "366e81c3514df129": ["by you, ", ["time"]],
-  "71c95a5976a3f601": ["answered ", ["time"]],
-  "2f09590a7f4f03e3": ["by ", ["who"], ", ", ["time"]],
   "cd29db2808e23bcb": ["Wycofane przez ", ["by"], "."],
   "f6f26af74f5e9ec3": ["Wycofane przez ", ["by"], ": ", ["reason"]],
   "5cf1711f75abaf49": "Oglądaj na żywo",
@@ -5126,6 +5185,10 @@
   "8e204ff0a93b163a": "Poza czatem, w prywatnym pliku, który polecenia tego agenta mogą odczytać przez 24 godziny",
   "a378af4be3c2c500": "Poza czatem, w prywatnych plikach, które polecenia tego agenta mogą odczytać przez 24 godziny",
   "a5d0450a81e31cfa": "Wklej sekret",
+  "2006d0a0a9f8ebcb": "Name",
+  "6ea1dcffff0db492": "This message already has a key with that name.",
+  "f5a4f5ff72463432": "Use letters, digits and underscores, starting with a letter or underscore.",
+  "8952c7b5414527c2": "Add to message",
   "5b9acf8a434c232e": "Zapisane bezpiecznie i prywatne",
   "383ec0d25615ca90": ["Użyj odnośnika 1Password, np. ", ["example"], "."],
   "6e0ac92f285866e9": ["Niedostępne na tym serwerze: ", ["hint"]],
@@ -5141,6 +5204,24 @@
     " na hoście serwera albo zapisz tutaj token."
   ],
   "98ab3de98919a4ea": ["Nie udało się zweryfikować ", ["provider"], ". ", ["detail"]],
+  "e6923dd37872e51a": "Gray",
+  "f49d6ba6c406a5f7": "Red",
+  "0785d19a6f4077ec": "Orange",
+  "a00d971844a867cc": "Amber",
+  "8c80d344438840fa": "Yellow",
+  "8eb77e1d870796b9": "Lime",
+  "dc615616e350315f": "Green",
+  "07002b88ac8fb6b8": "Emerald",
+  "262b629fedc268a3": "Teal",
+  "40a5dc7485c8277f": "Cyan",
+  "57e9fd618c72e663": "Sky",
+  "6e7978865df6e703": "Blue",
+  "7994d267536a0f7b": "Indigo",
+  "f673f3346658d88e": "Violet",
+  "36e77667a9ed5c1a": "Purple",
+  "9bd3a944bac22f40": "Fuchsia",
+  "4650289399883fd1": "Pink",
+  "24ad1d8afab5ea75": "Rose",
   "449bdf8b5897d197": [
     [
       "count",
@@ -7908,6 +7989,34 @@
   "b069ded57ef01684": "Przejrzyj teksty wprowadzenia",
   "01f591cca48d38b4": "Przenieś edytor na nowe API",
   "10205cfa484b5416": "Sprawdź, dlaczego pasek boczny skacze przy zmianie rozmiaru okna w widoku podzielonym",
+  "cbf47c59b0ae22c4": "Signed in",
+  "a41f942a5d5544d7": "Needs sign-in",
+  "c7b3ae5f93e6f973": "Other servers",
+  "e68dd637d9cfef4e": "The MCP gateway is off, so you can't sign in here.",
+  "ebdbdde697bb064d": "The MCP gateway is off, so agents don't use these sign-ins.",
+  "8fe865d8891b046f": "The MCP gateway is off. Turn it on in Labs to use sign-ins here.",
+  "62f675cebd956a18": "Turned off",
+  "8fd13ac26d90a9fa": "Turned off in settings. AICodev still holds its sign-in.",
+  "0462bb0803bc46c8": "Local",
+  "50e3f48f504b5078": "Runs on this machine. AICodev still holds its sign-in.",
+  "4fb23f60717d69d3": "Plain HTTP",
+  "2114b59e8ea7ccfe": "Plain HTTP to another machine; AICodev won't send it a sign-in. AICodev still holds its sign-in.",
+  "500ee9f256ddaf2f": "Untrusted certificate",
+  "54846c7d70cf9ae2": "AICodev couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the AICodev server.",
+  "eb18941d08cbd941": "Unreachable",
+  "56f2dbd498ad43c7": "Couldn't reach it to check for a sign-in.",
+  "6e26e63dc5feafca": "Uses headers",
+  "2c61b7165fa9c4bb": "Uses the headers set here. Every agent in this project gets it.",
+  "f32721eb9465ffc3": "Uses the headers set here. Every agent gets it.",
+  "599789f783e8fee1": "No sign-in",
+  "c81395b5770debd2": "Needs no sign-in. Every agent in this project gets it.",
+  "9eac33b5dfe37339": "Needs no sign-in. Every agent gets it.",
+  "ad480c858a398334": "Runs on this machine.",
+  "904915ddd7bb4015": "Plain HTTP to another machine; AICodev won't send it a sign-in.",
+  "87f474254f5564fe": "Turned off in settings.",
+  "d6064ab3de2ceb9b": "Forget this send attempt?",
+  "95f6e6eb39eb739a": "Delivery is unconfirmed. The original message may still arrive.",
+  "5862b59a59f2ffb3": "Your draft will stay here. If you forget this attempt, sending again starts a separate side chat.",
   "df4fdf30955a7955": "Kompaktowanie przed wygaśnięciem cache…",
   "01072a167f10eb08": "Kompaktowanie…",
   "cd7b04b6cf312a8e": "Automatycznie skompaktowano przed wygaśnięciem cache",
@@ -8364,6 +8473,7 @@
   "0c2ec130fcde3ee4": [["host"], " wysłał niezgodną konfigurację serwera."],
   "e64a058cde21bcdc": "Zaktualizuj klienta i serwer do zgodnych wersji.",
   "2682ac8c9cb59733": "Nie udało się wysłać. Dotknij, aby spróbować ponownie.",
+  "b4761d662bed1fc9": "Cannot fork from the last response.",
   "deea1a9d309c57ed": "Nie udało się dotrzeć do tego środowiska przez AICodev Connect z tego konta.",
   "e8e07f50232cd188": "0 bajtów",
   "355422b3b11276a5": [["size"], " KB"],
@@ -8383,6 +8493,24 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' przekracza limit załącznika ", ["size"], "."],
+  "f0a64ba603addf67": [
+    "'",
+    ["name"],
+    "' exceeds the ",
+    ["limit"],
+    " MB attachment limit over AICodev Connect. Connect over LAN or Tailscale to attach files up to ",
+    ["directLimit"],
+    " GB."
+  ],
+  "41bbc658cf19dbe0": [
+    "'",
+    ["name"],
+    "' exceeds the ",
+    ["limit"],
+    " MB attachment limit on this connection. Connect over LAN or Tailscale to attach files up to ",
+    ["directLimit"],
+    " GB."
+  ],
   "2cab5cc58b8bf952": "Wersje narzędzi urządzenia nie zostały sprawdzone.",
   "faf9a54c3da0cfa0": "Centrum urządzeń",
   "dd60f32ec278b01d": "Narzędzia agenta",
@@ -8726,7 +8854,7 @@
     "."
   ],
   "bea831d808c58a30": "Aktualizacja serwera nie powiodła się:",
-  "d6dfd6740b704f65": "Narzędzia aicodev",
+  "0ce681319ba2720c": "AICodev tools",
   "4794fd5ae2302a97": ["Zawsze dozwolone: ", ["count"]],
   "7d58eea9b7b3617b": "Nie udało się zsynchronizować danych środowiska.",
   "1f18ce565b54190e": [
@@ -8903,8 +9031,8 @@
     "`"
   ],
   "a1dbcb6bfbe48af8": ["Nie udało się wysłać informacji zwrotnej do OpenAI.\n\n", ["errorMessage"]],
-  "7c3356f5c9b20257": "<1 min",
   "99176868269d7231": "Więcej",
+  "945d51eefb352167": "A guest sent this thread a message. Review it before snoozing the thread.",
   "9d8419ae066f8832": "Zmień kolejność",
   "912fa18b4e5bb780": "Cofnij dokończenie",
   "1fd83569bffef27c": "Obudź",
@@ -10919,6 +11047,40 @@
   "bd4f319919f61b8c": "Uruchomienie przerwane",
   "499d4cb718be8538": "Osiągnięto limit użycia",
   "257edec5a125ff6e": "Błąd dostawcy",
+  "8d7d4c2cb1e435e6": ["Retrying provider (", ["progress"], ")"],
+  "263afa19a3ef31de": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provider recovered (", ["progress"], " retry)"],
+        "other": ["Provider recovered (", ["progress"], " retries)"]
+      }
+    ]
+  ],
+  "52d574b7f1eaf3ce": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Usage limit reached after ", ["progress"], " retry"],
+        "other": ["Usage limit reached after ", ["progress"], " retries"]
+      }
+    ]
+  ],
+  "a0b431fe56ba143a": [
+    [
+      "attempt",
+      "plural",
+      {
+        "one": ["Provider error after ", ["progress"], " retry"],
+        "other": ["Provider error after ", ["progress"], " retries"]
+      }
+    ]
+  ],
+  "aa136a6a72e0aa8b": ["Provider retry stopped (", ["progress"], ")"],
+  "e30ed48a0b98a0ca": ["Retrying in ", ["delay"], "ms."],
+  "6a566abbb26c0730": ["Retrying in ", ["delay"], "s."],
   "dd4c9171aa1932db": "Kontekst przekazany",
   "93518930036bf744": "Wątek sforkowany",
   "680804065f42e3a9": "Utworzono wątek",
@@ -11001,6 +11163,48 @@
   "099eef32a2cf82a1": "Szablon obrazu",
   "26916b8f5cd2d44b": "Szablon e-maila",
   "06b52c7c27f85367": "Szablon Slacka",
+  "1fa5fc7da32a345d": "Open VSX returned malformed theme details.",
+  "c2e3c3c3b63ea680": "Open VSX took too long to respond.",
+  "027f403ccd41459f": "Open VSX search is unavailable right now.",
+  "4d61476f04edf4a9": "Open VSX returned an unexpectedly large response.",
+  "2e694fc04d46f45a": "Open VSX returned an unreadable response.",
+  "84f1da06fe6a969e": "Open VSX returned an unreadable search response.",
+  "ec69f8d97868d1c4": "Open VSX theme details are unavailable.",
+  "6319cbefc79efd83": "Open VSX returned an unexpectedly large detail response.",
+  "ebae9b409a1fa046": "Open VSX returned an unexpectedly large manifest.",
+  "2d4b659296aa63ad": "Extension manifest",
+  "f6984f01415c7949": "Open VSX returned unreadable theme details.",
+  "97bc0c1adce990b6": "Open VSX theme details are unavailable right now.",
+  "b1af34ecfb358375": [["description"], " is not valid JSON."],
+  "d7c1bbca6cd628f4": "Theme path is not a safe relative package path.",
+  "ce1beeedeb1b46a6": "Theme path escapes the extension package.",
+  "9c16b6c4dda2ddbd": "That extension package has no ZIP directory.",
+  "8960d0b3fbb841c4": "That extension package has an invalid ZIP directory.",
+  "037fb626ffb2a749": "That extension package has too many files.",
+  "71a445a24349db4f": "That extension package has unsupported ZIP64 metadata.",
+  "470973131e369710": "That extension package expands beyond the safe import limit.",
+  "d433b9cbdfdd059a": "That extension package has an unsafe compression ratio.",
+  "1c56b4b9364b22d4": [["description"], " is missing from the extension package."],
+  "95745db4630ee73f": [["description"], " has unreadable size metadata."],
+  "9d8ceefbe758be27": [["description"], " is too large."],
+  "331d927b0401fd43": "Theme includes are nested too deeply.",
+  "a9fea5530c531a91": "Theme includes contain a cycle.",
+  "fecee82bdd64ccc9": "That extension references too many theme files.",
+  "91c6c1ad2a9d6a9c": "That Open VSX theme could not be downloaded.",
+  "4af9ddcb8e34d86e": "That theme extension is too large to import safely.",
+  "a70a730797ff0829": "That Open VSX extension has no readable manifest.",
+  "1c63acc81dd47294": "That Open VSX extension manifest is too large.",
+  "7f5db54c4b687546": "That extension does not contain color themes.",
+  "89d828d37f0323e9": "That extension contains too many color themes to import safely.",
+  "75c450c2fa57ab13": "That Open VSX theme has no readable checksum.",
+  "0e3160abf579fbe3": "That Open VSX checksum response is invalid.",
+  "d714ff16813afa89": "That Open VSX theme has an invalid checksum.",
+  "5567f39cde88160b": "That Open VSX theme failed its integrity check.",
+  "4d514e1225a5edba": "That Open VSX extension package could not be opened.",
+  "fa5e7cd6b78fa81f": "That extension package does not match the selected Open VSX theme.",
+  "db8f903a7fe7f4bc": "That extension package does not match its advertised license.",
+  "1e04834c2ea257b5": "One or more color themes in that extension could not be imported safely.",
+  "c6b2ce032370ce8d": "That extension has no compatible color themes.",
   "a9fc75232c0c5868": [["ms"], "ms"],
   "e52d745db2bfc09c": [["minutes"], " min ", ["seconds"], " s"],
   "69643c4709fff61e": [["hours"], " godz. ", ["minutes"], " min ", ["seconds"], " s"],
@@ -11151,6 +11355,31 @@
   "adc1435d48c7bf60": "Wyrenderuj stronę HTML",
   "badd5d18a9ce67c5": "Wyślij wiadomość",
   "0a88f7770070aeed": ["Terminal ", ["number"]],
+  "ad2f325760285323": [
+    "The color for \"",
+    ["role"],
+    "\" must be a literal CSS color such as oklch(0.62 0.2 280)."
+  ],
+  "d5dfb268e502f3b3": "Theme colors must be objects.",
+  "dd60a46ac888eaea": ["\"", ["role"], "\" is not a supported theme color role."],
+  "8a864eb35972718e": "Add at least one color role to the theme file.",
+  "e2d0451ba6d5d4b9": ["The theme's \"", ["name"], "\" must be a literal CSS color."],
+  "3dd8c94d9649c4fd": "Theme files must contain a JSON object.",
+  "707881616f159f66": ["This theme file uses an unsupported version. Expected ", ["version"], "."],
+  "5b6419104919e4c6": "Theme files need a name (48 characters or fewer).",
+  "fca3d4d32e9d71cf": "Theme files need an appearance of \"light\" or \"dark\".",
+  "5333882d6c788a59": "Theme files need a colors object.",
+  "0e8dde6012141c76": "Theme ids may only contain lowercase letters, numbers, and hyphens.",
+  "3d51a008799623ef": ["The theme id \"", ["id"], "\" is reserved."],
+  "1b5616c4e07395de": "Theme collections need a valid id and label.",
+  "ba7d611583efec3f": ["Theme CSS must be text of ", ["max"], " characters or fewer."],
+  "2824b01c94cdc642": "Theme variants must be an object.",
+  "cae547f9f04e2b93": "Theme variants may only be named \"light\" or \"dark\".",
+  "52655ea85f8fb5ab": [
+    "Theme variants must not repeat the base appearance \"",
+    ["appearance"],
+    "\"."
+  ],
   "c6fd2848c9e031cd": ["Wpis licencji ", ["number"], " nie jest obiektem."],
   "2b05c9878fcc5d2a": ["Wpis licencji ", ["number"], " ma nieprawidłowy kształt."],
   "16cb762620e33d30": "Manifest licencji open source ma nieobsługiwany format.",
@@ -11174,6 +11403,8 @@
   "68a6002c522ab033": ["Przeczytano plik +", ["count"], " więcej"],
   "27b24e3e8eaada60": ["Przeczytano ", ["path"], " +", ["count"], " więcej"],
   "1eda8f0046341481": ["Przeczytano ", ["path"]],
+  "15166c1be00d83be": "Unavailable",
+  "9934be8a15d616f3": [["amount"], " (partial)"],
   "730cbd27813906fc": [
     [
       "count",
@@ -11268,6 +11499,9 @@
   "83f1507db48c66df": "resetuje się teraz",
   "39adbae8d6cc5a6e": ["za ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
+  "5a9071da109c45cb": "That theme file is not valid JSON.",
+  "891e0ec4c7b45484": "VS Code theme",
+  "a7bcc4ed3e4e3383": "That VS Code theme has no \"editor.background\" color, so there is nothing to build a palette from.",
   "816a5b426cba009e": "Archiwum",
   "16da8b4d8924a6a2": "Czat",
   "e16a5f04ad34bea6": "Edytuj zaplanowane zadanie",
@@ -11399,6 +11633,7 @@
   "fd9d2ae3840573a0": "Zapisywanie i udostępnianie plików jest niedostępne na tym urządzeniu.",
   "5190febb53736f24": "Nie udało się otworzyć arkusza udostępniania. Spróbuj ponownie.",
   "b90994319a7ac242": "Żadna aplikacja na tym urządzeniu nie potrafi wyświetlić tego formatu. Zapisz go lub udostępnij, aby otworzyć go gdzie indziej.",
+  "624eea0e74492d5d": "This file opens in the file viewer.",
   "cca98c0d56cffc58": "Nie udało się otworzyć pliku. Sprawdź połączenie i spróbuj ponownie.",
   "4d258e6c91caf3af": "Nie udało się pobrać załącznika. Sprawdź połączenie i spróbuj ponownie.",
   "9767cd85f2cdc1fd": "Nie udało się przygotować załącznika do udostępnienia.",
@@ -11515,6 +11750,7 @@
   "3326a14ee3ac5341": "Dodaj do czatu",
   "3751256d2cd6d469": "Skopiuj pełną ścieżkę",
   "a8d56811af708de0": "Skopiuj ścieżkę względną",
+  "0a669d9783403000": "Open diff",
   "e3c66e03f487e479": "Skopiuj URL",
   "dc739255cb39d311": "Otwórz w przeglądarce plików",
   "bfea4e1c08096661": "Zapisywanie filmu…",
@@ -12365,6 +12601,7 @@
   "4d8592f80d61f581": "Nie znaleziono plików",
   "a8241e5e113bd569": "Zaznacz wiersz",
   "3febc68d653d9a80": "Zaznacz zakres wierszy",
+  "9e0d01a5e08c6f0a": "This line is too long for screen readers. Disable line wrapping to read it.",
   "bbb646ab4aec078f": "Zaznacz tekst",
   "0894d32c42fe7e31": "Zwykły tekst",
   "f6709876b351298a": "Zamknij wyszukiwanie plików",
@@ -12460,26 +12697,6 @@
   "c8d9ad531533cb32": [["status"], " pull request ", ["number"], ", ", ["title"]],
   "ef739f0494c3851b": ["Otwórz wątek ", ["title"]],
   "ccb1bd8c7385aa66": "Wczytywanie zgłoszenia",
-  "dd9fcfe87ea82d44": [
-    "Zamknięte",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "temu"
-  ],
-  "a2660cb34c30e67d": [
-    "Otwarte",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "temu"
-  ],
   "115e0df4e8da2704": "Przydzieleni",
   "7dd58ad67a6de5ba": "brak",
   "325276a3fe4e9d12": "Powiązane pull requesty",
@@ -12507,6 +12724,7 @@
   "276b8f37e4b18bd0": "Zmień rozmiar inspektora",
   "94aec532dda0da44": "Nie udało się wyświetlić inspektora",
   "37f93cf8a394f529": "Szukaj",
+  "aa0df4eab06f5182": "Letters",
   "c2d5baa7f1db1236": "Zmaksymalizuj zawartość",
   "01b207e2441ffb52": "Pokaż pasek boczny",
   "12019a2608ba018f": "Zmień rozmiar panelu szczegółów",
@@ -12811,16 +13029,6 @@
   ],
   "14ef7f4326f2df8f": "Ponów wczytywanie pozostałych plików",
   "129a5cce3c991555": "Żadna aktywność nie pasuje do tych filtrów.",
-  "eee7d2e73ea2c1eb": [
-    "Zaktualizowano",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "temu"
-  ],
   "624da266e73f125b": "Wybierz bieżący wiersz, a następnie wybierz z jego menu “Przenieś szkic do tego wiersza”.",
   "8731a3896978fa9f": "Gałąź się zmieniła. Przeładuj przed dodaniem komentarzy w wierszach.",
   "099f09dc56979b98": "Wczytywanie kolejnych plików…",
@@ -13227,6 +13435,7 @@
     " na stronie logowania."
   ],
   "b10ae6065e6c2f3f": "Niedostępne na tej platformie",
+  "513fe546dc02f275": "AICODEV Account",
   "2c4a1f91841daf05": "Jeden wątek, ta sama rozmowa",
   "f6073c3a3b8a7b7a": "Jeden wątek, świeża sesja",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
@@ -13275,10 +13484,26 @@
       "v": "v"
     }
   ],
+  "a36c546f930bd744": "Start from an example",
+  "daf7725a67ee91fe": "Use the repository's t3.json, or initialize recursively.",
+  "750644884d474a34": "Use the repository's t3.json, or the current checkout.",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Użyj filtru powyżej, aby wybrać połączone środowisko.",
+  "44b60fcd0e8fdf12": "This connection lacks permission to change settings on the selected environment.",
+  "a9a28873cfcc18bd": "These servers apply to the whole environment. Select All projects to change them.",
+  "b8b32c36a22b96b2": [["title"], " · ", ["label"]],
+  "737cf82c622fa96f": "Start with every Claude session",
+  "ed16b7112186fcee": "Found in your agents",
+  "8459848bb2b3b3ec": "Checking your MCP servers…",
+  "01d3bf21b276a7dc": "Couldn't check your MCP servers",
+  "ab2634e4754978dc": "No MCP servers",
+  "474caea13d8fc842": "No MCP servers configured on this environment.",
+  "68175de4e6df4d1d": ["Remove ", ["server"], "?"],
+  "a1f4d4fff7ff44a7": "AICodev signs out unless another configuration uses this sign-in.",
+  "09f2954d14853961": "Agents stop getting it from AICodev.",
   "5debd2174f396089": "Wybrane checkouty projektu używają różnych wartości",
   "2e07ac73a545eb58": "Wybrane środowiska używają różnych wartości",
+  "4e7f43199447aab3": "Reports go to the AICODEV team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "3c65f5fcf5915911": "Mieszane",
   "373a91e6afc23b7b": [
     "Niektóre ustawienia są zarządzane przez ",
@@ -13297,6 +13522,10 @@
   "c47dc3908b63dd1e": "Zawijaj do dwóch linii",
   "e829707b333ba513": ["Pokaż ", ["item"], " jako"],
   "7eb7d22f232d5a47": ["Ukryj: ", ["item"]],
+  "3945df5ce3096fc9": ["Sign out of ", ["server"]],
+  "ca1bdac0c5379462": ["Check ", ["server"], " again"],
+  "40ba8ff876af584f": ["Turn ", ["server"], " back on for agents in AICodev"],
+  "f12b0c4e0dad8919": ["Remove ", ["server"], " from AICodev"],
   "51193c00b6c7443c": "To środowisko",
   "8fad9df87dfc16db": "Szukaj modeli lub języków",
   "840f960ceb691cbb": "Zamknij modele transkrypcji",
@@ -13330,7 +13559,6 @@
   "c8c52fccfab3ed12": "Dni bezczynności",
   "bd1801b4c1402c9f": "Domyślne automatyczne dokańczanie różni się",
   "a39859173ceced06": "Składaj wątki robocze i monitorujące do Sekcji roboczej. Wracają na górę listy, gdy Cię potrzebują. Gdy to jest włączone, aktywne wątki są uporządkowane według czasu i nie można ich przenosić.",
-  "184990c9495e0376": "Raporty trafiają do zespołu AICodev. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "dd96626316161779": ["Pobrać ", ["model"], "?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -13472,6 +13700,7 @@
   ],
   "43c5fbd02c6f330a": "Pokaż mniej",
   "918cd5477d0c0e9b": "Pokaż pełną wiadomość",
+  "69b9a667f6add019": ["Reference in ", ["source"]],
   "4be158f9c86c2b99": "Brak pasujących wzmianek.",
   "9202658afc17a39b": "Nie znaleziono umiejętności.",
   "4381c94345c4140e": "Brak pasujących poleceń.",
@@ -13645,7 +13874,7 @@
     " na tym urządzeniu"
   ],
   "22061afc7cad5f74": "Adres strony, którą otworzyła przeglądarka",
-  "f19d09ced38d34a4": ["Wyłącz ", ["server"], " dla agentów w aicodev"],
+  "31c66fcc5c57977a": ["Turn off ", ["server"], " for agents in AICodev"],
   "8aecbd38f1facf71": "Zatwierdź dostęp w przeglądarce. Następnie otworzy się strona, która może się nie wczytać: skopiuj adres tej strony i wklej go tutaj.",
   "4740c38b2edd194d": "Tylko do odczytu. Te subagenty nie mogą odbierać wiadomości.",
   "5a0125dd9241cdec": "Ładowanie…",
@@ -14434,16 +14663,8 @@
   "7b24d6356be51736": "Rozpocznij dyktowanie",
   "6cd19936ba9f9f89": "Ponów dyktowanie",
   "136e886dfbe5951a": "Rejestrator głosu nie jest gotowy. Spróbuj ponownie.",
-  "55ff7462712b202a": "Zaktualizuj aicodev, aby transkrybować na środowisku.",
+  "51c9babfb21269c4": "Update AICodev to transcribe on an environment.",
   "60fbd9ca94b40a70": ["Powód dla ", ["title"]],
-  "5609160185fd6322": [
-    "zapytano",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "15cf3d003cde7ed7": [
     {
       "i": 1,
@@ -14452,47 +14673,6 @@
     " wymaga podania powodu."
   ],
   "9de4e24c9273b496": "To połączenie może odczytywać uruchomienia, ale nie może na nie odpowiadać.",
-  "de0fac3298075778": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · rozpoczęto",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
-  "4706e84535c91ec9": [
-    "od Ciebie,",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "182751b6ee839a4a": [
-    "odpowiedziano:",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "9697d26849df3c8d": [
-    "od ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ",",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
   "f86e230035fbc5eb": "Filtruj zgłoszenia",
   "34bb3200495d37ad": "Filtruj pull requesty",
   "51e4c77f8ed218f0": [
@@ -14701,7 +14881,6 @@
     ["version"]
   ],
   "e126665a344fb619": ["Widziane z ", ["observed"]],
-  "ae12614ead202764": ["Żądanie ", ["time"]],
   "7edc09b5a4d33940": "Dodaj go tylko wtedy, gdy komputer pokazuje ten kod.",
   "e302302d2510a1fc": "Oczekiwanie na połączenie komputera",
   "b62ac288a6997417": "Klucz tego żądania się nie zgadza. Odrzuć je.",
@@ -14725,11 +14904,12 @@
   "ed5a32eddd489a9d": "Oczekiwanie na połączenie komputera",
   "60886391b6fa0380": "Klucz tego żądania się nie zgadza. Odrzuć je.",
   "305873990baf4738": "Grupuj wątki panelu bocznego w foldery projektów. Przypięte wątki zostają na górze, a Uśpione i Dokończone pod folderami.",
+  "76d55f86413808ad": "Group color background",
   "36cb362e5532a52c": "Wyłącz nieciekawy panel boczny",
   "2538540e3b2f58ed": "Włącz nieciekawy panel boczny",
   "ccc1e5c173b087a2": "Nieciekawy panel boczny (grupowanie po projekcie)",
-  "e383e5fef833243b": "Zmień nazwę grupy",
   "016a8894ec3445da": "Rozgrupuj wątki",
+  "4c8a1ee83d5e3939": "Could not snooze group",
   "0d3c18666db35887": ["Działania dla grupy ", ["name"]],
   "f5deed8066f7edd5": "Przenieś do grupy",
   "56b266bf0bdd0a1c": "Dodaj do grupy",
@@ -14865,6 +15045,135 @@
   "688cae9d78040185": "Ta sesja środowiska nie jest już ważna (invalid_credential). Odśwież stronę albo wyjdź i otwórz ponownie aicodev.",
   "efe351f7ec99eea8": "Nie udało się odczytać tej odpowiedzi.",
   "15dd6ee655517763": "Nie udało się wznowić mowy.",
+  "e91952ce5869d80c": "now",
+  "a97d902d2ae15d65": [["count"], "m"],
+  "0cb3ef0a31d378bd": [["count"], "h"],
+  "1c5bbc27975de5fd": [["count"], "d"],
+  "b14f3ea04823081f": "just now",
+  "e8218ab1e3f848fe": [["count"], "m ago"],
+  "2ca22ce96f00d9a1": [["count"], "h ago"],
+  "fa500368c74b6c98": [["count"], "d ago"],
+  "72cd46bcad05b934": "ago",
+  "9f42ea1a264a99bd": [
+    "Opened ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Closed ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Updated ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Requested ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "asked ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "answered ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "by you, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "by ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · started ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
   "a64fc1719e73c34e": "Czytaj od tego miejsca",
   "96596a9c1cf43dcc": "Nie udało się przeczytać na głos",
   "728880184d08afe6": [["speed"], "×"],
@@ -14932,7 +15241,7 @@
   "06159fe223ae0433": "Pomijaj bloki kodu",
   "95be9183d2878d55": "Zatrzymaj podgląd",
   "92d17671e6a4dff8": "Odtwórz podgląd",
-  "e1b7c59209079dc5": "To jest aicodev. Odpowiedź Twojego agenta jest gotowa do przeczytania na głos.",
+  "b59567514a7c2a97": "This is AICodev. Your agent’s response is ready to read aloud.",
   "8ed56457c94b3078": "Działa w wybranym środowisku, więc odpowiedzi są czytane bez opuszczania go.",
   "635dac88b4f0e978": ["Anuluj pobieranie ", ["name"]],
   "f3df412f1662e110": ["Pobrano ", ["percent"], "%"],
@@ -14982,6 +15291,7 @@
   "eef86042b35e9374": "Zaznacz wątki",
   "e881e0167d419c25": [["title"], " (zaznaczony)"],
   "d94129ffe0e9924e": [["title"], " (niezaznaczony)"],
+  "908656813038aaad": "Remove icon",
   "4155b76a259950e4": ["Dokończ (", ["count"], ")"],
   "6b3182e820b112bf": ["Cofnij dokończenie (", ["count"], ")"],
   "9880288bddc83b5a": ["Zarchiwizuj (", ["count"], ")"],
@@ -15338,6 +15648,15 @@
   "a49146194dd37d55": "Czeka na zakończenie bieżącej tury, a potem rozpoczyna nową turę.",
   "db00c929f2ff47c0": "Steruj lub rozpocznij",
   "8f978068b714399f": "Steruje bieżącą turą, gdy może ona przyjąć nowe dane. W przeciwnym razie działa jak Kolejkuj, czyli rozpoczyna nową turę, gdy wątek jest bezczynny.",
+  "e28153207f21dbf5": "Daily at 02:00",
+  "c7ad0565a997b609": "Nightly dependency check",
+  "a9578aef80c2bf95": "Update outdated dependencies and open a PR if tests pass.",
+  "e8026bc1ecebaeb9": "Weekdays at 09:30",
+  "6e3e60deba762662": "Triage new issues",
+  "4d9fd9a664938601": "Label and summarize issues opened since yesterday.",
+  "3a213909e52af774": "Every 6 hours",
+  "6cb54d08789d796f": "Watch flaky tests",
+  "0b56144cfba079e9": "Rerun the flaky suite and report tests that failed twice.",
   "ed38905fcb789a13": ["Twoja sesja na ", ["targetName"], " nie może tworzyć kodów parowania."],
   "1ea17acfdb86b419": "Użyj zamiast tego kodu parowania",
   "0f383e3376d7de0b": ["Sprawdzanie dostępu na ", ["target"], "…"],
@@ -15561,6 +15880,8 @@
   "8d90f35cd4d32a59": "View desktop windows",
   "9a15d17fb6060462": "View a desktop window only after someone approves it on that computer.",
   "f396c8c77fba2187": "Window preview",
+  "e2084bce310cfee0": "AICodev, Threads",
+  "b7a6a8d6c37949f6": ["Move ", ["name"], " to another machine"],
   "e8f79aa0723ad606": "Open window preview",
   "9cb1b20dc7b96370": "Window preview needs permission",
   "09a9ebd5aa587224": "This connection doesn't include the View desktop windows permission. Pair this device again with a new link that enables View desktop windows, then try again.",

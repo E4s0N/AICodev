@@ -10,6 +10,7 @@ import {
   type RuntimeMode,
 } from "@aicodev/contracts";
 import { ACP_SESSION_MODE_OPTION_ID } from "@aicodev/provider-acp/server/sessionConfig";
+import { SLASH_COMMAND_PATTERN } from "@aicodev/shared/model";
 import * as Effect from "effect/Effect";
 
 /** How much a runtime mode allows, narrowest first. */
@@ -100,7 +101,7 @@ const isAgentModePick = (
   descriptors.some((descriptor) => descriptor.id === selection.id && descriptor.role === "mode");
 
 /**
- * An agent's own session mode can skip the approvals a runtime mode asks for, and AICodev cannot rank
+ * An agent's own session mode can skip the approvals a runtime mode asks for, and AICODEV cannot rank
  * it against one. So only a full-access caller may pick one. `held` is the selection the caller
  * already runs with or the thread already has; repeating it grants nothing new.
  */
@@ -121,7 +122,7 @@ export function refuseAgentModePick(input: {
     : Effect.fail(
         new OrchestratorMcpFailure({
           code: "runtime_mode_escalation_denied",
-          message: `Option ${pick.id} sets the agent's own mode, which AICodev cannot hold to ${input.callerRuntimeMode}. Only a full-access caller may set it; leave it out.`,
+          message: `Option ${pick.id} sets the agent's own mode, which AICODEV cannot hold to ${input.callerRuntimeMode}. Only a full-access caller may set it; leave it out.`,
         }),
       );
 }
@@ -150,7 +151,10 @@ export const providerOptionDescriptors = (
 
 /** The task as its child receives it, with the role the caller asked for. */
 export function taskPrompt(input: OrchestratorMcpDelegateTaskInput): string {
-  return input.role === undefined || input.role === "general"
+  // Providers run a native slash command only when the prompt starts with one.
+  return input.role === undefined ||
+    input.role === "general" ||
+    SLASH_COMMAND_PATTERN.test(input.task.trimStart())
     ? input.task
     : `Act as the ${input.role} sub-agent for this task.\n\n${input.task}`;
 }

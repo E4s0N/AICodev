@@ -1,12 +1,22 @@
-import { EnvironmentId, ProjectId, SourceControlProviderKind } from "@aicodev/contracts";
+import {
+  EnvironmentId,
+  ProjectId,
+  ProviderDriverKind,
+  ProviderInstanceId,
+  type ServerProvider,
+  SourceControlProviderKind,
+} from "@aicodev/contracts";
 import { mSource, type M } from "gt-i18n";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { EnvironmentProject } from "./models.ts";
 import { chooseLoadBalancedEnvironment } from "../load-balancing.ts";
+import { projectHasReadyProvider, resolveNewThreadProject } from "./newThreadProject.ts";
 import {
   buildProjectGroups,
   derivePhysicalProjectKey,
+  isRepositoryRootProject,
+  isSubfolderOfRepositoryGroup,
   resolveGroupDefaultProject,
   resolveScratchProjectScopeKey,
   type ProjectGroupingSettings,
@@ -67,16 +77,16 @@ describe("load balancing shared project machines", () => {
   });
 });
 const repositoryIdentity = {
-  canonicalKey: "github.com/e4s0n/aicodev",
+  canonicalKey: "github.com/t3tools/aicodev",
   locator: {
     source: "git-remote" as const,
     remoteName: "upstream",
-    remoteUrl: "https://github.com/e4s0n/aicodev.git",
+    remoteUrl: "https://github.com/t3tools/aicodev.git",
   },
   provider: SourceControlProviderKind.make("github"),
-  owner: "e4s0n",
+  owner: "t3tools",
   name: "aicodev",
-  displayName: "aicodev",
+  displayName: "AICodev",
 };
 
 function makeProject(
@@ -278,6 +288,98 @@ describe("buildProjectGroups", () => {
     expect(resolveGroupDefaultProject(archivedTool, all, settings("separate")).id).toBe("old-tool");
   });
 
+  it("moves a new thread off a machine only once none of its providers can run it", () => {
+    const local = makeProject("local", "/work/demo", { repositoryIdentity });
+    const remote = makeProject("remote", "/srv/demo", {
+      environmentId: EnvironmentId.make("remote"),
+      repositoryIdentity,
+    });
+    const provider: ServerProvider = {
+      instanceId: ProviderInstanceId.make("codex"),
+      driver: ProviderDriverKind.make("codex"),
+      enabled: true,
+      installed: true,
+      version: null,
+      status: "ready",
+      auth: { status: "authenticated" },
+      checkedAt: "2026-04-01T00:00:00.000Z",
+      models: [],
+      slashCommands: [],
+      skills: [],
+    };
+    const opensOn = (localProvider: ServerProvider, remoteConnected = true) =>
+      resolveNewThreadProject({
+        project: local,
+        projects: [local, remote],
+        settings: settings("repository"),
+        hasReadyProvider: (project) =>
+          project === local
+            ? projectHasReadyProvider(true, { providers: [localProvider] }, project.id)
+            : projectHasReadyProvider(remoteConnected, { providers: [provider] }, project.id),
+      }).id;
+
+    const disabled = { ...provider, enabled: false };
+    expect(opensOn(provider)).toBe("local");
+    expect(opensOn(disabled)).toBe("remote");
+    expect(opensOn(disabled, false)).toBe("local");
+    // A restarted server reports this until its first check finishes.
+    const unchecked = { installed: false, status: "warning", auth: { status: "unknown" } } as const;
+    expect(opensOn({ ...provider, ...unchecked })).toBe("local");
+    // The check finished, but found no account to run a model on. Old models stay listed.
+    const model = { slug: "old", name: "Old", isCustom: false, capabilities: null };
+    const checked = { ...provider, ...unchecked, installed: true, version: "1.0.0" };
+    expect(opensOn(checked)).toBe("remote");
+    expect(opensOn({ ...checked, models: [model] })).toBe("remote");
+    expect(opensOn({ ...checked, models: [model], modelsRetained: true })).toBe("local");
+  });
+
+  it("groups UNC checkouts against git's forward-slash UNC repository root", () => {
+    const uncIdentity = {
+      ...repositoryIdentity,
+      rootPath: "//localhost/C$/work/workspace",
+    };
+    const root = makeProject("workspace", "\\\\localhost\\C$\\work\\workspace", {
+      repositoryIdentity: uncIdentity,
+    });
+    const web = makeProject("web", "\\\\LOCALHOST\\C$\\WORK\\WORKSPACE\\apps\\web", {
+      repositoryIdentity: uncIdentity,
+    });
+    const api = makeProject("api", "\\\\localhost\\C$\\work\\workspace\\apps\\api", {
+      repositoryIdentity: uncIdentity,
+    });
+
+    const groups = buildProjectGroups({
+      projects: [root, web, api],
+      settings: settings("repository_path"),
+    });
+    expect(groups.map((group) => group.key)).toEqual([
+      "github.com/t3tools/aicodev",
+      "github.com/t3tools/aicodev::apps/web",
+      "github.com/t3tools/aicodev::apps/api",
+    ]);
+    expect(isRepositoryRootProject(root)).toBe(true);
+    expect(isRepositoryRootProject(web)).toBe(false);
+    expect(isSubfolderOfRepositoryGroup("github.com/t3tools/aicodev", web)).toBe(true);
+  });
+
+  it("does not treat other shares, sibling folders or POSIX `//` roots as UNC repository members", () => {
+    const uncIdentity = { ...repositoryIdentity, rootPath: "//localhost/C$/work/workspace" };
+    const cases = [
+      makeProject("other-share", "\\\\localhost\\D$\\work\\workspace\\apps\\web", {
+        repositoryIdentity: uncIdentity,
+      }),
+      makeProject("sibling-prefix", "\\\\localhost\\C$\\work\\workspace-extra\\apps\\web", {
+        repositoryIdentity: uncIdentity,
+      }),
+      makeProject("posix-double-slash", "/work/workspace/apps/web", {
+        repositoryIdentity: { ...repositoryIdentity, rootPath: "//work/workspace" },
+      }),
+    ];
+    for (const project of cases) {
+      expect(isSubfolderOfRepositoryGroup("github.com/t3tools/aicodev", project)).toBe(false);
+    }
+  });
+
   it("keeps a fork apart from its upstream checkout and labels it by its own remote", () => {
     const fork = makeProject("fork", "/work/aicodev-fork", {
       repositoryIdentity: {
@@ -295,7 +397,7 @@ describe("buildProjectGroups", () => {
 
     const groups = buildProjectGroups({ projects, settings: settings("repository") });
     expect(groups.map((group) => group.key)).toEqual([
-      "github.com/e4s0n/aicodev",
+      "github.com/t3tools/aicodev",
       "github.com/julius/aicodev-fork",
     ]);
     expect(groups[1]?.members.map((member) => member.project.id)).toEqual(["fork", "fork-2"]);

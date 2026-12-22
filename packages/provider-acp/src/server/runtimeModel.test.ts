@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type * as EffectAcpSchema from "effect-acp/compat";
 
@@ -14,6 +14,7 @@ import {
   sessionUpdateCountsAsLoadReplayActivity,
   syntheticLoadSessionResponseFromInitialize,
   toolCallProgressLength,
+  toolCallVisibleOutputChanged,
   withTrackedChangedPaths,
   withTrackedPermissionToolCall,
   withUnknownChangedPaths,
@@ -1285,6 +1286,36 @@ describe("AcpRuntimeModel", () => {
       },
     });
   });
+  it("does not re-encode a tool's unchanged output on an input-only update", () => {
+    const toolUpdate = (fields: Record<string, unknown>): AcpToolCallState => {
+      const event = parseSessionUpdateEvent({
+        sessionId: "session-1",
+        update: { sessionUpdate: "tool_call_update", toolCallId: "tool-1", ...fields },
+      } as EffectAcpSchema.SessionNotification).events[0];
+      if (event?._tag !== "ToolCallUpdated") throw new Error("expected a tool call update");
+      return event.toolCall;
+    };
+    const rawOutput = { matches: [{ path: "src/a.ts", line: 1 }] };
+    const previous = toolUpdate({
+      title: "Find",
+      kind: "search",
+      status: "in_progress",
+      rawOutput,
+    });
+    const next = mergeToolCallState(
+      previous,
+      toolUpdate({ status: "in_progress", rawInput: { query: "word", page: 2 } }),
+    );
+    expect(next.data.rawOutput).toBe(previous.data.rawOutput);
+
+    const stringify = vi.spyOn(JSON, "stringify");
+    try {
+      expect(toolCallVisibleOutputChanged(previous, next)).toBe(false);
+      expect(stringify.mock.calls.filter(([value]) => value === rawOutput)).toHaveLength(0);
+    } finally {
+      stringify.mockRestore();
+    }
+  });
 });
 
 describe("extractMcpToolCallIdentity", () => {
@@ -1307,7 +1338,7 @@ describe("extractMcpToolCallIdentity", () => {
       sessionUpdate: "tool_call",
       toolCallId: "exec-f4591587-0754-4bb4-990b-f2767894ba93",
       kind: "execute",
-      title: "mcp.aicodev.orchestrator_capabilities",
+      title: "mcp.t3-code.orchestrator_capabilities",
       status: "in_progress",
       rawInput: { server: "aicodev", tool: "orchestrator_capabilities", arguments: {} },
       _meta: { is_mcp_tool_call: true },
@@ -1319,12 +1350,12 @@ describe("extractMcpToolCallIdentity", () => {
     });
   });
 
-  it("recovers AICodev identity from fx calls titled with a display name", () => {
+  it("recovers AICODEV identity from fx calls titled with a display name", () => {
     // fx 0.0.20 names the call in `name` and `_meta.fx.toolCall.mcp`; `title` is for display.
     const toolCall = toolCallFromUpdate({
       sessionUpdate: "tool_call",
-      toolCallId: "mcp_aicodev_html_render-1796988930686612895-11",
-      name: "mcp_aicodev_html_render",
+      toolCallId: "mcp_t3-code_html_render-1796988930686612895-11",
+      name: "mcp_t3-code_html_render",
       kind: "other",
       title: "Render HTML",
       status: "pending",
@@ -1340,12 +1371,31 @@ describe("extractMcpToolCallIdentity", () => {
     });
   });
 
-  it("unwraps fx tool_call proxy calls to the aicodev tool they run", () => {
-    // Captured from fx 0.0.20 when it loads AICodev's tools lazily through tool_search.
+  // regression: #61476 omp runs the deferred tool_call proxy as a bash command.
+  it("unwraps the tool_call proxy when omp runs it as a shell command", () => {
+    const command = `mcp__t3_code_tool_call html_render --arguments '{"title":"GenUI test card","height":97,"html":"<div>hi</div>"}'`;
     const toolCall = toolCallFromUpdate({
       sessionUpdate: "tool_call",
-      toolCallId: "mcp_aicodev_tool_call-1796988930686612895-11",
-      name: "mcp_aicodev_tool_call",
+      toolCallId: "toolu_omp_proxy",
+      kind: "execute",
+      title: "Terminal",
+      status: "pending",
+      rawInput: { command },
+    });
+
+    expect(extractMcpToolCallIdentity(toolCall)).toEqual({
+      server: "aicodev",
+      tool: "html_render",
+      input: { title: "GenUI test card", height: 97, html: "<div>hi</div>" },
+    });
+  });
+
+  it("unwraps fx tool_call proxy calls to the AICODEV tool they run", () => {
+    // Captured from fx 0.0.20 when it loads AICODEV's tools lazily through tool_search.
+    const toolCall = toolCallFromUpdate({
+      sessionUpdate: "tool_call",
+      toolCallId: "mcp_t3-code_tool_call-1796988930686612895-11",
+      name: "mcp_t3-code_tool_call",
       kind: "other",
       title: "tool_call",
       status: "pending",
@@ -1387,7 +1437,7 @@ describe("extractMcpToolCallIdentity", () => {
     });
   });
 
-  it("recovers AICodev identity from acp-mcp-call fallback commands", () => {
+  it("recovers AICODEV identity from acp-mcp-call fallback commands", () => {
     const toolCall = toolCallFromUpdate({
       sessionUpdate: "tool_call",
       toolCallId: "exec-1",
@@ -1401,7 +1451,7 @@ describe("extractMcpToolCallIdentity", () => {
     const render = { server: "aicodev", tool: "html_render" };
     const rows: ReadonlyArray<readonly [string, unknown]> = [
       [
-        '/usr/bin/node /srv/aicodev/bin.ts acp-mcp-call delegate_task {"task":"x"}',
+        '/usr/bin/node /srv/t3/bin.ts acp-mcp-call delegate_task {"task":"x"}',
         { server: "aicodev", tool: "delegate_task", input: { task: "x" } },
       ],
       [`${call} html_render - <<'EOF'\n{"path":"/tmp/p.html"}\nEOF`, { ...render, input: page }],
@@ -1448,7 +1498,7 @@ describe("extractMcpToolCallIdentity", () => {
     }
   });
 
-  it("recovers AICodev identity from pi-acp title-only fallback execs", () => {
+  it("recovers AICODEV identity from pi-acp title-only fallback execs", () => {
     const toolCall = toolCallFromUpdate({
       sessionUpdate: "tool_call",
       toolCallId: "call_JdxnvzjHHrbvyASTLVekLYWV|fc_08f5a805a7159aa6016a7ec4afad548191",
@@ -1473,15 +1523,14 @@ describe("extractMcpToolCallIdentity", () => {
     });
   });
 
-  it("recovers AICodev identity across the registry agents' naming conventions", () => {
+  it("recovers AICODEV identity across the registry agents' naming conventions", () => {
     for (const title of [
-      "mcp__editor_aicodev_1234abcd__delegate_task",
-      "aicodev___delegate_task",
-      "aicodev-delegate_task",
-      'mcp__aicodev__delegate_task: {"mode":"async"}',
-      'aicodev__delegate_task: {"mode":"async"}',
-      "delegate_task_aicodev",
-      "aicodev/delegate_task",
+      "t3-code___delegate_task",
+      "t3-code-delegate_task",
+      'mcp__t3_code__delegate_task: {"mode":"async"}',
+      't3-code__delegate_task: {"mode":"async"}',
+      "delegate_task_t3-code",
+      "t3-code/delegate_task",
       "delegate_task",
       'delegate_task: {"mode":"async"}',
       // Kimi retitles with partial JSON and middle-truncates args over 50 characters.
@@ -1489,8 +1538,8 @@ describe("extractMcpToolCallIdentity", () => {
       'delegate_task: {"mode":"async","task":"Ru...cho child-result-42\'"}',
       // Antigravity: "Running <tool>" before agy 1.5.8, "Run mcp_<server>_<tool>" since, "?" on prompts.
       "Running delegate_task",
-      "Run mcp_aicodev_delegate_task",
-      "Run mcp_aicodev_delegate_task?",
+      "Run mcp_t3-code_delegate_task",
+      "Run mcp_t3-code_delegate_task?",
     ]) {
       const toolCall = toolCallFromUpdate({
         sessionUpdate: "tool_call",
@@ -1506,7 +1555,7 @@ describe("extractMcpToolCallIdentity", () => {
     }
   });
 
-  it("unwraps AICodev tool_call proxy invocations to the target tool and arguments", () => {
+  it("unwraps AICODEV tool_call proxy invocations to the target tool and arguments", () => {
     const htmlArgs = { title: "Chart", html: "<p>hi</p>", height: 320 };
     expect(
       extractMcpToolCallIdentity(
@@ -1514,7 +1563,7 @@ describe("extractMcpToolCallIdentity", () => {
           sessionUpdate: "tool_call",
           toolCallId: "proxy-1",
           kind: "other",
-          title: "Run mcp_aicodev_tool_call",
+          title: "Run mcp_t3-code_tool_call",
           status: "pending",
           rawInput: { name: "html_render", arguments: htmlArgs },
         }),
@@ -1554,10 +1603,10 @@ describe("extractMcpToolCallIdentity", () => {
           sessionUpdate: "tool_call_update",
           toolCallId: "toolu_015qVT6pRqPiJ5Q9ajFsmvjB",
           kind: "other",
-          title: "aicodev__tool_call",
+          title: "t3-code__tool_call",
           rawInput: {
             variant: "UseTool",
-            tool_name: "aicodev__tool_call",
+            tool_name: "t3-code__tool_call",
             tool_input: { name: "html_render", arguments: htmlArgs },
           },
         }),
@@ -1568,7 +1617,7 @@ describe("extractMcpToolCallIdentity", () => {
       input: htmlArgs,
     });
 
-    // A bare non-AICodev `tool_call` title must not be misclassified as a AICodev proxy call.
+    // A bare non-AICODEV `tool_call` title must not be misclassified as a AICODEV proxy call.
     expect(
       extractMcpToolCallIdentity(
         toolCallFromUpdate({
@@ -1583,15 +1632,15 @@ describe("extractMcpToolCallIdentity", () => {
     ).toBeUndefined();
   });
 
-  it("recovers AICodev identity from Kiro's @-scoped titles", () => {
+  it("recovers AICODEV identity from Kiro's @-scoped titles", () => {
     for (const tool of ["html_render", "aicodev_thread_read", "delegate_task"]) {
       const toolCall = toolCallFromUpdate({
         sessionUpdate: "tool_call",
         toolCallId: "kiro-1",
         kind: "other",
-        title: `@aicodev/${tool}`,
+        title: `@t3-code/${tool}`,
         status: "pending",
-        rawInput: { tool_id: `aicodev::${tool}`, arguments: { threadId: "thread-1" } },
+        rawInput: { tool_id: `t3-code::${tool}`, arguments: { threadId: "thread-1" } },
       });
       expect(extractMcpToolCallIdentity(toolCall), tool).toEqual({ server: "aicodev", tool });
     }
@@ -1630,7 +1679,7 @@ describe("extractMcpToolCallIdentity", () => {
     ).toBeUndefined();
   });
 
-  it("unwraps AICodev tool_call when Antigravity routes it through call_mcp_tool", () => {
+  it("unwraps AICODEV tool_call when Antigravity routes it through call_mcp_tool", () => {
     const toolCall = toolCallFromUpdate({
       sessionUpdate: "tool_call",
       toolCallId: "call-mcp-proxy-1",

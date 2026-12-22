@@ -91,6 +91,7 @@ const resourceAttributes = Config.Record(
   Schema.StringFromUriComponent,
   Schema.StringFromUriComponent,
   RESOURCE_ATTRIBUTES,
+  { trim: true },
 ).pipe(
   Config.map((value): ResourceAttributes => ({ value })),
   Config.orElse(() =>
@@ -336,7 +337,7 @@ const CI_VARIABLES = [
 ] as const;
 
 /** CI runs are not installs, so telemetry is off there unless `AICODEV_TELEMETRY_ENABLED` says otherwise. */
-const isCiEnvironment = (env: Readonly<Record<string, string | undefined>>) =>
+export const isCiEnvironment = (env: Readonly<Record<string, string | undefined>>) =>
   CI_VARIABLES.some((name) => {
     const value = env[name]?.trim().toLowerCase();
     return value !== undefined && value !== "" && value !== "false" && value !== "0";

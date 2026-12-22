@@ -3,7 +3,7 @@ import { errorDisplayMessage } from "@aicodev/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
   runAtomCommand,
-  squashAtomCommandFailure,
+  atomCommandFailureMessage,
 } from "@aicodev/client-runtime/state/runtime";
 import { AuthOrchestrationOperateScope, type HomeWidget } from "@aicodev/contracts";
 import * as Cause from "effect/Cause";
@@ -11,7 +11,7 @@ import { AsyncResult } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 
-import { useMessages } from "../../i18n/messages.ts";
+import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { openAppLink } from "../../navigation/rootNavigation.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
@@ -33,7 +33,7 @@ export function HomeWidgetsScreen() {
       <Note>
         {m(
           msg(
-            "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the aicodev widget to your Home Screen and pick it.",
+            "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the AICodev widget to your Home Screen and pick it.",
           ),
         )}
       </Note>
@@ -98,7 +98,7 @@ function EnvironmentWidgets(props: { readonly target: SettingsTarget }) {
       input: { id: widget.id },
     });
     if (outcome._tag === "Failure" && !isAtomCommandInterrupted(outcome)) {
-      void showAlert(m(msg("Could not delete widget")), String(squashAtomCommandFailure(outcome)));
+      void showAlert(m(msg("Could not delete widget")), atomCommandFailureMessage(outcome, mNow));
     }
   };
 

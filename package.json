@@ -11,7 +11,7 @@
     "dev:web": "node scripts/dev-runner.ts dev:web",
     "dev:marketing": "vp run --filter @aicodev/marketing dev",
     "dev:desktop": "node scripts/dev-runner.ts dev:desktop",
-    "dev:window-preview": "vp run --filter @aicodev/desktop preview:window",
+    "dev:fake-github": "node scripts/dev-fake-github.ts",
     "migrate-dev-db": "node apps/server/scripts/migrate-dev-db.ts",
     "start": "vp run --filter @aicodev/cli start",
     "start:desktop": "vp run --filter @aicodev/desktop start",
@@ -39,8 +39,6 @@
     "knip:check": "node scripts/knip-check.ts",
     "knip:production": "knip --production --preprocessor ./scripts/knip-schemas.ts",
     "lint:mobile": "node scripts/mobile-native-static-check.ts",
-    "mobile:emulator": "node scripts/mobile-emulator.ts",
-    "mobile:dev": "node scripts/mobile-emulator.ts --dev",
     "mobile:install": "node scripts/mobile-native-client.ts ensure",
     "mobile:audit": "node scripts/mobile-audit.ts",
     "mobile:behavior": "node scripts/mobile-behavior.ts",
@@ -65,7 +63,10 @@
     "release:smoke": "node scripts/release-smoke.ts",
     "clip:whats-new": "node scripts/whats-new-clip.ts",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/dist apps/*/dist-electron packages/*/dist .vite-plus apps/*/.vite-plus packages/*/.vite-plus",
-    "sync:repos": "node scripts/sync-reference-repos.ts"
+    "sync:repos": "node scripts/sync-reference-repos.ts",
+    "dev:window-preview": "vp run --filter @aicodev/desktop preview:window",
+    "mobile:emulator": "node scripts/mobile-emulator.ts",
+    "mobile:dev": "node scripts/mobile-emulator.ts --dev"
   },
   "devDependencies": {
     "@coderabbitai/config": "1.2.0",

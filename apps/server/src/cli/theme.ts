@@ -10,6 +10,7 @@ import {
   environmentThemeFileHasColors,
 } from "@aicodev/contracts";
 import { fromJsonStringPretty, fromLenientJson } from "@aicodev/shared/schemaJson";
+import { themeCssLoadsRemoteFiles } from "@aicodev/shared/themeCss";
 import { BUILT_IN_THEME_IDS, UNPUBLISHABLE_THEME_IDS } from "@aicodev/shared/themePalettes";
 import * as Config from "effect/Config";
 import * as Console from "effect/Console";
@@ -26,6 +27,7 @@ import * as HostProcess from "@aicodev/shared/HostProcess";
 import * as ServerConfig from "../config.ts";
 import {
   acquireThemePublishLock,
+  CSS_LOADS_FILES,
   EnvironmentThemeRefusedError,
   MAX_THEME_FILE_BYTES,
   readPublishedThemes,
@@ -95,7 +97,7 @@ export class ThemeFileInvalidError extends Schema.TaggedError<ThemeFileInvalidEr
   { filePath: Schema.String, cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return `${this.filePath} is not a valid theme file. Use a theme exported from aicodev, or a seeded file with name, appearance, canvas, and accent.`;
+    return `${this.filePath} is not a valid theme file. Use a theme exported from AICodev, or a seeded file with name, appearance, canvas, and accent.`;
   }
 }
 
@@ -202,7 +204,7 @@ export const resolveSettingsPaths = Effect.fn(function* (explicitBaseDir: Option
     baseDirIsExplicit: Option.isSome(configuredBaseDir),
   });
   // A dev server with an implicit home keeps its state in `dev`; follow it unless a
-  // `userdata` server is running too, the same order `aicodev pair` checks.
+  // `userdata` server is running too, the same order `t3 pair` checks.
   let derivedPaths = userdataPaths;
   if (
     Option.isNone(configuredBaseDir) &&
@@ -330,6 +332,12 @@ const publishThemeFile = Effect.fn(function* (input: {
   // Match watcher validation so published files will not be skipped.
   if (!isEnvironmentThemeId(themeId) || UNPUBLISHABLE_THEME_IDS.has(themeId)) {
     return yield* new ThemeFileIdInvalidError({ themeId, filePath: input.filePath });
+  }
+  if (decoded.value.css !== undefined && themeCssLoadsRemoteFiles(decoded.value.css)) {
+    return yield* new EnvironmentThemeRefusedError({
+      themeId,
+      problem: CSS_LOADS_FILES,
+    });
   }
 
   const destinationPath = path.join(input.themesDir, `${themeId}.json`);

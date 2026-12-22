@@ -108,7 +108,7 @@ const analyticsLayerWith = (
 ) =>
   AnalyticsService.layer.pipe(
     Layer.provideMerge(
-      ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-telemetry-retry-" }),
+      ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-retry-" }),
     ),
     Layer.provide(
       ConfigProvider.layer(
@@ -170,9 +170,12 @@ const sendFor = (
   });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService test", (it) => {
-  it.effect("waits for desktop shell consent and honors a late telemetry opt-out", () =>
+  it.effect.each([true, false])("refreshes the cached desktop telemetry setting %s", (cached) =>
     Effect.gen(function* () {
-      const env: NodeJS.ProcessEnv = { AICODEV_DESKTOP_SHELL_DISCOVERY_PENDING: "1" };
+      const env: NodeJS.ProcessEnv = {
+        AICODEV_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
+        AICODEV_TELEMETRY_ENABLED: String(cached),
+      };
       const batches = yield* sendFor(
         0,
         respondWithStatus(204),
@@ -184,10 +187,12 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           delete env.AICODEV_DESKTOP_SHELL_DISCOVERY_PENDING;
           yield* analytics.record("test.opted-out");
           yield* analytics.flush;
-          env.AICODEV_TELEMETRY_ENABLED = "true";
+          delete env.AICODEV_TELEMETRY_ENABLED;
           yield* analytics.record("test.allowed");
           yield* analytics.flush;
         }),
+        undefined,
+        { AICODEV_TELEMETRY_ENABLED: cached },
       ).pipe(Effect.provideService(HostProcess.Environment, env));
       assert.deepEqual(
         batches.flat().map((event) => event.event),
@@ -279,7 +284,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     Effect.gen(function* () {
       const capturedRequests: Array<RecordedBatchRequest> = [];
       const layerServerConfig = ServerConfig.ServerConfig.layerTest(process.cwd(), {
-        prefix: "aicodev-telemetry-base-",
+        prefix: "t3-telemetry-base-",
       });
 
       const layerTelemetry = AnalyticsService.layer.pipe(Layer.provideMerge(layerServerConfig));
@@ -383,24 +388,18 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
-  it.effect.each([
-    { reason: "disabled", env: { AICODEV_TELEMETRY_ENABLED: false } },
-    { reason: "unset", env: { AICODEV_TELEMETRY_ENABLED: undefined } },
-    { reason: "the host is missing", env: { AICODEV_TELEMETRY_HOST: undefined } },
-    { reason: "the key is missing", env: { AICODEV_TELEMETRY_KEY: undefined } },
-  ])("does not send batch requests when $reason", ({ env }) =>
+  it.effect("does not send batch requests when telemetry is disabled", () =>
     Effect.gen(function* () {
       const capturedPaths: Array<string> = [];
       const layerServerConfig = ServerConfig.ServerConfig.layerTest(process.cwd(), {
-        prefix: "aicodev-telemetry-disabled-",
+        prefix: "t3-telemetry-disabled-",
       });
       const layerTelemetry = AnalyticsService.layer.pipe(Layer.provideMerge(layerServerConfig));
       const layerConfig = ConfigProvider.layer(
         ConfigProvider.fromUnknown({
-          AICODEV_TELEMETRY_ENABLED: true,
+          AICODEV_TELEMETRY_ENABLED: false,
           AICODEV_TELEMETRY_KEY: "phc_test_key",
           AICODEV_TELEMETRY_HOST: "http://localhost",
-          ...env,
         }),
       );
       const layerBatchServer = HttpServer.serve(

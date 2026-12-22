@@ -53,6 +53,7 @@ import {
 import { Button, InlineButton } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Switch } from "../ui/switch";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { useMcpServerDialog } from "./McpServerDialog";
@@ -63,16 +64,19 @@ import {
   configOf,
   formatAgentSourcesCompact,
   formatAgentSourcesDetail,
+  GATEWAY_OFF_MESSAGES,
   gatewayOffImpact,
   groupMcpServers,
   isAgentMcpServerInAICodev,
+  MCP_SERVER_GROUP_LABELS,
   mcpServerNote,
+  mcpServerNoteCopy,
+  mcpServerStartup,
   projectMcpServerConfigs,
   sortAgentMcpServers,
-  type McpServerGroup,
   type McpServerNote,
   type McpServerNoteTone,
-} from "./toolsSettings.logic";
+} from "@aicodev/client-runtime/tools-settings";
 
 const TOOLS_GRID_ACTIONS =
   "@min-[42rem]/tools-table:grid @min-[42rem]/tools-table:grid-cols-[13rem_minmax(0,1fr)_max-content_max-content]";
@@ -85,7 +89,7 @@ const SUBGRID_ROW =
 
 /**
  * Settings → Tools: the environment's own MCP servers, which every agent there gets, the sign-ins
- * AICodev holds for them, and the servers agents load from their own configs, ready to add. With a
+ * AICODEV holds for them, and the servers agents load from their own configs, ready to add. With a
  * project selected, the servers that project adds come first.
  */
 export function ToolsSettingsPanel() {
@@ -182,6 +186,9 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
   const lockedReason = (name: string) =>
     isManagedSettingPath(policy, `mcpServers.${name}`) ? managed : undefined;
   const addLockedReason = policy?.lockedSettings.includes("mcpServers") ? managed : undefined;
+  const agentServersLockedReason = isManagedSettingPath(policy, "disabledAgentMcpServers")
+    ? managed
+    : undefined;
 
   return (
     <SettingsPageContainer>
@@ -341,6 +348,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
           canSwitch={canWriteSettings && settings !== null && !projectScoped}
           canAdd={canEdit}
           addLockedReason={addLockedReason}
+          switchLockedReason={agentServersLockedReason}
           editDisabledReason={editDisabledReason}
           onImport={servers.importServer}
         />
@@ -403,6 +411,40 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
   );
 }
 
+function ServerStartup({
+  server,
+  environmentId,
+  name,
+  disabled,
+}: {
+  environmentId: EnvironmentId;
+  name: string;
+  disabled: boolean;
+  server: McpServerConfig | AgentMcpServer | undefined;
+}) {
+  const settings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
+  const update = useAtomCommand(serverEnvironment.updateSettings);
+  const policy = useManagedPolicy(environmentId);
+  const startup = mcpServerStartup(settings, policy, name, server);
+  if (!startup) return null;
+  return (
+    <label className="mt-1 flex w-fit items-center gap-2 text-xs text-muted-foreground">
+      <Switch
+        size="sm"
+        disabled={disabled || startup.disabled}
+        checked={startup.value}
+        onCheckedChange={(eager) =>
+          void update({
+            environmentId,
+            input: { patch: { setMcpServerEager: { name, eager } } },
+          })
+        }
+      />
+      <T>Start with every Claude session</T>
+    </label>
+  );
+}
+
 function McpServerRows({
   environmentId,
   project,
@@ -437,13 +479,14 @@ function McpServerRows({
   readonly description?: ReactNode;
   readonly headerAction?: ReactNode;
 }) {
+  const m = useMessages();
   const projectId = project?.id;
   const query = useEnvironmentQuery(
     serverEnvironment.mcpGatewayServers({
       environmentId,
       input: projectId === undefined ? {} : { projectId },
     }),
-    useMessages(),
+    m,
   );
   if (projectId !== undefined && query.data !== null) {
     // An older server ignores the project and lists the environment's servers, shown below anyway.
@@ -553,7 +596,7 @@ function McpServerRows({
                       groupIndex > 0 && "border-t border-border/50",
                     )}
                   >
-                    <ServerGroupLabel group={group} />
+                    {m(MCP_SERVER_GROUP_LABELS[group])}
                   </h3>,
                 ]
               : []),
@@ -593,17 +636,10 @@ function McpGatewayOffRow({
   readonly environmentId: EnvironmentId;
   readonly impact: "sign-in-and-use" | "sign-in" | "use";
 }) {
+  const m = useMessages();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 first:rounded-t-xl">
-      <p className="min-w-0 text-xs text-muted-foreground">
-        {impact === "sign-in" ? (
-          <T>The MCP gateway is off, so you can't sign in here.</T>
-        ) : impact === "use" ? (
-          <T>The MCP gateway is off, so agents don't use these sign-ins.</T>
-        ) : (
-          <T>The MCP gateway is off. Turn it on in Labs to use sign-ins here.</T>
-        )}
-      </p>
+      <p className="min-w-0 text-xs text-muted-foreground">{m(GATEWAY_OFF_MESSAGES[impact])}</p>
       <Button
         variant="outline"
         size="sm"
@@ -615,17 +651,6 @@ function McpGatewayOffRow({
       </Button>
     </div>
   );
-}
-
-function ServerGroupLabel({ group }: { readonly group: McpServerGroup }) {
-  switch (group) {
-    case "signed-in":
-      return <T context="MCP server group heading">Signed in</T>;
-    case "needs-sign-in":
-      return <T context="MCP server group heading">Needs sign-in</T>;
-    case "other":
-      return <T context="MCP server group heading">Other servers</T>;
-  }
 }
 
 function RemoveMcpServer({
@@ -692,7 +717,7 @@ function RemoveMcpServer({
         variant={compact ? "ghost" : "outline"}
         size={compact ? "icon-sm" : "sm"}
         disabled={disabled}
-        aria-label={gt`Remove ${{ server: name }} from aicodev`}
+        aria-label={gt`Remove ${{ server: name }} from AICodev`}
         onClick={() => setRemoving("confirm")}
       >
         <Trash2Icon aria-hidden />
@@ -713,13 +738,13 @@ function RemoveMcpServer({
               ) : null}
               {source === "agent" ? (
                 <T>
-                  Agents in aicodev will stop loading this server. The original config stays in
+                  Agents in AICodev will stop loading this server. The original config stays in
                   place. You can turn it back on under Found in your agents.
                 </T>
               ) : source.transport.type === "http" ? (
-                <T>aicodev signs out unless another configuration uses this sign-in.</T>
+                <T>AICodev signs out unless another configuration uses this sign-in.</T>
               ) : (
-                <T>Agents stop getting it from aicodev.</T>
+                <T>Agents stop getting it from AICodev.</T>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -882,7 +907,7 @@ function McpGatewayServerRow({
               size="sm"
               variant="outline"
               disabled={!canEdit}
-              aria-label={gt`Turn ${{ server: server.name }} back on for agents in aicodev`}
+              aria-label={gt`Turn ${{ server: server.name }} back on for agents in AICodev`}
               onClick={() =>
                 void save({
                   environmentId,
@@ -968,6 +993,14 @@ function McpGatewayServerRow({
           )}
         >
           <ServerAddressText summary={server.summary} />
+          {canManage && project === undefined ? (
+            <ServerStartup
+              server={config}
+              environmentId={environmentId}
+              name={server.name}
+              disabled={!canEdit || lockedReason !== undefined}
+            />
+          ) : null}
         </div>
 
         {noteBadge === null ? null : (
@@ -1000,8 +1033,10 @@ function McpServerNoteBadge({
   /** One of a project's own servers, which only that project's agents get. */
   readonly project: boolean;
 }) {
-  const gt = useGT();
-  const { label, detail } = mcpServerNoteCopy(note, project, gt);
+  const m = useMessages();
+  const copy = mcpServerNoteCopy(note, project);
+  const label = m(copy.label);
+  const detail = m(copy.detail);
   return (
     <SharedTooltipTrigger
       render={
@@ -1019,67 +1054,6 @@ function McpServerNoteBadge({
       <span className="truncate">{label}</span>
     </SharedTooltipTrigger>
   );
-}
-
-function mcpServerNoteCopy(
-  note: McpServerNote,
-  project: boolean,
-  gt: ReturnType<typeof useGT>,
-): {
-  readonly label: string;
-  readonly detail: string;
-} {
-  switch (note.kind) {
-    case "signed-in-turned-off":
-      return {
-        label: gt({ context: "MCP server status" })`Turned off`,
-        detail: gt`Turned off in settings. aicodev still holds its sign-in.`,
-      };
-    case "signed-in-local":
-      return {
-        label: gt({ context: "MCP server runs locally as a command" })`Local`,
-        detail: gt`Runs on this machine. aicodev still holds its sign-in.`,
-      };
-    case "signed-in-insecure":
-      return {
-        label: gt({ context: "MCP server uses unencrypted HTTP" })`Plain HTTP`,
-        detail: gt`Plain HTTP to another machine; aicodev won't send it a sign-in. aicodev still holds its sign-in.`,
-      };
-    case "unreachable":
-      return {
-        label: gt({ context: "MCP server did not answer" })`Unreachable`,
-        detail: gt`Couldn't reach it to check for a sign-in.`,
-      };
-    case "headers":
-      return {
-        label: gt({ context: "MCP server authenticates via custom HTTP headers" })`Uses headers`,
-        detail: project
-          ? gt`Uses the headers set here. Every agent in this project gets it.`
-          : gt`Uses the headers set here. Every agent gets it.`,
-      };
-    case "no-sign-in":
-      return {
-        label: gt({ context: "MCP server needs no OAuth sign-in" })`No sign-in`,
-        detail: project
-          ? gt`Needs no sign-in. Every agent in this project gets it.`
-          : gt`Needs no sign-in. Every agent gets it.`,
-      };
-    case "local":
-      return {
-        label: gt({ context: "MCP server runs locally as a command" })`Local`,
-        detail: gt`Runs on this machine; agents start it themselves.`,
-      };
-    case "insecure":
-      return {
-        label: gt({ context: "MCP server uses unencrypted HTTP" })`Plain HTTP`,
-        detail: gt`Plain HTTP to another machine; aicodev won't send it a sign-in.`,
-      };
-    case "turned-off":
-      return {
-        label: gt({ context: "MCP server status" })`Turned off`,
-        detail: gt`Turned off in settings.`,
-      };
-  }
 }
 
 function ServerAddressText({ summary }: { readonly summary: string }) {
@@ -1137,17 +1111,20 @@ function AgentMcpServerRows({
   canSwitch,
   canAdd,
   addLockedReason,
+  switchLockedReason,
   editDisabledReason,
   onImport,
 }: {
   readonly environmentId: EnvironmentId;
   readonly configs: Readonly<Record<string, McpServerConfig>>;
-  /** The agents' own servers AICodev's agent sessions skip, by name. */
+  /** The agents' own servers AICODEV's agent sessions skip, by name. */
   readonly serversOff: ReadonlyArray<string>;
   readonly projectOverrides: ServerSettings["projectSettingsOverrides"];
   readonly canSwitch: boolean;
   readonly canAdd: boolean;
   readonly addLockedReason: string | undefined;
+  /** Why an administrator's policy keeps the agents' servers that are off as they are. */
+  readonly switchLockedReason: string | undefined;
   readonly editDisabledReason: string | undefined;
   readonly onImport: (server: AgentMcpServer, name: string) => void;
 }) {
@@ -1173,12 +1150,12 @@ function AgentMcpServerRows({
     );
   // The dimmed row and "Turn on" carry the off state; status text would widen the action column.
   const turnedOff = (name: string) => (
-    <EditControl lockedReason={undefined} disabledReason={editDisabledReason}>
+    <EditControl lockedReason={switchLockedReason} disabledReason={editDisabledReason}>
       <Button
         size="sm"
         variant="outline"
-        aria-label={gt`Turn ${{ server: name }} back on for agents in aicodev`}
-        disabled={!canSwitch}
+        aria-label={gt`Turn ${{ server: name }} back on for agents in AICodev`}
+        disabled={!canSwitch || switchLockedReason !== undefined}
         onClick={() => {
           if (perServerUpdates) {
             void updateSettings({
@@ -1206,7 +1183,7 @@ function AgentMcpServerRows({
       title={gt`Found in your agents`}
       description={
         <T>
-          Servers from your agents' own configs. Adding one copies it to aicodev without changing
+          Servers from your agents' own configs. Adding one copies it to AICodev without changing
           their files.
         </T>
       }
@@ -1258,7 +1235,7 @@ function AgentMcpServerRows({
     ),
     configs,
   );
-  // A disabled server may come from a file AICodev doesn't read, such as a plugin's.
+  // A disabled server may come from a file AICODEV doesn't read, such as a plugin's.
   const found = new Set(query.data.servers.map((server) => server.name));
   const unlisted =
     shown === "all" ? serversOff.filter((name) => isOff(name) && !found.has(name)) : [];
@@ -1360,6 +1337,14 @@ function AgentMcpServerRows({
                     <T>SSE transport</T>
                   </span>
                 ) : null}
+                {!added ? (
+                  <ServerStartup
+                    server={server}
+                    environmentId={environmentId}
+                    name={server.name}
+                    disabled={!canSwitch}
+                  />
+                ) : null}
               </div>
 
               <div className="col-start-1 row-start-3 min-w-0 @min-[42rem]/tools-table:col-start-3 @min-[42rem]/tools-table:row-start-1">
@@ -1386,10 +1371,10 @@ function AgentMcpServerRows({
                     render={
                       <span className="inline-flex cursor-default items-center gap-1 text-xs leading-5 text-muted-foreground" />
                     }
-                    label={gt`Already in aicodev.`}
+                    label={gt`Already in AICodev.`}
                   >
                     <CheckIcon aria-hidden className="size-3.5 shrink-0" />
-                    <T context="agent MCP server already added to aicodev">Added</T>
+                    <T context="agent MCP server already added to AICodev">Added</T>
                   </SharedTooltipTrigger>
                 ) : unsupported ? (
                   <SharedTooltipTrigger
@@ -1399,7 +1384,7 @@ function AgentMcpServerRows({
                         className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       />
                     }
-                    label={gt`Uses SSE, which aicodev doesn't support.`}
+                    label={gt`Uses SSE, which AICodev doesn't support.`}
                   >
                     <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
                     <T context="agent MCP server uses unsupported transport">Unsupported</T>
@@ -1409,11 +1394,11 @@ function AgentMcpServerRows({
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label={gt`Add ${{ server: server.name }} to aicodev`}
+                      aria-label={gt`Add ${{ server: server.name }} to AICodev`}
                       disabled={!canAdd}
                       onClick={() => onImport(server, suggestMcpServerName(server.name, names))}
                     >
-                      <T context="verb, adds an agent's MCP server to aicodev">Add</T>
+                      <T context="verb, adds an agent's MCP server to AICodev">Add</T>
                     </Button>
                   </EditControl>
                 )}

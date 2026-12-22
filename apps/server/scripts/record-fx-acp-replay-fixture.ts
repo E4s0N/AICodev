@@ -26,7 +26,6 @@ import type * as EffectAcpProtocol from "effect-acp/protocol";
 import { ACP_PROTOCOL } from "@aicodev/provider-acp/server/adapter";
 import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
 import type * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
-import { buildRuntimeInstructions } from "@aicodev/provider-core/server/runtimeInstructions";
 import * as TestProviderHost from "@aicodev/provider-testing/TestProviderHost";
 import { checkpointWorkspace } from "@aicodev/provider-testing/replayWorkspace";
 import * as ProviderAdapterRegistry from "../src/orchestration-v2/ProviderAdapterRegistry.ts";
@@ -42,7 +41,8 @@ const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
 const HOME_PLACEHOLDER = "/home/fx-replay";
 const FX_INSTANCE_ID = ProviderInstanceId.make("fx");
-const AICODEV_INSTRUCTIONS_BODY = /<aicodev_instructions>\n[\s\S]*?\n<\/aicodev_instructions>/u;
+const AICODEV_INSTRUCTIONS_BODY =
+  /<aicodev_code_instructions>\n[\s\S]*?\n<\/aicodev_code_instructions>/u;
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/giu;
 const TOKEN = /\b(?:sk-|gho_|ghp_|xai-|vercel_)[A-Za-z0-9_-]{8,}\b/gu;
 
@@ -179,8 +179,8 @@ function wireToEntries(wire: ReadonlyArray<WireMessage>): {
   return { entries, droppedFrames };
 }
 
-/** Replaces AICodev-owned request content. User prompt text, clientCapabilities, and _meta stay. */
-function normalizeOutboundFrame(frame: Record<string, unknown>, runtimeInstructions: string) {
+/** Replaces AICODEV-owned request content. User prompt text, clientCapabilities, and _meta stay. */
+function normalizeOutboundFrame(frame: Record<string, unknown>) {
   const params = isRecord(frame.params) ? frame.params : undefined;
   if (params === undefined) return frame;
   switch (frame.method) {
@@ -203,7 +203,14 @@ function normalizeOutboundFrame(frame: Record<string, unknown>, runtimeInstructi
     case "session/prompt": {
       if (!Array.isArray(params.prompt)) return frame;
       const prompt = params.prompt.filter(
-        (part) => !(isRecord(part) && part.type === "text" && part.text === runtimeInstructions),
+        // Replay rebuilds the runtime notes, which name the model and effort the prompt ran with.
+        (part) =>
+          !(
+            isRecord(part) &&
+            part.type === "text" &&
+            typeof part.text === "string" &&
+            part.text.startsWith("<runtime_info>")
+          ),
       );
       return {
         ...frame,
@@ -215,7 +222,7 @@ function normalizeOutboundFrame(frame: Record<string, unknown>, runtimeInstructi
                   ...part,
                   text: part.text.replace(
                     AICODEV_INSTRUCTIONS_BODY,
-                    "<aicodev_instructions>\n<any>\n</aicodev_instructions>",
+                    "<aicodev_code_instructions>\n<any>\n</aicodev_code_instructions>",
                   ),
                 }
               : part,
@@ -275,7 +282,6 @@ function normalizeEntries(input: {
   readonly workspace: string;
   readonly home: string;
   readonly user: string;
-  readonly runtimeInstructions: string;
   readonly skillNames: ReadonlyArray<string>;
   readonly gatewayApiKey?: string;
 }): Array<ProviderReplayEntry> {
@@ -314,7 +320,7 @@ function normalizeEntries(input: {
     if (entry.type === "runtime_exit" || !isRecord(entry.frame)) return entry;
     const frame =
       entry.type === "expect_outbound"
-        ? normalizeOutboundFrame(entry.frame, input.runtimeInstructions)
+        ? normalizeOutboundFrame(entry.frame)
         : normalizeInboundFrame(entry.frame);
     return {
       ...entry,
@@ -477,7 +483,7 @@ const recordScenario = Effect.fn("recordFxScenario")(function* (fixtureName: str
       generatedBy: "live-fx-recorder",
       fxVersion: initializeAgent.version ?? "unknown",
       normalization:
-        "Session ids are fx-session-NN, the workspace is <workspace>, HOME is /home/fx-replay and the recording user is fx-replay. AICodev-owned prompt text, MCP servers and initialize params other than clientCapabilities and _meta are <any>. User skill names, emails and token-shaped strings are removed. Timestamps are kept as recorded.",
+        "Session ids are fx-session-NN, the workspace is <workspace>, HOME is /home/fx-replay and the recording user is fx-replay. AICODEV-owned prompt text, MCP servers and initialize params other than clientCapabilities and _meta are <any>. User skill names, emails and token-shaped strings are removed. Timestamps are kept as recorded.",
       droppedFrames,
     },
     entries: [
@@ -490,10 +496,6 @@ const recordScenario = Effect.fn("recordFxScenario")(function* (fixtureName: str
         ...(recorderEnv.AI_GATEWAY_API_KEY === undefined
           ? {}
           : { gatewayApiKey: Redacted.value(recorderEnv.AI_GATEWAY_API_KEY) }),
-        runtimeInstructions: buildRuntimeInstructions({
-          harness: "fx",
-          model: variant.modelSelection.model,
-        }),
       }),
       { type: "runtime_exit", status: closedCleanly ? "success" : "cancelled" } as const,
     ],

@@ -15,6 +15,7 @@ import {
 } from "@aicodev/contracts";
 import * as AcpRegistryRuntimeCoordinator from "@aicodev/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
+import * as NodeSqliteClient from "@aicodev/shared/nodeSqliteClient";
 import type { ProviderInstance } from "@aicodev/provider-core/server/driver";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -65,7 +66,7 @@ export class AcpRegistrySessions extends Context.Service<
       input: AcpRegistryDeleteSessionInput,
     ) => Effect.Effect<AcpRegistryDeleteSessionResult, AcpRegistryOperationError>;
     /**
-     * Binds a native ACP session to an aicodev thread and copies its history in. Importing a
+     * Binds a native ACP session to a AICODEV thread and copies its history in. Importing a
      * session whose thread still lacks its history repairs that thread instead.
      */
     readonly importSession: (
@@ -97,11 +98,18 @@ const make = Effect.gen(function* () {
       JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = provider.thread_id
       WHERE provider.driver = ${input.driver}
         AND provider.provider_instance_id = ${input.instanceId}
-        AND json_extract(provider.payload_json, '$.nativeThreadRef.nativeId') = ${input.sessionId}
+        -- Must match Migration 164's index expression or SQLite scans every provider thread.
+        AND (
+          CASE
+            WHEN json_valid(provider.payload_json)
+              THEN json_extract(provider.payload_json, '$.nativeThreadRef.nativeId')
+          END
+        ) = ${input.sessionId}
         AND thread.deleted_at IS NULL
       ORDER BY thread.updated_at DESC
       LIMIT 1
     `.pipe(
+      NodeSqliteClient.readOnly,
       Effect.mapError(
         (cause) =>
           new AcpRegistryOperationError({
@@ -258,7 +266,7 @@ const make = Effect.gen(function* () {
       if (racedOwner !== null) return { threadId: racedOwner, imported: false } as const;
       return yield* new AcpRegistryOperationError({
         reason: "session_import_failed",
-        message: "Could not create an aicodev thread for the ACP session.",
+        message: "Could not create a AICODEV thread for the ACP session.",
         cause: launched.failure,
       });
     }
@@ -368,7 +376,7 @@ const make = Effect.gen(function* () {
     if (importedThread !== null) {
       return yield* new AcpRegistryOperationError({
         reason: "session_delete_failed",
-        message: "Delete the imported aicodev thread before deleting its native ACP session.",
+        message: "Delete the imported AICODEV thread before deleting its native ACP session.",
       });
     }
     yield* manager.deleteSession({

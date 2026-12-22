@@ -1,10 +1,11 @@
-// Labs: agents reach the HTTP MCP servers AICodev signed in to through AICodev's own endpoint,
-// /mcp/up/<name>. Provider config holds only that URL and the session's AICodev bearer; AICodev adds
+// Labs: agents reach the HTTP MCP servers AICODEV signed in to through AICODEV's own endpoint,
+// /mcp/up/<name>. Provider config holds only that URL and the session's AICODEV bearer; AICODEV adds
 // the upstream's token on the last hop (McpGatewayHttp).
 import {
   type McpHttpTransport,
   type ProviderInstanceId,
   type ResolvedMcpServer,
+  type ServerSettings,
   type ThreadId,
 } from "@aicodev/contracts";
 import type { McpProviderSessionTools } from "@aicodev/provider-core/server/mcpSession";
@@ -14,9 +15,12 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 
+import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as McpClientOAuth from "./McpClientOAuth.ts";
+import { gatewayStillAllows } from "./mcpGatewayPolicy.ts";
 import type { McpThreadInvocationScope } from "./McpInvocationContext.ts";
 import { parseCredentialDestination } from "./mcpUpstreamDestination.ts";
+import { StdioRoutes } from "./StdioMcp.ts";
 import { agentTools } from "./resolveAgentTools.ts";
 
 export const MCP_GATEWAY_PATH_PREFIX = "/mcp/up/";
@@ -30,13 +34,14 @@ interface ThreadBinding {
   /** The provider session credential the routed URLs were issued with. */
   readonly credentialId: string;
   readonly providerInstanceId: ProviderInstanceId;
+  readonly stdio: StdioRoutes;
   /** HTTP servers the gateway may sign in to, as configured, secrets materialized. */
   readonly candidates: ReadonlyMap<string, McpGatewayUpstream>;
   /** The subset the session was pointed at the gateway for. */
   readonly routed: ReadonlySet<string>;
   /** Upstream MCP session ids each routed server issued to this credential. */
   readonly sessions: Map<string, Set<string>>;
-  /** Routed servers AICodev holds no usable grant for, as the relay last found. */
+  /** Routed servers AICODEV holds no usable grant for, as the relay last found. */
   readonly signInRequired: Set<string>;
   /** Done once the binding is replaced or revoked; open relays end with it. */
   readonly revoked: Deferred.Deferred<void>;
@@ -47,7 +52,7 @@ export interface McpGatewayRouteInput {
   readonly providerInstanceId: ProviderInstanceId;
   readonly threadId: ThreadId;
   readonly credentialId: string;
-  /** AICodev's own MCP endpoint, `…/mcp`, as the session reaches it. */
+  /** AICODEV's own MCP endpoint, `…/mcp`, as the session reaches it. */
   readonly endpoint: string;
   readonly authorizationHeader: string;
   readonly tools: McpProviderSessionTools;
@@ -61,7 +66,7 @@ export interface McpGatewayRoute {
   readonly active: Effect.Effect<boolean>;
   readonly ownsSession: (sessionId: string) => boolean;
   readonly claimSession: (sessionId: string) => void;
-  /** Records whether the upstream needs AICodev to sign it in again. */
+  /** Records whether the upstream needs AICODEV to sign it in again. */
   readonly setSignInRequired: (required: boolean) => void;
   readonly dropSession: (sessionId: string) => void;
 }
@@ -70,11 +75,16 @@ export class McpGateway extends Context.Service<
   McpGateway,
   {
     /**
-     * Records the thread's upstreams and returns its tools with every server AICodev holds a sign-in
+     * Records the thread's upstreams and returns its tools with every server AICODEV holds a sign-in
      * for pointed at the gateway. Off, or for another provider, the tools come back unchanged.
      */
     readonly route: (input: McpGatewayRouteInput) => Effect.Effect<McpProviderSessionTools>;
-    /** A server AICodev itself signs in to for this thread's gateway sessions on this provider. */
+    /** Only the Claude adapter registers command servers, once it knows the CLI environment. */
+    readonly stdio: (
+      threadId: ThreadId,
+      credentialId: string,
+    ) => Effect.Effect<StdioRoutes | undefined>;
+    /** A server AICODEV itself signs in to for this thread's gateway sessions on this provider. */
     readonly signInTarget: (
       threadId: ThreadId,
       providerInstanceId: ProviderInstanceId,
@@ -85,17 +95,19 @@ export class McpGateway extends Context.Service<
       scope: McpThreadInvocationScope,
       name: string,
     ) => Effect.Effect<McpGatewayRoute | undefined>;
-    /** Whether the thread's routed server waits on a AICodev sign-in. */
+    /** Whether the thread's routed server waits on a AICODEV sign-in. */
     readonly signInRequired: (threadId: ThreadId, name: string) => Effect.Effect<boolean>;
     /** Whether the thread's current route sends this server through the gateway. */
     readonly routes: (threadId: ThreadId, name: string) => Effect.Effect<boolean>;
     readonly forgetThread: (threadId: ThreadId) => Effect.Effect<void>;
     readonly revokeCredential: (credentialId: string) => Effect.Effect<void>;
-    /** Ends every open relay so the next request is checked against current settings. */
-    readonly policyChanged: Effect.Effect<void>;
-    /** Ends open relays to one server, such as after AICodev signs out of it; others keep running. */
+    /** Ends open HTTP relays and stops commands the thread can no longer use. */
+    readonly policyChanged: (
+      settings: ServerSettings,
+    ) => Effect.Effect<void, never, ProjectionStore.ProjectionStoreV2>;
+    /** Ends open relays to one server, such as after AICODEV signs out of it; others keep running. */
     readonly serverChanged: (name: string) => Effect.Effect<void>;
-    /** Threads whose current route offers this server, routed through AICodev or not yet. */
+    /** Threads whose current route offers this server, routed through AICODEV or not yet. */
     readonly threadsOffering: (name: string) => Effect.Effect<ReadonlyArray<ThreadId>>;
   }
 >()("@aicodev/cli/mcp/McpGateway") {}
@@ -107,7 +119,7 @@ const asUpstream = (server: ResolvedMcpServer): McpGatewayUpstream | undefined =
 
 /**
  * With the gateway on, every server the provider keeps for itself still loses a client secret
- * from settings: AICodev alone decides where that may be sent, whatever the address or sign-in state.
+ * from settings: AICODEV alone decides where that may be sent, whatever the address or sign-in state.
  */
 const withoutConfiguredSecret = (server: ResolvedMcpServer): ResolvedMcpServer => {
   if (server.transport.type !== "http" || server.transport.oauth?.clientSecret === undefined) {
@@ -132,6 +144,11 @@ const make = Effect.gen(function* () {
     });
   });
 
+  const revoke = (binding: ThreadBinding) => {
+    binding.stdio.closeWhere(() => true);
+    return Deferred.succeed(binding.revoked, undefined);
+  };
+
   /** Removes bindings matching `drop` and ends their relays. */
   const removeWhere = (drop: (threadId: ThreadId, binding: ThreadBinding) => boolean) =>
     Ref.modify(bindings, (map) => {
@@ -145,7 +162,7 @@ const make = Effect.gen(function* () {
       return [removed, removed.length === 0 ? map : next] as const;
     }).pipe(
       Effect.flatMap((removed) =>
-        Effect.forEach(removed, (binding) => Deferred.succeed(binding.revoked, undefined), {
+        Effect.forEach(removed, revoke, {
           discard: true,
         }),
       ),
@@ -183,26 +200,28 @@ const make = Effect.gen(function* () {
     const freshRevoked = yield* Deferred.make<void>();
     const displaced = yield* Ref.modify(bindings, (map) => {
       const previous = map.get(input.threadId);
-      const same =
-        previous !== undefined &&
-        previous.credentialId === input.credentialId &&
-        previous.providerInstanceId === input.providerInstanceId &&
-        sameUpstreams(previous, candidates, routed);
-      if (same) return [undefined, map] as const;
+      const sameSession =
+        previous?.credentialId === input.credentialId &&
+        previous.providerInstanceId === input.providerInstanceId;
+      if (sameSession && sameUpstreams(previous, candidates, routed))
+        return [undefined, map] as const;
       const binding: ThreadBinding = {
         credentialId: input.credentialId,
         providerInstanceId: input.providerInstanceId,
         candidates,
         routed,
+        stdio: sameSession ? previous.stdio : new StdioRoutes(),
         sessions: new Map(),
         signInRequired: new Set(),
         revoked: freshRevoked,
       };
-      return [previous, new Map(map).set(input.threadId, binding)] as const;
+      return [{ previous, sameSession }, new Map(map).set(input.threadId, binding)] as const;
     });
-    if (displaced !== undefined) {
-      // A changed or raced route ends the displaced binding's relays immediately.
-      yield* Deferred.succeed(displaced.revoked, undefined);
+    if (displaced?.previous) {
+      // An HTTP sign-in can change mid-query. The CLI still has its original command URLs.
+      yield* displaced.sameSession
+        ? Deferred.succeed(displaced.previous.revoked, undefined)
+        : revoke(displaced.previous);
     }
     return agentTools(servers, input.tools.disabledSkills, input.tools.disabledAgentMcpServers);
   });
@@ -253,14 +272,31 @@ const make = Effect.gen(function* () {
     } satisfies McpGatewayRoute;
   });
 
-  const policyChanged = Effect.gen(function* () {
+  const policyChanged = Effect.fn("McpGateway.policyChanged")(function* (settings: ServerSettings) {
     const fresh = yield* Deferred.make<void>();
     const ended = yield* Ref.getAndSet(policyEpoch, fresh);
     yield* Deferred.succeed(ended, undefined);
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    for (const [threadId, { stdio }] of yield* Ref.get(bindings)) {
+      if (!stdio.size) continue;
+      const thread = settings.mcpGatewayEnabled
+        ? yield* projections.getThreadShell(threadId).pipe(Effect.orElseSucceed(() => undefined))
+        : null;
+      if (thread === undefined) {
+        // Stop current work. Each new request checks the projection again.
+        for (const route of stdio.values()) yield* route.reset;
+        continue;
+      }
+      stdio.closeWhere((command) => !gatewayStillAllows(settings, thread, command));
+    }
   });
 
   return McpGateway.of({
     route,
+    stdio: Effect.fn("McpGateway.stdio")(function* (threadId, credentialId) {
+      const binding = (yield* Ref.get(bindings)).get(threadId);
+      return binding?.credentialId === credentialId ? binding.stdio : undefined;
+    }),
     signInTarget,
     upstream,
     signInRequired: Effect.fn("McpGateway.signInRequired")(function* (

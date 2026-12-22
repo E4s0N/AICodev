@@ -280,7 +280,7 @@ it.effect("shows only local windows and approves one exact source for capture", 
       viewerLabel: "Paired device",
       mode: "view",
     });
-    expect(init.strings.brand).toBe("aicodev");
+    expect(init.strings.brand).toBe("AICodev");
     expect(init.candidates.map((candidate) => candidate.title)).toEqual([
       "Desktop Template",
       "Quarterly report - Notepad",

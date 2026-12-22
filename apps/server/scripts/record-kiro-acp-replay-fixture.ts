@@ -34,13 +34,12 @@ import { runOrchestratorV2Scenario } from "../testkit/OrchestratorScenario.ts";
 import * as ProviderReplayHarness from "../testkit/ProviderReplayHarness.ts";
 import { checkpointWorkspace } from "@aicodev/provider-testing/replayWorkspace";
 import { makeKiroAcpRuntime } from "@aicodev/provider-kiro/testing";
-import { buildRuntimeInstructions } from "@aicodev/provider-core/server/runtimeInstructions";
 
 const wallClock = Clock.Clock.defaultValue();
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 const decodeJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
 
-// Kiro broadcasts AICodev never reads. They carry the account's governance flags,
+// Kiro broadcasts AICODEV never reads. They carry the account's governance flags,
 // the full text of Kiro's bundled steering documents, its powers, the user's
 // hooks, the session roster and memory sync state; the client ignores every
 // one of them (no handler is registered).
@@ -122,7 +121,7 @@ function makeWireTee() {
     };
   };
   // Kiro settles every turn through the session/prompt response, so it is
-  // done once each prompt AICodev sent has been answered.
+  // done once each prompt AICODEV sent has been answered.
   const kiroHasPendingWork = () => {
     const pending = new Set<string>();
     for (const wireMessage of wire) {
@@ -194,7 +193,7 @@ function wireToEntries(wire: ReadonlyArray<WireMessage>): {
     const pending = direction === "outgoing" ? agentRequests : aicodevRequests;
     const method = pending.get(String(message.id));
     if (method === undefined) {
-      // A response to a request AICodev never saw; AICodev's protocol drops it, so replay
+      // A response to a request AICODEV never saw; AICODEV's protocol drops it, so replay
       // never sees it either.
       droppedFrames += 1;
       continue;
@@ -214,19 +213,20 @@ function wireToEntries(wire: ReadonlyArray<WireMessage>): {
   return { entries, droppedFrames };
 }
 
-const AICODEV_INSTRUCTIONS_BODY = /<aicodev_instructions>\n[\s\S]*?\n<\/aicodev_instructions>/u;
+const AICODEV_INSTRUCTIONS_BODY =
+  /<aicodev_code_instructions>\n[\s\S]*?\n<\/aicodev_code_instructions>/u;
 // A turn on another model sends its own runtime info, which the filter below
 // keeps; its model stays pinned and the linking guidance does not.
 const PULL_REQUEST_LINKING_BODY = /<pull_request_linking>\n[\s\S]*?\n<\/pull_request_linking>/u;
 
-/** Replaces AICodev-owned request content so prompt wording changes do not invalidate recordings. */
-function normalizeOutboundFrame(frame: Record<string, unknown>, runtimeInstructions: string) {
+/** Replaces AICODEV-owned request content so prompt wording changes do not invalidate recordings. */
+function normalizeOutboundFrame(frame: Record<string, unknown>) {
   const params = isRecord(frame.params) ? frame.params : undefined;
   if (params === undefined) return frame;
   switch (frame.method) {
     case "initialize":
-      // Pin what AICodev advertises (fs and terminal capabilities decide whether
-      // Kiro routes file and shell work through AICodev); the rest is <any>.
+      // Pin what AICODEV advertises (fs and terminal capabilities decide whether
+      // Kiro routes file and shell work through AICODEV); the rest is <any>.
       return {
         ...frame,
         params: Object.fromEntries(
@@ -245,7 +245,14 @@ function normalizeOutboundFrame(frame: Record<string, unknown>, runtimeInstructi
     case "session/prompt": {
       if (!Array.isArray(params.prompt)) return frame;
       const prompt = params.prompt.filter(
-        (part) => !(isRecord(part) && part.type === "text" && part.text === runtimeInstructions),
+        // Replay rebuilds the runtime notes, which name the model and effort the prompt ran with.
+        (part) =>
+          !(
+            isRecord(part) &&
+            part.type === "text" &&
+            typeof part.text === "string" &&
+            part.text.startsWith("<runtime_info>")
+          ),
       );
       return {
         ...frame,
@@ -258,7 +265,7 @@ function normalizeOutboundFrame(frame: Record<string, unknown>, runtimeInstructi
                   text: part.text
                     .replace(
                       AICODEV_INSTRUCTIONS_BODY,
-                      "<aicodev_instructions>\n<any>\n</aicodev_instructions>",
+                      "<aicodev_code_instructions>\n<any>\n</aicodev_code_instructions>",
                     )
                     .replace(
                       PULL_REQUEST_LINKING_BODY,
@@ -346,7 +353,6 @@ function normalizeEntries(input: {
   readonly workspace: string;
   readonly home: string;
   readonly user: string;
-  readonly runtimeInstructions: string;
 }): Array<ProviderReplayEntry> {
   const sessionIds = collectSessionIds(input.entries);
   const replacements: Array<readonly [string, string]> = [
@@ -394,7 +400,7 @@ function normalizeEntries(input: {
     if (entry.type === "runtime_exit" || !isRecord(entry.frame)) return entry;
     const frame =
       entry.type === "expect_outbound"
-        ? normalizeOutboundFrame(entry.frame, input.runtimeInstructions)
+        ? normalizeOutboundFrame(entry.frame)
         : normalizeInboundFrame(entry.frame);
     return {
       ...entry,
@@ -551,7 +557,7 @@ const recordScenario = Effect.fn("recordKiroScenario")(function* (fixtureName: s
       generatedBy: "live-kiro-recorder",
       kiroVersion: recorderEnv.AICODEV_KIRO_VERSION ?? "unknown",
       normalization:
-        "Session ids are fixed sess_ UUIDs and other UUIDs (message and request ids) are numbered in first-seen order, the workspace is <workspace>, HOME is /home/kiro-replay and the recording user is kiro-replay. AICodev-owned prompt text, MCP servers and initialize params other than clientCapabilities and _meta are <any>. Kiro's log directory, user-scoped commands and agents, and the _kiro/* broadcasts AICodev ignores (governance, steering documents, powers, tools, hooks, MCP status, session roster, memory sync) are removed. Timestamps are kept as recorded.",
+        "Session ids are fixed sess_ UUIDs and other UUIDs (message and request ids) are numbered in first-seen order, the workspace is <workspace>, HOME is /home/kiro-replay and the recording user is kiro-replay. AICODEV-owned prompt text, MCP servers and initialize params other than clientCapabilities and _meta are <any>. Kiro's log directory, user-scoped commands and agents, and the _kiro/* broadcasts AICODEV ignores (governance, steering documents, powers, tools, hooks, MCP status, session roster, memory sync) are removed. Timestamps are kept as recorded.",
       droppedFrames,
     },
     entries: [
@@ -560,10 +566,6 @@ const recordScenario = Effect.fn("recordKiroScenario")(function* (fixtureName: s
         workspace: realWorkspace,
         home: recorderEnv.HOME ?? "",
         user: recorderEnv.USER ?? "",
-        runtimeInstructions: buildRuntimeInstructions({
-          harness: "Kiro",
-          model: variant.modelSelection.model,
-        }),
       }),
       { type: "runtime_exit", status: closedCleanly ? "success" : "cancelled" } as const,
     ],

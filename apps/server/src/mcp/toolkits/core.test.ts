@@ -22,6 +22,7 @@ import {
   type ScheduledTask,
 } from "@aicodev/contracts";
 import * as McpProviderSessions from "@aicodev/provider-core/server/McpProviderSessions";
+import { formatAssistantCitationHref } from "@aicodev/shared/assistantCitations";
 import { htmlRenderFromToolItem } from "@aicodev/shared/toolOutput";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -43,6 +44,7 @@ import {
   OrchestratorDispatchError,
   OrchestratorProjectionError,
   OrchestratorProviderSelectionBusyError,
+  OrchestratorThreadMovedError,
 } from "../../orchestration-v2/Orchestrator.ts";
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
@@ -168,7 +170,7 @@ const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
 const layerCoreSupport = (options: CoreSupportOptions = {}) => {
   const layerBase = McpToolkitSupport.makeMcpTestBaseLayer({
     ...(options.adapterRegistry ? { adapterRegistry: options.adapterRegistry } : {}),
-    prefix: options.prefix ?? "aicodev-mcp-core-",
+    prefix: options.prefix ?? "t3-mcp-core-",
     name: "mcp-core",
     environmentDescriptor: {
       environmentId,
@@ -266,6 +268,18 @@ it("bounds public command rejections and redacts internal dispatch causes", () =
     threadId,
   });
   expect(dispatchFailure(busy)).toMatchObject({ code: "invalid_request", message: busy.message });
+  for (const state of ["departed", "departing"] as const) {
+    const moved = new OrchestratorThreadMovedError({
+      commandId: command.commandId,
+      threadId,
+      label: "MacBook Pro",
+      state,
+    });
+    expect(dispatchFailure(moved)).toMatchObject({
+      code: "thread_not_sendable",
+      message: moved.message,
+    });
+  }
   for (const cause of [
     undefined,
     "",
@@ -304,12 +318,12 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
         Effect.provideService(McpSchema.McpServerClient, client),
       );
     const reference = htmlRenderFromToolItem({
-      toolName: "aicodev.html_render",
+      toolName: "t3-code.html_render",
       output: result.structuredContent,
     });
     expect(reference).toMatchObject({ title: "Revenue", height: 240 });
     expect(
-      htmlRenderFromToolItem({ toolName: "mcp__aicodev__html_render", output: result.content }),
+      htmlRenderFromToolItem({ toolName: "mcp__t3-code__html_render", output: result.content }),
     ).toEqual(reference);
     // Only a full-access thread may have the server read a file for it.
     const byPath = (name: string, caller: McpInvocationContext.McpInvocationScope) =>
@@ -317,7 +331,7 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
         .callTool({
           name,
           arguments: {
-            path: "/aicodev-missing-dir/revenue.html",
+            path: "/t3-missing-dir/revenue.html",
             ...(name === "html_render" ? { title: "Revenue", height: 240 } : {}),
           },
         })
@@ -353,8 +367,8 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
           Effect.map((result) => (result.isError ? JSON.stringify(result.content) : undefined)),
         );
     const localImagePages = [
-      '<img src="/aicodev-missing-dir/private.png">',
-      '<p title="<head>">"/aicodev-missing-dir/private.png"</p>',
+      '<img src="/t3-missing-dir/private.png">',
+      '<p title="<head>">"/t3-missing-dir/private.png"</p>',
     ];
     for (const name of ["html_preview", "html_render"]) {
       for (const html of localImagePages) {
@@ -364,7 +378,7 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
       }
     }
     expect(yield* withLocalImage("html_render", fullAccess, localImagePages[0]!)).toContain(
-      "could not be read: /aicodev-missing-dir/private.png",
+      "could not be read: /t3-missing-dir/private.png",
     );
   }).pipe(
     Effect.provide(
@@ -375,7 +389,7 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
         Layer.provide(PreviewBrowser.layer),
         Layer.provide(
           layerCoreSupport({
-            prefix: "aicodev-mcp-html-render-",
+            prefix: "t3-mcp-html-render-",
             seedThreads: [
               McpToolAccessTestkit.liveThreadShell(threadId, {
                 runtimeMode: "approval-required",
@@ -709,7 +723,7 @@ it.effect("only a full-access client may change a thread's own agent mode", () =
             modelSelection: {
               instanceId: "acp-agent",
               model: "default",
-              options: [{ id: "_aicodev/session-mode", value: mode }],
+              options: [{ id: "_t3/session-mode", value: mode }],
             },
           },
         })
@@ -742,7 +756,7 @@ it.effect("only a full-access client may change a thread's own agent mode", () =
             modelSelection: {
               instanceId: ProviderInstanceId.make("acp-agent"),
               model: "default",
-              options: [{ id: "_aicodev/session-mode", value: "ask" }],
+              options: [{ id: "_t3/session-mode", value: "ask" }],
             },
           },
         ],
@@ -938,7 +952,7 @@ it.effect.each([
 );
 
 it.effect(
-  "aicodev_background_wait marks work from a turn Claude started before AICodev started its run and reports unmatched tasks as task_not_found",
+  "aicodev_background_wait marks work from a turn Claude started before AICODEV started its run and reports unmatched tasks as task_not_found",
   () =>
     Effect.gen(function* () {
       const server = yield* McpServer.McpServer;
@@ -1125,7 +1139,7 @@ it.effect("only the caller that prepared a pending upload can discard it", () =>
         Layer.provide(AssetSigner.layer),
         Layer.provide(
           layerCoreSupport({
-            prefix: "aicodev-mcp-attachment-",
+            prefix: "t3-mcp-attachment-",
             seedThreads: [
               McpToolAccessTestkit.liveThreadShell(threadId, {
                 activeRunId: RunId.make("run:mcp-core-attachment-1"),
@@ -1230,6 +1244,35 @@ it.effect("replays an attachment send after the client loses the reply", () => {
     expect((yield* send(fresh)).isError).toBe(false);
     const after = yield* threads.getThreadRecords(threadId, ["messages"]);
     expect(after.messages.filter((message) => message.createdBy === "agent")).toHaveLength(5);
+
+    // A send dispatch rejected replays that rejection on a retry with the same key.
+    const quote = `[Assistant quote](${formatAssistantCitationHref({
+      version: 1,
+      environmentId,
+      threadId,
+      messageId: MessageId.make("mcp-core-quoted"),
+      text: "quoted",
+      start: 0,
+      end: 6,
+      prefix: "",
+      suffix: "",
+    })})`;
+    const tooLongPrepared = yield* call("aicodev_attachment_prepare_upload", { upload });
+    const tooLongId = (tooLongPrepared.structuredContent as { readonly attachmentId: string })
+      .attachmentId;
+    yield* fs.writeFile(path.join(config.attachmentsDir, `${tooLongId}.png`), new Uint8Array(4));
+    const tooLong = {
+      threadId,
+      clientRequestId: "too-long",
+      message: quote + "x".repeat(120_000 - quote.length),
+      attachments: [{ ...upload, id: tooLongId }],
+    };
+    const rejected = declaredFailure(yield* send(tooLong));
+    expect(rejected).toMatchObject({
+      code: "orchestration_error",
+      message: expect.stringContaining("after expanding quotes"),
+    });
+    expect(declaredFailure(yield* send(tooLong))).toEqual(rejected);
   }).pipe(
     Effect.provide(
       McpHttpServer.layerAttachmentToolkit.pipe(

@@ -2415,6 +2415,12 @@
   "b069ded57ef01684": "オンボーディングの文言を見直す",
   "01f591cca48d38b4": "エディターを新しい API に移行",
   "10205cfa484b5416": "分割表示でウィンドウをリサイズするとサイドバーが跳ねる原因を調べる",
+  "cbf47c59b0ae22c4": "Signed in",
+  "a41f942a5d5544d7": "Needs sign-in",
+  "c7b3ae5f93e6f973": "Other servers",
+  "e68dd637d9cfef4e": "The MCP gateway is off, so you can't sign in here.",
+  "ebdbdde697bb064d": "The MCP gateway is off, so agents don't use these sign-ins.",
+  "8fe865d8891b046f": "The MCP gateway is off. Turn it on in Labs to use sign-ins here.",
   "df4fdf30955a7955": "キャッシュの期限切れ前に圧縮しています…",
   "01072a167f10eb08": "圧縮しています…",
   "cd7b04b6cf312a8e": "キャッシュの期限切れ前に自動圧縮しました",
@@ -2863,6 +2869,7 @@
   "0c2ec130fcde3ee4": [["host"], " から互換性のないサーバー設定が送信されました。"],
   "e64a058cde21bcdc": "クライアントとサーバーを互換性のあるバージョンに更新してください。",
   "2682ac8c9cb59733": "アップロードに失敗しました。タップして再試行してください。",
+  "b4761d662bed1fc9": "Cannot fork from the last response.",
   "deea1a9d309c57ed": "このアカウントでは AICodev Connect 経由でその環境に到達できませんでした。",
   "e8e07f50232cd188": "0 バイト",
   "355422b3b11276a5": [["size"], " KB"],
@@ -2879,6 +2886,24 @@
     ]
   ],
   "5906e2d9c2a37c35": ["「", ["name"], "」は添付ファイルの上限 ", ["size"], " を超えています。"],
+  "f0a64ba603addf67": [
+    "'",
+    ["name"],
+    "' exceeds the ",
+    ["limit"],
+    " MB attachment limit over AICodev Connect. Connect over LAN or Tailscale to attach files up to ",
+    ["directLimit"],
+    " GB."
+  ],
+  "41bbc658cf19dbe0": [
+    "'",
+    ["name"],
+    "' exceeds the ",
+    ["limit"],
+    " MB attachment limit on this connection. Connect over LAN or Tailscale to attach files up to ",
+    ["directLimit"],
+    " GB."
+  ],
   "2cab5cc58b8bf952": "デバイスツールのバージョンはまだ確認されていません。",
   "faf9a54c3da0cfa0": "デバイスハブ",
   "dd60f32ec278b01d": "エージェントツール",
@@ -3233,7 +3258,7 @@
     " への切り替えを再試行してください。"
   ],
   "bea831d808c58a30": "サーバーの更新に失敗しました：",
-  "d6dfd6740b704f65": "aicodev ツール",
+  "0ce681319ba2720c": "AICodev tools",
   "4794fd5ae2302a97": ["常に許可：", ["count"], " 件"],
   "7d58eea9b7b3617b": "環境のデータを同期できませんでした。",
   "1f18ce565b54190e": [
@@ -3292,6 +3317,7 @@
   "0a85b907cb9dc873": "完了",
   "7648cd8201317d85": "失敗",
   "cfc3f175863ddf0f": "停止",
+  "24d9cbd49d4a3685": "The connection dropped before this finished.",
   "914c456caa0095e0": [["provider"], " のプラグインを読み込み中"],
   "51922e4821d3a5fd": [["provider"], " の MCP サーバーを起動中"],
   "c357fbf49a743a2a": [["provider"], " のフックを読み込み中"],
@@ -3393,10 +3419,6 @@
   ],
   "a1dbcb6bfbe48af8": ["OpenAI にフィードバックを送信できませんでした。\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "エラーが発生しました。",
-  "7c3356f5c9b20257": "1分未満",
-  "be0b1613de92e6ea": [["count"], "分"],
-  "2623428ac6566efa": [["count"], "時間"],
-  "0494da6b334ce1dc": [["count"], "日"],
   "99176868269d7231": "その他",
   "768276567a03861e": "対応済みにする",
   "9d8419ae066f8832": "並べ替え",
@@ -5838,30 +5860,33 @@
   "6201064c845571c1": "環境に再接続して、もう一度お試しください。",
   "973ddef4f49f2163": "デバイス",
   "8d7d4c2cb1e435e6": ["プロバイダーを再試行しています (", ["progress"], ")"],
-  "bbcaa620cee86923": [
+  "263afa19a3ef31de": [
     [
       "attempt",
       "plural",
       {
-        "other": ["プロバイダーが復旧しました (再試行 ", ["progress"], " 回)"]
+        "one": ["Provider recovered (", ["progress"], " retry)"],
+        "other": ["Provider recovered (", ["progress"], " retries)"]
       }
     ]
   ],
-  "4eabca0c205a03e4": [
+  "52d574b7f1eaf3ce": [
     [
       "attempt",
       "plural",
       {
-        "other": [["progress"], " 回の再試行後に使用量の上限に達しました"]
+        "one": ["Usage limit reached after ", ["progress"], " retry"],
+        "other": ["Usage limit reached after ", ["progress"], " retries"]
       }
     ]
   ],
-  "16c4ec04bb4ced1f": [
+  "a0b431fe56ba143a": [
     [
       "attempt",
       "plural",
       {
-        "other": [["progress"], " 回の再試行後にプロバイダーエラーが発生しました"]
+        "one": ["Provider error after ", ["progress"], " retry"],
+        "other": ["Provider error after ", ["progress"], " retries"]
       }
     ]
   ],
@@ -5942,6 +5967,126 @@
   "2ca22ce96f00d9a1": [["count"], "時間前"],
   "fa500368c74b6c98": [["count"], "日前"],
   "72cd46bcad05b934": "前",
+  "9f42ea1a264a99bd": [
+    "Opened ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Closed ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Updated ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Requested ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "asked ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "answered ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "by you, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "by ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · started ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
   "3b920b9d4a91546f": "期限切れ",
   "8cdd7f00d12998d9": "まもなく期限切れ",
   "6d29eb163aa86dc7": [["duration"], " 後に期限切れ"],
@@ -6319,7 +6464,7 @@
   "a3bf0c85c10be78d": "サイドチャットからサイドチャットは開始できません。",
   "809d0e3585ae77f9": "サブエージェントのスレッドではサイドチャットを開始できません。",
   "2bf8fbd744403f7e": "サイドチャットの準備がまだできていません。しばらくしてからもう一度お試しください。",
-  "5e290a54b6bd84d9": "サイドチャットを使うには、この環境の aicodev サーバーを更新してください。",
+  "1ee81db150f4c874": "Update this environment's AICodev server to use side chats.",
   "7ce4baaec52762dd": "サイドチャットを開始するには、メインウィンドウに戻ってください。",
   "04c97ae61f290b83": "サイドチャットは最初のメッセージの後に開始できます。",
   "48b6684ebd5e0190": "スレッドのワークツリーの準備ができると利用できます。",
@@ -6385,7 +6530,7 @@
   "7ad1ff3a368cfe88": "新しいスレッドの作成先...",
   "571ffaa4bc0b1432": "プロジェクトなしで新しいスレッド",
   "9a9813c9ac981d18": "問題をトリアージ",
-  "e7d3aae52b6ce826": "エージェントが aicodev の問題を調査し、Issue の作成を手伝います",
+  "561f96986f15137d": "An agent investigates a AICodev problem and helps file an issue",
   "f6386ab1adfc0f0a": "現在のスレッド内を検索",
   "0a11016604287688": "ブラウザーでページ内を検索",
   "1e4799a24780496c": "プロンプトのリンクをコピー",
@@ -6402,6 +6547,7 @@
   "5e80a98bcdfca4b7": "WSL のフォルダーを開く",
   "62b66356b58cb841": "プルリクエストを開く",
   "6e63446be265174c": "Issue を開く",
+  "13516b1279ee68a9": "Use AICodev in another app (MCP)",
   "c97ca5353e2e5970": "他のアプリで aicodev を使用 (MCP)",
   "c4a57796810f295b": "ワークフローを開く",
   "cb786d50180baabf": "使用量を開く",
@@ -6715,7 +6861,7 @@
   "2c7dd1701c1e4878": "プロバイダーは差分なしでファイルの内容を記録しました。",
   "7af7238975f15a8f": "コードを読み込んでいます...",
   "0b9f7b7a24d4faf3": ["マシン、", ["label"]],
-  "a22749422dc7181d": "aicodev 環境",
+  "f0cc2314f6bdd299": "AICodev environment",
   "6f06b922ea9c03e7": "このアプリにないマシン",
   "ad68fc61081a248e": "クラウド VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7028,6 +7174,7 @@
   "f1f3d81d2a97f0ed": "初期化しています...",
   "463a465f7da99e88": "Git を初期化",
   "f138b297bd462725": "Git 操作のオプション",
+  "2f138fe15b316411": "Loading totals",
   "52a49c91029053f0": "フォルダー",
   "49ab62abc64e7594": "デフォルトブランチ",
   "105f99a4e5b6c362": "ファイル",
@@ -7042,9 +7189,9 @@
   "809d74fd98dd8b0f": "機能ブランチをチェックアウトして続行",
   "cfb1a85746fe42a4": "スターを付けています…",
   "567b7f461cf778d0": "スターをありがとうございます!",
-  "4176bcf2ac08c322": "aicodev の成長の大きな助けになります。",
+  "3706378305ed7cd3": "It really helps AICodev grow.",
   "3c5be802ccc64b05": "GitHub を開く",
-  "58d579bda6b83141": "aicodev を気に入っていただけましたか？",
+  "4eab510249e5642c": "Enjoying AICodev?",
   "99020a2649fd8ba8": "GitHub でスターを付けてお知らせください!",
   "0bd1b8f50cb4b363": "GitHub でスターを付ける",
   "a9c009ddc444e832": "閉じる",
@@ -7597,6 +7744,7 @@
   "58be89b53188dea6": "このスレッドの会話履歴が完全に消去されます。",
   "2713f967f437f01d": "スレッドを削除できませんでした",
   "2a75a0477e58f02c": ["プロジェクト: ", ["projects"]],
+  "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "プロジェクトを検索",
   "c5411f9b4e5753a8": "プロジェクトを検索...",
   "a39800db88f2d5c6": [["project"], " のプロジェクト設定"],
@@ -7627,6 +7775,7 @@
   "08ff4b5e32bc46b8": "一致するプロジェクトはありません。",
   "6392f9e0f61ae70c": "プロジェクトはまだありません",
   "19df05d390e2c3ae": "すべてのプロジェクトを表示",
+  "2c9a9539e606d4fd": "No threads in the selected environments",
   "84fa7d3765db7e84": "スレッドはまだありません",
   "5a1318ba39deca58": [
     {
@@ -8480,16 +8629,30 @@
   "00fd39155f15d018": "この環境のサーバーはまだ対応済みをサポートしていません。対応済みを使うにはサーバーを更新してください。",
   "2fe165f267edbf80": "この環境のサーバーはまだスヌーズをサポートしていません。スヌーズを使うにはサーバーを更新してください。",
   "57496b93966ad0f7": "このスレッドはあなたの対応を待っています。スヌーズする前に保留中のリクエストに応答してください。",
+  "945d51eefb352167": "A guest sent this thread a message. Review it before snoozing the thread.",
+  "1e7db752035af50b": "This thread is still starting a turn. Try again once it's running.",
   "c773f8ffc9995bd7": "この環境のサーバーは、スレッドごとの自動対応済みのオフにまだ対応していません。使用するにはサーバーを更新してください。",
   "9ade536105186bfc": "この環境のサーバーはまだピン留めをサポートしていません。ピン留めを使うにはサーバーを更新してください。",
   "9f6d295cdaf7958b": "この環境のサーバーはまだピン留めしたスレッドの並べ替えをサポートしていません。並べ替えるにはサーバーを更新してください。",
   "3b890173a6021412": "アクティブなスレッドを並べ替えるには、この環境のサーバーを更新してください。",
   "54604e3f4e62f601": ["グループ「", ["name"], "」のピン留めを解除しますか？"],
   "a7c968e6e1d16e87": "グループのスレッドがピン留めセクションから移動します。",
+  "7bac7ac07f4f49f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Unpin ", ["count"], " thread?"],
+        "other": ["Unpin ", ["count"], " threads?"]
+      }
+    ]
+  ],
+  "d6c1accd646153b4": "This will move these threads out of your pinned section.",
   "d1b05dce314d9c1e": "スレッド「このスレッド」のピン留めを解除しますか？",
   "d76787f796274a3c": ["スレッド「", ["title"], "」のピン留めを解除しますか？"],
   "6695b76e97426e7a": "スレッドがピン留めセクションから移動します。",
   "705d2c620bd5c963": "スレッドは削除されましたが、移動に失敗しました",
+  "4c0c891c91aca1dd": "Could not mark thread unread",
   "e7948a6f2bea1555": "アーカイブを元に戻せませんでした",
   "99a1e8b0fadf39c2": "このワークツリーにリンクされているのは、このスレッドだけです:",
   "82c8341b89d7abbf": "ワークツリーも削除しますか？",
@@ -8696,7 +8859,7 @@
     " に再接続してください。"
   ],
   "886648d451e3a22e": "プレビューはデスクトップ専用です",
-  "70a3eb9256e12a8c": "アプリ内プレビューを使うには、デスクトップアプリで aicodev を開いてください。",
+  "af2b86f654ac6214": "Open AICodev in the desktop app to use the in-app preview.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8922,6 +9085,12 @@
   "984c25ffcae69300": "バックエンドを追加",
   "08570ee0982df89d": "ペアリングしています...",
   "3bbae7c96b6cbfc3": "アプリを開く",
+  "8d152cc8a5489b5d": "Value",
+  "34aabf4a37fed1e5": "Add a secret",
+  "cabc718fa1a5c436": "Value",
+  "706af922fb7e59d9": "This message already has a key with that name.",
+  "27418c5d14b935cf": "Use letters, digits and underscores, starting with a letter or underscore.",
+  "b2df1f5aabfaddb7": "Add to message",
   "4ece402ab42212cd": [["seconds"], "秒"],
   "8e4c1631604e90ae": [["minutes"], "分", ["seconds"], "秒"],
   "bd43ef78050fc7b2": [["hours"], "時間", ["minutes"], "分"],
@@ -8987,6 +9156,8 @@
   "cd4d7b3556bc9fdf": "貼り付けた画像のコピーがまだ完了していません。少し待ってからもう一度貼り付けてください。",
   "3a630343c380cc91": "質問への回答にターミナルの出力は追加できません。",
   "f18898795b277134": "先に質問に回答するか閉じてから、チャットに追加してください。",
+  "f375755981ab2e2b": "Resolve duplicate key names before sending.",
+  "32137d14e14a2f21": "Secure or remove pending keys before sending.",
   "8178a60ae9696668": "質問への回答でファイルを送信するには、このサーバーを更新してください",
   "ed9c6eb7c5321dcf": "中断されたファイルをもう一度添付するか、削除してください",
   "9c1fd8d1616cfe23": "中断されたファイルをもう一度添付するか、削除してください",
@@ -9008,6 +9179,8 @@
   "bbe74fb72b580e54": "フォルダーを追加できません",
   "3d8f1885a3a44cc6": "フォルダーを参照できるのは、このコンピューターで実行中のサーバーのみです",
   "06b27eebdd3f33be": "フォルダーの選択を開けませんでした",
+  "107939c6a1f8b95e": "This answer requires a selection. Review the pasted keys in your draft after answering.",
+  "ceb38970ff933095": "Could not secure all keys. Try again.",
   "e09777ac514010b6": "スレッドのコンテキストを読み込んでいます…",
   "479375e8d537cea3": [
     [
@@ -9039,6 +9212,8 @@
   "dda50387fe076103": "スレッドを開始するには上でプロジェクトを選択してください",
   "94722bcbd8fb621e": "メッセージを送信するには設定でプロバイダーを有効にしてください",
   "aa043d5d3cbc027c": "提案されたプロンプトを使用",
+  "6f4555929091e289": "Secure key",
+  "c26bcadea290b1d5": ["Secure all (", ["count"], ")"],
   "f8f53a7be3e36bb7": [
     {
       "i": 1,
@@ -9134,11 +9309,13 @@
   ],
   "a13e3bbafd7c8946": "ファイルを添付",
   "0ebf9046d78c81e0": "ファイルまたはフォルダーを添付",
+  "e5c66582b2bd9e12": "Attach files or a secret",
+  "6b9a9acebe42c1e4": "Attach",
   "3e04fb123bbf31b4": "下書きの添付ファイルをローカルに保存できなかったため、移動すると失われる可能性があります。",
   "81709882b9996586": "ファイルを添付",
-  "4b560e8031503fc3": "ファイルまたはフォルダーを添付",
   "5f1018e6ac1d0b37": "ファイル…",
   "5170ee5a3814cc69": "フォルダー…",
+  "faa1b39d65f7cb62": "Secret…",
   "7f8baa751c911108": "通知の詳細",
   "40a8b4e2270637a2": ["タイトル全体を表示: ", ["title"]],
   "2deeb2e7526036bb": "タイトルの詳細を表示",
@@ -9555,7 +9732,6 @@
   "1b701d046029f013": "ブラウザーでファイルを開けません",
   "e302f2ff8b95e12b": "相対パスをコピーできませんでした",
   "62464c2e857ca14f": "フルパスをコピーできませんでした",
-  "b0f0eb1ac68d5dc8": "Clipboard API を利用できません。",
   "c0da2587fc795ced": "メディアをプレビュー",
   "ca22903258f8a238": "統合ブラウザーで開く",
   "46377bad527326ed": "ダウンロード",
@@ -9615,7 +9791,7 @@
   "34866ffe6c166212": "オフにする",
   "f43fa890850a3e27": "オフ",
   "6e033e6754f40bdd": "オンにする",
-  "5f02f66c2b6f3c21": "各エージェントの設定ファイルにあるサーバーです。追加すると元のファイルを変えずに aicodev へコピーします。",
+  "9b2f1d61cd1afd8c": "Servers from your agents' own configs. Adding one copies it to AICodev without changing their files.",
   "03266c0790a8be16": [["server"], " にサインインしました"],
   "94d7abc667072224": [["server"], " は aicodev でのサインインが必要です"],
   "40444c5493b45927": "エージェントがこのサーバーを使うにはサインインが必要です。ブラウザでサインインを完了してください。",
@@ -9658,28 +9834,9 @@
   "af6bc7ae73374c91": "作業履歴を読み込んでいます",
   "015a485547489ae6": "まだメッセージはありません",
   "70267e0b78c1df51": "メッセージを送信して会話を始めましょう。",
-  "8c2d81e40e6a8454": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    {
-      "t": "ArrowRightIcon",
-      "i": 3
-    },
-    {
-      "i": 4,
-      "v": "v"
-    },
-    " トークン"
-  ],
-  "1ef62b9636671aea": [
-    "コンテキストを圧縮しました ",
+  "34cd7ecdba15034c": "Context compacted",
+  "6e66ea25a61c51a4": [
+    "(",
     {
       "i": 1,
       "v": "v"
@@ -9692,7 +9849,7 @@
       "i": 3,
       "v": "v"
     },
-    " トークン"
+    " tokens)"
   ],
   "5e304d3afa0b58f1": "軌道修正で中断",
   "a060187e70ab99ff": "新しいモデル",
@@ -9776,6 +9933,7 @@
   "c49793ad30124210": "パネルを最大化",
   "624adfca6a962529": ["パネルのサイズを戻す (", ["shortcut"], ")"],
   "045ede436cff0fe1": ["パネルを最大化 (", ["shortcut"], ")"],
+  "e899a947a2091ee6": "Key name",
   "6235ffd3f9e6e53e": "プランをコピーする際にクリップボード API を利用できませんでした。",
   "b2087513c8c98673": "プランをクリップボードにコピーできませんでした。",
   "4ec45d8f95fdcfe2": "プランをコピーできませんでした",
@@ -9904,14 +10062,19 @@
   "0a390286be34ef82": "保存中",
   "aa48b4d278b7fae5": "入力欄で編集中",
   "49414ffb9aed57ab": "キューから削除",
-  "32ed353e229ae3cd": "aicodev から送信",
+  "270a241f75814500": "Sent by AICodev",
   "ded43a280aed9f20": "スレッドを開く",
   "7635dd64bbbe10ec": "自動化を開く",
   "6f0e108a57a89d78": "プルリクエストを利用できません",
-  "1c93101cb76a495f": "プルリクエストを参照するには、この環境の aicodev サーバーを更新してください。",
+  "7807aefbe98aec1e": "Update this environment's AICodev server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "Issue を利用できません",
-  "51f7c06272e88bd7": "Issue を参照するには、この環境の aicodev サーバーを更新してください。",
+  "b6005ead05e5ac7e": "Update this environment's AICodev server to browse issues.",
   "d11234c744676a1e": [["label"], "を表示"],
+  "fe7cbb7c366db384": "The full key will appear in your draft and chat history if you send it.",
+  "0754bbb9be3c7dbc": "Paste as is",
+  "9b20df3e21a3d401": "Rename",
+  "8cbef9d49220e19b": "Duplicate key name",
+  "8322e484448eb9c1": "Replace existing",
   "993dcd04611f9571": "安全に保存",
   "c4e024a0269050de": ["サイドチャット「", ["title"], "」を削除しますか？"],
   "a64b88f40d61fcbb": "会話履歴が完全に消去されます。",
@@ -10070,8 +10233,8 @@
   "6db1a671fe0d556c": "マシンの負荷",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "利用不可",
+  "9934be8a15d616f3": [["amount"], " (partial)"],
   "9086c514bf648d6b": [["count"], " 個の CPU"],
-  "84abaaf04253aea5": "処理が空き CPU またはディスクを待っているため、エージェントの動作が遅くなっています。",
   "74e11fa4858279e7": "メモリ",
   "1c528b5b00db717f": [["available"], " 使用可能"],
   "2a38ecc77815d9a8": "システムがメモリを解放する間、エージェントが待たされ続けています。",
@@ -10900,6 +11063,7 @@
   "42f51f3ddf0d05fa": ["Web で ", ["label"], " を検索中"],
   "d5e49858274cf431": [["label"], " を検索中"],
   "d68b45e475008816": [["text"], " 続きはスレッドで。"],
+  "08e4f118ba567126": "Waiting to retry",
   "463fcb12d9b63828": "モデルの選択を適用できませんでした",
   "7e29ccd5cb6fa639": ["このモデルの選択は保存されませんでした。", ["detail"]],
   "47290c89be393cdb": [
@@ -10997,8 +11161,10 @@
   "0eb20c05c6f7254f": "添付ファイルの上限に達しました。",
   "ee0fa654072fd5eb": "下書きがこの添付ファイルを拒否しました (重複しているか、添付ファイルの上限に達しています)。",
   "9b9e4718603d7ee4": "このスレッドの応答モデルを切り替え",
+  "d081e3732b61a373": "Add a key or password, kept out of chat",
   "7622fc5f36567f48": "新しいサイドチャットで別の質問をする",
   "fc03ea4f0b8998b7": "/side と同じ",
+  "18617c48ad63b6fb": "Fork from the last response",
   "cdba0f49a3696806": "新しいセッションを開始します。以前のメッセージは表示されたままです",
   "5b64e8bec77304dd": "プロバイダーのコマンドを実行",
   "e9be2b28ba668425": [["scope"], " のスキル"],
@@ -11078,6 +11244,7 @@
   "742ce4cd7cd769fd": "一部の添付ファイルは復元されませんでした",
   "6ca648b265e746d8": "退避した項目が戻る可能性があります",
   "989a6088ad746efc": "ブラウザーのストレージが削除を拒否したため、再読み込み後にこのプロンプトが再表示される可能性があります。",
+  "fca93266dde179b4": "Secure or remove pending keys before stashing.",
   "b345a9b725d6628f": "チップが確定したら、もう一度退避してください。",
   "eb62502ae9bd9efb": "貼り付けた画像をまだ圧縮しています。",
   "007822d7fd32df98": "圧縮が終わったら、もう一度退避してください。",
@@ -11766,6 +11933,7 @@
   "d0cb6c38a4897276": "このファイルは大きすぎて全体を表示できません。件数にはすべての変更が含まれます。",
   "0b4cc8a51ae0f25f": "すべてのフォルダーを折りたたむ",
   "da8a86d407f89058": "すべてのフォルダーを展開",
+  "9e0d01a5e08c6f0a": "This line is too long for screen readers. Disable line wrapping to read it.",
   "7e23a7462deca63c": "削除",
   "9aea542ec6a53fc9": "追加",
   "3f2254956e8df58c": "Mermaid のソースを表示",
@@ -11850,6 +12018,16 @@
       "plural",
       {
         "other": [["formatted"], " 列"]
+      }
+    ]
+  ],
+  "09f1f528b665c4e2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["[blob: ", ["count"], " byte]"],
+        "other": ["[blob: ", ["count"], " bytes]"]
       }
     ]
   ],
@@ -11956,6 +12134,10 @@
       }
     },
     "。リンクのパスを確認するか、[ファイル] でファイルを探してください。"
+  ],
+  "f05f9e7ce750bfdf": [
+    ["path"],
+    " changed on disk while you were editing. Open it again to choose which version to keep."
   ],
   "dcb66ca96253d444": "選択範囲を入力欄に引用",
   "d1e9fedec3944e77": "選択範囲にコメント",
@@ -12211,6 +12393,7 @@
   "6040bfe66c32b5d2": "ワークスペースのクエリに失敗しました。",
   "ba30c99f384b47e2": ["'", ["path"], "' は存在しません。"],
   "889dc706634b035f": "フォルダーを読み込めません。",
+  "fd0322cdd77dacec": "Preparing file download…",
   "5b1c5de444b1e917": "ファイルをダウンロードできませんでした",
   "d498e8e9a32fe62b": "サーバーに接続できませんでした。",
   "0f6d03b1323bca27": "問題が発生しました。もう一度お試しください。",
@@ -12220,6 +12403,7 @@
   "df5572b5037fcc00": "このリンクは終了しました",
   "b9c414af6d2a3ed0": "所有者がこのスレッドの共有を停止しました。",
   "f6edcb17e2af24fe": "あなたの名前",
+  "04251538afa1eaf4": "Owner",
   "f5506b73a24c8877": "あなた",
   "9133aab202ae40be": ["モデル: ", ["model"]],
   "d850daf1b6b2ef12": "添付ファイル",
@@ -12356,6 +12540,8 @@
   "29d8b88c443dab1f": "最近更新",
   "b09ad1ea73a1d76c": "新しい順",
   "ee07a37a7d4fa36f": "次のページを読み込めませんでした。",
+  "8077d6efcae6cf94": "Loading issues",
+  "cd87cdd348f8dc82": "Could not load issues",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12972,7 +13158,7 @@
   "b0a1af4e89b4e8f3": "選択した要素をキャプチャできませんでした",
   "41ac21fdaa637d6d": "注釈はスクリーンショットなしで保持されました。",
   "9549a160004549ab": "ページが読み込まれませんでした。ページが表示されるまで要素の選択は利用できません",
-  "8dccd1e51daa65cd": "このタブは aicodev デスクトップアプリで開いています。",
+  "e143ffd447a31db3": "This tab is open in the AICodev desktop app.",
   "f106196e1bc1a00a": "プレビューをポップアウトできません",
   "0e3e43dd1a4b9723": "フローティングのブラウザープレビュー",
   "8e68e7854bab1b9f": "ポップアウトしたプレビューを閉じる",
@@ -13245,6 +13431,12 @@
     },
     "のアクティビティを読み込めませんでした"
   ],
+  "8ee720af9d54a762": "Preview unavailable",
+  "21143872c444ccc5": "Could not load artifacts",
+  "8a1f9bbe21d7c3c8": "Previous",
+  "5eb8c8980296dbfb": "Next",
+  "c317fa79a76d4963": "Source",
+  "552a619e54d5a384": "No artifacts for this revision",
   "92bb23bf0e906311": ["このブランチは ", ["baseBranch"], " より古くなっています。"],
   "03183bdbc98d63e5": [
     [
@@ -13295,6 +13487,7 @@
       }
     ]
   ],
+  "ddadb39f4b251309": [["count"], "+ files"],
   "f192df1431dc553d": [["app"], " で確認済み"],
   "b220feac2662ad6e": "確認済み",
   "5ed25b84783d8069": "これらの確認済みマークはホストではなく、ここに保存されます",
@@ -13585,6 +13778,7 @@
   "024ec064a9f0b185": "ガイド",
   "74e3163daa24f352": "タイムライン",
   "260d3f90ee2189e8": "コード",
+  "fbbc0fcfaa7c13a2": "Artifacts",
   "2b93a48530141456": "チェックアウトコマンドをコピーできませんでした",
   "3024842038c65a19": [
     [
@@ -14524,7 +14718,7 @@
   "a29603c0eaad2794": "プルリクエストを検索、または label:bug",
   "15ee8bc75c1646fe": "先にプルリクエストを選択してください",
   "73b5306b70c02abc": "プルリクエストを読み込んでいます…",
-  "7496b53e9bd1d3e2": "プルリクエストを参照するには aicodev サーバーを更新してください。",
+  "111861f5ec34181d": "Update your AICodev servers to browse pull requests.",
   "afacf4f25b6a2a2a": [["error"], " 最後に読み込んだプルリクエストを表示しています。"],
   "0dbb6316a2cd3f42": "プルリクエストを更新しています",
   "46980a32845968e2": "さらに読み込んでいます",
@@ -15093,6 +15287,9 @@
   "1ec7e7bb272d81c4": "値を大きくすると、メニュー、ダイアログ、入力欄の背景がより不透明になります。",
   "2fa3191da06ef7ad": "ガラスの不透明度をデフォルトにリセット",
   "0652b727552bc684": "ガラスの不透明度",
+  "b782e83d7a9d58a7": "Use one right panel width in every thread. When off, each thread keeps its own width.",
+  "73002d07c97d5cdf": "Reset shared panel width to default",
+  "7617d40445b3d64c": "Use the same right panel width in every thread",
   "1813954669ddaa0c": "大きな画面でメッセージと入力欄を広げられる幅を設定します。",
   "7f4b166614d1fe7c": "チャットの幅をデフォルトにリセット",
   "32c32aa9d218981f": "チャットの幅",
@@ -15486,15 +15683,30 @@
     },
     ")"
   ],
-  "589caeb075f9b22f": "aicodev をインストールできませんでした",
-  "adb2c5fd84ff9839": "aicodev を削除できませんでした",
-  "eecae6849403d68d": "aicodev を PATH に追加できませんでした",
-  "2535a49576c5c58f": [
-    "新しいターミナルでは ",
+  "e2965944edd98775": "Could not install t3",
+  "53d25c6a8148e181": "Could not remove t3",
+  "c5e4d388ae5d901d": "Could not add t3 to PATH",
+  "6cdb1cae995c91c2": [
+    "Another t3 at ",
     ["path"],
-    " にある別の aicodev が先に実行されます。aicodev の aicodev を使うには、それを削除してください。"
+    " runs first in a new terminal. Remove it to use AICodev's."
   ],
-  "a1dff05b3bdfd1ea": "aicodev の CLI を、どのターミナルからでも `aicodev` として実行できるようにします。",
+  "1f475718c85bb56c": ["Run AICodev's CLI as `t3` from any terminal in WSL (", ["distro"], ")."],
+  "985671631c3dd1db": [
+    "Installed in WSL (",
+    ["distro"],
+    ") at ",
+    ["path"],
+    ". Open a new WSL terminal to use it."
+  ],
+  "b5de56eab5cea1d8": [
+    "Installed in WSL (",
+    ["distro"],
+    ") at ",
+    ["path"],
+    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+  ],
+  "10a402e59883f71a": "Run AICodev's CLI as `t3` from any terminal.",
   "497204e7b2dfae2d": [
     ["path"],
     " にインストールしました。使うには新しいターミナルを開いてください。"
@@ -15506,12 +15718,13 @@
     " で PATH に追加しました。使うには新しいターミナルを開いてください。"
   ],
   "0f4950bf5da43e32": [["path"], " にインストールしましたが、まだ PATH に含まれていません。"],
-  "f1ec50b978a1c7ea": [
+  "06d1d1d6663b2bf2": [
+    "Installed at ",
     ["path"],
-    " にインストールしましたが、まだ PATH に含まれていません。`aicodev` を実行するには、そのフォルダーを PATH に追加してください。"
+    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
   ],
-  "0aad5430410f4b1c": "削除",
-  "efc2ba081eb31b2b": "インストール",
+  "9fcba6ab75be131d": "Remove",
+  "5a7141d30e272792": "Install",
   "73076e4b1abe7154": "OpenRouter のモデル",
   "3dd684fce2f7fd48": "文字起こしモデルを検索",
   "d6a83a50104ff552": "この変更を保存できませんでした。接続を確認して、もう一度お試しください。",
@@ -15796,7 +16009,7 @@
     " を使用します。"
   ],
   "366db3049be070cc": "すべてのインターフェイスで公開されています。",
-  "e296d3b314d1ec4c": "このマシンに限定されています。",
+  "810f4f47a5e0b604": "Only this machine can connect, plus your own devices when AICodev Connect is on.",
   "792ac45bbfe850bd": "この接続ではネットワークの公開設定を表示または変更できません。",
   "95fdc73f6ac30759": "リモートアクセスはすでに構成されています。ネットワークの公開設定は、サーバーを起動する場所で変更してください。",
   "a85d67300d52c648": "接続できるのはこのマシンだけです。リモートでペアリングするには、ループバック以外のホストで再起動してください。",
@@ -16003,6 +16216,7 @@
   "3b20ef0670ae4b0b": "SSH 経由のマシン",
   "121ccffacb6b8c6d": "Expo Simulators",
   "130b55a1410a8030": "Simlock プール (アルファ版)",
+  "613ad09677b05c45": "Environment-wide setting. Select All projects to change it.",
   "1936a63ac805b25d": "トレース ID をコピーする際にクリップボード API を利用できませんでした。",
   "03820481d442c134": "トレース ID をクリップボードにコピーできませんでした。",
   "72a07b3f7c9cb16d": "サブプロセス",
@@ -16735,6 +16949,7 @@
   "7654e172ff3b2511": "キーボードショートカットを削除できません",
   "f8c163a469780599": "キーボードショートカットは削除されませんでした。",
   "0d1271defa812dae": "keybindings.json を開く",
+  "7baeba88b961ec4c": "Environment-wide setting. Select All projects to change it.",
   "ba861fd9cbf4595e": "キーボードショートカットを変更するには環境に接続してください。",
   "d2579ef5c9a5da83": "この接続ではキーボードショートカットを表示できますが、変更はできません。",
   "8f39315f24a8bcdf": "aicodev はこの条件をまだ認識していません。保存はできますが、ランタイムが提供しない限り一致しない可能性があります。",
@@ -16748,9 +16963,6 @@
   "30744965b7824336": "オフ",
   "67b629d0f2dcabdb": "依頼したとき",
   "7649181bd2173f19": "自動",
-  "49d2cf1206346e51": "エージェントは AICodev チームにフィードバックを送信しません。",
-  "57cbb8bfb8405fff": "依頼すると、エージェントが aicodev についての短いレポートを表示し、承認した場合に AICodev チームへ送信します。",
-  "169839d16297b2e2": "エージェントが自ら遭遇した aicodev の問題も報告します。たとえば、aicodev ツールの失敗などです。",
   "9d32746c0e493ffb": "ベータ",
   "305873990baf4738": "サイドバーのスレッドをプロジェクトフォルダーにまとめます。ピン留めしたスレッドは上部に残り、スヌーズ中と対応済みはフォルダーの下に表示されます。",
   "36cb362e5532a52c": "シンプルなサイドバーをオフにする",
@@ -16761,11 +16973,12 @@
   "5e44213d3518a6cd": "ベータ グループ 関連 スレッド サイドバー マシン beta group グループに追加 グループに移動 整理 話題 トピック プロジェクト フォーク サブエージェント",
   "d15c3375b72fa1de": "フォルダー内のスレッドを 2 行で表示します。1 行目にタイトル、2 行目に「外観」でサイドバーのスレッドカードに配置した項目を表示します。",
   "6601877529f4e924": "2 行のフォルダー行",
+  "45b09710cf223ed7": "Hide detected emails, IP addresses and API keys on screen. Some details may still be visible. Sent and copied text stays unchanged.",
   "ce10c93218c1a0df": "スレッドグループとそのスレッドをグループのアイコンの色で色付けします。",
   "76d55f86413808ad": "グループの色を背景に表示",
   "0fe6e693462795bc": "ベータ スレッド グループ 色付け 色 背景 ハイライト サイドバー tint colour background",
   "8d64869059ad6f90": "ゲストリンク",
-  "3349b033ad8b8658": "このサーバーの aicodev ホームにある workflows フォルダーのファイルから、複数ステップのワークフローを実行します。コマンドパレットから開けます。オフの間はそのフォルダーの内容は実行されず、実行はオンに戻るまで待機します。",
+  "a86bdf795d59c379": "Run multi-step workflows from files in the workflows folder of this server's AICODEV home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "1c1929d5704758d3": "リンクされた環境",
   "b43641ed4dc3539a": "ワークフロー",
   "1740c3938dd7faa9": "各ワークフローが履歴に残すスキップされた実行の数です。古いスキップされた実行は削除されます。何かを行った実行は常に残ります。",
@@ -16775,31 +16988,13 @@
   "8c876bf61f962449": "対応しているプロバイダーでは、ターンの後、空の入力欄に次のメッセージの予測を表示します。Web とデスクトップでは Tab、モバイルではスペースで使用します。毎回、プランでキャッシュされたリクエストが 1 つ追加されます。開いているスレッドに変更を反映するには再起動が必要な場合があります。",
   "ab8c13ed56c1c28b": "次のプロンプトを提案",
   "bfe8496c33b2169d": "バックグラウンド圧縮",
-  "6cbf8114c992470c": "エージェントは aicodev を経由して HTTP MCP サーバーに接続します。aicodev がサインインを行い、その情報をエージェントの設定に含めません。他の場所でサインインしたサーバーは、ここで改めてサインインします。開いているスレッドは、エージェントの再起動時に切り替わります。",
+  "c18d7122bf88f39a": "AICodev handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once AICodev knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
   "889c35cc22f62748": "MCP ゲートウェイ",
   "a9a30551ce8c448f": "Simlock デバイスホスト",
-  "fe2e8dc38d57b130": "Mac では、すべてのファイルを書き込む代わりに、aicodev ホームフォルダーにキャッシュしたチェックアウトから新しいワークツリーを複製します。できない場合は Git の通常のチェックアウトを使います。オフにするとキャッシュは削除されます。",
+  "b204826addf24b40": "On a Mac, clone new worktrees from a checkout cached in the AICODEV home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "eaa192350a5a77de": "高速ワークツリーチェックアウト",
   "c883c4e2a030429c": "選択したマシンでは、エージェントのフィードバックモードが異なります。",
   "81db114dcfa23e26": "エージェントのフィードバック",
-  "fb87f7f9ce41e1c9": [
-    "デバイスパネルが、",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "デバイス"
-    },
-    " で追加した自分の",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "プールからシミュレーターとエミュレーターを借りられるようにします。アルファ版のため、変更されたり動作しなくなったりする可能性があります。aicodev が Simlock をインストールすることはありません。"
-  ],
   "3836976622328d61": "ここのエージェントがリンク先でできること",
   "b20c269e7ad96f42": "エージェントがリンク先で得られるアクセス権は、ここでのモードを超えることはありません。フルアクセス未満の場合、このリンクが開始したスレッドだけを変更でき、そのマシン自体のスレッド、プロジェクト、設定は変更できません。",
   "3aea27773d2ebc38": "別のアドレス…",
@@ -17956,7 +18151,7 @@
   "4f24fa4f183c947d": "無効な間隔",
   "20ff7cde5d7004c3": "1 分以上の間隔を入力してください。",
   "5e234c337a1af33b": "ここでは「1 回」を利用できません",
-  "f154d34d5aacc609": "この環境では古い aicodev が動作しています。1 回限りのタスクをスケジュールするには更新するか、別のスケジュールを選んでください。",
+  "e5e54508cad8cc67": "This environment runs an older AICodev. Update it to schedule a one-time task, or pick another schedule.",
   "99799e968e7056d2": "チェックアウトのパスが必要です",
   "cab08d42617e77cc": "実行するチェックアウトのパスを入力してください。",
   "e9cb2528597b7ea5": "スケジュールタスクを保存できませんでした",
@@ -18108,7 +18303,6 @@
     " の aicodev を更新してください。"
   ],
   "13d4f258e93f1dc1": "プロバイダー変数の読み取り元となるシークレットプロバイダーを管理するには、環境に接続してください。",
-  "88466f5a03be2419": "環境全体の設定です。変更するには環境を選択してください。",
   "086f5a6d6476d383": [
     {
       "i": 1,
@@ -18220,6 +18414,9 @@
   "f3941fb9826ff5bc": "ステータスとメッセージ",
   "a6256e93c82bea1a": "すべて",
   "44f0287ad13c4ac1": "しない",
+  "1c803dda6c28dab3": "Agents send no feedback to the AICODEV team.",
+  "90302709f20ad6f1": "When you ask, agents show you a short report about AICodev and send it to the AICODEV team if you approve.",
+  "37cf0fe025afdf4a": "Agents also report AICodev problems they hit on their own, such as a AICODEV tool that failed.",
   "2fcaef7c15ea7ab2": "更新を確認できませんでした",
   "a03f1edc7c67a30c": "更新の確認に失敗しました。",
   "d37284be709c98cf": "更新をインストールできませんでした",
@@ -18256,6 +18453,8 @@
   "8093a166374c3111": "パネルのアニメーション",
   "4289aa2fe13992f5": "言語",
   "3ac964c639e5b2de": "時刻の形式",
+  "652e3e4292197762": "Only when a thread needs you",
+  "b6e808f36742532d": "AICodev Connect join requests",
   "6a994710fa6038b8": "アプリ内通知",
   "34e6a30e96e3a25c": "プロジェクトのグループ化",
   "c1ad7ceaf68ebad5": "プロジェクトの並び順",
@@ -18268,6 +18467,7 @@
   "d5110e041bd41b25": "スヌーズのオプション",
   "ce4c1599719b5fd0": "折り返し",
   "50ae4184e50fc9f0": "入力欄のコンテキスト",
+  "1774ab1bf4f8947d": "Shared panel width",
   "5b0e2687bc15a535": "サイドバーのスレッド行",
   "7ab7e47220db2448": "差分ファイルのデフォルト表示",
   "705185649eb930eb": "差分の空白の変更",
@@ -18435,7 +18635,9 @@
   "7c0512387c3a42ea": "安定版",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "最新",
+  "80a5a5cada75eaa6": "Approvals, questions and failures. Finished turns stay quiet.",
   "cbf6a6bbc17e75e1": "アプリがフォーカスされているときに、別のスレッドの完了・失敗や、入力・承認の要求をトースト通知で表示します。",
+  "af82430ae1f4707a": "Show a notification when a machine asks to join. Dismissing or rejecting a request silences new notifications for 24 hours.",
   "83ca942c7163904f": "環境をまたいで同じリポジトリをまとめて表示します。",
   "609da998ca13521e": "サイドバーのプロジェクト選択メニューとコマンドパレットでの表示順です。",
   "b4c541137a76b351": "作業中と監視中のスレッドを「作業中」セクションにまとめます。対応が必要になると受信トレイの先頭に戻ります。「試験的機能」のシンプルなサイドバーには「作業中」セクションはありません。",
@@ -18954,7 +19156,46 @@
   "469be3e7bdb53dde": [["label"], " のアカウントを表示"],
   "ca77d995e6f1d5a0": [["host"], " で ", ["label"], " を使用"],
   "c8725cc6e6144255": [["host"], " の ", ["label"], " アカウント"],
+  "ecc1823f3b7b99dc": [["label"], " account for ", ["owner"], " on ", ["host"]],
+  "371d90deafc56de4": [["label"], " account for ", ["repository"], " on ", ["host"]],
+  "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
+  "54603e12d94d2b7d": [["label"], " account · ", ["environment"]],
+  "d9d03bb9f1e156ab": [["label"], " account"],
+  "3835b3c7433ed636": [
+    ["variable"],
+    " is set on the server, so it overrides this choice until it is unset."
+  ],
+  "639231705b9eebf8": "The chosen login is no longer signed in, so the default account is used.",
+  "cdea84304882e4b6": [
+    "The login pull requests in ",
+    ["repository"],
+    " are read and written as. Default follows the ",
+    ["owner"],
+    " owner in Source control settings."
+  ],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
+  "affaa9baf4210546": "Default",
+  "9074ac3bf0bf490a": [
+    "This login is no longer signed in, so ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " uses the default account."
+  ],
+  "1c62629150f90c20": "All of this owner's repositories",
+  "d474542c17ada902": "Add override",
+  "8c55d525001ecbb6": "Repository owners",
+  "4e15e440ba9dc3f5": "Repositories",
   "988c50e4064bcff2": ["アカウント ", ["number"]],
+  "aaa9c9ba42349d8f": ["Remove override for ", ["name"]],
   "b3951900097e0820": [
     "サーバーホストで",
     " ",
@@ -18989,6 +19230,7 @@
     "のログインを選択するか、ホストをオフにしてください。"
   ],
   "9e8b725de0072098": "サインイン中のアカウント",
+  "a53fb5c2c4ea1862": "Default account",
   "ecb9684abcb07322": [
     "アクティブな ",
     {
@@ -19057,6 +19299,8 @@
       ]
     }
   ],
+  "db7510b9fd01d062": "Overrides",
+  "4b0d04596075e4c8": "Every repository uses the default account. Add an override to use another login for one owner or repository.",
   "745025392ac984d3": [
     {
       "i": 1,
@@ -19064,6 +19308,7 @@
     },
     " がサーバーで設定されているため、設定が解除されるまでここで選択したアカウントより優先されます。"
   ],
+  "4e1b110c75783939": "Clear override",
   "4cdbd7e464b7ab7b": "サインインコードをコピーする際にクリップボード API を利用できませんでした。",
   "8379d108a0f6c0ab": "サインインコードをクリップボードにコピーできませんでした。",
   "b6c819c0deae0663": "サインイン中の GitHub アカウント",
@@ -19318,7 +19563,7 @@
   "4d6851557ad60082": "コミットされていない変更",
   "768b9a26068535b1": "編集された追跡対象ファイル",
   "80efb3b748eec039": ["すべてのマシンで ", ["counts"]],
-  "2d5a3b6aad64229c": "新しいワークツリーを作成するフォルダーです (D:\\worktrees や ~/worktrees など、どのドライブでも可)。既存のワークツリーは移動しません。空のままにすると aicodev ホームフォルダーを使用します。",
+  "c56d10ea21ddb941": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the AICODEV home folder.",
   "d8db23c37e3b4683": "ワークツリーの場所をデフォルトにリセット",
   "06488e13efb35ebc": "ワークツリーの場所",
   "95e2dbc011342486": [["label"], " を減らす"],
@@ -19689,7 +19934,7 @@
   "2d5c2ae988aab0e2": "そのテーマファイルは無効です。",
   "e0dba26c06830eb7": "ファイルを選択",
   "7a0519cb192a9918": "読み込んでいます…",
-  "614b403707470c93": "aicodev または VS Code の .json ファイルをドロップ",
+  "ebaadf9f23967e38": "Drop AICodev or VS Code .json files",
   "d9b33fc9ec6e71e5": "テーマを追加",
   "bd980445dcea2bc1": "またはファイルをインポート",
   "00980f2deaad3a4c": "テーマの JSON",
@@ -19833,16 +20078,17 @@
   "66029954dc3532cb": "MCP サーバー",
   "1ed037385c0ab77b": "このプロジェクトのサーバー",
   "c05d6d0dace18dc4": "このプロジェクトで作業するエージェントだけが利用できます。",
+  "e3dc3aec2178d44a": "Start with every Claude session",
   "a9a28873cfcc18bd": "これらのサーバーは環境全体に適用されます。変更するには「すべてのプロジェクト」を選択してください。",
   "87fb3f6be3f8e816": [["tool"], " の承認を取り消す"],
   "f0636125267e255b": ["サインアウトできませんでした: ", ["server"]],
   "7f29049c25857579": ["サインアウトしました: ", ["server"]],
   "50c4ca8304c74866": [["server"], " を削除できませんでした"],
   "e63d54d19bfab6c5": [["server"], " を削除しました"],
-  "b15ce16346282028": ["aicodev から ", ["server"], " を削除"],
+  "f12b0c4e0dad8919": ["Remove ", ["server"], " from AICodev"],
   "3945df5ce3096fc9": ["サインアウト: ", ["server"]],
   "ca1bdac0c5379462": [["server"], " を再確認"],
-  "b5a4201069b6e6c8": ["aicodev のエージェントで ", ["server"], " を再びオンにする"],
+  "40ba8ff876af584f": ["Turn ", ["server"], " back on for agents in AICodev"],
   "68175de4e6df4d1d": [["server"], " を削除しますか？"],
   "88159ef0732ea254": [
     [
@@ -19858,14 +20104,17 @@
   "30a9a76e5bc07697": [["provider"], " で起動できませんでした"],
   "ed16b7112186fcee": "エージェントで見つかったサーバー",
   "ac0e43322ffe0fa7": "表示するサーバーの取得元",
-  "095e6b1153558392": "aicodev に追加済みです。",
-  "89540d65768afb97": "aicodev で非対応の SSE を使っています。",
+  "db5067a23b106b08": "Already in AICodev.",
+  "fbbba34a50f8d941": "Uses SSE, which AICodev doesn't support.",
+  "2cbca575f8667419": ["Add ", ["server"], " to AICodev"],
   "62f675cebd956a18": "オフ",
-  "dfb9cecf6f5ab571": "設定でオフになっています。aicodev はサインインを保持しています。",
+  "8fd13ac26d90a9fa": "Turned off in settings. AICodev still holds its sign-in.",
   "0462bb0803bc46c8": "ローカル",
-  "54117b95aab67c9a": "このマシンで動作します。aicodev はサインインを保持しています。",
+  "50e3f48f504b5078": "Runs on this machine. AICodev still holds its sign-in.",
   "4fb23f60717d69d3": "暗号化なし HTTP",
-  "d0d27e4491f8670c": "別のマシンへの暗号化されていない HTTP のため、aicodev はサインイン情報を送りません。aicodev はサインインを保持しています。",
+  "2114b59e8ea7ccfe": "Plain HTTP to another machine; AICodev won't send it a sign-in. AICodev still holds its sign-in.",
+  "500ee9f256ddaf2f": "Untrusted certificate",
+  "54846c7d70cf9ae2": "AICodev couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the AICodev server.",
   "eb18941d08cbd941": "接続不可",
   "56f2dbd498ad43c7": "サインインの有無を確認するために接続できませんでした。",
   "6e26e63dc5feafca": "ヘッダー使用",
@@ -19873,10 +20122,13 @@
   "2c61b7165fa9c4bb": "ここで設定したヘッダーを使います。このプロジェクトのすべてのエージェントが利用できます。",
   "599789f783e8fee1": "サインイン不要",
   "9eac33b5dfe37339": "サインインは不要です。すべてのエージェントが利用できます。",
+  "ad480c858a398334": "Runs on this machine.",
+  "904915ddd7bb4015": "Plain HTTP to another machine; AICodev won't send it a sign-in.",
   "c81395b5770debd2": "サインインは不要です。このプロジェクトのすべてのエージェントが利用できます。",
-  "df44fd2648fe2216": "このマシンで動作し、エージェントが自分で起動します。",
-  "95171555c84716f7": "別のマシンへの暗号化されていない HTTP のため、aicodev はサインイン情報を送りません。",
   "87f474254f5564fe": "設定でオフになっています。",
+  "d6064ab3de2ceb9b": "Forget this send attempt?",
+  "95f6e6eb39eb739a": "Delivery is unconfirmed. The original message may still arrive.",
+  "5862b59a59f2ffb3": "Your draft will stay here. If you forget this attempt, sending again starts a separate side chat.",
   "d7bf7c4fdd617190": "MCP サーバーを確認しています…",
   "0b5843cf39b250c2": "MCP サーバーを確認できませんでした",
   "91024f68f8908901": "MCP サーバーはありません",
@@ -19884,16 +20136,10 @@
   "dd2e77252c30ab9d": "この環境には MCP サーバーが設定されていません。",
   "d2186474e9a34805": "サーバー",
   "e0f1789c4964d62c": "アドレスまたはコマンド",
-  "27e7ad8e58037a82": "MCP ゲートウェイがオフのため、ここではサインインできません。",
-  "19eb5d33bba23381": "MCP ゲートウェイがオフのため、エージェントはこれらのサインインを使いません。",
-  "412211be51fc42c1": "MCP ゲートウェイがオフです。ここでサインインを使うには試験的機能でオンにしてください。",
   "96a93da2b0cbb58c": "試験的機能を開く",
-  "1513719fec2eab1c": "サインイン済み",
-  "09699211838572a5": "サインインが必要",
-  "4cfc9c05b5b568d7": "その他のサーバー",
-  "5acc6b7196da470a": "aicodev のエージェントはこのサーバーを読み込まなくなります。元の設定は残ります。「エージェントで見つかったサーバー」で再度有効にできます。",
-  "d55237a1172aee73": "他の設定でこのサインインを使用していない場合、aicodev はサインアウトします。",
-  "61dbfda44aca194b": "エージェントは aicodev から利用できなくなります。",
+  "cee2b9510ddfed91": "Agents in AICodev will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
+  "ff32837fce6f9fc4": "AICodev signs out unless another configuration uses this sign-in.",
+  "725cbab1e04d9ee2": "Agents stop getting it from AICodev.",
   "ce3e67b64d87bb9c": "サインアウトしています…",
   "7d15dc75ec276b91": "エージェントの設定を読み込んでいます…",
   "14f96c8b70800339": "エージェントの設定を読み込めませんでした",
@@ -19902,9 +20148,9 @@
   "3a47c1420ef44a91": "すべてのエージェント",
   "e9f4c03a60bb16e0": "取得元",
   "1c5d25b5c3efcf91": "SSE トランスポート",
-  "c22c6887d5e1ae29": "追加済み",
+  "4cb5a8027dc50c51": "Added",
   "3b7f35692d960ae2": "非対応",
-  "946736e1f63110a6": "追加",
+  "b7ef802598b792dd": "Add",
   "885c3f0f158e54e3": "システムの等幅フォント",
   "fcb3d30a4941a9ff": "インターフェイスのフォントをデフォルトにリセット",
   "cd06083d34011f56": "コードブロックとターミナル以外のすべて。",
@@ -20285,18 +20531,18 @@
   "12036a935185b94f": "この設定を保存するには環境に接続してください。",
   "a13bf104e9658b64": "この上書きをリセットするには、選択したチェックアウトに接続するか、その環境を更新してください。",
   "ccbf9b85953438d9": "これらの上書きをリセットするには環境に接続してください。",
-  "b2699744c60b817b": "この設定は、この環境で動作している aicodev のバージョンには存在しません。",
+  "24ad016b5582d6b8": "This setting no longer exists in the AICodev version this environment runs.",
+  "c751c7d9c1c4b6fe": "This environment does not support this setting. Update AICodev on it.",
   "bb07d11abf370eed": "バックグラウンドポリシーの詳細",
   "0a8e9faa011e7f80": [["title"], " をデフォルトにリセット"],
   "c0b6755ebd063022": "上書きをデフォルトにリセット",
   "e84e6c201ab89df1": "継承された値にリセット",
   "ee3a7b625ec7399d": "この接続にはプライマリ環境の設定を変更する権限がありません。",
   "68449937bfdab97c": "この設定を変更するには、選択した環境に再接続してください。",
-  "2e31de228d8d4aa6": "環境全体の設定です。変更するには環境を選択してください。",
   "ef28651b439c7ef2": "このデバイスに保存されています。変更するには「すべてのプロジェクト」を選択してください。",
   "4bec371d2bc40155": "選択した環境間で混在",
   "3e5dfaef8d5cc08a": "このプロジェクトで上書きされています",
-  "c4fa31d0b387382d": "Inherited from the repository's aicodev.json",
+  "d8e7674da43f3186": "Inherited from the repository's t3.json",
   "c4477849dc0359c1": "環境から継承",
   "84fa83b8efce4497": [["environment"], " から継承"],
   "c57cf74f4032f4ac": "環境で設定",
@@ -20362,6 +20608,7 @@
   "31ca09a5a167e0ab": "タイポグラフィ 詳細 プロンプト コード ターミナル フォント ファミリー サイズ 個別 font",
   "a21b972592cbd8b3": "タイポグラフィ テキスト グレースケール アンチエイリアス macOS 細い antialiasing",
   "11d55d2e33a6a8b3": "長い行 コードブロック 差分 ファイルプレビュー 折り返し wrap",
+  "0a29678f5952bd2d": "right side panel diff changes browser resize size every all threads",
   "c545435b9a68df44": "まとめる 同じ リポジトリ 環境 サイドバー combine repositories",
   "39194bef4bf64ce3": "非表示 表示 サイドバー タブ プルリクエスト 課題 使用量",
   "097214df6550b5b2": "並べ替え プロジェクト サイドバー 手動 作成日 最近 sort",
@@ -20371,6 +20618,8 @@
   "cac7d70a0cd22347": "非表示 折りたたみ 実行中 監視中 スレッド 受信トレイ サイドバー 棚 作業中 working",
   "743dda5e37bdd614": "ベータ フォルダー プロジェクト ツリー クラシック サイドバー beta folders",
   "43eeee8c6cc810b8": "ベータ シンプルなサイドバー フォルダー 行 複数行 ブランチ プルリクエスト 詳細 beta boring sidebar",
+  "a81738c75c1f0847": "Broadcast mode",
+  "2b918a120ee107fa": "streaming screen sharing privacy secrets",
   "87826b0c9c56666e": "非表示 ツール呼び出し コマンド 編集 検索 作業ログ アクティビティ 静か チャット zen 最終回答のみ tool calls",
   "c5fe746ec731243f": "アクセシビリティ a11y スクリーンリーダー NVDA JAWS VoiceOver Orca ナレーター 音声 読み上げ メッセージ アクティビティ ステップ accessibility",
   "6a6e92b79568d715": "アクセシビリティ a11y スクリーンリーダー NVDA JAWS VoiceOver Orca ナレーター ウィンドウタイトル タブタイトル Alt+Tab タスクバー スレッド ステータス 順序 作業中 承認 accessibility",
@@ -20408,6 +20657,8 @@
   "6481013eafb34fdb": "プルリクエスト 非アクティブ 自動対応済み マージ クローズ サイドバー auto-settle",
   "f1c5283ef348ebb4": "スレッド タイムアウト アクティビティ サイドバー timeout",
   "06fc34ffaa476b64": "通知 サウンド アラート 完了 入力 承認 デスクトップ notification sound",
+  "0aa70bdc67e51816": "notification sound quiet completion finished approval input failure",
+  "01a419e11bbdf6df": "Add machine",
   "e53926e46882fb86": "通知 トースト ポップアップ 完了 入力 承認 失敗 notification toast",
   "5ac8ffe5a0115823": "言語 ロケール 翻訳 english 英語 deutsch ドイツ語 español スペイン語 français フランス語 português ポルトガル語 brasil chinese 中文 中国語 japanese 日本語 korean 한국어 韓国語 russian русский スウェーデン語 swedish svenska ロシア語 sprache idioma langue 语言 言語 언어 язык language",
   "c07429ef849c64c3": "タイムスタンプ 時計 ロケール システム ブラウザー OS 12 時間制 24 時間制 timestamp clock",
@@ -20607,6 +20858,7 @@
   ],
   "edb38fdc9f7c97fa": "未送信の下書き",
   "90a349d827d1dcf5": "下書きを破棄",
+  "6595ad358d877e28": "Filter environments",
   "849be05c37ee95a4": "フォルダーのドロップにはデスクトップアプリが必要です",
   "02851d34961b46f1": "ブラウザーはフォルダーのパスを共有しません。「プロジェクトを追加」でフォルダーを選択してください。",
   "559c03ba240f117f": "このコンピューターのサーバーはまだ接続されていません",
@@ -20620,22 +20872,24 @@
   "c153f5c952ec25fd": [["count"], " 台のマシンに対応が必要です"],
   "dbf65348c52b51c2": [["count"], " 台のマシンでメモリが不足しています"],
   "a7bebb258ce00a08": [["count"], " 台のマシンでディスクの空き容量がほとんどありません"],
+  "5941295d99a5750d": [["count"], " machines have disk I/O waits"],
   "363c45212a7c270b": [["count"], " 台のマシンが過負荷です"],
   "a5f1381358ff85c4": "メモリ不足",
   "17cd422cc04c96ad": [["name"], " のメモリが不足しています"],
   "73c1c19ec2b2398d": "ディスク容量がほぼありません",
   "ac73cf5a2fe2e009": [["name"], " のディスク容量がほぼありません"],
+  "761dcc4ab9495a43": "Disk I/O waits",
+  "7a223883fd320bba": ["Disk I/O waits on ", ["name"]],
   "d931ea4a823c5243": "マシンが過負荷です",
   "20de429f218cecde": [["name"], " が過負荷です"],
   "cc68f10e6c5a1150": "システムがメモリを解放する間、エージェントが待たされ続けるため、応答しなくなる可能性があります。最も大きいエージェントを停止すると、他のエージェントが楽になります。",
   "86bfd4007360f1b2": "ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。",
-  "b2238d4efaee7649": [
-    "aicodev がデータとワークツリーを保存している場所の残りは ",
+  "7b35c1636c09fdc3": [
     ["free"],
-    " です。いっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。"
+    " left where AICodev keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
-  "79c1175191d93fb9": "ほとんどの時間、処理が空き CPU を待っているため、エージェントとビルドの動作が遅くなっています。",
-  "a6932d527b6e3772": "ほとんどの時間、処理がディスクの読み書きを待っているため、エージェントの動作が遅くなっています。",
+  "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
+  "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
   "3bcac46e6636e88c": [["count"], " コア"],
   "c49a17fe2c9e1346": "通知を閉じる",
   "4845d80ee1fe19a3": "解消するまで",
@@ -21440,14 +21694,28 @@
   "d1d1a52cef61e4ec": "標準",
   "713e62905a105d79": "高速",
   "b451c62a2d45932a": "超高速",
-  "f8bfe6b9e3a7d662": [
-    ["target"],
-    " がこのモデルをマッピングしています。先に「適用先」から外すか、そのマッピングをクリアしてください。"
-  ],
   "bb2db27d3ed868e3": "別のモデルにマッピングしてください。",
   "71d97f138542bbf4": [["target"], " では ", ["field"], " が必須です。"],
+  "49a7a4ee4cebf518": "Model mappings cannot form a cycle.",
   "e54f751c41b4342b": "価格には 0 以上の数値を使用してください。",
+  "479fd7841e2bcf7c": [["field"], " is required."],
   "ffcc98184d347eb2": [["target"], " ではモデルのマッピングを循環させることはできません。"],
+  "c3de9d2c72180c5a": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": [
+          ["target"],
+          " maps this model. Remove it from \"Apply to\" or clear its mapping first."
+        ],
+        "other": [
+          ["target"],
+          " map this model. Remove them from \"Apply to\" or clear their mappings first."
+        ]
+      }
+    ]
+  ],
   "bb73dd0d9c91a45a": "モデルをマッピングするにはサーバーを更新してください",
   "00933e00ea3ba26b": "保存できませんでした。もう一度お試しください。",
   "99a4c3e88fad5453": "上限",
@@ -22068,9 +22336,11 @@
   "f86e7e678621647e": "マシンを追加できませんでした",
   "8b883c038d6b98a6": "マシンを拒否できませんでした",
   "d87189f4efe88d9a": "しばらくしてからもう一度お試しください。",
-  "cd54512f1e4f9f95": "参加を待っているマシン",
-  "001b41e7c962b5db": [
-    "申告: ",
+  "ba2b87d2d917e2ca": "Add machine to AICodev Connect?",
+  "ce54597388e6350e": "Review",
+  "db97f5806fa2df30": "Reported name",
+  "ff348b4b45cf23fa": [
+    "Reported: ",
     {
       "i": 1,
       "v": "v"
@@ -22080,12 +22350,14 @@
       "i": 2,
       "v": "v"
     },
-    "、aicodev ",
+    ", AICodev",
+    " ",
     {
       "i": 3,
       "v": "v"
     }
   ],
+  "cd54512f1e4f9f95": "参加を待っているマシン",
   "e68641b96cc3941d": [
     "接続元: ",
     {
@@ -22208,6 +22480,9 @@
   "dad537d19fd2b20d": [["total"], " 中 ", ["free"], " 空き"],
   "5e392fe6184a9cfd": [["percent"], "% 使用中"],
   "41301931ddd142c7": [["total"], " 中 ", ["used"], " 使用中、空き ", ["free"]],
+  "1e8399e4f616e26d": "Disk I/O",
+  "e8b1eff0331c7115": "High wait time",
+  "4c87b38125336ea7": "Elevated wait time",
   "8c4d63afc3ec27fc": "ディスク空き容量が少なくなっています",
   "efe351f7ec99eea8": "この応答を読み上げられませんでした。",
   "15dd6ee655517763": "読み上げを再開できませんでした。",
@@ -22321,7 +22596,7 @@
   "a7ed9f047a895afc": "読み上げ時にコードブロックをスキップ",
   "c4bc14284dfb850e": "プレビュー",
   "327315889483ee44": "選択した音声プロバイダーで短いサンプルを再生します。",
-  "e1b7c59209079dc5": "aicodev です。エージェントの応答を読み上げる準備ができました。",
+  "b59567514a7c2a97": "This is AICodev. Your agent’s response is ready to read aloud.",
   "95be9183d2878d55": "プレビューを停止",
   "92d17671e6a4dff8": "プレビューを再生",
   "3b7e02db063aee0c": [
@@ -22375,7 +22650,7 @@
   "33f48a29f21532b7": "スレッド: 別ウィンドウで開く",
   "4d8fc9313e363b2d": "タイトルのメニューまたは右クリックメニューから、スレッドを別ウィンドウで開けます。",
   "d5955ff43dc976f4": "スレッドのポップアウトウィンドウ",
-  "ba11a4fac71f1ca9": "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。ゲストリンクを使うには AICodev Connect にサインインしてください。",
+  "3f4bc23722efa86a": "Share a thread with a guest who watches live in a browser and sends messages you approve. Sign in to AICodev Connect to use guest links.",
   "0419a86dcbff1088": "beta ポップアウト 分離 フローティング 独立 スレッド ウィンドウ",
   "1157f537c401b4c1": "サブエージェントを表示",
   "812a2837be6f89a7": "このスレッドにはまだサブエージェントがありません。",
@@ -22534,15 +22809,33 @@
   "66825eec862c9c1c": "試したい機能だけをオンにしてください。後からここでいつでもオフにできます。",
   "454bb336dd9f898e": "戻る",
   "0cba1f5dd57f69fe": "理解しました",
-  "b2e7de76f83f371e": [
-    "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。AICodev Connect が必要です。サインインして、",
+  "e9a4887f7aca79be": [
+    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs AICodev Connect: sign in and link this machine in",
     " ",
     {
       "t": "Link",
       "i": 1,
-      "c": "共有とアクセス"
+      "c": "Sharing & access"
     },
-    " でこのマシンをリンクしてください。オフにするとすべてのゲストリンクが停止します。"
+    ". Turning it off stops guest links."
+  ],
+  "ed0d92447e54f4bd": [
+    "Let the Device panel lease simulators and emulators from your own",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "pool, added in",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Devices"
+    },
+    ". An alpha that may change or break. AICodev never installs Simlock."
   ],
   "7fb7ec3e37bcad13": "保存できませんでした。もう一度お試しください。",
   "a1cf50ddc345b7f3": "アーカイブ済みのスレッドを検索",
@@ -22684,6 +22977,7 @@
     }
   ],
   "1d39176684bf17b3": "スキルの指示を挿入できませんでした。読み取り可能な完全なローカルスキルファイルを選択してください。",
+  "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
   "215ec8bfe5df602c": "スキルの指示をまだこのメッセージに挿入しています。",
   "3f03e263cdc77407": "下書きに表示されたら、もう一度送信してください。",
   "8d90f35cd4d32a59": "View desktop windows",

@@ -36,6 +36,17 @@ const publicConfigDefine = {
   __AICODEV_BUILD_CONNECT_CONFIG__: JSON.stringify(connectConfig),
 };
 
+// vp pack uses Rolldown directly, without Vite's ?raw loader.
+const rawAssets: Rolldown.Plugin = {
+  name: "aicodev:raw-assets",
+  async load(id) {
+    if (!id.endsWith("?raw")) return null;
+    const file = id.slice(0, -4);
+    this.addWatchFile(file);
+    return { code: await this.fs.readFile(file, { encoding: "utf8" }), moduleType: "text" };
+  },
+};
+
 const PAGE_WORLD_MODULE = /[\\/]src[\\/]preview[\\/]PageWorld\.ts$/;
 const RAW_SUFFIX = "?raw";
 
@@ -123,7 +134,7 @@ export default defineConfig({
         },
       },
       outputOptions: { codeSplitting: false },
-      plugins: [rawText()],
+      plugins: [rawText(), rawAssets],
       entry: ["src/main.ts"],
       clean: true,
       deps: {

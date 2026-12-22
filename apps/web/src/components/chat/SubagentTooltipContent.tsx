@@ -9,7 +9,7 @@ import type {
 } from "@aicodev/contracts";
 import {
   resolveSubagentMetadata,
-  subagentDetailPreview,
+  subagentCardPreview,
 } from "@aicodev/client-runtime/state/subagent-display";
 import { formatSelectedEffort } from "@aicodev/client-runtime/state/thread-execution";
 import { resolveSelectableModel } from "@aicodev/shared/model";
@@ -65,7 +65,7 @@ export function SubagentTooltipContent(props: {
     props.parentThread !== undefined &&
     props.childProject !== undefined &&
     props.childProject.id !== props.parentThread.projectId;
-  const preview = subagentDetailPreview(props);
+  const preview = subagentCardPreview(props);
   const providerModel = props.provider?.models.find((candidate) => candidate.slug === modelSlug);
   const childModel = props.provider
     ? (resolveSelectableModel(

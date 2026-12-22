@@ -335,7 +335,7 @@ it.layer(
     "uses npm's registry for $install installs (exit $exitCode, output $stdout)",
     (fixture) =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-registry-version");
+        const tempDir = yield* makeTempDir("t3-registry-version");
         const npmBinDir = NodePath.join(tempDir, "npm-bin");
         writeExecutable(NodePath.join(npmBinDir, "npm"));
         const binaryPath = NodePath.join(tempDir, ".local/bin/native-package-tool");
@@ -420,7 +420,7 @@ it.layer(
       updateCommand: null,
       canUpdate: false,
       message:
-        "Version 2.1.117 is out. aicodev runs /Applications/Tool.app/Contents/Resources/bin/package-tool; update it with the app or tool that installed it.",
+        "Version 2.1.117 is out. AICodev runs /Applications/Tool.app/Contents/Resources/bin/package-tool; update it with the app or tool that installed it.",
     });
   });
 
@@ -449,7 +449,7 @@ it.layer(
     "pins npm updates to the global prefix that owns the package and the provider's PATH",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-npm-capabilities");
+        const tempDir = yield* makeTempDir("t3-npm-capabilities");
         const link = linkIntoPackage(tempDir, "package-tool", [
           "lib",
           "node_modules",
@@ -512,40 +512,45 @@ it.layer(
   );
 
   // Omarchy puts a plain-script dispatcher first on PATH; it drops its own folder from PATH and execs the next match.
-  it.effect.skipIf(!symlinksSupported)(
-    "sees past Omarchy's account dispatcher to the npm install it runs",
-    () =>
-      Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-omarchy-dispatcher");
-        linkIntoPackage(tempDir, "package-tool", [
-          "lib",
-          "node_modules",
-          "@example",
-          "package-tool",
-        ]);
-        const dispatcherDir = NodePath.join(tempDir, ".local/share/omarchy/agent-accounts/bin");
-        NodeFS.mkdirSync(dispatcherDir, { recursive: true });
-        NodeFS.writeFileSync(
-          NodePath.join(dispatcherDir, "package-tool"),
-          '#!/bin/bash\nexec omarchy-agent-account-exec package-tool "$@"\n',
-          { mode: 0o755 },
-        );
-        const env = {
-          HOME: tempDir,
-          PATH: [dispatcherDir, NodePath.join(tempDir, "bin")].join(NodePath.delimiter),
-        };
+  // Omarchy 4.6.1 moved the dispatchers to ~/.local/state; older sessions keep ~/.local/share.
+  for (const base of [".local/share", ".local/state"]) {
+    it.effect.skipIf(!symlinksSupported)(
+      `sees past Omarchy's account dispatcher in ~/${base}/omarchy to the npm install it runs`,
+      () =>
+        Effect.gen(function* () {
+          const tempDir = yield* makeTempDir("t3-omarchy-dispatcher");
+          linkIntoPackage(tempDir, "package-tool", [
+            "lib",
+            "node_modules",
+            "@example",
+            "package-tool",
+          ]);
+          const dispatcherDir = NodePath.join(tempDir, base, "omarchy/agent-accounts/bin");
+          NodeFS.mkdirSync(dispatcherDir, { recursive: true });
+          NodeFS.writeFileSync(
+            NodePath.join(dispatcherDir, "package-tool"),
+            '#!/bin/bash\nexec omarchy-agent-account-exec package-tool "$@"\n',
+            { mode: 0o755 },
+          );
+          const env = {
+            HOME: tempDir,
+            PATH: [dispatcherDir, NodePath.join(tempDir, "bin")].join(NodePath.delimiter),
+          };
 
-        const capabilities = yield* resolveProviderMaintenanceCapabilitiesEffect(
-          packageToolUpdate,
-          { binaryPath: "package-tool", env },
-        ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, noSpawn));
+          const capabilities = yield* resolveProviderMaintenanceCapabilitiesEffect(
+            packageToolUpdate,
+            { binaryPath: "package-tool", env },
+          ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, noSpawn));
 
-        expect(capabilities.update?.lockKey).toBe(`npm-global:${normalizeCommandPath(tempDir)}`);
-        expect(capabilities.commandPath).toBe(
-          normalizeCommandPath(NodeFS.realpathSync(NodePath.join(tempDir, "bin", "package-tool"))),
-        );
-      }),
-  );
+          expect(capabilities.update?.lockKey).toBe(`npm-global:${normalizeCommandPath(tempDir)}`);
+          expect(capabilities.commandPath).toBe(
+            normalizeCommandPath(
+              NodeFS.realpathSync(NodePath.join(tempDir, "bin", "package-tool")),
+            ),
+          );
+        }),
+    );
+  }
 
   it("derives the npm prefix only from the global lib/node_modules layout", () => {
     expect(
@@ -651,7 +656,7 @@ it.layer(
 
   it.effect("proves Windows npm ownership from the package manifest beside the shim", () =>
     Effect.gen(function* () {
-      const tempDir = yield* makeTempDir("aicodev-npm-windows-capabilities");
+      const tempDir = yield* makeTempDir("t3-npm-windows-capabilities");
       const shim = NodePath.join(tempDir, "package-tool.cmd");
       NodeFS.mkdirSync(tempDir, { recursive: true });
       NodeFS.writeFileSync(shim, "@echo off\r\n");
@@ -693,7 +698,7 @@ it.layer(
     "switches to pnpm updates when the real path lives in pnpm's global store",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-pnpm-capabilities");
+        const tempDir = yield* makeTempDir("t3-pnpm-capabilities");
         const link = linkIntoPackage(tempDir, "package-tool", [
           ".local",
           "share",
@@ -753,7 +758,7 @@ it.layer(
     "advertises $case for pnpm-global installs",
     (fixture) =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-pnpm-latest");
+        const tempDir = yield* makeTempDir("t3-pnpm-latest");
         const pnpmBinDir = NodePath.join(tempDir, "pnpm-bin");
         writeExecutable(NodePath.join(pnpmBinDir, "pnpm"));
         if (fixture.npmOutput !== undefined) writeExecutable(NodePath.join(pnpmBinDir, "npm"));
@@ -869,7 +874,7 @@ it.layer(
     "advertises $case for npm-global installs",
     (fixture) =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-npm-latest");
+        const tempDir = yield* makeTempDir("t3-npm-latest");
         const npmBinDir = NodePath.join(tempDir, "npm-bin");
         const npmPath = NodePath.join(npmBinDir, "npm");
         writeExecutable(npmPath);
@@ -938,7 +943,7 @@ it.layer(
     "advertises $case for bun-global installs",
     (fixture) =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-bun-latest");
+        const tempDir = yield* makeTempDir("t3-bun-latest");
         const bunBinDir = NodePath.join(tempDir, ".bun", "bin");
         writeExecutable(NodePath.join(bunBinDir, "bun"));
         writeExecutable(NodePath.join(bunBinDir, "package-tool"));
@@ -990,7 +995,7 @@ it.layer(
     "switches to bun updates when the resolved binary lives in bun's global bin",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-bun-capabilities");
+        const tempDir = yield* makeTempDir("t3-bun-capabilities");
         const bunBinDir = NodePath.join(tempDir, ".bun", "bin");
         writeExecutable(NodePath.join(bunBinDir, "package-tool"));
 
@@ -1015,7 +1020,7 @@ it.layer(
 
   it.effect.skipIf(windowsHost)("switches to native updates and runs the resolved executable", () =>
     Effect.gen(function* () {
-      const tempDir = yield* makeTempDir("aicodev-native-capabilities");
+      const tempDir = yield* makeTempDir("t3-native-capabilities");
       const nativeBinDir = NodePath.join(tempDir, ".local", "bin");
       const nativePath = NodePath.join(nativeBinDir, "native-package-tool");
       // An updater re-points the command's link to each version it installs.
@@ -1095,7 +1100,7 @@ it.layer(
     "disables one-click updates for explicit custom binary paths it cannot safely map",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-custom-capabilities");
+        const tempDir = yield* makeTempDir("t3-custom-capabilities");
         const customPath = NodePath.join(tempDir, "tools", "package-tool");
         writeExecutable(customPath);
 
@@ -1119,7 +1124,7 @@ it.layer(
     "falls back to the provider's own updater when no installer is proven",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-self-update-fallback");
+        const tempDir = yield* makeTempDir("t3-self-update-fallback");
         const customPath = NodePath.join(tempDir, "tools", "package-tool");
         writeExecutable(customPath);
         const selfUpdating = makePackageManagedProviderMaintenanceResolver({
@@ -1178,7 +1183,7 @@ it.layer(
     "upgrades the mapped mise tool through $name requested as latest",
     (fixture) =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-mise-upgrade");
+        const tempDir = yield* makeTempDir("t3-mise-upgrade");
         const mise = miseFixture(tempDir, {
           ...(fixture.dataDir ? { dataDir: NodePath.join(tempDir, fixture.dataDir) } : {}),
           ...(fixture.backend ? { backend: fixture.backend } : {}),
@@ -1236,7 +1241,7 @@ it.layer(
     "leaves $name manual-only",
     (fixture) =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-mise-manual");
+        const tempDir = yield* makeTempDir("t3-mise-manual");
         const mise = miseFixture(tempDir, {
           misePresent: !("misePresent" in fixture),
           tool: "tool" in fixture ? fixture.tool : "package-tool",
@@ -1288,7 +1293,7 @@ it.layer(
     "updates an npm global under mise's Node with npm even when mise runs it",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-mise-node-npm");
+        const tempDir = yield* makeTempDir("t3-mise-node-npm");
         const mise = miseFixture(tempDir);
         const nodePrefix = NodePath.join(tempDir, "mise", "installs", "node", "22.0.0");
         const binaryPath = NodePath.join(nodePrefix, "bin", "package-tool");
@@ -1331,7 +1336,7 @@ it.layer(
     "asks mise for its latest release only while update checks are enabled",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-mise-latest");
+        const tempDir = yield* makeTempDir("t3-mise-latest");
         const mise = miseFixture(tempDir);
         const spawned: Array<ReadonlyArray<string>> = [];
         const capabilities = yield* resolveProviderMaintenanceCapabilitiesEffect(miseToolUpdate, {
@@ -1377,7 +1382,7 @@ it.layer(
 
   it.effect.skipIf(windowsHost)("upgrades with the keg's own brew when brew is not on PATH", () =>
     Effect.gen(function* () {
-      const tempDir = yield* makeTempDir("aicodev-homebrew-keg-brew");
+      const tempDir = yield* makeTempDir("t3-homebrew-keg-brew");
       const brewPath = NodePath.join(tempDir, "bin", "brew");
       writeExecutable(brewPath);
       const kegBinary = NodePath.join(tempDir, "Cellar", "package-tool", "1.0.0", "bin", "tool");
@@ -1418,7 +1423,7 @@ it.layer(
     "prefers a brew wrapper on PATH only when it owns the keg's prefix",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-homebrew-wrapper-brew");
+        const tempDir = yield* makeTempDir("t3-homebrew-wrapper-brew");
         const kegBrewPath = NodePath.join(tempDir, "bin", "brew");
         writeExecutable(kegBrewPath);
         const wrapperDir = NodePath.join(tempDir, "wrapper");
@@ -1454,7 +1459,7 @@ it.layer(
     "finds a Homebrew release that local metadata has not fetched yet",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-homebrew-stale-metadata");
+        const tempDir = yield* makeTempDir("t3-homebrew-stale-metadata");
         writeExecutable(NodePath.join(tempDir, "bin", "brew"));
         const kegBinary = NodePath.join(tempDir, "Caskroom", "package-tool", "1.0.0", "tool");
         writeExecutable(kegBinary);
@@ -1491,7 +1496,7 @@ it.layer(
     "shares one Homebrew refresh between kegs and skips it when auto-update is off",
     () =>
       Effect.gen(function* () {
-        const tempDir = yield* makeTempDir("aicodev-homebrew-refresh-opt-out");
+        const tempDir = yield* makeTempDir("t3-homebrew-refresh-opt-out");
         writeExecutable(NodePath.join(tempDir, "bin", "brew"));
         const subcommands: Array<string | undefined> = [];
         let brewConfig = "HOMEBREW_PREFIX: /opt/homebrew\n";

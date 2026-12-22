@@ -34,6 +34,7 @@ import type { DetailRoutes } from "../../routes.ts";
 import { useAssetUrlState } from "../../state/assets.ts";
 import { mcpAppEnvironment } from "../../state/mcpApps.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
+import { readEnvironmentPreviewTunnelOff } from "../../state/preview.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { environmentThreadShells, sendMessage } from "../../state/threads.ts";
 import { ActivityIndicator } from "../../ui/ActivityIndicator.tsx";
@@ -41,14 +42,18 @@ import { Button } from "../../ui/Button.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { confirmAlert, shareFile } from "../../ui/uikit.ts";
 import { type PostToPage, WebView } from "../../ui/WebView.tsx";
+import { loopbackUrlForDevice } from "../browser/browserTabs.ts";
+import { openLocalPreview } from "../browser/openLocalPreview.ts";
 import { useScreenSize, useTimelineEmbedWidth } from "./embedWidth.ts";
 import { useHtmlRenderTheme } from "./htmlRenderTheme.ts";
 import { mcpAppRelayDocument } from "./mcpAppRelayDocument.ts";
 import { openThreadLink } from "./MessageMarkdown.tsx";
+import { useThreadInspectorPreviewOpener } from "./threadInspectorContext.ts";
+import { useBottomInset } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
 const ROW_BOTTOM_MARGIN = 8;
-const PRODUCT_NAME = "aicodev";
+const PRODUCT_NAME = "AICodev";
 const INLINE_MAX_HEIGHT = 420;
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
 
@@ -150,7 +155,8 @@ export function McpAppFrame(props: {
   }
   const fullscreen = props.displayMode === "fullscreen";
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
-  const insets = useSafeArea("bottom", "left", "right", "top");
+  const openInspectorPreview = useThreadInspectorPreviewOpener();
+  const insets = useSafeArea("left", "right", "top");
   const [closed, setClosed] = useState(false);
   const [presentedFullscreen, setPresentedFullscreen] = useState(false);
   const htmlTheme = useHtmlRenderTheme();
@@ -227,7 +233,15 @@ export function McpAppFrame(props: {
   );
   const awaitingUser =
     conversation?.hasPendingApprovals === true || conversation?.hasPendingUserInput === true;
-  const live = { awaitingUser, theme: htmlTheme, props, insets, toolDefinition, navigation };
+  const live = {
+    awaitingUser,
+    theme: htmlTheme,
+    props,
+    insets,
+    toolDefinition,
+    navigation,
+    openInspectorPreview,
+  };
   const latest = useRef(live);
   const [host, setHost] = useState<McpAppHost | null>(null);
   useEffect(() => {
@@ -299,7 +313,7 @@ export function McpAppFrame(props: {
         platform: "mobile",
         locale: Intl.DateTimeFormat().resolvedOptions().locale,
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        userAgent: `aicodev/${hostVersion()}`,
+        userAgent: `t3-code/${hostVersion()}`,
         deviceCapabilities: { touch: true, hover: false },
         safeAreaInsets: isFullscreen
           ? { top: 0, right: insets.right, bottom: 0, left: insets.left }
@@ -348,7 +362,7 @@ export function McpAppFrame(props: {
         });
       },
       openLink: async (url) => {
-        // WebViews cannot prove user activation; confirm links so a timer cannot leave AICodev.
+        // WebViews cannot prove user activation; confirm links so a timer cannot leave AICODEV.
         if (
           !(await confirm(
             mNow(msg`Open a link from ${{ server: app.server }}?`),
@@ -367,6 +381,25 @@ export function McpAppFrame(props: {
             { environmentId, threadId: conversationThreadId },
             link,
           );
+          return;
+        }
+        const loopback = readEnvironmentPreviewTunnelOff(environmentId)
+          ? null
+          : loopbackUrlForDevice(url);
+        if (loopback !== null) {
+          if (latest.current.openInspectorPreview !== null) {
+            latest.current.openInspectorPreview({
+              type: "localPreview",
+              environmentId,
+              url: loopback,
+            });
+          } else {
+            openLocalPreview(
+              latest.current.navigation,
+              { environmentId, threadId: conversationThreadId },
+              loopback,
+            );
+          }
           return;
         }
         if (!(await aicodevPlatform().openURL(url))) {
@@ -594,11 +627,11 @@ export function McpAppFrame(props: {
             const message = envelope.message;
             if (
               Predicate.isObject(message) &&
-              (message.aicodev === "navigated" || message.aicodev === "unlinked")
+              (message.t3 === "navigated" || message.t3 === "unlinked")
             ) {
               currentHost.current = null;
               documentHost.dispose();
-              if (message.aicodev === "navigated") setNavigatedAway(true);
+              if (message.t3 === "navigated") setNavigatedAway(true);
               else setBridgeMissing(true);
               return;
             }
@@ -683,7 +716,8 @@ export function McpAppScreen() {
   const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   const params = useRoute().params as DetailRoutes["McpApp"];
-  const insets = useSafeArea("bottom", "left", "right", "top");
+  const insets = useSafeArea("left", "right", "top");
+  const bottomInset = useBottomInset();
   const screen = useScreenSize();
   const focused = useIsFocused();
   const conversationThreadId =
@@ -734,10 +768,10 @@ export function McpAppScreen() {
   }, [awaitingUser, focused, navigation]);
 
   const width = Math.max(0, screen.width);
-  const height = Math.max(0, screen.height - insets.top - insets.bottom);
+  const height = Math.max(0, screen.height - insets.top - bottomInset);
   return (
     <View
-      layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}
+      layout={{ flex: 1, paddingTop: insets.top, paddingBottom: bottomInset }}
       style={{ background: theme.screen }}
     >
       {app === undefined ? (

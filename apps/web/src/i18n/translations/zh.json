@@ -2332,6 +2332,12 @@
   "b069ded57ef01684": "审阅新手引导文案",
   "01f591cca48d38b4": "将编辑器升级到新 API",
   "10205cfa484b5416": "找出在分屏视图中调整窗口大小时侧边栏跳动的原因",
+  "cbf47c59b0ae22c4": "Signed in",
+  "a41f942a5d5544d7": "Needs sign-in",
+  "c7b3ae5f93e6f973": "Other servers",
+  "e68dd637d9cfef4e": "The MCP gateway is off, so you can't sign in here.",
+  "ebdbdde697bb064d": "The MCP gateway is off, so agents don't use these sign-ins.",
+  "8fe865d8891b046f": "The MCP gateway is off. Turn it on in Labs to use sign-ins here.",
   "df4fdf30955a7955": "正在缓存过期前压缩…",
   "01072a167f10eb08": "正在压缩…",
   "cd7b04b6cf312a8e": "已在缓存过期前自动压缩",
@@ -2694,6 +2700,7 @@
   "0c2ec130fcde3ee4": [["host"], " 发送了不兼容的服务器配置。"],
   "e64a058cde21bcdc": "请将客户端和服务器更新到兼容的版本。",
   "2682ac8c9cb59733": "上传失败。点按以重试。",
+  "b4761d662bed1fc9": "Cannot fork from the last response.",
   "deea1a9d309c57ed": "无法使用此账号通过 AICodev Connect 访问该环境。",
   "e8e07f50232cd188": "0 字节",
   "355422b3b11276a5": [["size"], " KB"],
@@ -2710,6 +2717,24 @@
     ]
   ],
   "5906e2d9c2a37c35": ["“", ["name"], "”超出了 ", ["size"], " 的附件大小限制。"],
+  "f0a64ba603addf67": [
+    "'",
+    ["name"],
+    "' exceeds the ",
+    ["limit"],
+    " MB attachment limit over AICodev Connect. Connect over LAN or Tailscale to attach files up to ",
+    ["directLimit"],
+    " GB."
+  ],
+  "41bbc658cf19dbe0": [
+    "'",
+    ["name"],
+    "' exceeds the ",
+    ["limit"],
+    " MB attachment limit on this connection. Connect over LAN or Tailscale to attach files up to ",
+    ["directLimit"],
+    " GB."
+  ],
   "2cab5cc58b8bf952": "尚未检查设备工具版本。",
   "faf9a54c3da0cfa0": "设备中心",
   "dd60f32ec278b01d": "智能体工具",
@@ -3027,7 +3052,7 @@
     "。"
   ],
   "bea831d808c58a30": "服务器更新失败：",
-  "d6dfd6740b704f65": "aicodev 工具",
+  "0ce681319ba2720c": "AICodev tools",
   "4794fd5ae2302a97": ["始终允许 ", ["count"], " 项"],
   "7d58eea9b7b3617b": "无法同步环境数据。",
   "1f18ce565b54190e": [
@@ -3086,6 +3111,7 @@
   "0a85b907cb9dc873": "完成",
   "7648cd8201317d85": "失败",
   "cfc3f175863ddf0f": "已停止",
+  "24d9cbd49d4a3685": "The connection dropped before this finished.",
   "914c456caa0095e0": ["正在加载 ", ["provider"], " 插件"],
   "51922e4821d3a5fd": ["正在启动 ", ["provider"], " MCP 服务器"],
   "c357fbf49a743a2a": ["正在加载 ", ["provider"], " 钩子"],
@@ -3183,10 +3209,6 @@
   "b194c0c461e28712": ["已向 OpenAI 发送反馈。会话 ID：`", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["无法向 OpenAI 发送反馈。\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "发生错误。",
-  "7c3356f5c9b20257": "<1分钟",
-  "be0b1613de92e6ea": [["count"], " 分钟"],
-  "2623428ac6566efa": [["count"], " 小时"],
-  "0494da6b334ce1dc": [["count"], " 天"],
   "99176868269d7231": "更多",
   "768276567a03861e": "收尾",
   "9d8419ae066f8832": "重新排序",
@@ -5594,30 +5616,33 @@
   "6201064c845571c1": "请重新连接环境后重试。",
   "973ddef4f49f2163": "设备",
   "8d7d4c2cb1e435e6": ["正在重试提供方（", ["progress"], "）"],
-  "bbcaa620cee86923": [
+  "263afa19a3ef31de": [
     [
       "attempt",
       "plural",
       {
-        "other": ["提供方已恢复（", ["progress"], " 次重试）"]
+        "one": ["Provider recovered (", ["progress"], " retry)"],
+        "other": ["Provider recovered (", ["progress"], " retries)"]
       }
     ]
   ],
-  "4eabca0c205a03e4": [
+  "52d574b7f1eaf3ce": [
     [
       "attempt",
       "plural",
       {
-        "other": ["重试 ", ["progress"], " 次后达到用量限制"]
+        "one": ["Usage limit reached after ", ["progress"], " retry"],
+        "other": ["Usage limit reached after ", ["progress"], " retries"]
       }
     ]
   ],
-  "16c4ec04bb4ced1f": [
+  "a0b431fe56ba143a": [
     [
       "attempt",
       "plural",
       {
-        "other": ["重试 ", ["progress"], " 次后提供方出错"]
+        "one": ["Provider error after ", ["progress"], " retry"],
+        "other": ["Provider error after ", ["progress"], " retries"]
       }
     ]
   ],
@@ -5682,6 +5707,126 @@
   "2ca22ce96f00d9a1": [["count"], " 小时前"],
   "fa500368c74b6c98": [["count"], " 天前"],
   "72cd46bcad05b934": "前",
+  "9f42ea1a264a99bd": [
+    "Opened ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Closed ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Updated ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Requested ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "asked ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "answered ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "by you, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "by ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · started ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
   "3b920b9d4a91546f": "已过期",
   "8cdd7f00d12998d9": "即将过期",
   "6d29eb163aa86dc7": [["duration"], " 后过期"],
@@ -6051,7 +6196,7 @@
   "a3bf0c85c10be78d": "侧聊中不能再开始侧聊。",
   "809d0e3585ae77f9": "子智能体会话不能开始侧聊。",
   "2bf8fbd744403f7e": "侧聊尚未就绪，请稍后重试。",
-  "5e290a54b6bd84d9": "请更新此环境的 aicodev 服务器后再使用侧聊。",
+  "1ee81db150f4c874": "Update this environment's AICodev server to use side chats.",
   "7ce4baaec52762dd": "返回主窗口以开始侧聊。",
   "04c97ae61f290b83": "发送第一条消息后才能开始侧聊。",
   "48b6684ebd5e0190": "会话的工作树设置完成后可用。",
@@ -6117,7 +6262,7 @@
   "7ad1ff3a368cfe88": "在以下位置新建会话…",
   "571ffaa4bc0b1432": "不关联项目新建会话",
   "9a9813c9ac981d18": "排查 issue",
-  "e7d3aae52b6ce826": "由智能体排查 aicodev 的问题并协助提交 issue",
+  "561f96986f15137d": "An agent investigates a AICodev problem and helps file an issue",
   "f6386ab1adfc0f0a": "在当前会话中查找",
   "0a11016604287688": "在浏览器页面中查找",
   "1e4799a24780496c": "复制提示词链接",
@@ -6134,6 +6279,7 @@
   "5e80a98bcdfca4b7": "打开 WSL 文件夹",
   "62b66356b58cb841": "打开 PR",
   "6e63446be265174c": "打开 issue",
+  "13516b1279ee68a9": "Use AICodev in another app (MCP)",
   "c97ca5353e2e5970": "在其他应用中使用 aicodev（MCP）",
   "c4a57796810f295b": "打开工作流",
   "cb786d50180baabf": "打开用量",
@@ -6441,7 +6587,7 @@
   "2c7dd1701c1e4878": "提供方记录了文件内容，但没有差异。",
   "7af7238975f15a8f": "正在加载代码…",
   "0b9f7b7a24d4faf3": ["机器，", ["label"]],
-  "a22749422dc7181d": "aicodev 环境",
+  "f0cc2314f6bdd299": "AICodev environment",
   "6f06b922ea9c03e7": "此应用中没有的机器",
   "ad68fc61081a248e": "云虚拟机",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -6758,6 +6904,7 @@
   "f1f3d81d2a97f0ed": "正在初始化…",
   "463a465f7da99e88": "初始化 Git",
   "f138b297bd462725": "Git 操作选项",
+  "2f138fe15b316411": "Loading totals",
   "52a49c91029053f0": "文件夹",
   "49ab62abc64e7594": "默认分支",
   "105f99a4e5b6c362": "文件",
@@ -6772,9 +6919,9 @@
   "809d74fd98dd8b0f": "检出功能分支并继续",
   "cfb1a85746fe42a4": "正在加星…",
   "567b7f461cf778d0": "感谢你的加星！",
-  "4176bcf2ac08c322": "这对 aicodev 的发展很有帮助。",
+  "3706378305ed7cd3": "It really helps AICodev grow.",
   "3c5be802ccc64b05": "打开 GitHub",
-  "58d579bda6b83141": "喜欢 aicodev 吗？",
+  "4eab510249e5642c": "Enjoying AICodev?",
   "99020a2649fd8ba8": "在 GitHub 上给我们一颗星，让我们知道！",
   "0bd1b8f50cb4b363": "在 GitHub 上加星",
   "a9c009ddc444e832": "忽略",
@@ -7323,6 +7470,7 @@
   "58be89b53188dea6": "这将永久清除此会话的对话历史。",
   "2713f967f437f01d": "删除会话失败",
   "2a75a0477e58f02c": ["项目：", ["projects"]],
+  "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "搜索项目",
   "c5411f9b4e5753a8": "搜索项目…",
   "a39800db88f2d5c6": [["project"], " 的项目设置"],
@@ -7353,6 +7501,7 @@
   "08ff4b5e32bc46b8": "没有匹配的项目。",
   "6392f9e0f61ae70c": "暂无项目",
   "19df05d390e2c3ae": "显示所有项目",
+  "2c9a9539e606d4fd": "No threads in the selected environments",
   "84fa7d3765db7e84": "暂无会话",
   "5a1318ba39deca58": [
     {
@@ -8194,16 +8343,30 @@
   "00fd39155f15d018": "此环境的服务器尚不支持“搞定”。请更新服务器后再使用。",
   "2fe165f267edbf80": "此环境的服务器尚不支持稍后处理。请更新服务器后再使用“稍后处理”。",
   "57496b93966ad0f7": "此会话正等你处理。请先回复待处理的请求，再将会话设为稍后处理。",
+  "945d51eefb352167": "A guest sent this thread a message. Review it before snoozing the thread.",
+  "1e7db752035af50b": "This thread is still starting a turn. Try again once it's running.",
   "c773f8ffc9995bd7": "此环境的服务器尚不支持按会话关闭自动搞定。请更新服务器后再使用该功能。",
   "9ade536105186bfc": "此环境的服务器尚不支持置顶。请更新服务器后再使用“置顶”。",
   "9f6d295cdaf7958b": "此环境的服务器尚不支持重新排列置顶会话。请更新服务器后再调整置顶顺序。",
   "3b890173a6021412": "请更新此环境的服务器，以重新排列活动会话。",
   "54604e3f4e62f601": ["取消置顶分组“", ["name"], "”？"],
   "a7c968e6e1d16e87": "这会将分组中的会话移出置顶区域。",
+  "7bac7ac07f4f49f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Unpin ", ["count"], " thread?"],
+        "other": ["Unpin ", ["count"], " threads?"]
+      }
+    ]
+  ],
+  "d6c1accd646153b4": "This will move these threads out of your pinned section.",
   "d1b05dce314d9c1e": "取消置顶会话“此会话”？",
   "d76787f796274a3c": ["取消置顶会话“", ["title"], "”？"],
   "6695b76e97426e7a": "这会将会话移出置顶区域。",
   "705d2c620bd5c963": "会话已删除，但跳转失败",
+  "4c0c891c91aca1dd": "Could not mark thread unread",
   "e7948a6f2bea1555": "无法撤销归档",
   "99a1e8b0fadf39c2": "此会话是唯一关联到该工作树的会话：",
   "82c8341b89d7abbf": "同时删除工作树？",
@@ -8402,7 +8565,7 @@
     " 以更改其设置。"
   ],
   "886648d451e3a22e": "预览仅在桌面应用中可用",
-  "70a3eb9256e12a8c": "请在桌面应用中打开 aicodev 以使用内置预览。",
+  "af2b86f654ac6214": "Open AICodev in the desktop app to use the in-app preview.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8618,6 +8781,12 @@
   "984c25ffcae69300": "添加后端",
   "08570ee0982df89d": "正在配对…",
   "3bbae7c96b6cbfc3": "打开应用",
+  "8d152cc8a5489b5d": "Value",
+  "34aabf4a37fed1e5": "Add a secret",
+  "cabc718fa1a5c436": "Value",
+  "706af922fb7e59d9": "This message already has a key with that name.",
+  "27418c5d14b935cf": "Use letters, digits and underscores, starting with a letter or underscore.",
+  "b2df1f5aabfaddb7": "Add to message",
   "4ece402ab42212cd": [["seconds"], " 秒"],
   "8e4c1631604e90ae": [["minutes"], " 分 ", ["seconds"], " 秒"],
   "bd43ef78050fc7b2": [["hours"], " 小时 ", ["minutes"], " 分钟"],
@@ -8683,6 +8852,8 @@
   "cd4d7b3556bc9fdf": "粘贴的图片尚未复制完成。请稍后再粘贴一次。",
   "3a630343c380cc91": "终端输出无法添加到问题回答中。",
   "f18898795b277134": "先回答或关闭问题，再将其添加到聊天中。",
+  "f375755981ab2e2b": "Resolve duplicate key names before sending.",
+  "32137d14e14a2f21": "Secure or remove pending keys before sending.",
   "8178a60ae9696668": "请更新此服务器，才能在回答问题时发送文件",
   "ed9c6eb7c5321dcf": "请重新添加中断的文件，或将其移除",
   "9c1fd8d1616cfe23": "请重新添加中断的文件，或将它们移除",
@@ -8704,6 +8875,8 @@
   "bbe74fb72b580e54": "无法添加文件夹",
   "3d8f1885a3a44cc6": "只有在本机运行的服务器上才能引用文件夹",
   "06b27eebdd3f33be": "无法打开文件夹选择器",
+  "107939c6a1f8b95e": "This answer requires a selection. Review the pasted keys in your draft after answering.",
+  "ceb38970ff933095": "Could not secure all keys. Try again.",
   "e09777ac514010b6": "正在加载会话上下文…",
   "479375e8d537cea3": [
     [
@@ -8735,6 +8908,8 @@
   "dda50387fe076103": "请在上方选择项目以开始会话",
   "94722bcbd8fb621e": "请在设置中启用一个提供方后再发送消息",
   "aa043d5d3cbc027c": "使用建议的提示词",
+  "6f4555929091e289": "Secure key",
+  "c26bcadea290b1d5": ["Secure all (", ["count"], ")"],
   "f8f53a7be3e36bb7": [
     "切换到",
     " ",
@@ -8833,11 +9008,13 @@
   ],
   "a13e3bbafd7c8946": "添加附件",
   "0ebf9046d78c81e0": "添加文件或文件夹",
+  "e5c66582b2bd9e12": "Attach files or a secret",
+  "6b9a9acebe42c1e4": "Attach",
   "3e04fb123bbf31b4": "草稿附件无法保存到本地，离开当前页面后可能丢失。",
   "81709882b9996586": "添加附件",
-  "4b560e8031503fc3": "添加文件或文件夹",
   "5f1018e6ac1d0b37": "文件…",
   "5170ee5a3814cc69": "文件夹…",
+  "faa1b39d65f7cb62": "Secret…",
   "7f8baa751c911108": "提示详情",
   "40a8b4e2270637a2": ["显示完整标题：", ["title"]],
   "2deeb2e7526036bb": "显示标题详情",
@@ -9239,7 +9416,6 @@
   "1b701d046029f013": "无法在浏览器中打开文件",
   "e302f2ff8b95e12b": "复制相对路径失败",
   "62464c2e857ca14f": "复制完整路径失败",
-  "b0f0eb1ac68d5dc8": "剪贴板 API 不可用。",
   "c0da2587fc795ced": "预览媒体",
   "ca22903258f8a238": "在内置浏览器中打开",
   "46377bad527326ed": "下载",
@@ -9300,7 +9476,7 @@
   "34866ffe6c166212": "停用",
   "f43fa890850a3e27": "已停用",
   "6e033e6754f40bdd": "启用",
-  "5f02f66c2b6f3c21": "来自智能体自身配置的服务器。添加后会复制到 aicodev，不会修改原文件。",
+  "9b2f1d61cd1afd8c": "Servers from your agents' own configs. Adding one copies it to AICodev without changing their files.",
   "03266c0790a8be16": ["已登录 ", ["server"]],
   "94d7abc667072224": [["server"], " 需要在 aicodev 中登录"],
   "40444c5493b45927": "智能体需要此登录才能使用该服务器。你将在浏览器中完成登录。",
@@ -9343,28 +9519,9 @@
   "af6bc7ae73374c91": "正在加载工作记录",
   "015a485547489ae6": "暂无消息",
   "70267e0b78c1df51": "发送一条消息开始对话。",
-  "8c2d81e40e6a8454": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    {
-      "t": "ArrowRightIcon",
-      "i": 3
-    },
-    {
-      "i": 4,
-      "v": "v"
-    },
-    " token"
-  ],
-  "1ef62b9636671aea": [
-    "上下文已压缩 ",
+  "34cd7ecdba15034c": "Context compacted",
+  "6e66ea25a61c51a4": [
+    "(",
     {
       "i": 1,
       "v": "v"
@@ -9377,7 +9534,7 @@
       "i": 3,
       "v": "v"
     },
-    " token"
+    " tokens)"
   ],
   "5e304d3afa0b58f1": "被引导打断",
   "a060187e70ab99ff": "新模型",
@@ -9458,6 +9615,7 @@
   "c49793ad30124210": "最大化面板",
   "624adfca6a962529": ["恢复面板大小 (", ["shortcut"], ")"],
   "045ede436cff0fe1": ["最大化面板 (", ["shortcut"], ")"],
+  "e899a947a2091ee6": "Key name",
   "6235ffd3f9e6e53e": "复制计划时剪贴板 API 不可用。",
   "b2087513c8c98673": "无法将计划复制到剪贴板。",
   "4ec45d8f95fdcfe2": "无法复制计划",
@@ -9585,14 +9743,19 @@
   "0a390286be34ef82": "正在保存",
   "aa48b4d278b7fae5": "正在输入框中编辑",
   "49414ffb9aed57ab": "从队列中移除",
-  "32ed353e229ae3cd": "由 aicodev 发送",
+  "270a241f75814500": "Sent by AICodev",
   "ded43a280aed9f20": "打开会话",
   "7635dd64bbbe10ec": "打开自动化",
   "6f0e108a57a89d78": "PR 不可用",
-  "1c93101cb76a495f": "请更新此环境的 aicodev 服务器后再浏览 pull request。",
+  "7807aefbe98aec1e": "Update this environment's AICodev server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "issue 不可用",
-  "51f7c06272e88bd7": "请更新此环境的 aicodev 服务器以浏览 issue。",
+  "b6005ead05e5ac7e": "Update this environment's AICodev server to browse issues.",
   "d11234c744676a1e": ["显示", ["label"]],
+  "fe7cbb7c366db384": "The full key will appear in your draft and chat history if you send it.",
+  "0754bbb9be3c7dbc": "Paste as is",
+  "9b20df3e21a3d401": "Rename",
+  "8cbef9d49220e19b": "Duplicate key name",
+  "8322e484448eb9c1": "Replace existing",
   "993dcd04611f9571": "安全保存",
   "c4e024a0269050de": ["删除侧聊“", ["title"], "”？"],
   "a64b88f40d61fcbb": "这会永久清除它的对话记录。",
@@ -9747,8 +9910,8 @@
   "6db1a671fe0d556c": "机器负载",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "不可用",
+  "9934be8a15d616f3": [["amount"], " (partial)"],
   "9086c514bf648d6b": [["count"], " 个 CPU"],
-  "84abaaf04253aea5": "工作在等待空闲的 CPU 或磁盘，因此智能体运行缓慢。",
   "74e11fa4858279e7": "内存",
   "1c528b5b00db717f": ["可用 ", ["available"]],
   "2a38ecc77815d9a8": "系统释放内存时智能体会反复等待。",
@@ -10542,6 +10705,7 @@
   "42f51f3ddf0d05fa": ["正在网上搜索 ", ["label"]],
   "d5e49858274cf431": ["正在搜索 ", ["label"]],
   "d68b45e475008816": [["text"], " 更多内容见会话。"],
+  "08e4f118ba567126": "Waiting to retry",
   "463fcb12d9b63828": "无法应用所选模型",
   "7e29ccd5cb6fa639": ["此模型选择未保存。", ["detail"]],
   "47290c89be393cdb": [
@@ -10630,8 +10794,10 @@
   "0eb20c05c6f7254f": "已达到附件数量上限。",
   "ee0fa654072fd5eb": "草稿拒绝了这个附件（重复或已达到附件上限）。",
   "9b9e4718603d7ee4": "切换这个会话使用的回复模型",
+  "d081e3732b61a373": "Add a key or password, kept out of chat",
   "7622fc5f36567f48": "在新的侧聊中问一个旁支问题",
   "fc03ea4f0b8998b7": "与 /side 相同",
+  "18617c48ad63b6fb": "Fork from the last response",
   "cdba0f49a3696806": "以全新的上下文重新开始，之前的消息仍会显示",
   "5b64e8bec77304dd": "运行提供方命令",
   "e9be2b28ba668425": [["scope"], " 技能"],
@@ -10704,6 +10870,7 @@
   "742ce4cd7cd769fd": "部分附件未能恢复",
   "6ca648b265e746d8": "暂存条目可能会再次出现",
   "989a6088ad746efc": "浏览器存储拒绝了删除操作，所以刷新后这条提示词可能再次出现。",
+  "fca93266dde179b4": "Secure or remove pending keys before stashing.",
   "b345a9b725d6628f": "标签加载完成后请再次暂存。",
   "eb62502ae9bd9efb": "粘贴的图片仍在压缩。",
   "007822d7fd32df98": "请在压缩完成后重新暂存。",
@@ -11365,6 +11532,7 @@
   "d0cb6c38a4897276": "此文件过大，无法完整显示。统计包含全部更改。",
   "0b4cc8a51ae0f25f": "折叠全部文件夹",
   "da8a86d407f89058": "展开全部文件夹",
+  "9e0d01a5e08c6f0a": "This line is too long for screen readers. Disable line wrapping to read it.",
   "7e23a7462deca63c": "已删除",
   "9aea542ec6a53fc9": "已添加",
   "3f2254956e8df58c": "显示 Mermaid 源码",
@@ -11446,6 +11614,16 @@
       "plural",
       {
         "other": [["formatted"], " 列"]
+      }
+    ]
+  ],
+  "09f1f528b665c4e2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["[blob: ", ["count"], " byte]"],
+        "other": ["[blob: ", ["count"], " bytes]"]
       }
     ]
   ],
@@ -11549,6 +11727,10 @@
       }
     },
     "。请检查链接的路径，或在“文件”中找到该文件。"
+  ],
+  "f05f9e7ce750bfdf": [
+    ["path"],
+    " changed on disk while you were editing. Open it again to choose which version to keep."
   ],
   "dcb66ca96253d444": "在输入框中引用选区",
   "d1e9fedec3944e77": "评论选区",
@@ -11804,6 +11986,7 @@
   "6040bfe66c32b5d2": "工作区查询失败。",
   "ba30c99f384b47e2": ["'", ["path"], "' 不存在。"],
   "889dc706634b035f": "无法加载文件夹。",
+  "fd0322cdd77dacec": "Preparing file download…",
   "5b1c5de444b1e917": "无法下载文件",
   "d498e8e9a32fe62b": "无法连接到服务器。",
   "0f6d03b1323bca27": "出了点问题。请重试。",
@@ -11813,6 +11996,7 @@
   "df5572b5037fcc00": "此链接已结束",
   "b9c414af6d2a3ed0": "所有者已停止共享此会话。",
   "f6edcb17e2af24fe": "你的名字",
+  "04251538afa1eaf4": "Owner",
   "f5506b73a24c8877": "你",
   "9133aab202ae40be": ["模型：", ["model"]],
   "d850daf1b6b2ef12": "已附加的文件",
@@ -11949,6 +12133,8 @@
   "29d8b88c443dab1f": "最近更新",
   "b09ad1ea73a1d76c": "最新",
   "ee07a37a7d4fa36f": "下一页加载失败。",
+  "8077d6efcae6cf94": "Loading issues",
+  "cd87cdd348f8dc82": "Could not load issues",
   "2efc3a752cd1f1d3": [
     [
       "count",
@@ -12550,7 +12736,7 @@
   "b0a1af4e89b4e8f3": "无法截取所选元素",
   "41ac21fdaa637d6d": "标注已保留，但不含截图。",
   "9549a160004549ab": "页面未加载。在页面渲染前无法选取元素",
-  "8dccd1e51daa65cd": "此标签页已在 aicodev 桌面应用中打开。",
+  "e143ffd447a31db3": "This tab is open in the AICodev desktop app.",
   "f106196e1bc1a00a": "无法弹出预览",
   "0e3e43dd1a4b9723": "悬浮浏览器预览",
   "8e68e7854bab1b9f": "关闭已弹出的预览",
@@ -12834,6 +13020,12 @@
     " ",
     "活动"
   ],
+  "8ee720af9d54a762": "Preview unavailable",
+  "21143872c444ccc5": "Could not load artifacts",
+  "8a1f9bbe21d7c3c8": "Previous",
+  "5eb8c8980296dbfb": "Next",
+  "c317fa79a76d4963": "Source",
+  "552a619e54d5a384": "No artifacts for this revision",
   "92bb23bf0e906311": ["此分支落后于 ", ["baseBranch"], "。"],
   "03183bdbc98d63e5": [
     [
@@ -12878,6 +13070,7 @@
       }
     ]
   ],
+  "ddadb39f4b251309": [["count"], "+ files"],
   "f192df1431dc553d": ["已在 ", ["app"], " 中查看"],
   "b220feac2662ad6e": "已查看",
   "5ed25b84783d8069": "这些勾选保存在此处，而非托管平台",
@@ -13193,6 +13386,7 @@
   "024ec064a9f0b185": "导览",
   "74e3163daa24f352": "动态",
   "260d3f90ee2189e8": "代码",
+  "fbbc0fcfaa7c13a2": "Artifacts",
   "2b93a48530141456": "无法复制检出工作副本的命令",
   "3024842038c65a19": [
     "复制 ",
@@ -14189,7 +14383,7 @@
   "a29603c0eaad2794": "搜索 PR，或 label:bug",
   "15ee8bc75c1646fe": "请先选择一个 pull request",
   "73b5306b70c02abc": "正在加载 PR…",
-  "7496b53e9bd1d3e2": "更新你的 aicodev 服务器以浏览 pull request。",
+  "111861f5ec34181d": "Update your AICodev servers to browse pull requests.",
   "afacf4f25b6a2a2a": [["error"], " 以下是上次加载的 pull request。"],
   "0dbb6316a2cd3f42": "正在更新 PR",
   "46980a32845968e2": "正在加载更多",
@@ -14741,6 +14935,9 @@
   "1ec7e7bb272d81c4": "数值越高，菜单、对话框和输入框越不透明。",
   "2fa3191da06ef7ad": "重置玻璃不透明度为默认值",
   "0652b727552bc684": "毛玻璃不透明度",
+  "b782e83d7a9d58a7": "Use one right panel width in every thread. When off, each thread keeps its own width.",
+  "73002d07c97d5cdf": "Reset shared panel width to default",
+  "7617d40445b3d64c": "Use the same right panel width in every thread",
   "1813954669ddaa0c": "设置大屏幕上消息和输入框的最大宽度。",
   "7f4b166614d1fe7c": "重置聊天宽度为默认值",
   "32c32aa9d218981f": "聊天宽度",
@@ -15135,15 +15332,30 @@
       "v": "v"
     }
   ],
-  "589caeb075f9b22f": "无法安装 aicodev",
-  "adb2c5fd84ff9839": "无法移除 aicodev",
-  "eecae6849403d68d": "无法将 aicodev 添加到 PATH",
-  "2535a49576c5c58f": [
-    "在新终端中，位于 ",
+  "e2965944edd98775": "Could not install t3",
+  "53d25c6a8148e181": "Could not remove t3",
+  "c5e4d388ae5d901d": "Could not add t3 to PATH",
+  "6cdb1cae995c91c2": [
+    "Another t3 at ",
     ["path"],
-    " 的另一个 aicodev 会优先运行。请将其移除以使用 aicodev 的版本。"
+    " runs first in a new terminal. Remove it to use AICodev's."
   ],
-  "a1dff05b3bdfd1ea": "在任意终端通过 `aicodev` 运行 aicodev 的 CLI。",
+  "1f475718c85bb56c": ["Run AICodev's CLI as `t3` from any terminal in WSL (", ["distro"], ")."],
+  "985671631c3dd1db": [
+    "Installed in WSL (",
+    ["distro"],
+    ") at ",
+    ["path"],
+    ". Open a new WSL terminal to use it."
+  ],
+  "b5de56eab5cea1d8": [
+    "Installed in WSL (",
+    ["distro"],
+    ") at ",
+    ["path"],
+    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+  ],
+  "10a402e59883f71a": "Run AICodev's CLI as `t3` from any terminal.",
   "497204e7b2dfae2d": ["已安装在 ", ["path"], "。打开新终端即可使用。"],
   "08a21c563e58a6e1": [
     "已安装在 ",
@@ -15153,13 +15365,13 @@
     " 中添加到 PATH。打开新终端即可使用。"
   ],
   "0f4950bf5da43e32": ["已安装在 ", ["path"], "，但它尚未在你的 PATH 中。"],
-  "f1ec50b978a1c7ea": [
-    "已安装在 ",
+  "06d1d1d6663b2bf2": [
+    "Installed at ",
     ["path"],
-    "，但它尚未在你的 PATH 中。请将其所在文件夹添加到 PATH 以运行 `aicodev`。"
+    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
   ],
-  "0aad5430410f4b1c": "移除",
-  "efc2ba081eb31b2b": "安装",
+  "9fcba6ab75be131d": "Remove",
+  "5a7141d30e272792": "Install",
   "73076e4b1abe7154": "OpenRouter 模型",
   "3dd684fce2f7fd48": "搜索转写模型",
   "d6a83a50104ff552": "无法保存此更改，请检查连接后重试。",
@@ -15444,7 +15656,7 @@
   "8eb707d9834e4ba3": ["访问地址：", ["url"]],
   "ceb45e2895196b36": ["已向所有网络接口开放。配对链接使用 ", ["host"], "。"],
   "366db3049be070cc": "已向所有网络接口开放。",
-  "e296d3b314d1ec4c": "仅限本机访问。",
+  "810f4f47a5e0b604": "Only this machine can connect, plus your own devices when AICodev Connect is on.",
   "792ac45bbfe850bd": "此连接无法查看或更改网络开放设置。",
   "95fdc73f6ac30759": "已配置远程访问。请在启动服务器的位置更改网络开放设置。",
   "a85d67300d52c648": "仅本机可以连接。请使用非回环主机地址重启服务器，再远程配对。",
@@ -15648,6 +15860,7 @@
   "3b20ef0670ae4b0b": "通过 SSH 连接的机器",
   "121ccffacb6b8c6d": "Expo 模拟器",
   "130b55a1410a8030": "Simlock 池（早期测试）",
+  "613ad09677b05c45": "Environment-wide setting. Select All projects to change it.",
   "1936a63ac805b25d": "复制追踪 ID 时剪贴板 API 不可用。",
   "03820481d442c134": "无法将追踪 ID 复制到剪贴板。",
   "72a07b3f7c9cb16d": "子进程",
@@ -16350,6 +16563,7 @@
   "7654e172ff3b2511": "无法移除快捷键",
   "f8c163a469780599": "未能移除快捷键。",
   "0d1271defa812dae": "打开 keybindings.json",
+  "7baeba88b961ec4c": "Environment-wide setting. Select All projects to change it.",
   "ba861fd9cbf4595e": "请连接一个环境以修改快捷键。",
   "d2579ef5c9a5da83": "此连接可查看快捷键，但无权修改。",
   "8f39315f24a8bcdf": "aicodev 尚不识别此条件。仍可保存，但只有运行时提供该条件时才可能匹配。",
@@ -16363,9 +16577,6 @@
   "30744965b7824336": "关闭",
   "67b629d0f2dcabdb": "当我要求时",
   "7649181bd2173f19": "自动",
-  "49d2cf1206346e51": "智能体不会向 AICodev 团队发送反馈。",
-  "57cbb8bfb8405fff": "当你要求时，智能体会向你展示一份关于 aicodev 的简短报告，经你批准后发送给 AICodev 团队。",
-  "169839d16297b2e2": "智能体还会主动报告自己遇到的 aicodev 问题，例如 aicodev 工具运行失败。",
   "9d32746c0e493ffb": "测试版",
   "305873990baf4738": "按项目文件夹对侧边栏的会话分组。置顶会话保留在顶部，“稍后处理”和“已搞定”分组显示在文件夹下方。",
   "36cb362e5532a52c": "关闭简洁侧边栏",
@@ -16376,11 +16587,12 @@
   "5e44213d3518a6cd": "测试版 分组 相关 会话 侧边栏 机器 添加到分组 移至分组 整理 按主题 项目 分叉 子智能体",
   "d15c3375b72fa1de": "将文件夹中的线程显示为两行：标题，以及你在“外观”中放到侧边栏线程卡片上的项目。",
   "6601877529f4e924": "双行文件夹列表",
+  "45b09710cf223ed7": "Hide detected emails, IP addresses and API keys on screen. Some details may still be visible. Sent and copied text stays unchanged.",
   "ce10c93218c1a0df": "用分组图标的颜色为线程分组及其线程着色。",
   "76d55f86413808ad": "分组颜色背景",
   "0fe6e693462795bc": "测试版 线程 分组 着色 颜色 背景 高亮 侧边栏 tint colour background",
   "8d64869059ad6f90": "访客链接",
-  "3349b033ad8b8658": "从此服务器 aicodev 主目录下 workflows 文件夹中的文件运行多步骤工作流。可从命令面板打开。关闭期间，该文件夹中的内容都不会运行；运行会等到重新开启后继续。",
+  "a86bdf795d59c379": "Run multi-step workflows from files in the workflows folder of this server's AICODEV home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "1c1929d5704758d3": "关联环境",
   "b43641ed4dc3539a": "工作流",
   "1740c3938dd7faa9": "每个工作流在历史中保留的已跳过运行数量。较早的已跳过运行会被删除；执行过操作的运行始终保留。",
@@ -16390,31 +16602,13 @@
   "8c876bf61f962449": "对于支持的提供方，每轮回复完成后在空输入框中预测下一条消息。网页和桌面端按 Tab 使用，移动端按空格使用。每次预测都会在你的套餐上产生一次额外的缓存请求。已打开的会话可能需要重启才能应用更改。",
   "ab8c13ed56c1c28b": "建议下一条提示词",
   "bfe8496c33b2169d": "后台压缩",
-  "6cbf8114c992470c": "智能体通过 aicodev 访问 HTTP MCP 服务器，由 aicodev 登录，并且不把登录信息放进智能体的配置。在别处登录过的服务器需要在这里重新登录。已打开的会话会在其智能体重启后切换。",
+  "c18d7122bf88f39a": "AICodev handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once AICodev knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
   "889c35cc22f62748": "MCP 网关",
   "a9a30551ce8c448f": "Simlock 设备主机",
-  "fe2e8dc38d57b130": "在 Mac 上，从缓存在 aicodev 主目录中的工作副本克隆新的工作树，无需逐个写入每个文件。无法使用时改为 Git 的常规检出。关闭后会删除缓存。",
+  "b204826addf24b40": "On a Mac, clone new worktrees from a checkout cached in the AICODEV home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "eaa192350a5a77de": "快速创建工作树",
   "c883c4e2a030429c": "所选机器使用的智能体反馈模式不同。",
   "81db114dcfa23e26": "智能体反馈",
-  "fb87f7f9ce41e1c9": [
-    "让设备面板从你自己的",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "池租用模拟器，该池在",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "设备"
-    },
-    "中添加。此为 alpha 功能，可能会变更或失效。aicodev 从不安装 Simlock。"
-  ],
   "3836976622328d61": "这里的智能体在另一环境中的权限",
   "b20c269e7ad96f42": "智能体在另一环境中的权限不会高于它在这里的运行模式。未授予完全访问权限时，它只能更改通过此连接启动的会话，不能更改该机器自身的会话、项目或设置。",
   "3aea27773d2ebc38": "其他地址…",
@@ -17548,7 +17742,7 @@
   "4f24fa4f183c947d": "间隔无效",
   "20ff7cde5d7004c3": "请输入至少一分钟的间隔。",
   "5e234c337a1af33b": "此环境不支持单次运行",
-  "f154d34d5aacc609": "此环境运行的是旧版 aicodev。请更新后再创建单次定时任务，或选择其他定时规则。",
+  "e5e54508cad8cc67": "This environment runs an older AICodev. Update it to schedule a one-time task, or pick another schedule.",
   "99799e968e7056d2": "请填写工作副本路径",
   "cab08d42617e77cc": "请输入任务运行所在的工作副本路径。",
   "e9cb2528597b7ea5": "无法保存定时任务",
@@ -17697,7 +17891,6 @@
     " 上的 aicodev 以管理其凭据提供方。"
   ],
   "13d4f258e93f1dc1": "连接一个环境，即可管理其提供方变量使用的凭据提供方。",
-  "88466f5a03be2419": "这是环境级设置，请先选择一个环境再修改。",
   "086f5a6d6476d383": [
     "移除 ",
     {
@@ -17811,6 +18004,9 @@
   "f3941fb9826ff5bc": "状态和消息",
   "a6256e93c82bea1a": "全部",
   "44f0287ad13c4ac1": "从不",
+  "1c803dda6c28dab3": "Agents send no feedback to the AICODEV team.",
+  "90302709f20ad6f1": "When you ask, agents show you a short report about AICodev and send it to the AICODEV team if you approve.",
+  "37cf0fe025afdf4a": "Agents also report AICodev problems they hit on their own, such as a AICODEV tool that failed.",
   "2fcaef7c15ea7ab2": "无法确认更新",
   "a03f1edc7c67a30c": "确认更新失败。",
   "d37284be709c98cf": "无法安装更新",
@@ -17844,6 +18040,8 @@
   "8093a166374c3111": "面板动画",
   "4289aa2fe13992f5": "语言",
   "3ac964c639e5b2de": "时间格式",
+  "652e3e4292197762": "Only when a thread needs you",
+  "b6e808f36742532d": "AICodev Connect join requests",
   "6a994710fa6038b8": "应用内通知",
   "34e6a30e96e3a25c": "跨环境仓库分组",
   "c1ad7ceaf68ebad5": "项目排序",
@@ -17856,6 +18054,7 @@
   "d5110e041bd41b25": "稍后处理选项",
   "ce4c1599719b5fd0": "自动换行",
   "50ae4184e50fc9f0": "输入框上下文",
+  "1774ab1bf4f8947d": "Shared panel width",
   "5b0e2687bc15a535": "侧边栏线程行",
   "7ab7e47220db2448": "差异文件默认状态",
   "705185649eb930eb": "差异空白字符更改",
@@ -18019,7 +18218,9 @@
   "7c0512387c3a42ea": "稳定版",
   "3476687eaa175b32": "Nightly 版",
   "0dde92a0e2d0258a": "最新版",
+  "80a5a5cada75eaa6": "Approvals, questions and failures. Finished turns stay quiet.",
   "cbf6a6bbc17e75e1": "当应用处于前台，其他会话完成、失败或需要输入或批准时显示提示。",
+  "af82430ae1f4707a": "Show a notification when a machine asks to join. Dismissing or rejecting a request silences new notifications for 24 hours.",
   "83ca942c7163904f": "将不同环境中的相同仓库合并显示。",
   "609da998ca13521e": "侧边栏项目选择器和命令面板中的项目排序。",
   "b4c541137a76b351": "将正在执行和监控的会话折叠到“工作中”分组。需要你处理时，它们会回到收件箱顶部。实验功能中的简洁侧边栏不显示此分组。",
@@ -18540,7 +18741,46 @@
   "469be3e7bdb53dde": ["显示 ", ["label"], " 账户"],
   "ca77d995e6f1d5a0": ["在 ", ["host"], " 上使用 ", ["label"]],
   "c8725cc6e6144255": [["host"], " 的 ", ["label"], " 账户"],
+  "ecc1823f3b7b99dc": [["label"], " account for ", ["owner"], " on ", ["host"]],
+  "371d90deafc56de4": [["label"], " account for ", ["repository"], " on ", ["host"]],
+  "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
+  "54603e12d94d2b7d": [["label"], " account · ", ["environment"]],
+  "d9d03bb9f1e156ab": [["label"], " account"],
+  "3835b3c7433ed636": [
+    ["variable"],
+    " is set on the server, so it overrides this choice until it is unset."
+  ],
+  "639231705b9eebf8": "The chosen login is no longer signed in, so the default account is used.",
+  "cdea84304882e4b6": [
+    "The login pull requests in ",
+    ["repository"],
+    " are read and written as. Default follows the ",
+    ["owner"],
+    " owner in Source control settings."
+  ],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
+  "affaa9baf4210546": "Default",
+  "9074ac3bf0bf490a": [
+    "This login is no longer signed in, so ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " uses the default account."
+  ],
+  "1c62629150f90c20": "All of this owner's repositories",
+  "d474542c17ada902": "Add override",
+  "8c55d525001ecbb6": "Repository owners",
+  "4e15e440ba9dc3f5": "Repositories",
   "988c50e4064bcff2": ["账户 ", ["number"]],
+  "aaa9c9ba42349d8f": ["Remove override for ", ["name"]],
   "b3951900097e0820": [
     "在服务器主机上使用",
     " ",
@@ -18575,6 +18815,7 @@
     " 主机使用，或关闭某个主机。"
   ],
   "9e8b725de0072098": "已登录账户",
+  "a53fb5c2c4ea1862": "Default account",
   "ecb9684abcb07322": [
     "当前 ",
     {
@@ -18643,6 +18884,8 @@
       ]
     }
   ],
+  "db7510b9fd01d062": "Overrides",
+  "4b0d04596075e4c8": "Every repository uses the default account. Add an override to use another login for one owner or repository.",
   "745025392ac984d3": [
     "服务器上设置了 ",
     {
@@ -18651,6 +18894,7 @@
     },
     "，因此在取消设置之前，它会覆盖此处选择的账户。"
   ],
+  "4e1b110c75783939": "Clear override",
   "4cdbd7e464b7ab7b": "复制登录代码时剪贴板 API 不可用。",
   "8379d108a0f6c0ab": "无法将登录代码复制到剪贴板。",
   "b6c819c0deae0663": "已登录的 GitHub 账户",
@@ -18902,7 +19146,7 @@
   "4d6851557ad60082": "未提交的更改",
   "768b9a26068535b1": "已编辑的跟踪文件",
   "80efb3b748eec039": ["每台机器均为 ", ["counts"]],
-  "2d5a3b6aad64229c": "新工作树的创建位置，可选择任意磁盘，例如 D:\\worktrees 或 ~/worktrees。现有工作树的位置不变。留空时使用 aicodev 主目录。",
+  "c56d10ea21ddb941": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the AICODEV home folder.",
   "d8db23c37e3b4683": "重置工作树位置为默认值",
   "06488e13efb35ebc": "工作树位置",
   "95e2dbc011342486": ["减少 ", ["label"]],
@@ -19254,7 +19498,7 @@
   "2d5c2ae988aab0e2": "主题文件无效。",
   "e0dba26c06830eb7": "选择文件",
   "7a0519cb192a9918": "正在读取…",
-  "614b403707470c93": "拖入 aicodev 或 VS Code .json 文件",
+  "ebaadf9f23967e38": "Drop AICodev or VS Code .json files",
   "d9b33fc9ec6e71e5": "添加主题",
   "bd980445dcea2bc1": "或导入文件",
   "00980f2deaad3a4c": "主题 JSON",
@@ -19388,16 +19632,17 @@
   "66029954dc3532cb": "MCP 服务器",
   "1ed037385c0ab77b": "此项目的服务器",
   "c05d6d0dace18dc4": "只有在此项目中工作的智能体才会获取它们。",
+  "e3dc3aec2178d44a": "Start with every Claude session",
   "a9a28873cfcc18bd": "这些服务器适用于整个环境。选择“所有项目”即可更改。",
   "87fb3f6be3f8e816": ["撤销对 ", ["tool"], " 的批准"],
   "f0636125267e255b": ["无法退出登录：", ["server"]],
   "7f29049c25857579": ["已退出登录：", ["server"]],
   "50c4ca8304c74866": ["无法移除 ", ["server"]],
   "e63d54d19bfab6c5": ["已移除 ", ["server"]],
-  "b15ce16346282028": ["从 aicodev 中移除 ", ["server"]],
+  "f12b0c4e0dad8919": ["Remove ", ["server"], " from AICodev"],
   "3945df5ce3096fc9": ["退出登录：", ["server"]],
   "ca1bdac0c5379462": ["重新检查 ", ["server"]],
-  "b5a4201069b6e6c8": ["在 aicodev 中为智能体重新启用 ", ["server"]],
+  "40ba8ff876af584f": ["Turn ", ["server"], " back on for agents in AICodev"],
   "68175de4e6df4d1d": ["移除 ", ["server"], "？"],
   "88159ef0732ea254": [
     [
@@ -19413,14 +19658,17 @@
   "30a9a76e5bc07697": ["在 ", ["provider"], " 中启动失败"],
   "ed16b7112186fcee": "在你的智能体中找到",
   "ac0e43322ffe0fa7": "显示来自以下来源的服务器",
-  "095e6b1153558392": "已在 aicodev 中。",
-  "89540d65768afb97": "使用 SSE，aicodev 暂不支持。",
+  "db5067a23b106b08": "Already in AICodev.",
+  "fbbba34a50f8d941": "Uses SSE, which AICodev doesn't support.",
+  "2cbca575f8667419": ["Add ", ["server"], " to AICodev"],
   "62f675cebd956a18": "已关闭",
-  "dfb9cecf6f5ab571": "已在设置中关闭。aicodev 仍保留其登录信息。",
+  "8fd13ac26d90a9fa": "Turned off in settings. AICodev still holds its sign-in.",
   "0462bb0803bc46c8": "本地",
-  "54117b95aab67c9a": "在本机运行。aicodev 仍保留其登录信息。",
+  "50e3f48f504b5078": "Runs on this machine. AICodev still holds its sign-in.",
   "4fb23f60717d69d3": "明文 HTTP",
-  "d0d27e4491f8670c": "通往其他机器的未加密 HTTP，aicodev 不会向其发送登录信息。aicodev 仍保留其登录信息。",
+  "2114b59e8ea7ccfe": "Plain HTTP to another machine; AICodev won't send it a sign-in. AICodev still holds its sign-in.",
+  "500ee9f256ddaf2f": "Untrusted certificate",
+  "54846c7d70cf9ae2": "AICodev couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the AICodev server.",
   "eb18941d08cbd941": "无法连接",
   "56f2dbd498ad43c7": "无法连接到它以检查是否需要登录。",
   "6e26e63dc5feafca": "使用标头",
@@ -19428,10 +19676,13 @@
   "2c61b7165fa9c4bb": "使用此处设置的标头。此项目中的每个智能体都会获取它。",
   "599789f783e8fee1": "无需登录",
   "9eac33b5dfe37339": "无需登录。每个智能体都会获取它。",
+  "ad480c858a398334": "Runs on this machine.",
+  "904915ddd7bb4015": "Plain HTTP to another machine; AICodev won't send it a sign-in.",
   "c81395b5770debd2": "无需登录。此项目中的每个智能体都会获取它。",
-  "df44fd2648fe2216": "在本机运行，由智能体自行启动。",
-  "95171555c84716f7": "通往其他机器的未加密 HTTP，aicodev 不会向其发送登录信息。",
   "87f474254f5564fe": "已在设置中关闭。",
+  "d6064ab3de2ceb9b": "Forget this send attempt?",
+  "95f6e6eb39eb739a": "Delivery is unconfirmed. The original message may still arrive.",
+  "5862b59a59f2ffb3": "Your draft will stay here. If you forget this attempt, sending again starts a separate side chat.",
   "d7bf7c4fdd617190": "正在检查你的 MCP 服务器…",
   "0b5843cf39b250c2": "无法检查你的 MCP 服务器",
   "91024f68f8908901": "没有 MCP 服务器",
@@ -19439,16 +19690,10 @@
   "dd2e77252c30ab9d": "此环境尚未配置 MCP 服务器。",
   "d2186474e9a34805": "服务器",
   "e0f1789c4964d62c": "地址或命令",
-  "27e7ad8e58037a82": "MCP 网关已关闭，因此无法在此登录。",
-  "19eb5d33bba23381": "MCP 网关已关闭，因此智能体不会使用这些登录信息。",
-  "412211be51fc42c1": "MCP 网关已关闭。在实验功能中开启后即可在此使用登录信息。",
   "96a93da2b0cbb58c": "打开实验功能",
-  "1513719fec2eab1c": "已登录",
-  "09699211838572a5": "需要登录",
-  "4cfc9c05b5b568d7": "其他服务器",
-  "5acc6b7196da470a": "aicodev 中的智能体将停止加载此服务器。原始配置会保留。你可以在“在你的智能体中找到”中重新启用它。",
-  "d55237a1172aee73": "如果没有其他配置使用此登录，aicodev 将退出登录。",
-  "61dbfda44aca194b": "智能体不再从 aicodev 获取它。",
+  "cee2b9510ddfed91": "Agents in AICodev will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
+  "ff32837fce6f9fc4": "AICodev signs out unless another configuration uses this sign-in.",
+  "725cbab1e04d9ee2": "Agents stop getting it from AICodev.",
   "ce3e67b64d87bb9c": "正在退出登录…",
   "7d15dc75ec276b91": "正在读取智能体的配置…",
   "14f96c8b70800339": "无法读取智能体的配置",
@@ -19457,9 +19702,9 @@
   "3a47c1420ef44a91": "所有智能体",
   "e9f4c03a60bb16e0": "来源",
   "1c5d25b5c3efcf91": "SSE 传输",
-  "c22c6887d5e1ae29": "已添加",
+  "4cb5a8027dc50c51": "Added",
   "3b7f35692d960ae2": "不支持",
-  "946736e1f63110a6": "添加",
+  "b7ef802598b792dd": "Add",
   "885c3f0f158e54e3": "系统等宽字体",
   "fcb3d30a4941a9ff": "重置界面字体为默认值",
   "cd06083d34011f56": "代码块和终端以外的界面。",
@@ -19815,18 +20060,18 @@
   "12036a935185b94f": "连接一个环境以保存此设置。",
   "a13bf104e9658b64": "请连接所选工作副本，或更新它们所在的环境，以重置此覆盖设置。",
   "ccbf9b85953438d9": "请连接这些环境以重置覆盖设置。",
-  "b2699744c60b817b": "此环境运行的 aicodev 版本中已不再有此设置。",
+  "24ad016b5582d6b8": "This setting no longer exists in the AICodev version this environment runs.",
+  "c751c7d9c1c4b6fe": "This environment does not support this setting. Update AICodev on it.",
   "bb07d11abf370eed": "后台策略详情",
   "0a8e9faa011e7f80": ["重置 ", ["title"], " 为默认值"],
   "c0b6755ebd063022": "重置覆盖设置为默认值",
   "e84e6c201ab89df1": "恢复为继承的值",
   "ee3a7b625ec7399d": "此连接无权更改主环境上的设置。",
   "68449937bfdab97c": "请重新连接所选环境以修改此设置。",
-  "2e31de228d8d4aa6": "这是环境级设置，请先选择一个环境再修改。",
   "ef28651b439c7ef2": "保存在此设备上，请选择“所有项目”后更改。",
   "4bec371d2bc40155": "所选环境之间各不相同",
   "3e5dfaef8d5cc08a": "已为此项目覆盖",
-  "c4fa31d0b387382d": "Inherited from the repository's aicodev.json",
+  "d8e7674da43f3186": "Inherited from the repository's t3.json",
   "c4477849dc0359c1": "继承自环境",
   "84fa83b8efce4497": ["继承自 ", ["environment"]],
   "c57cf74f4032f4ac": "在环境上设置",
@@ -19892,6 +20137,7 @@
   "31ca09a5a167e0ab": "排版 高级 提示词 代码 终端 字体 字号 单独",
   "a21b972592cbd8b3": "排版 文本 灰度 抗锯齿 macos 细",
   "11d55d2e33a6a8b3": "长行 代码块 差异 文件预览",
+  "0a29678f5952bd2d": "right side panel diff changes browser resize size every all threads",
   "c545435b9a68df44": "合并 相同 仓库 环境 侧边栏 项目分组",
   "39194bef4bf64ce3": "隐藏 显示 侧边栏 标签页 PR 拉取请求 问题 用量",
   "097214df6550b5b2": "排序 项目 侧边栏 手动 创建 最近",
@@ -19901,6 +20147,8 @@
   "cac7d70a0cd22347": "隐藏 折叠 收起 工作中 运行中 监控中 会话 收件箱 侧边栏 分组",
   "743dda5e37bdd614": "测试版 文件夹 项目 树 经典 侧边栏",
   "43eeee8c6cc810b8": "测试版 简洁侧边栏 文件夹 行 多行 分支 PR 详情",
+  "a81738c75c1f0847": "Broadcast mode",
+  "2b918a120ee107fa": "streaming screen sharing privacy secrets",
   "87826b0c9c56666e": "隐藏 工具调用 命令 编辑 搜索 工作日志 活动 安静 聊天 专注 仅最终回答",
   "c5fe746ec731243f": "无障碍 a11y 屏幕阅读器 nvda jaws voiceover orca 讲述人 语音 播报 朗读 消息 活动 步骤",
   "6a6e92b79568d715": "无障碍 a11y 屏幕阅读器 nvda jaws voiceover orca 讲述人 窗口标题 标签页标题 alt tab 任务栏 会话状态 顺序 运行中 批准",
@@ -19938,6 +20186,8 @@
   "6481013eafb34fdb": "PR 不活跃 自动搞定 合并 关闭 侧边栏",
   "f1c5283ef348ebb4": "会话 超时 活动 侧边栏",
   "06fc34ffaa476b64": "通知 声音 提醒 完成 输入 批准 桌面",
+  "0aa70bdc67e51816": "notification sound quiet completion finished approval input failure",
+  "01a419e11bbdf6df": "Add machine",
   "e53926e46882fb86": "通知 提示 弹窗 完成 输入 批准 失败",
   "5ac8ffe5a0115823": "语言 区域 翻译 english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 简体中文 japanese 日本語 korean 한국어 russian русский 瑞典语 swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "时间格式 时钟 区域 系统 浏览器 操作系统 12 小时 24 小时",
@@ -20113,6 +20363,7 @@
   ],
   "edb38fdc9f7c97fa": "未发送的草稿",
   "90a349d827d1dcf5": "丢弃草稿",
+  "6595ad358d877e28": "Filter environments",
   "849be05c37ee95a4": "拖入文件夹需要使用桌面应用",
   "02851d34961b46f1": "浏览器不提供文件夹路径，请使用“添加项目”选择文件夹。",
   "559c03ba240f117f": "尚未连接本机的服务器",
@@ -20126,22 +20377,24 @@
   "c153f5c952ec25fd": [["count"], " 台机器需要处理"],
   "dbf65348c52b51c2": [["count"], " 台机器内存不足"],
   "a7bebb258ce00a08": [["count"], " 台机器的磁盘空间快用完了"],
+  "5941295d99a5750d": [["count"], " machines have disk I/O waits"],
   "363c45212a7c270b": [["count"], " 台机器负载过高"],
   "a5f1381358ff85c4": "内存不足",
   "17cd422cc04c96ad": [["name"], " 内存不足"],
   "73c1c19ec2b2398d": "磁盘空间即将用尽",
   "ac73cf5a2fe2e009": [["name"], " 的磁盘空间即将用尽"],
+  "761dcc4ab9495a43": "Disk I/O waits",
+  "7a223883fd320bba": ["Disk I/O waits on ", ["name"]],
   "d931ea4a823c5243": "机器负载过高",
   "20de429f218cecde": [["name"], " 负载过高"],
   "cc68f10e6c5a1150": "系统释放内存时智能体会反复等待，因此可能停止响应。停止占用最多的智能体可以帮助其余智能体。",
   "86bfd4007360f1b2": "磁盘满后智能体会失败。请删除不再需要的工作树。",
-  "b2238d4efaee7649": [
-    "aicodev 存放数据和工作树的位置还剩 ",
+  "7b35c1636c09fdc3": [
     ["free"],
-    "。空间用尽后智能体会失败。请删除不再需要的工作树。"
+    " left where AICodev keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
-  "79c1175191d93fb9": "大部分时间工作都在等待空闲的 CPU，因此智能体和构建运行缓慢。",
-  "a6932d527b6e3772": "大部分时间工作都在等待磁盘读写，因此智能体运行缓慢。",
+  "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
+  "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
   "3bcac46e6636e88c": [["count"], " 个核心"],
   "c49a17fe2c9e1346": "关闭通知",
   "4845d80ee1fe19a3": "直到恢复正常",
@@ -20924,11 +21177,28 @@
   "d1d1a52cef61e4ec": "标准",
   "713e62905a105d79": "快速",
   "b451c62a2d45932a": "极速",
-  "f8bfe6b9e3a7d662": [["target"], " 已映射这个模型。请先在“应用到”中移除它，或清除它的映射。"],
   "bb2db27d3ed868e3": "请映射到另一个模型。",
   "71d97f138542bbf4": [["target"], " 上的 ", ["field"], " 为必填项。"],
+  "49a7a4ee4cebf518": "Model mappings cannot form a cycle.",
   "e54f751c41b4342b": "价格请使用非负数。",
+  "479fd7841e2bcf7c": [["field"], " is required."],
   "ffcc98184d347eb2": [["target"], " 上的模型映射不能形成循环。"],
+  "c3de9d2c72180c5a": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": [
+          ["target"],
+          " maps this model. Remove it from \"Apply to\" or clear its mapping first."
+        ],
+        "other": [
+          ["target"],
+          " map this model. Remove them from \"Apply to\" or clear their mappings first."
+        ]
+      }
+    ]
+  ],
   "bb73dd0d9c91a45a": "更新服务器后才能映射模型",
   "00933e00ea3ba26b": "无法保存，请重试。",
   "99a4c3e88fad5453": "限制",
@@ -21540,9 +21810,11 @@
   "f86e7e678621647e": "无法添加机器",
   "8b883c038d6b98a6": "无法拒绝机器",
   "d87189f4efe88d9a": "请稍后重试。",
-  "cd54512f1e4f9f95": "等待加入的机器",
-  "001b41e7c962b5db": [
-    "自报：",
+  "ba2b87d2d917e2ca": "Add machine to AICodev Connect?",
+  "ce54597388e6350e": "Review",
+  "db97f5806fa2df30": "Reported name",
+  "ff348b4b45cf23fa": [
+    "Reported: ",
     {
       "i": 1,
       "v": "v"
@@ -21552,12 +21824,14 @@
       "i": 2,
       "v": "v"
     },
-    "，aicodev ",
+    ", AICodev",
+    " ",
     {
       "i": 3,
       "v": "v"
     }
   ],
+  "cd54512f1e4f9f95": "等待加入的机器",
   "e68641b96cc3941d": [
     "来源：",
     {
@@ -21679,6 +21953,9 @@
   "dad537d19fd2b20d": ["剩余 ", ["free"], "（共 ", ["total"], "）"],
   "5e392fe6184a9cfd": ["已用 ", ["percent"], "%"],
   "41301931ddd142c7": ["已用 ", ["used"], " / ", ["total"], "，剩余 ", ["free"]],
+  "1e8399e4f616e26d": "Disk I/O",
+  "e8b1eff0331c7115": "High wait time",
+  "4c87b38125336ea7": "Elevated wait time",
   "8c4d63afc3ec27fc": "磁盘空间不足",
   "efe351f7ec99eea8": "无法朗读此回复。",
   "15dd6ee655517763": "无法继续朗读。",
@@ -21784,7 +22061,7 @@
   "a7ed9f047a895afc": "朗读时跳过代码块",
   "c4bc14284dfb850e": "试听",
   "327315889483ee44": "使用所选语音提供方播放一段简短示例。",
-  "e1b7c59209079dc5": "这里是 aicodev。你的智能体回复已可以朗读。",
+  "b59567514a7c2a97": "This is AICodev. Your agent’s response is ready to read aloud.",
   "95be9183d2878d55": "停止试听",
   "92d17671e6a4dff8": "播放试听",
   "3b7e02db063aee0c": [
@@ -21837,7 +22114,7 @@
   "33f48a29f21532b7": "会话：弹出到独立窗口",
   "4d8fc9313e363b2d": "通过标题菜单或右键菜单，在独立窗口中打开会话。",
   "d5955ff43dc976f4": "独立会话窗口",
-  "ba11a4fac71f1ca9": "与访客共享会话，访客可在浏览器中实时查看，并发送需要你批准的消息。登录 AICodev Connect 后即可使用访客链接。",
+  "3f4bc23722efa86a": "Share a thread with a guest who watches live in a browser and sends messages you approve. Sign in to AICodev Connect to use guest links.",
   "0419a86dcbff1088": "beta 弹出 独立 浮动 窗口 会话",
   "1157f537c401b4c1": "显示子智能体",
   "812a2837be6f89a7": "此会话还没有子智能体。",
@@ -21999,15 +22276,33 @@
   "66825eec862c9c1c": "只开启你想尝试的功能。之后可以随时在这里关闭。",
   "454bb336dd9f898e": "返回",
   "0cba1f5dd57f69fe": "我明白了",
-  "b2e7de76f83f371e": [
-    "与访客共享会话，访客可在浏览器中实时观看并发送需经你批准的消息。需要 AICodev Connect：请登录并在",
+  "e9a4887f7aca79be": [
+    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs AICodev Connect: sign in and link this machine in",
     " ",
     {
       "t": "Link",
       "i": 1,
-      "c": "共享与访问"
+      "c": "Sharing & access"
     },
-    "中关联此机器。关闭后会停止所有访客链接。"
+    ". Turning it off stops guest links."
+  ],
+  "ed0d92447e54f4bd": [
+    "Let the Device panel lease simulators and emulators from your own",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "pool, added in",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Devices"
+    },
+    ". An alpha that may change or break. AICodev never installs Simlock."
   ],
   "7fb7ec3e37bcad13": "无法保存，请重试。",
   "a1cf50ddc345b7f3": "搜索已归档的会话",
@@ -22149,6 +22444,7 @@
     }
   ],
   "1d39176684bf17b3": "无法插入技能说明。请选择完整且可读的本地技能文件。",
+  "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
   "215ec8bfe5df602c": "仍在把技能说明插入这条消息。",
   "3f03e263cdc77407": "说明出现在草稿中后请再次发送。",
   "8d90f35cd4d32a59": "查看桌面窗口",

@@ -10,7 +10,7 @@ import {
 import { parseFileUrlHref, splitFilePathPosition } from "@aicodev/shared/fileLinks";
 
 import { formatWorkspaceRelativePath } from "./filePathDisplay";
-import { isTerminalLinkActivation } from "./terminal-links";
+import { isTerminalLinkActivation } from "@aicodev/terminal-ghostty/links";
 
 export interface MarkdownFileLinkMeta {
   filePath: string;

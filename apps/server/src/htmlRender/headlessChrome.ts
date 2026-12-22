@@ -1,3 +1,4 @@
+import { graphemePrefix } from "@aicodev/shared/graphemes";
 import type { ThemeAppearance } from "@aicodev/shared/themePalettes";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -48,7 +49,7 @@ const MAX_CAPTURE_HEIGHT = 4_000;
 const CAPTURE_TIMEOUT = "20 seconds";
 // Chrome blocks file access; images arrive inlined. Browser-only .localhost permits secure contexts and HTTP resources.
 // publicProxy blocks local networks; pinning the main frame and forbidding popups keeps captures on the page.
-const PAGE_ORIGIN = "http://aicodev-page.localhost";
+const PAGE_ORIGIN = "http://t3-page.localhost";
 const PAGE_URL = `${PAGE_ORIGIN}/page.html`;
 const PAGE_NAME = "page.html";
 const MEASURE_CONCURRENCY = 3;
@@ -105,14 +106,8 @@ const decodeLogEntryAdded = Schema.decodeUnknownOption(
   }),
 );
 
-const clipConsoleText = (text: string) => {
-  if (text.length <= MAX_CONSOLE_TEXT_CHARS) return text;
-  // Half an emoji serializes to a lone surrogate escape, which provider JSON parsers reject.
-  const last = text.charCodeAt(MAX_CONSOLE_TEXT_CHARS - 1);
-  const end =
-    last >= 0xd800 && last <= 0xdbff ? MAX_CONSOLE_TEXT_CHARS - 1 : MAX_CONSOLE_TEXT_CHARS;
-  return `${text.slice(0, end)}…`;
-};
+const clipConsoleText = (text: string) =>
+  text.length <= MAX_CONSOLE_TEXT_CHARS ? text : `${graphemePrefix(text, MAX_CONSOLE_TEXT_CHARS)}…`;
 
 const remoteObjectText = (value: typeof RemoteObject.Type) =>
   typeof value.value === "string"
@@ -140,9 +135,11 @@ const consoleMessageFromEvent = (method: string, params: unknown): ConsoleMessag
   }
   if (method === "Runtime.exceptionThrown") {
     const details = Option.getOrUndefined(decodeExceptionThrown(params))?.exceptionDetails;
-    return details
-      ? { level: "error", text: details.exception?.description ?? details.text }
-      : undefined;
+    if (!details) return undefined;
+    const { exception, text } = details;
+    // A thrown string, boolean, null or undefined has no description.
+    const thrown = exception ? `${text} ${remoteObjectText(exception)}` : text;
+    return { level: "error", text: exception?.description ?? thrown };
   }
   if (method === "Log.entryAdded") {
     const entry = Option.getOrUndefined(decodeLogEntryAdded(params))?.entry;
@@ -305,7 +302,7 @@ const launchBrowser = Effect.fnUntraced(function* (input: {
       if (url === PAGE_URL && body !== undefined) {
         return yield* fulfillPage(sessionId, paused.requestId, body);
       }
-      // Subframes may show other sites covered by Local Network Access; the main frame stays on AICodev's page.
+      // Subframes may show other sites covered by Local Network Access; the main frame stays on AICODEV's page.
       const otherSiteFrame =
         paused.resourceType === "Document" &&
         paused.frameId !== page.mainFrameId &&
@@ -465,7 +462,7 @@ const launchBrowser = Effect.fnUntraced(function* (input: {
       Ignored,
       sessionId,
     );
-    // Intercept AICodev's page and all document navigations to keep the main frame on it.
+    // Intercept AICODEV's page and all document navigations to keep the main frame on it.
     yield* send(
       "Fetch.enable",
       {
@@ -559,7 +556,7 @@ const launchBrowser = Effect.fnUntraced(function* (input: {
 const scratchDirectory = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* Effect.acquireRelease(
-    fileSystem.makeTempDirectory({ prefix: "aicodev-html-preview-" }),
+    fileSystem.makeTempDirectory({ prefix: "t3-html-preview-" }),
     (directory) => fileSystem.remove(directory, { recursive: true }).pipe(Effect.ignore),
   ).pipe(
     Effect.mapError(

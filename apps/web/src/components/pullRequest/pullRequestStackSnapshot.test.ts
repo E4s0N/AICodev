@@ -1,7 +1,8 @@
 import type { ThreadPullRequestLink } from "@aicodev/contracts";
 import { ProjectId } from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
-import { savedPullRequestStack, pullRequestStackView } from "./pullRequestStackSnapshot";
+import { savedPullRequestStack } from "@aicodev/client-runtime/pull-request-stack";
+import { pullRequestStackView } from "./pullRequestStackSnapshot";
 
 const reference = {
   projectId: ProjectId.make("project"),

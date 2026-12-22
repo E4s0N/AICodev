@@ -6,6 +6,7 @@ import {
   makeStoredShellSnapshotEncoder,
   makeStoredThreadSnapshotEncoder,
   makeThreadCacheWriteOrder,
+  storedThreadIsOlderThan,
   yieldToHostTimer,
 } from "@aicodev/client-runtime/platform";
 import { EnvironmentQueryStore } from "@aicodev/client-runtime/state/query-persistence";
@@ -14,13 +15,15 @@ import { EnvironmentId, ServerConfig, ServerProviders } from "@aicodev/contracts
 import { ServerSettingsFullWire } from "@aicodev/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { aicodevPlatform } from "../platform/native.ts";
+import { aicodevPlatform, toArrayBuffer } from "../platform/native.ts";
 import { onLiveThreadShellDrawn } from "../platform/startupTrace.ts";
 import { isListScrolling, waitForScrollIdle } from "../ui/uikit.ts";
+import { createImageStore } from "./imageStore.ts";
 import { createEnvironmentQueryStore } from "./queryCache.ts";
 
 const waitUntilScrollIdle = Effect.suspend(() =>
@@ -278,6 +281,19 @@ const sharedQueryStore = createEnvironmentQueryStore({
 
 export const queryStoreLayer = Layer.succeed(EnvironmentQueryStore, sharedQueryStore.store);
 
+export const imageStore = createImageStore({
+  readFile: (path) => aicodevPlatform().readCacheFileBytes(path),
+  writeFile: (path, bytes) => aicodevPlatform().writeCacheFileBytes(path, bytes),
+  removeFiles: (path) => aicodevPlatform().removeCacheFiles(path),
+  filesSize: (path) => aicodevPlatform().cacheFilesSize(path),
+  fileName: (key) =>
+    Hex.encode(
+      new Uint8Array(
+        aicodevPlatform().digest("SHA-256", toArrayBuffer(new TextEncoder().encode(key))),
+      ),
+    ),
+});
+
 /** Bytes the environment's cached files take on disk; 0 when it has none or the read fails. */
 export const environmentCacheSize = (environmentId: EnvironmentId): Promise<number> =>
   aicodevPlatform()
@@ -401,6 +417,23 @@ export const layer = Layer.sync(Persistence.EnvironmentCacheStore, () => {
         }),
       );
     }),
+    saveThreadIfNewer: Effect.fn("NitroCache.saveThreadIfNewer")(
+      function* (environmentId, snapshot, wanted) {
+        const threadId = snapshot.projection.thread.id;
+        yield* waitUntilScrollIdle;
+        if (!wanted()) return false;
+        const encoded = yield* encodeThread({ environmentId, threadId, snapshot }).pipe(
+          Effect.mapError(persistenceError("save-thread")),
+        );
+        if (Option.isNone(encoded)) return false;
+        const path = paths.thread(environmentId, threadId);
+        const stored = yield* read(path, "save-thread");
+        // This app is the store's only writer, and `wanted` rules out its own readers.
+        if (!wanted() || !storedThreadIsOlderThan(stored, snapshot.snapshotSequence)) return false;
+        yield* write(path, encoded.value, "save-thread");
+        return true;
+      },
+    ),
     removeThread: Effect.fn("NitroCache.removeThread")((environmentId, threadId) => {
       threadWriteOrder.removeThread(environmentId, threadId);
       return remove(paths.thread(environmentId, threadId), "remove-thread");
@@ -437,10 +470,11 @@ export const layer = Layer.sync(Persistence.EnvironmentCacheStore, () => {
     saveVcsRefs: Effect.fn("NitroCache.saveVcsRefs")(() => Effect.void),
     removeVcsRefs: Effect.fn("NitroCache.removeVcsRefs")(() => Effect.void),
     clearVcsRefs: Effect.fn("NitroCache.clearVcsRefs")(() => Effect.void),
-    clear: Effect.fn("NitroCache.clear")((environmentId) => {
+    clear: Effect.fn("NitroCache.clear")(function* (environmentId) {
       threadWriteOrder.clearEnvironment(environmentId);
       sharedQueryStore.clearEnvironment(environmentId);
-      return remove(paths.environment(environmentId), "clear-environment");
+      yield* Effect.promise(() => imageStore.clearEnvironment(environmentId));
+      yield* remove(paths.environment(environmentId), "clear-environment");
     }),
   });
 });

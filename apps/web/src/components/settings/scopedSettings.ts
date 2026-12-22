@@ -16,6 +16,7 @@ import {
   type ServerSettingsPatch,
 } from "@aicodev/contracts";
 import type { EnvironmentConnectionPhase } from "@aicodev/client-runtime/connection";
+import { isSettingsConfigPending } from "@aicodev/client-runtime/state/shared-settings";
 import { resolveServerBackgroundActivitySettings } from "@aicodev/shared/backgroundActivitySettings";
 import {
   clearProjectSettingsOverrides,
@@ -150,7 +151,8 @@ export function selectScopedSettingsEnvironments<T extends ScopedSettingsEnviron
     connectedEnvironments.find((candidate) => candidate.environmentId === primaryEnvironmentId) ??
     connectedEnvironments[0] ??
     null;
-  return { environments, connectedEnvironments, environment };
+  const configPending = isSettingsConfigPending(environments);
+  return { environments, connectedEnvironments, environment, configPending };
 }
 
 export interface ScopedSettingsTarget {
@@ -796,10 +798,10 @@ async function persistScopedSettingsPlan(
             resolveVersionMismatch(environment.serverVersion) === null
               ? m(
                   msg(
-                    "This setting no longer exists in the aicodev version this environment runs.",
+                    "This setting no longer exists in the AICodev version this environment runs.",
                   ),
                 )
-              : m(msg("This environment does not support this setting. Update aicodev on it.")),
+              : m(msg("This environment does not support this setting. Update AICodev on it.")),
         },
       ];
     }

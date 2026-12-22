@@ -42,7 +42,7 @@ export const UpConnectHooks = Context.Reference<{
   readonly hasCloudPublicConfig: boolean;
   readonly linkEnvironmentForConnect: typeof linkEnvironmentForConnect;
   readonly disconnectCloud: typeof disconnectCloud;
-}>("@aicodev/cli/cli/up/UpConnectHooks", {
+}>("@aicodev/server/cli/up/UpConnectHooks", {
   defaultValue: () => ({
     hasCloudPublicConfig,
     linkEnvironmentForConnect,
@@ -58,7 +58,7 @@ interface Setup {
   readonly service: BootService.BootServiceStatus;
   /** Null in builds without AICodev Connect. Off when AICodev Connect revoked the link. */
   readonly connect: boolean | null;
-  /** AICodev Connect revoked the link; `aicodev connect` links again. */
+  /** AICodev Connect revoked the link; `t3 connect` links again. */
   readonly connectRevoked: boolean;
   readonly lan: boolean;
   /** An installed service with no AICODEV_LAN or AICODEV_HOST keeps the old default: on. */
@@ -111,7 +111,7 @@ const readSetup = Effect.fn("cli.up.read_setup")(function* () {
 });
 
 /**
- * The routes `aicodev up` starts from. With no route flag it asks about every
+ * The routes `t3 up` starts from. With no route flag it asks about every
  * route, starting a machine with no service from AICodev Connect. Any route flag
  * means it asks nothing and keeps the routes not named as they are.
  */
@@ -140,8 +140,11 @@ const needsRestart = (before: Routes, after: Routes) =>
   after.lan !== before.lan || (after.connect && !before.connect);
 
 const CHOICES = {
-  connect: { title: "AICodev Connect", description: "Creates a tunnel to control your PC." },
-  lan: { title: "Local network", description: "LAN and tailnet. Pairing code required." },
+  connect: {
+    title: "AICodev Connect",
+    description: "Your signed-in devices, from anywhere. Direct on the same network.",
+  },
+  lan: { title: "Local network", description: "Any device on your LAN or tailnet, with a code." },
 } satisfies Record<Route, { readonly title: string; readonly description: string }>;
 
 /** The commands hints name, run with the caller's --base-dir and launcher. */
@@ -167,7 +170,7 @@ const formatSetup = (setup: Setup, hints: Hints) => {
   // This home's access settings reach no service, so only the service is shown.
   if (service.otherBaseDir !== undefined) {
     return [
-      `  ${"Service".padEnd(15)}installed for another aicodev home · ${service.otherBaseDir}`,
+      `  ${"Service".padEnd(15)}installed for another AICODEV home · ${service.otherBaseDir}`,
       "",
       `Pass \`${BootService.formatBootServiceBaseDirOption(service.otherBaseDir)}\` to manage it.`,
     ].join("\n");
@@ -178,7 +181,7 @@ const formatSetup = (setup: Setup, hints: Hints) => {
       !service.supported
         ? "unavailable"
         : service.installed
-          ? `installed · @aicodev/cli@${service.installedVersion ?? packageJson.version}`
+          ? `installed · t3@${service.installedVersion ?? packageJson.version}`
           : "not installed",
     ],
     ...(setup.connect === null
@@ -187,7 +190,7 @@ const formatSetup = (setup: Setup, hints: Hints) => {
           [
             "AICodev Connect",
             setup.connect
-              ? "on · your AICodev account"
+              ? "on · your AICODEV account"
               : setup.connectRevoked
                 ? `off · link revoked. Run \`${hints.connect}\`.`
                 : "off",
@@ -201,7 +204,9 @@ const formatSetup = (setup: Setup, hints: Hints) => {
           ? "on · kept from an older install"
           : setup.lan
             ? "on · pairing code only"
-            : "off",
+            : setup.connect
+              ? "AICodev Connect devices only"
+              : "off",
     ],
   ];
   const notes = [
@@ -228,8 +233,8 @@ const formatNextSteps = (routes: Routes, serviceInstalled: boolean, hints: Hints
       ? []
       : [
           serviceInstalled
-            ? "Remote access is off. aicodev still runs here in the background."
-            : `Remote access is off. Run \`${hints.run}\` to use aicodev here.`,
+            ? "Remote access is off. AICodev still runs here in the background."
+            : `Remote access is off. Run \`${hints.run}\` to use AICodev here.`,
         ]),
   ].join("\n");
 
@@ -297,7 +302,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
       cause: "routes",
       userMessage: `No terminal. Choose access with ${
         before.connect === null ? "--lan" : "--connect or --lan"
-      }, or use --yes for the default. See \`aicodev up --help\`.`,
+      }, or use --yes for the default. See \`t3 up --help\`.`,
     });
   }
   if (routes.connect && !current.connect) yield* requireConnectAllowed;
@@ -338,7 +343,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     const confirmed = yield* Prompt.run(
       Prompt.Confirm({
         message: update
-          ? "Update and restart aicodev? Running agent turns will stop."
+          ? "Update and restart AICodev? Running agent turns will stop."
           : "Apply changes and restart? Running agent turns will stop.",
         initial: true,
       }),
@@ -362,7 +367,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
       ? (yield* disconnect).status === "failed"
       : false;
   const previousLan = (yield* CliService.readServiceEnv(baseDir)).entries.AICODEV_LAN;
-  // Also with no service manager: the file records the choice that `aicodev status` shows.
+  // Also with no service manager: the file records the choice that `t3 status` shows.
   yield* CliService.writeServiceEnv(baseDir, { AICODEV_LAN: String(routes.lan) });
   // When the service step fails, an installed service still runs with the old
   // value, so the file goes back to match it.
@@ -410,10 +415,10 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     yield* printServeCommand("Background service unavailable.");
   } else {
     if (newer) {
-      yield* Console.log(`Keeping installed service version @aicodev/cli@${installedVersion}.`);
+      yield* Console.log(`Keeping installed service version t3@${installedVersion}.`);
     }
     if (update && !interactive) {
-      yield* Console.log("Updating aicodev. Running agent turns will stop.");
+      yield* Console.log("Updating AICodev. Running agent turns will stop.");
     }
     const progress = createUpdateProgress();
     const result = newer
@@ -453,7 +458,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
         yield* Console.log(`Run \`${command}\` to turn AICodev Connect off.`);
       } else {
         if (!interactive && !stopped) {
-          yield* Console.log("Restarting aicodev. Running agent turns will stop.");
+          yield* Console.log("Restarting AICodev. Running agent turns will stop.");
         }
         const outcome = yield* service.restart.pipe(Effect.tapError(() => rollBack));
         if (outcome === "queued") {
@@ -461,7 +466,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
         }
         if (outcome === "skipped") {
           yield* Console.log(
-            "The installed service was not restarted. Run `aicodev service status` to see why.",
+            "The installed service was not restarted. Run `t3 service status` to see why.",
           );
         }
         started = outcome === "restarted";
@@ -485,7 +490,7 @@ export const upCommand = Command.make("up", {
   ...projectLocationFlags,
   connect: Flag.Boolean("connect").pipe(
     Flag.withDescription(
-      "Allow access through AICodev Connect with your AICodev account. Turn off with --no-connect.",
+      "Allow access through AICodev Connect with your AICODEV account. Turn off with --no-connect.",
     ),
     Flag.optional,
   ),
@@ -503,20 +508,17 @@ export const upCommand = Command.make("up", {
   ),
   headless: headlessFlag,
 }).pipe(
-  Command.withShortDescription("Set up remote access and the aicodev background service."),
+  Command.withShortDescription("Set up remote access and the AICodev background service."),
   Command.withDescription(
-    "Set up remote access and the aicodev background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
+    "Set up remote access and the AICodev background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
   ),
   Command.withExamples([
-    { command: "aicodev up", description: "Choose remote access." },
-    {
-      command: "aicodev up --connect",
-      description: "Turn on AICodev Connect. Keep other settings.",
-    },
-    { command: "aicodev up --lan", description: "Allow LAN access with pairing codes." },
-    { command: "aicodev up --no-lan", description: "Stop LAN access." },
-    { command: "aicodev up --yes", description: "Take the defaults with no questions." },
-    { command: "aicodev status --json", description: "Read the settings from a script." },
+    { command: "t3 up", description: "Choose remote access." },
+    { command: "t3 up --connect", description: "Turn on AICodev Connect. Keep other settings." },
+    { command: "t3 up --lan", description: "Allow LAN access with pairing codes." },
+    { command: "t3 up --no-lan", description: "Stop LAN access." },
+    { command: "t3 up --yes", description: "Take the defaults with no questions." },
+    { command: "t3 status --json", description: "Read the settings from a script." },
   ]),
   Command.withHandler((flags) => runCloudCommand(flags, setUp(flags), { quietLogs: true })),
 );
@@ -527,15 +529,15 @@ export const connectCommand = Command.make("connect", {
   ...hostRequestFlags,
 }).pipe(
   Command.withDescription(
-    "Set up AICodev Connect for this machine. Same as `aicodev up --connect`. With --for, ask a signed-in device to add it instead of signing in here.",
+    "Set up AICodev Connect for this machine. Same as `t3 up --connect`. With --for, ask a signed-in device to add it instead of signing in here.",
   ),
   Command.withExamples([
-    { command: "aicodev connect", description: "Sign in here and turn on AICodev Connect." },
+    { command: "t3 connect", description: "Sign in here and turn on AICodev Connect." },
     {
-      command: "aicodev connect --for you@example.com --json",
+      command: "t3 connect --for you@example.com --json",
       description: "Ask to join that account. Approve from a signed-in device, even hours later.",
     },
-    { command: "aicodev connect request status", description: "Check that request." },
+    { command: "t3 connect request status", description: "Check that request." },
   ]),
   Command.withHandler((flags) =>
     runCloudCommand(
@@ -567,7 +569,7 @@ export const connectCommand = Command.make("connect", {
   Command.withSubcommands([...connectSubcommands, connectRequestCommand]),
 );
 
-/** `aicodev status --json`, for scripts and agents. */
+/** `t3 status --json`, for scripts and agents. */
 const setupJson = (setup: Setup) =>
   JSON.stringify(
     {
@@ -598,8 +600,8 @@ export const statusCommand = Command.make("status", {
 }).pipe(
   Command.withDescription("Show service setup and remote access settings."),
   Command.withExamples([
-    { command: "aicodev status", description: "Show the settings." },
-    { command: "aicodev status --json", description: "Print them for scripts and agents." },
+    { command: "t3 status", description: "Show the settings." },
+    { command: "t3 status --json", description: "Print them for scripts and agents." },
   ]),
   Command.withHandler(
     Effect.fn("cli.status")(function* (flags) {

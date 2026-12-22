@@ -13,7 +13,7 @@ export const FEEDBACK_TRACE_TURNS = 5;
 const reportFields = {
   kind: AgentFeedbackKind,
   subject: Schema.String.annotate({
-    description: "aicodev tool name, `aicodev` command, or `general`.",
+    description: "AICODEV tool name, `t3` command, or `general`.",
   }),
   expected: FeedbackText,
   actual: FeedbackText,
@@ -74,7 +74,7 @@ export const FeedbackAwaitingApproval = Schema.Struct({
 export type FeedbackAwaitingApproval = typeof FeedbackAwaitingApproval.Type;
 
 export const FEEDBACK_OFF_MESSAGE =
-  "Agent feedback is off. Turn it on in aicodev under Settings > Labs, then try again.";
+  "Agent feedback is off. Turn it on in AICodev under Settings > Maintenance, then try again.";
 
 export class FeedbackOffError extends Schema.TaggedError<FeedbackOffError>()(
   "FeedbackOffError",
@@ -89,7 +89,7 @@ export type FeedbackSource = "mcp" | "cli";
 
 // Requested reports count when their card is shown, unprompted ones when stored.
 export const MAX_REPORTS_PER_TURN = 3;
-// Reports from no turn, such as `aicodev feedback`, have no turn to count in.
+// Reports from no turn, such as `t3 feedback`, have no turn to count in.
 export const MAX_REPORTS_OUTSIDE_TURNS_PER_HOUR = 10;
 
 // One machine sends a problem (a subject and the failed call it follows) once in this long, so a
@@ -132,122 +132,125 @@ export class FeedbackStorageError extends Schema.TaggedError<FeedbackStorageErro
   }
 }
 
-/** The MCP client label `aicodev feedback` signs in with, so its reports count as `cli`. */
-export const FEEDBACK_CLI_CLIENT_LABEL = "aicodev feedback cli";
+/** The MCP client label `t3 feedback` signs in with, so its reports count as `cli`. */
+export const FEEDBACK_CLI_CLIENT_LABEL = "t3 feedback cli";
 
-/** Listed `aicodev` command paths a report may name. */
+/** Listed `t3` command paths a report may name. */
 const AICODEV_CLI_COMMANDS: ReadonlyArray<string> = [
-  "aicodev",
-  "aicodev help",
-  "aicodev serve",
-  "aicodev app",
-  "aicodev pair",
-  "aicodev auth",
-  "aicodev auth connect-device",
-  "aicodev auth connect-device approve",
-  "aicodev auth connect-device list",
-  "aicodev auth connect-device revoke",
-  "aicodev auth pairing",
-  "aicodev auth pairing create",
-  "aicodev auth pairing list",
-  "aicodev auth pairing revoke",
-  "aicodev auth session",
-  "aicodev auth session issue",
-  "aicodev auth session list",
-  "aicodev auth session revoke",
-  "aicodev environment",
-  "aicodev environment name",
-  "aicodev environment link",
-  "aicodev environment list",
-  "aicodev environment unlink",
-  "aicodev mcp",
-  "aicodev mcp url",
-  "aicodev browser",
-  "aicodev browser open",
-  "aicodev browser setup",
-  "aicodev project",
-  "aicodev project add",
-  "aicodev project remove",
-  "aicodev project rename",
-  "aicodev thread",
-  "aicodev thread list",
-  "aicodev thread start",
-  "aicodev thread send",
-  "aicodev thread show",
-  "aicodev thread configure",
-  "aicodev feedback",
-  "aicodev feedback list",
-  "aicodev workflow",
-  "aicodev workflow start",
-  "aicodev workflow list",
-  "aicodev workflow show",
-  "aicodev workflow resume",
-  "aicodev workflow cancel",
-  "aicodev workflow signal",
-  "aicodev workflow withdraw",
-  "aicodev workflow questions",
-  "aicodev workflow hooks",
-  "aicodev workflow store",
-  "aicodev workflow store list",
-  "aicodev workflow store set",
-  "aicodev workflow store delete",
-  "aicodev up",
-  "aicodev status",
-  "aicodev service",
-  "aicodev service install",
-  "aicodev service restart",
-  "aicodev service uninstall",
-  "aicodev service status",
-  "aicodev service protect",
-  "aicodev update",
-  "aicodev install",
-  "aicodev uninstall",
-  "aicodev theme",
-  "aicodev theme set",
-  "aicodev theme clear",
-  "aicodev theme show",
-  "aicodev trace",
-  "aicodev trace summary",
-  "aicodev doctor",
-  "aicodev policy",
-  "aicodev policy show",
-  "aicodev policy check",
-  "aicodev policy templates",
-  "aicodev policy settings",
-  "aicodev triage",
-  "aicodev connect",
-  "aicodev connect link",
-  "aicodev connect login",
-  "aicodev connect logout",
-  "aicodev connect publish",
-  "aicodev connect request",
-  "aicodev connect request status",
-  "aicodev connect request cancel",
-  "aicodev connect status",
-  "aicodev connect unlink",
+  "t3",
+  "t3 help",
+  "t3 serve",
+  "t3 app",
+  "t3 pair",
+  "t3 auth",
+  "t3 auth connect-device",
+  "t3 auth connect-device approve",
+  "t3 auth connect-device list",
+  "t3 auth connect-device revoke",
+  "t3 auth pairing",
+  "t3 auth pairing create",
+  "t3 auth pairing list",
+  "t3 auth pairing revoke",
+  "t3 auth session",
+  "t3 auth session issue",
+  "t3 auth session list",
+  "t3 auth session revoke",
+  "t3 environment",
+  "t3 environment name",
+  "t3 environment link",
+  "t3 environment list",
+  "t3 environment unlink",
+  "t3 mcp",
+  "t3 mcp url",
+  "t3 browser",
+  "t3 browser open",
+  "t3 browser setup",
+  "t3 project",
+  "t3 project add",
+  "t3 project remove",
+  "t3 project rename",
+  "t3 thread",
+  "t3 thread list",
+  "t3 thread start",
+  "t3 thread send",
+  "t3 thread show",
+  "t3 thread configure",
+  "t3 usage",
+  "t3 usage limits",
+  "t3 usage tokens",
+  "t3 usage cost",
+  "t3 feedback",
+  "t3 feedback list",
+  "t3 workflow",
+  "t3 workflow start",
+  "t3 workflow list",
+  "t3 workflow show",
+  "t3 workflow resume",
+  "t3 workflow cancel",
+  "t3 workflow signal",
+  "t3 workflow withdraw",
+  "t3 workflow questions",
+  "t3 workflow hooks",
+  "t3 workflow store",
+  "t3 workflow store list",
+  "t3 workflow store set",
+  "t3 workflow store delete",
+  "t3 up",
+  "t3 status",
+  "t3 service",
+  "t3 service install",
+  "t3 service restart",
+  "t3 service uninstall",
+  "t3 service status",
+  "t3 service protect",
+  "t3 update",
+  "t3 install",
+  "t3 uninstall",
+  "t3 theme",
+  "t3 theme set",
+  "t3 theme clear",
+  "t3 theme show",
+  "t3 trace",
+  "t3 trace summary",
+  "t3 doctor",
+  "t3 policy",
+  "t3 policy show",
+  "t3 policy check",
+  "t3 policy templates",
+  "t3 policy settings",
+  "t3 triage",
+  "t3 connect",
+  "t3 connect link",
+  "t3 connect login",
+  "t3 connect logout",
+  "t3 connect publish",
+  "t3 connect request",
+  "t3 connect request status",
+  "t3 connect request cancel",
+  "t3 connect status",
+  "t3 connect unlink",
 ];
 
 export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
-// Codex also registers `aicodev-direct` for tools it keeps out of Code Mode.
-const AICODEV_PREFIX = /^(?:mcp[-_]{1,2})?aicodev(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
+// Codex also registers `t3-code-direct` for AICODEV tools it keeps out of Code Mode.
+const AICODEV_PREFIX = /^(?:mcp[-_]{1,2})?t3[-_]?code(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
-/** The bare name of a registered aicodev tool however a provider prefixed it, else undefined. */
+/** The bare name of a registered AICODEV tool however a provider prefixed it, else undefined. */
 export const resolveAICodevToolName = (name: string, toolNames: ReadonlyArray<string>) => {
-  if (toolNames.includes(name)) return name;
   const tool = resolveAICodevMcpToolId(name) ?? name.replace(AICODEV_PREFIX, "");
   if (toolNames.includes(tool)) return tool;
-  // OpenCode 2 prefixes tools with `<server>-<thread>_`: the longest known name wins.
-  if (!/^aicodev-/iu.test(name)) return undefined;
+  // OpenCode 2 prefixes tools with `t3-code-<thread>_`, underscores and all: the longest name wins.
+  if (!/^t3-code-/iu.test(name)) return undefined;
   return toolNames
     .filter((candidate) => name.endsWith(`_${candidate}`))
     .toSorted((a, b) => b.length - a.length)[0];
 };
 
 /**
- * The stored subject: an aicodev tool, a `aicodev` command, or `general` for anything else. An agent names
+ * The stored subject: a AICODEV tool, a `t3` command, or `general` for anything else. An agent names
  * what it had trouble with, such as a bundled CLI; refusing that loses the report, and storing it
  * would send its free text.
  */

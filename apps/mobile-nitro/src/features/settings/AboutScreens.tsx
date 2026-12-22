@@ -45,10 +45,10 @@ export function AboutScreen() {
         footer={
           isAndroid
             ? m(
-                msg`${{ product: "aicodev" }} for Android, built on NitroUI. It shares ${{ package: "@aicodev/client-runtime" }} with the other clients.`,
+                msg`${{ product: "AICodev" }} for Android, built on NitroUI. It shares ${{ package: "@aicodev/client-runtime" }} with the other clients.`,
               )
             : m(
-                msg`${{ product: "aicodev" }} for iOS, built on NitroUI. It shares ${{ package: "@aicodev/client-runtime" }} with the other clients.`,
+                msg`${{ product: "AICodev" }} for iOS, built on NitroUI. It shares ${{ package: "@aicodev/client-runtime" }} with the other clients.`,
               )
         }
       >
@@ -104,7 +104,7 @@ export function AboutScreen() {
               detail={
                 presentation.serverConfig === null
                   ? m(msg("Not connected"))
-                  : `aicodev ${presentation.serverConfig.environment.serverVersion}`
+                  : `AICodev ${presentation.serverConfig.environment.serverVersion}`
               }
             />
           ))}
@@ -173,11 +173,11 @@ export function ClientStorageScreen() {
         {isAndroid
           ? m(
               msg(
-                "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
+                "This device caches each environment's thread list, opened threads, their images and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
               ),
             )
           : m(
-              msg`This device caches each environment's thread list, opened threads and server config under ${{ path: "Library/Caches/aicodev" }} so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low.`,
+              msg`This device caches each environment's thread list, opened threads, their images and server config under ${{ path: "Library/Caches/aicodev" }} so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low.`,
             )}
       </Note>
       <GroupedSection title={m(msg("Cached environments"))}>

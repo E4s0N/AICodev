@@ -6,6 +6,7 @@ import {
   CheckpointRef,
   CheckpointScopeId,
   NodeId,
+  OrchestrationGetTurnDiffResult,
   type OrchestrationV2Checkpoint,
   type OrchestrationV2CheckpointScope,
   type OrchestrationV2Run,
@@ -19,6 +20,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
 
 import { checkpointRefForScopeOrdinal } from "../orchestration-v2/CheckpointService.ts";
 import * as CommandReceiptStore from "../orchestration-v2/CommandReceiptStore.ts";
@@ -53,7 +55,8 @@ const firstRunId = RunId.make("run:checkpoint-diff-v2:1");
 const secondRunId = RunId.make("run:checkpoint-diff-v2:2");
 const firstScopeId = CheckpointScopeId.make("scope:checkpoint-diff-v2:1");
 const secondScopeId = CheckpointScopeId.make("scope:checkpoint-diff-v2:2");
-const secondRef = CheckpointRef.make("refs/aicodev/test/second");
+const secondRef = CheckpointRef.make("refs/t3/test/second");
+const decodeTurnDiffResult = Schema.decodeEffect(OrchestrationGetTurnDiffResult);
 
 interface SeedCheckpointThreadInput {
   readonly threadId?: ThreadId;
@@ -102,6 +105,7 @@ function layerProjectionRuntime() {
 
 function queryLayer(input: {
   readonly diffCheckpoints?: CheckpointStore.CheckpointStore["Service"]["diffCheckpoints"];
+  readonly hasCheckpointRef?: CheckpointStore.CheckpointStore["Service"]["hasCheckpointRef"];
   readonly authoredPaths?: ReadonlySet<string>;
 }) {
   const baseLayer = layerProjectionRuntime();
@@ -113,6 +117,9 @@ function queryLayer(input: {
           baseLayer,
           checkpointStoreTestLayer({
             diffCheckpoints: input.diffCheckpoints ?? (() => Effect.succeed("diff")),
+            ...(input.hasCheckpointRef === undefined
+              ? {}
+              : { hasCheckpointRef: input.hasCheckpointRef }),
             listAuthoredPaths: () => Effect.succeed(input.authoredPaths ?? null),
           }),
         ),
@@ -153,7 +160,7 @@ it.effect("excludes ready checkpoints from rolled-back runs", () => {
         makeCheckpoint(threadId, firstScopeId, 1, NOW, {
           runId: firstRunId,
           appRunOrdinal: 1,
-          ref: CheckpointRef.make("refs/aicodev/test/first"),
+          ref: CheckpointRef.make("refs/t3/test/first"),
         }),
         ...seed.checkpoints,
       ],
@@ -175,18 +182,21 @@ it.effect("excludes ready checkpoints from rolled-back runs", () => {
   }).pipe(Effect.provide(queryLayer({})));
 });
 
-function makeStoppedRunSeed(stoppedRunCheckpoint: boolean): SeedCheckpointThreadInput {
+function makeStoppedRunSeed(
+  status: "interrupted" | "failed",
+  stoppedRunCheckpoint: boolean,
+): SeedCheckpointThreadInput {
   const thirdRunId = RunId.make("run:checkpoint-diff-v2:3");
   const checkpoint = (ordinalWithinScope: number, runId: RunId | null) =>
     makeCheckpoint(threadId, firstScopeId, ordinalWithinScope, NOW, {
       runId,
       appRunOrdinal: runId === null ? null : ordinalWithinScope,
-      ref: CheckpointRef.make(`refs/aicodev/test/ordinal/${ordinalWithinScope}`),
+      ref: CheckpointRef.make(`refs/t3/test/ordinal/${ordinalWithinScope}`),
     });
   return {
     runs: [
       makeRun(threadId, firstRunId, NOW, { ordinal: 1, status: "completed" }),
-      makeRun(threadId, secondRunId, NOW, { ordinal: 2, status: "interrupted" }),
+      makeRun(threadId, secondRunId, NOW, { ordinal: 2, status }),
       makeRun(threadId, thirdRunId, NOW, { ordinal: 3, status: "completed" }),
     ],
     scopes: [
@@ -195,7 +205,7 @@ function makeStoppedRunSeed(stoppedRunCheckpoint: boolean): SeedCheckpointThread
     ],
     checkpoints: [
       makeCheckpoint(threadId, secondScopeId, 2, NOW, {
-        ref: CheckpointRef.make("refs/aicodev/test/tool/2"),
+        ref: CheckpointRef.make("refs/t3/test/tool/2"),
       }),
       checkpoint(0, null),
       checkpoint(1, firstRunId),
@@ -205,9 +215,13 @@ function makeStoppedRunSeed(stoppedRunCheckpoint: boolean): SeedCheckpointThread
   };
 }
 
-it.effect.each([false, true])(
-  "diffs a stopped run and the turn after it from their checkpoints (stopped run captured: %s)",
-  (stoppedRunCheckpoint) => {
+it.effect.each([
+  { status: "interrupted", stoppedRunCheckpoint: false },
+  { status: "interrupted", stoppedRunCheckpoint: true },
+  { status: "failed", stoppedRunCheckpoint: true },
+] as const)(
+  "diffs a run with status $status and the turn after it from their checkpoints (captured: $stoppedRunCheckpoint)",
+  ({ status, stoppedRunCheckpoint }) => {
     const calls: Array<CheckpointStore.DiffCheckpointsInput> = [];
     const layer = queryLayer({
       diffCheckpoints: (input) =>
@@ -218,7 +232,7 @@ it.effect.each([false, true])(
     });
 
     return Effect.gen(function* () {
-      yield* seedCheckpointThread(makeStoppedRunSeed(stoppedRunCheckpoint));
+      yield* seedCheckpointThread(makeStoppedRunSeed(status, stoppedRunCheckpoint));
       const query = yield* CheckpointDiffQuery.CheckpointDiffQuery;
       const result = yield* query.getTurnDiff({ threadId, fromTurnCount: 2, toTurnCount: 3 });
 
@@ -231,25 +245,25 @@ it.effect.each([false, true])(
           to: input.toCheckpointRef,
         })),
         [
-          { from: "refs/aicodev/test/ordinal/2", to: "refs/aicodev/test/ordinal/3" },
-          { from: "refs/aicodev/test/ordinal/1", to: "refs/aicodev/test/ordinal/3" },
+          { from: "refs/t3/test/ordinal/2", to: "refs/t3/test/ordinal/3" },
+          { from: "refs/t3/test/ordinal/1", to: "refs/t3/test/ordinal/3" },
           {
             from: yield* checkpointRefForScopeOrdinal({
               scopeId: firstScopeId,
               ordinalWithinScope: 0,
             }),
-            to: "refs/aicodev/test/ordinal/3",
+            to: "refs/t3/test/ordinal/3",
           },
         ],
       );
       const stoppedTurn = query.getTurnDiff({ threadId, fromTurnCount: 1, toTurnCount: 2 });
       if (stoppedRunCheckpoint) {
-        // The stopped run's own checkpoint makes it a turn with a diff.
+        // The stopped or failed run's own checkpoint makes it a turn with a diff.
         yield* stoppedTurn;
         const stoppedInput = calls.at(-1)!;
         assert.deepEqual(
           { from: stoppedInput.fromCheckpointRef, to: stoppedInput.toCheckpointRef },
-          { from: "refs/aicodev/test/ordinal/1", to: "refs/aicodev/test/ordinal/2" },
+          { from: "refs/t3/test/ordinal/1", to: "refs/t3/test/ordinal/2" },
         );
         return;
       }
@@ -276,7 +290,7 @@ it.effect("shares the turn and full-thread diff budget across real Git batches",
     const path = yield* Path.Path;
     const process = yield* VcsProcess.VcsProcess;
     const store = yield* CheckpointStore.CheckpointStore;
-    const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "aicodev-diff-aggregate-" });
+    const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-diff-aggregate-" });
     const git = (args: ReadonlyArray<string>, env?: NodeJS.ProcessEnv) =>
       process.run({
         operation: "CheckpointDiffQuery.test.git",
@@ -299,7 +313,7 @@ it.effect("shares the turn and full-thread diff budget across real Git batches",
       scopeId,
       ordinalWithinScope: 0,
     });
-    const toCheckpointRef = CheckpointRef.make("refs/aicodev/test/aggregate-after");
+    const toCheckpointRef = CheckpointRef.make("refs/t3/test/aggregate-after");
     yield* store.captureCheckpoint({ cwd, checkpointRef: fromCheckpointRef });
     // The old commit models files imported by a pull after the baseline was captured.
     yield* fs.writeFileString(path.join(cwd, "upstream.ts"), "imported\n");
@@ -392,7 +406,7 @@ it.effect("adds a patch for each tracked repository that changed in the range", 
       checkpoints: entries.map(([ordinalWithinScope, runId]) =>
         makeCheckpoint(threadId, id, ordinalWithinScope, NOW, {
           runId,
-          ref: CheckpointRef.make(`refs/aicodev/test/${name}/${ordinalWithinScope}`),
+          ref: CheckpointRef.make(`refs/t3/test/${name}/${ordinalWithinScope}`),
         }),
       ),
     };
@@ -407,6 +421,10 @@ it.effect("adds a patch for each tracked repository that changed in the range", 
     [1, firstRunId],
     [2, null],
     [3, thirdRunId],
+  ]);
+  const spaced = repository("spaced", "/work/repo ", [
+    [0, null],
+    [1, firstRunId],
   ]);
   // Nothing before the range's end, so there is no patch to make.
   const nested = repository("ui", "/work/app/packages/ui", [[2, secondRunId]]);
@@ -433,6 +451,7 @@ it.effect("adds a patch for each tracked repository that changed in the range", 
         ...seed.scopes.map((scope) => ({ ...scope, cwd: "/work/app" })),
         sibling.scope,
         earlier.scope,
+        spaced.scope,
         nested.scope,
         later.scope,
       ],
@@ -440,30 +459,39 @@ it.effect("adds a patch for each tracked repository that changed in the range", 
         makeCheckpoint(threadId, firstScopeId, 1, NOW, {
           runId: firstRunId,
           appRunOrdinal: 1,
-          ref: CheckpointRef.make("refs/aicodev/test/first"),
+          ref: CheckpointRef.make("refs/t3/test/first"),
         }),
         ...seed.checkpoints,
         ...sibling.checkpoints,
         ...earlier.checkpoints,
+        ...spaced.checkpoints,
         ...nested.checkpoints,
         ...later.checkpoints,
       ],
     });
 
     const query = yield* CheckpointDiffQuery.CheckpointDiffQuery;
-    const result = yield* query.getTurnDiff({ threadId, fromTurnCount: 0, toTurnCount: 2 });
+    const result = yield* decodeTurnDiffResult(
+      yield* query.getTurnDiff({ threadId, fromTurnCount: 0, toTurnCount: 2 }),
+    );
     assert.deepEqual(result.repositories, [
       {
         name: "earlier",
         repositoryPath: "/work/earlier",
         relativePath: "../earlier",
-        diff: "patch of /work/earlier (refs/aicodev/test/earlier/0..refs/aicodev/test/earlier/1)",
+        diff: "patch of /work/earlier (refs/t3/test/earlier/0..refs/t3/test/earlier/1)",
       },
       {
         name: "shared",
         repositoryPath: "/work/shared",
         relativePath: "../shared",
-        diff: "patch of /work/shared (refs/aicodev/test/shared/1..refs/aicodev/test/shared/2)",
+        diff: "patch of /work/shared (refs/t3/test/shared/1..refs/t3/test/shared/2)",
+      },
+      {
+        name: "spaced",
+        repositoryPath: "/work/repo ",
+        relativePath: "../repo ",
+        diff: "patch of /work/repo  (refs/t3/test/spaced/0..refs/t3/test/spaced/1)",
       },
     ]);
     // The thread's own patch leaves the folder of the repository inside it alone.
@@ -600,6 +628,155 @@ it.effect("resolves the thread baseline after a second root run replaces scope o
           Effect.sync(() => {
             calls.push(input);
             return "two-run diff";
+          }),
+      }),
+    ),
+  );
+});
+
+it.effect(
+  "opens a turn diff from its materialized predecessor when the previous turn row is not ready",
+  () => {
+    const firstRef = CheckpointRef.make("refs/t3/test/ordinal/1");
+    const nextRef = CheckpointRef.make("refs/t3/test/ordinal/2");
+    const calls: Array<CheckpointStore.DiffCheckpointsInput> = [];
+    const availableRefs = new Set<CheckpointRef>([firstRef]);
+
+    return Effect.gen(function* () {
+      yield* seedCheckpointThread({
+        runs: [
+          makeRun(threadId, firstRunId, NOW, { ordinal: 1, status: "completed" }),
+          makeRun(threadId, secondRunId, NOW, { ordinal: 2, status: "completed" }),
+        ],
+        scopes: [makeCheckpointScope(threadId, firstScopeId, NOW, { runId: secondRunId })],
+        checkpoints: [
+          makeCheckpoint(threadId, firstScopeId, 1, NOW, {
+            runId: firstRunId,
+            appRunOrdinal: 1,
+            status: "missing",
+            ref: firstRef,
+          }),
+          makeCheckpoint(threadId, firstScopeId, 2, NOW, {
+            runId: secondRunId,
+            appRunOrdinal: 2,
+            status: "ready",
+            ref: nextRef,
+          }),
+        ],
+      });
+
+      const query = yield* CheckpointDiffQuery.CheckpointDiffQuery;
+      const fromParent = yield* query.getTurnDiff({ threadId, fromTurnCount: 1, toTurnCount: 2 });
+      assert.strictEqual(fromParent.diff, "recovered diff");
+      assert.deepEqual(
+        calls.map((input) => ({ from: input.fromCheckpointRef, to: input.toCheckpointRef })),
+        [{ from: firstRef, to: nextRef }],
+      );
+
+      availableRefs.delete(firstRef);
+      const error = yield* query
+        .getTurnDiff({ threadId, fromTurnCount: 1, toTurnCount: 2 })
+        .pipe(Effect.flip);
+      assert.instanceOf(error, CheckpointRefUnavailableError);
+      assert.deepEqual(
+        { checkpoint: error.checkpoint, turnCount: error.turnCount },
+        { checkpoint: "from", turnCount: 1 },
+      );
+    }).pipe(
+      Effect.provide(
+        queryLayer({
+          hasCheckpointRef: ({ checkpointRef }) => Effect.succeed(availableRefs.has(checkpointRef)),
+          diffCheckpoints: (input) =>
+            Effect.sync(() => {
+              calls.push(input);
+              return "recovered diff";
+            }),
+        }),
+      ),
+    );
+  },
+);
+
+it.effect("resolves full-thread and multi-turn diffs after initializing Git mid-thread", () => {
+  const thirdRunId = RunId.make("run:checkpoint-diff-v2:3");
+  const firstRef = CheckpointRef.make("refs/t3/test/ordinal/1");
+  const secondRef = CheckpointRef.make("refs/t3/test/ordinal/2");
+  const thirdRef = CheckpointRef.make("refs/t3/test/ordinal/3");
+  const calls: Array<{ readonly from: CheckpointRef; readonly to: CheckpointRef }> = [];
+  const availableRefs = new Set<CheckpointRef>([firstRef, secondRef, thirdRef]);
+
+  return Effect.gen(function* () {
+    const baselineRef = yield* checkpointRefForScopeOrdinal({
+      scopeId: firstScopeId,
+      ordinalWithinScope: 0,
+    });
+    yield* seedCheckpointThread({
+      runs: [
+        makeRun(threadId, firstRunId, NOW, { ordinal: 1, status: "completed" }),
+        makeRun(threadId, secondRunId, NOW, { ordinal: 2, status: "completed" }),
+        makeRun(threadId, thirdRunId, NOW, { ordinal: 3, status: "completed" }),
+      ],
+      scopes: [makeCheckpointScope(threadId, firstScopeId, NOW, { runId: thirdRunId })],
+      checkpoints: [
+        makeCheckpoint(threadId, firstScopeId, 0, NOW, { status: "missing", ref: baselineRef }),
+        makeCheckpoint(threadId, firstScopeId, 1, NOW, {
+          runId: firstRunId,
+          appRunOrdinal: 1,
+          status: "missing",
+          ref: firstRef,
+        }),
+        makeCheckpoint(threadId, firstScopeId, 2, NOW, {
+          runId: secondRunId,
+          appRunOrdinal: 2,
+          ref: secondRef,
+        }),
+        makeCheckpoint(threadId, firstScopeId, 3, NOW, {
+          runId: thirdRunId,
+          appRunOrdinal: 3,
+          ref: thirdRef,
+        }),
+      ],
+    });
+
+    const query = yield* CheckpointDiffQuery.CheckpointDiffQuery;
+    yield* query.getFullThreadDiff({ threadId, toTurnCount: 3 });
+    yield* query.getTurnDiff({ threadId, fromTurnCount: 1, toTurnCount: 3 });
+    assert.deepEqual(calls, [
+      { from: firstRef, to: thirdRef },
+      { from: firstRef, to: thirdRef },
+    ]);
+
+    availableRefs.delete(firstRef);
+    const multiTurnError = yield* query
+      .getTurnDiff({ threadId, fromTurnCount: 1, toTurnCount: 3 })
+      .pipe(Effect.flip);
+    assert.instanceOf(multiTurnError, CheckpointRefUnavailableError);
+    assert.deepEqual(
+      { checkpoint: multiTurnError.checkpoint, turnCount: multiTurnError.turnCount },
+      { checkpoint: "from", turnCount: 1 },
+    );
+    const fullToTwoError = yield* query
+      .getFullThreadDiff({ threadId, toTurnCount: 2 })
+      .pipe(Effect.flip);
+    assert.instanceOf(fullToTwoError, CheckpointRefUnavailableError);
+    assert.deepEqual(
+      { checkpoint: fullToTwoError.checkpoint, turnCount: fullToTwoError.turnCount },
+      { checkpoint: "from", turnCount: 0 },
+    );
+    yield* query.getFullThreadDiff({ threadId, toTurnCount: 3 });
+    assert.deepEqual(calls.at(-1), { from: secondRef, to: thirdRef });
+
+    availableRefs.add(baselineRef);
+    yield* query.getFullThreadDiff({ threadId, toTurnCount: 3 });
+    assert.deepEqual(calls.at(-1), { from: baselineRef, to: thirdRef });
+  }).pipe(
+    Effect.provide(
+      queryLayer({
+        hasCheckpointRef: ({ checkpointRef }) => Effect.succeed(availableRefs.has(checkpointRef)),
+        diffCheckpoints: (input) =>
+          Effect.sync(() => {
+            calls.push({ from: input.fromCheckpointRef, to: input.toCheckpointRef });
+            return "recovered diff";
           }),
       }),
     ),

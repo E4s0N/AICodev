@@ -198,6 +198,11 @@ it.effect(
           'AICodev.workflow("late", { version: 1, payload: AICodev.Tick, triggers: [AICodev.daily("9am")] }, () => Effect.void);\n',
         );
         assert.include(late.problems[0]?.message ?? "", "24-hour time");
+        const weekday = yield* definitions.save(
+          "weekday.ts",
+          'AICODEV.workflow("weekday", { version: 1, payload: AICODEV.Tick, triggers: [AICODEV.daily("09:00", 1)] }, () => Effect.void);\n',
+        );
+        assert.include(weekday.problems[0]?.message ?? "", "options must be an object");
         const banana = yield* definitions.save(
           "banana.ts",
           'AICodev.workflow("banana", { version: 1, payload: AICodev.Tick, triggers: [AICodev.every("banana")] }, () => Effect.void);\n',

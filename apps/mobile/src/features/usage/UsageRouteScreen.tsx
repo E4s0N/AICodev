@@ -25,7 +25,11 @@ import {
   formatUsd,
   makeWindow,
 } from "@aicodev/shared/usageFormat";
-import { formatUsageContractMismatch, usageSourceMessages } from "@aicodev/shared/usageFormatCopy";
+import {
+  formatUsageContractMismatch,
+  formatCacheSavings,
+  usageSourceMessages,
+} from "@aicodev/shared/usageFormatCopy";
 import {
   msg,
   T,
@@ -547,7 +551,7 @@ function ChartCard(props: {
       className={`gap-4 rounded-[24px] border-continuous bg-grouped-card p-4${props.fill ? " flex-1" : ""}`}
     >
       {props.title ? (
-        <Text className="text-sm font-aicodev-medium text-foreground">{props.title}</Text>
+        <Text className="text-sm font-t3-medium text-foreground">{props.title}</Text>
       ) : (
         <UsageSummary merged={merged} metric={metric} />
       )}
@@ -617,7 +621,7 @@ function UsageSummary({
       className="gap-0.5"
     >
       <Text
-        className="text-4xl font-aicodev-bold tabular-nums text-foreground"
+        className="text-4xl font-t3-bold tabular-nums text-foreground"
         adjustsFontSizeToFit
         numberOfLines={1}
       >
@@ -695,7 +699,7 @@ function UsageRows({
           >
             <ProviderIcon provider={provider === "claude" ? "claudeAgent" : provider} size={20} />
             <View className="min-w-0 flex-1 gap-0.5">
-              <Text className="text-base font-aicodev-medium text-foreground" numberOfLines={2}>
+              <Text className="text-base font-t3-medium text-foreground" numberOfLines={2}>
                 {name}
               </Text>
               <View className="flex-row items-center gap-1.5">
@@ -711,7 +715,7 @@ function UsageRows({
               </View>
             </View>
             <View className="max-w-[46%] items-end gap-0.5">
-              <Text className="text-base font-aicodev-medium tabular-nums text-foreground">
+              <Text className="text-base font-t3-medium tabular-nums text-foreground">
                 {cost ? amount : tokens}
               </Text>
               <Text className="text-sm tabular-nums text-foreground-muted">
@@ -732,6 +736,7 @@ function TotalsSection(props: {
 }) {
   const { merged } = props;
   const gt = useGT();
+  const m = useMessages();
   const locale = useFormattingLocale();
   const activePeriods = (props.isPast24Hours ? merged.hourly : merged.daily).filter(
     (period) => period.totalTokens > 0,
@@ -757,9 +762,9 @@ function TotalsSection(props: {
         <MetricCell
           columns={props.columns}
           label={gt`Cache savings`}
-          value={formatUsd(merged.costQuality.cacheSavingsUsd, locale)}
+          value={formatCacheSavings(merged.costQuality, m, locale)}
           detail={
-            merged.costUsd > 0
+            merged.costQuality.cacheSavingsStatus === "complete" && merged.costUsd > 0
               ? gt`${{
                   ratio: new Intl.NumberFormat(locale, {
                     minimumFractionDigits: 1,
@@ -962,9 +967,7 @@ function MetricCell(props: {
   return (
     <View accessible className="gap-0.5 px-2" style={{ width: `${100 / props.columns}%` }}>
       <Text className="text-sm text-foreground-muted">{props.label}</Text>
-      <Text className="text-xl font-aicodev-medium tabular-nums text-foreground">
-        {props.value}
-      </Text>
+      <Text className="text-xl font-t3-medium tabular-nums text-foreground">{props.value}</Text>
       {props.detail ? (
         <Text className="text-xs text-foreground-tertiary">{props.detail}</Text>
       ) : null}

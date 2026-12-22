@@ -10,6 +10,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Random from "effect/Random";
 import * as Schedule from "effect/Schedule";
 import { CliError } from "effect/cli";
 import { HttpClient } from "effect/http";
@@ -24,6 +25,7 @@ import { acquireServiceSelectionLock } from "./serviceSelectionLock.ts";
 import { RESTORE_OOMD_WATCH_SCRIPT } from "./userManagerOom.ts";
 import {
   publishServiceLauncher,
+  restoreMarkerPath,
   serviceLauncherDir,
   serviceLauncherIsRunning,
   serviceLauncherLockPath,
@@ -66,8 +68,8 @@ export {
 const BOOT_SERVICE_NAME = "aicodev";
 export const BOOT_SERVICE_UNIT_FILE = `${BOOT_SERVICE_NAME}.service`;
 // `.service` suffix keeps the label distinct from the desktop app's bundle id
-// (cn.aicodev.desktop), so launchd and TCC records never collide.
-export const BOOT_SERVICE_LAUNCHD_LABEL = "cn.aicodev.desktop.service";
+// (com.t3tools.aicodev), so launchd and TCC records never collide.
+export const BOOT_SERVICE_LAUNCHD_LABEL = "com.t3tools.aicodev.service";
 export const BOOT_SERVICE_PLIST_FILE = `${BOOT_SERVICE_LAUNCHD_LABEL}.plist`;
 export const BOOT_SERVICE_LOG_FILE = "boot-service.log";
 /** `schtasks /Query /HRESULT` exits with this when the task is not registered. */
@@ -101,7 +103,7 @@ export interface BootServicePlan {
 }
 
 // systemd refuses an executable with a quote, backslash or control character even when
-// quoted. The executable lives under the aicodev home, so this also catches a home with a newline.
+// quoted. The executable lives under the AICODEV home, so this also catches a home with a newline.
 const systemdUnsafeValue = (plan: BootServicePlan) =>
   /[\x00-\x1f\x7f"'\\]/.test(plan.program[0] ?? "");
 
@@ -113,7 +115,7 @@ export function renderBootServiceUnit(plan: BootServicePlan): string {
   // The user manager has no reliable network-online target; server networking retries itself.
   return [
     "[Unit]",
-    "Description=aicodev server",
+    "Description=AICodev server",
     "StartLimitIntervalSec=300",
     "StartLimitBurst=5",
     "",
@@ -140,7 +142,7 @@ export function renderBootServiceUnit(plan: BootServicePlan): string {
     // protection of user.slice and user@.service, which only root can grant.
     "MemoryLow=1536M",
     // A user manager's own score, the lowest it may set: below its other services (200) and agents (300).
-    // `aicodev service protect` lowers it further through a drop-in.
+    // `t3 service protect` lowers it further through a drop-in.
     "OOMScoreAdjust=100",
     `StandardOutput=append:${escapeSystemdSpecifiers(plan.logPath)}`,
     `StandardError=append:${escapeSystemdSpecifiers(plan.logPath)}`,
@@ -156,60 +158,87 @@ function escapeXmlText(value: string): string {
 }
 
 /** Launch agents cannot rely on the user's shell or PATH. */
-export function renderBootServicePlist(
-  plan: BootServicePlan,
-  options: { readonly homeDir: string; readonly environmentPath: string },
-): string {
-  // Allow 90s stops for update handoffs.
-  // Interactive avoids background throttling.
-  // AbandonProcessGroup=false reaps agents only on launcher exit, preserving them across child updates.
+function renderLaunchAgentPlist(agent: {
+  readonly label: string;
+  readonly program: ReadonlyArray<string>;
+  readonly environment: Readonly<Record<string, string | undefined>>;
+  readonly homeDir: string;
+  readonly logPath: string;
+  readonly keepAlive: boolean;
+  readonly extraKeys?: ReadonlyArray<string>;
+}): string {
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">`,
     `<plist version="1.0">`,
     `<dict>`,
     `  <key>Label</key>`,
-    `  <string>${BOOT_SERVICE_LAUNCHD_LABEL}</string>`,
+    `  <string>${agent.label}</string>`,
     `  <key>ProgramArguments</key>`,
     `  <array>`,
-    ...plan.program.map((argument) => `    <string>${escapeXmlText(argument)}</string>`),
+    ...agent.program.map((argument) => `    <string>${escapeXmlText(argument)}</string>`),
     `  </array>`,
     `  <key>EnvironmentVariables</key>`,
     `  <dict>`,
-    `    <key>PATH</key>`,
-    `    <string>${escapeXmlText(options.environmentPath)}</string>`,
-    `    <key>AICODEV_HOME</key>`,
-    `    <string>${escapeXmlText(plan.baseDir)}</string>`,
-    ...(plan.installBinDir === undefined
-      ? []
-      : [
-          `    <key>AICODEV_INSTALL_BIN_DIR</key>`,
-          `    <string>${escapeXmlText(plan.installBinDir)}</string>`,
-        ]),
-    `    <key>${SERVICE_UNIT_ENV}</key>`,
-    `    <string>${BOOT_SERVICE_PLIST_FILE}</string>`,
+    ...Object.entries(agent.environment).flatMap(([name, value]) =>
+      value === undefined
+        ? []
+        : [`    <key>${name}</key>`, `    <string>${escapeXmlText(value)}</string>`],
+    ),
     `  </dict>`,
     `  <key>WorkingDirectory</key>`,
-    `  <string>${escapeXmlText(options.homeDir)}</string>`,
+    `  <string>${escapeXmlText(agent.homeDir)}</string>`,
     `  <key>RunAtLoad</key>`,
     `  <true/>`,
     `  <key>KeepAlive</key>`,
-    `  <true/>`,
-    `  <key>ThrottleInterval</key>`,
-    `  <integer>5</integer>`,
-    `  <key>ExitTimeOut</key>`,
-    `  <integer>90</integer>`,
-    `  <key>ProcessType</key>`,
-    `  <string>Interactive</string>`,
+    `  <${agent.keepAlive}/>`,
+    ...(agent.extraKeys ?? []),
     `  <key>StandardOutPath</key>`,
-    `  <string>${escapeXmlText(plan.logPath)}</string>`,
+    `  <string>${escapeXmlText(agent.logPath)}</string>`,
     `  <key>StandardErrorPath</key>`,
-    `  <string>${escapeXmlText(plan.logPath)}</string>`,
+    `  <string>${escapeXmlText(agent.logPath)}</string>`,
     `</dict>`,
     `</plist>`,
     ``,
   ].join("\n");
 }
+
+export function renderBootServicePlist(
+  plan: BootServicePlan,
+  options: { readonly homeDir: string; readonly environmentPath: string },
+): string {
+  return renderLaunchAgentPlist({
+    label: BOOT_SERVICE_LAUNCHD_LABEL,
+    program: plan.program,
+    environment: {
+      PATH: options.environmentPath,
+      AICODEV_HOME: plan.baseDir,
+      AICODEV_INSTALL_BIN_DIR: plan.installBinDir,
+      [SERVICE_UNIT_ENV]: BOOT_SERVICE_PLIST_FILE,
+    },
+    homeDir: options.homeDir,
+    logPath: plan.logPath,
+    keepAlive: true,
+    // Allow 90s stops for update handoffs.
+    // Interactive avoids background throttling.
+    // AbandonProcessGroup=false reaps agents only on launcher exit, preserving them across child updates.
+    extraKeys: [
+      `  <key>ThrottleInterval</key>`,
+      `  <integer>5</integer>`,
+      `  <key>ExitTimeOut</key>`,
+      `  <integer>90</integer>`,
+      `  <key>ProcessType</key>`,
+      `  <string>Interactive</string>`,
+    ],
+  });
+}
+
+const LAUNCHD_HANDOFF_SCRIPT =
+  'plist=$1; target=$2; shift 2; "$@"; status=$?; rm -f "$plist"; launchctl bootout "$target" >/dev/null 2>&1 || true; exit "$status"';
+
+// Shell, not `t3 service restart`: the unit's launcher copy lacks the modules a CLI command loads.
+const LAUNCHD_RELOAD_SCRIPT =
+  'launchctl bootout --wait "$1"; launchctl enable "$1"; launchctl bootstrap "$2" "$3" || launchctl bootstrap "$2" "$3"';
 
 /**
  * Task Scheduler can neither set variables nor redirect output, so the launcher takes them as
@@ -237,7 +266,7 @@ export function renderBootServiceTask(
   return [
     `<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">`,
     `  <RegistrationInfo>`,
-    `    <Description>aicodev server</Description>`,
+    `    <Description>AICodev server</Description>`,
     `  </RegistrationInfo>`,
     `  <Triggers>`,
     `    <LogonTrigger>`,
@@ -485,6 +514,8 @@ export interface WindowsSession {
 interface WindowsTaskSteps {
   /** Disables the task, or the repeating trigger restarts a service that should stay stopped. */
   readonly disable: Effect.Effect<void, BootServiceCommandError>;
+  /** Enables the task, registering it again if it was deleted. */
+  readonly enable: Effect.Effect<void, BootServiceCommandError>;
   /** Ends the task and waits for its launcher to exit; Task Scheduler does not wait. */
   readonly stopLauncher: Effect.Effect<void, BootServiceCommandError>;
   readonly remove: Effect.Effect<void, BootServiceCommandError>;
@@ -528,11 +559,7 @@ function schtasksManager(input: {
     // Registration also enables the task.
     activate: [register, run],
     restart: [
-      {
-        step: "enabling the scheduled task",
-        command: schtasks,
-        args: ["/Change", ...task, "/ENABLE"],
-      },
+      { step: "enabling the scheduled task", run: input.steps.enable },
       { ...run, step: "restarting the service after a failed update" },
     ],
     // Ending the task kills only its console host; the launcher sees the console close and
@@ -589,6 +616,45 @@ function selectBootServiceManager(input: {
     });
   }
   return undefined;
+}
+
+// Single quotes only: Windows argument quoting would escape double quotes for PowerShell's parser.
+const LIST_SERVICE_LAUNCHERS_SCRIPT =
+  "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); " +
+  "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process " +
+  "-Filter 'CommandLine LIKE ''%service-launcher%''' " +
+  "| Select-Object ProcessId, ParentProcessId, Name, CommandLine)";
+
+const WindowsProcess = Schema.Struct({
+  ProcessId: Schema.Number,
+  ParentProcessId: Schema.Number,
+  Name: Schema.String,
+  CommandLine: Schema.NullOr(Schema.String),
+});
+
+const decodeWindowsProcesses = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(Schema.Array(WindowsProcess)),
+);
+
+/**
+ * The console hosts still running a launcher for `baseDir`. A host keeps the task's own quoting
+ * of the launcher's arguments; the launcher's command line is quoted again by conhost.
+ */
+function launcherConsoleHostsOf(
+  processes: ReadonlyArray<typeof WindowsProcess.Type>,
+  baseDir: string,
+): ReadonlyArray<number> {
+  const launcherArguments = ["__service-launcher", "--base-dir", baseDir]
+    .map(quoteWindowsArgument)
+    .join(" ")
+    .toLowerCase();
+  return processes.flatMap((host) =>
+    host.Name.toLowerCase() === "conhost.exe" &&
+    ` ${host.CommandLine?.toLowerCase() ?? ""} `.includes(` ${launcherArguments} `) &&
+    processes.some((launcher) => launcher.ParentProcessId === host.ProcessId)
+      ? [host.ProcessId]
+      : [],
+  );
 }
 
 const decodeSystemdUnitPaths = Schema.decodeUnknownEffect(
@@ -667,7 +733,7 @@ export class BootServiceInstallError extends Schema.TaggedError<BootServiceInsta
   { cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return "Could not set up the aicodev background service.";
+    return "Could not set up the AICodev background service.";
   }
 }
 
@@ -684,17 +750,17 @@ type BootServiceProblem = typeof BootServiceProblem.Type;
 export function formatBootServiceProblem(
   problem: BootServiceProblem,
   commands: { readonly install: string; readonly restart: string } = {
-    install: "aicodev service install",
-    restart: "aicodev service restart",
+    install: "t3 service install",
+    restart: "t3 service restart",
   },
 ): string {
   switch (problem) {
     case "user-manager-unavailable":
-      return "Cannot reach the systemd user manager. Run `systemctl --user status` in a login session for the service user. Install your distribution's systemd user-session support if it is missing; do not run AICodev with sudo.";
+      return "Cannot reach the systemd user manager. Run `systemctl --user status` in a login session for the service user. Install your distribution's systemd user-session support if it is missing; do not run AICODEV with sudo.";
     case "linger-unavailable":
       return 'Cannot check whether this user can run services after logout. Run `loginctl show-user "$(id -un)" --property=Linger` and check that systemd-logind is available.';
     case "linger-disabled":
-      return 'Lingering is disabled. aicodev will stop when your last login session ends and will not start at boot. Run `sudo loginctl enable-linger "$(id -un)"` on this machine, then retry the service command as your normal user.';
+      return 'Lingering is disabled. AICodev will stop when your last login session ends and will not start at boot. Run `sudo loginctl enable-linger "$(id -un)"` on this machine, then retry the service command as your normal user.';
     case "service-disabled":
       return `The service is not enabled to start automatically. Run \`${commands.install}\` to repair it.`;
     case "service-stopped":
@@ -733,7 +799,7 @@ export class BootServiceDowngradeRefusedError extends Schema.TaggedError<BootSer
   },
 ) {
   override get message(): string {
-    return `Refusing to replace @aicodev/cli@${this.installedVersion} with older @aicodev/cli@${this.targetVersion}. Run the command again with --allow-downgrade to continue.`;
+    return `Refusing to replace t3@${this.installedVersion} with older t3@${this.targetVersion}. Run the command again with --allow-downgrade to continue.`;
   }
 }
 
@@ -748,7 +814,7 @@ export class BootServiceOtherBaseDirError extends Schema.TaggedError<BootService
   },
 ) {
   override get message(): string {
-    return `The aicodev service on this machine serves ${this.installedBaseDir}, not ${this.baseDir}. Pass ${formatBootServiceBaseDirOption(this.installedBaseDir)} to manage it, or run \`aicodev service uninstall ${formatBootServiceBaseDirOption(this.installedBaseDir)}\` first to move it; both data directories are kept.`;
+    return `The AICodev service on this machine serves ${this.installedBaseDir}, not ${this.baseDir}. Pass ${formatBootServiceBaseDirOption(this.installedBaseDir)} to manage it, or run \`t3 service uninstall ${formatBootServiceBaseDirOption(this.installedBaseDir)}\` first to move it; both data directories are kept.`;
   }
 
   // A refusal the user fixes by rerunning, so the CLI prints the message, not a stack trace.
@@ -762,7 +828,7 @@ export class BootServiceBaseDirUnsupportedError extends Schema.TaggedError<BootS
   { baseDir: Schema.String },
 ) {
   override get message(): string {
-    return `systemd cannot run aicodev from ${JSON.stringify(this.baseDir)}: the path contains a quote, backslash or control character. Choose another aicodev home with --base-dir.`;
+    return `systemd cannot run AICodev from ${JSON.stringify(this.baseDir)}: the path contains a quote, backslash or control character. Choose another AICODEV home with --base-dir.`;
   }
 
   override get [CliError.userMessage]() {
@@ -787,7 +853,7 @@ export interface BootServiceStatus {
   readonly current: boolean;
   readonly installedVersion?: string;
   readonly installedBaseDir?: string;
-  /** Set when the installed unit serves a different aicodev home than this CLI. */
+  /** Set when the installed unit serves a different AICODEV home than this CLI. */
   readonly otherBaseDir?: string;
   readonly problems?: ReadonlyArray<BootServiceProblem>;
   readonly unitPath: string;
@@ -852,9 +918,11 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
   // Root under sudo must not reach or start a separate root service.
   const rootUnderSudo =
     uid === 0 && (yield* Config.String("SUDO_USER").pipe(Config.withDefault(""))) !== "";
-  const runningInsideService = [BOOT_SERVICE_UNIT_FILE, BOOT_SERVICE_TASK_FILE].includes(
-    yield* Config.String(SERVICE_UNIT_ENV).pipe(Config.withDefault("")),
-  );
+  const runningInsideService = [
+    BOOT_SERVICE_UNIT_FILE,
+    BOOT_SERVICE_PLIST_FILE,
+    BOOT_SERVICE_TASK_FILE,
+  ].includes(yield* Config.String(SERVICE_UNIT_ENV).pipe(Config.withDefault("")));
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const processRunner = yield* ProcessRunner.ProcessRunner;
@@ -914,7 +982,7 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
       }),
   );
   // During an update, the running CLI and a PATH inherited from the service name the runtime
-  // being replaced, possibly through another spelling of a symlinked aicodev home. The service and
+  // being replaced, possibly through another spelling of a symlinked AICODEV home. The service and
   // its agent shells should find the runtime it starts.
   const realVersionsDir = yield* canonicalPath(versionsDir);
   // The npm launcher runs its default home's runtime even when installing for another home.
@@ -957,13 +1025,23 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
       (yield* windowsVariable("SystemRoot")) || (yield* windowsVariable("windir")) || "C:\\Windows",
   };
   // The unit is per user, so the launcher to stop is the one serving the installed unit's home.
+  const installedBaseDirOf = (unit: Option.Option<string>) =>
+    Option.getOrUndefined(Option.flatMapNullishOr(unit, bootServiceBaseDirOf)) ?? input.baseDir;
   const launcherLockPath = (unit: Option.Option<string>) =>
-    serviceLauncherLockPath(
-      Option.getOrUndefined(Option.flatMapNullishOr(unit, bootServiceBaseDirOf)) ?? input.baseDir,
-    );
+    serviceLauncherLockPath(installedBaseDirOf(unit));
   const windowsTask = ["/TN", windowsSession.taskName];
   const schtasks = schtasksPath(windowsSession.systemRoot);
-  /** Runs a command that changes the task; a task that is not registered has nothing to change. */
+  const taskkill = `${windowsSession.systemRoot}\\System32\\taskkill.exe`;
+  const powershell = `${windowsSession.systemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+  const registerWindowsTask = (xmlPath: string) =>
+    runStep("registering the scheduled task", schtasks, [
+      "/Create",
+      "/XML",
+      xmlPath,
+      ...windowsTask,
+      "/F",
+    ]);
+  /** Runs a command that changes the task; false when the task is not registered. */
   const changeWindowsTask = Effect.fn("cloud.boot_service.change_windows_task")(function* (
     step: string,
     verb: string,
@@ -973,7 +1051,7 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
     const changed = yield* runner
       .run({ command: schtasks, args: [verb, ...windowsTask, flag] })
       .pipe(Effect.mapError(toError));
-    if (changed.code === 0) return;
+    if (changed.code === 0) return true;
     const queried = yield* runner
       .run({
         command: schtasks,
@@ -981,7 +1059,7 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
         timeout: Duration.seconds(5),
       })
       .pipe(Effect.mapError(toError));
-    if (Number(queried.code) >>> 0 === WINDOWS_TASK_NOT_FOUND) return;
+    if (Number(queried.code) >>> 0 === WINDOWS_TASK_NOT_FOUND) return false;
     return yield* new BootServiceCommandError({
       step,
       exitCode: Number(changed.code),
@@ -989,6 +1067,14 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
       stderrLength: changed.stderr.length,
     });
   });
+  // A repair can stop a launcher whose task was deleted; starting it again needs the task.
+  const enableWindowsTask = changeWindowsTask(
+    "enabling the scheduled task",
+    "/Change",
+    "/ENABLE",
+  ).pipe(
+    Effect.flatMap((registered) => (registered ? Effect.void : registerWindowsTask(unitPath))),
+  );
   // Under the unit lease: a launcher registering its task again reads whether it is disabled
   // first, and must not do that around this.
   const disableWindowsTask = Effect.suspend(() =>
@@ -998,7 +1084,10 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
         catch: (cause) =>
           new BootServiceCommandError({ step: "disabling the scheduled task", cause }),
       }),
-      () => changeWindowsTask("disabling the scheduled task", "/Change", "/DISABLE"),
+      () =>
+        changeWindowsTask("disabling the scheduled task", "/Change", "/DISABLE").pipe(
+          Effect.asVoid,
+        ),
       (release) => Effect.sync(release),
     ),
   );
@@ -1010,21 +1099,13 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
   const refreshWindowsTask = Effect.fn("cloud.boot_service.refresh_windows_task")(function* (
     unit: string,
   ) {
-    const register = (xmlPath: string) =>
-      runStep("registering the scheduled task", schtasks, [
-        "/Create",
-        "/XML",
-        xmlPath,
-        ...windowsTask,
-        "/F",
-      ]);
     const registered = yield* probe(schtasks, ["/Query", ...windowsTask, "/XML"]);
     if (
       Option.isSome(registered) &&
       registered.value.code === 0 &&
       !serviceTaskIsDisabled(registered.value.stdout)
     ) {
-      return yield* register(unitPath);
+      return yield* registerWindowsTask(unitPath);
     }
     return yield* Effect.scoped(
       Effect.gen(function* () {
@@ -1033,7 +1114,7 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
           prefix: ".service-task-",
         });
         yield* fs.writeFile(disabledPath, encodeServiceTask(disabledServiceTask(unit)));
-        yield* register(disabledPath);
+        yield* registerWindowsTask(disabledPath);
       }),
     );
   });
@@ -1041,9 +1122,31 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
   // Task Scheduler then reports the task stopped at once, so the lock says when it really is.
   const stopWindowsLauncher = Effect.gen(function* () {
     const unit = yield* readUnit().pipe(Effect.option);
-    yield* runner.run({ command: schtasks, args: ["/End", ...windowsTask] }).pipe(Effect.ignore);
+    const lockPath = launcherLockPath(unit);
+    const ended = yield* runner
+      .run({ command: schtasks, args: ["/End", ...windowsTask] })
+      .pipe(Effect.option);
+    // A launcher whose task was deleted while it ran is out of /End's reach; closing its console
+    // host stops it the same way.
+    if (Option.isNone(ended) || ended.value.code !== 0) {
+      const processes = yield* runner
+        .run({
+          command: powershell,
+          args: ["-NoProfile", "-NonInteractive", "-Command", LIST_SERVICE_LAUNCHERS_SCRIPT],
+          timeout: Duration.seconds(30),
+        })
+        .pipe(
+          Effect.flatMap((listed) => decodeWindowsProcesses(listed.stdout.trim() || "[]")),
+          Effect.orElseSucceed(() => []),
+        );
+      for (const consoleHost of launcherConsoleHostsOf(processes, installedBaseDirOf(unit))) {
+        yield* runner
+          .run({ command: taskkill, args: ["/PID", String(consoleHost), "/F"] })
+          .pipe(Effect.ignore);
+      }
+    }
     yield* Effect.tryPromise({
-      try: (signal) => waitForServiceLauncherExit(launcherLockPath(unit), signal),
+      try: (signal) => waitForServiceLauncherExit(lockPath, signal),
       catch: (cause) =>
         new BootServiceCommandError({ step: "stopping the installed service", cause }),
     });
@@ -1066,8 +1169,11 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
               session: windowsSession,
               steps: {
                 disable: disableWindowsTask,
+                enable: enableWindowsTask,
                 stopLauncher: stopWindowsLauncher,
-                remove: changeWindowsTask("removing the scheduled task", "/Delete", "/F"),
+                remove: changeWindowsTask("removing the scheduled task", "/Delete", "/F").pipe(
+                  Effect.asVoid,
+                ),
               },
             },
           }),
@@ -1199,10 +1305,17 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
     runner.run({ command, args, timeout: Duration.seconds(5) }).pipe(Effect.option);
   const succeeded = (result: Option.Option<ProcessRunner.ProcessRunOutput>) =>
     Option.isSome(result) && result.value.code === 0;
-  const launchdJobLoaded = probe("launchctl", [
+  const launchdJobState = probe("launchctl", [
     "print",
     `gui/${uid}/${BOOT_SERVICE_LAUNCHD_LABEL}`,
-  ]).pipe(Effect.map(succeeded));
+  ]).pipe(
+    Effect.map((result) => {
+      if (succeeded(result)) return "loaded";
+      // launchctl exits 113 when the service is absent from the gui domain.
+      return Option.isSome(result) && result.value.code === 113 ? "unloaded" : "unknown";
+    }),
+  );
+  const launchdJobLoaded = Effect.map(launchdJobState, (state) => state === "loaded");
   const readLaunchdProblems = Effect.fn("cloud.boot_service.read_launchd_problems")(function* () {
     const [loaded, disabled] = yield* Effect.all(
       [launchdJobLoaded, probe("launchctl", ["print-disabled", `gui/${uid}`])],
@@ -1347,6 +1460,53 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
     );
   const handOffRestart = (handoff: BootServiceHandoff) =>
     runSteps(handoff.prepare).pipe(Effect.andThen(stopForRestart(handoff.restart, true)));
+  // `bootout` from inside the launch agent kills this process before `bootstrap` runs, so a
+  // one-shot agent runs the command outside that job. Only a reload picks up a rewritten plist.
+  const handOffToLaunchAgent = Effect.fn("cloud.boot_service.hand_off_to_launch_agent")(function* (
+    program: ReadonlyArray<string>,
+    run: typeof runSteps = runSteps,
+  ) {
+    const domainTarget = `gui/${uid}`;
+    const runtimeDir = path.join(input.baseDir, "runtime");
+    const id = (yield* Random.nextIntBetween(0, 0xffffffff)).toString(16).padStart(8, "0");
+    const label = `${BOOT_SERVICE_LAUNCHD_LABEL}.handoff.${id}`;
+    const plistPath = path.join(runtimeDir, `.handoff-${id}.plist`);
+    const plist = renderLaunchAgentPlist({
+      label,
+      program: [
+        "/bin/sh",
+        "-c",
+        LAUNCHD_HANDOFF_SCRIPT,
+        "_",
+        plistPath,
+        `${domainTarget}/${label}`,
+        ...program,
+      ],
+      environment: {
+        HOME: homeDir,
+        PATH: environmentPath,
+        AICODEV_INSTALL_BIN_DIR: installBinDir,
+        [SERVICE_UNIT_ENV]: "",
+      },
+      homeDir,
+      logPath,
+      keepAlive: false,
+    });
+    yield* fs.makeDirectory(runtimeDir, { recursive: true }).pipe(
+      Effect.andThen(fs.writeFileString(plistPath, plist, { mode: 0o600 })),
+      Effect.mapError((cause) => new BootServiceInstallError({ cause })),
+      Effect.andThen(
+        run([
+          {
+            step: "handing off to a one-shot launch agent",
+            command: "launchctl",
+            args: ["bootstrap", domainTarget, plistPath],
+          },
+        ]),
+      ),
+      Effect.onError(() => fs.remove(plistPath, { force: true }).pipe(Effect.ignore)),
+    );
+  });
 
   const install = Effect.fn("cloud.boot_service.install")(function* (options?: {
     readonly allowDowngrade?: boolean;
@@ -1454,6 +1614,26 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
       );
       return { ...planForUnit(unit), handedOff: true };
     }
+    if (
+      installed &&
+      start &&
+      runningInsideService &&
+      manager.kind === "launchd" &&
+      (yield* launchdJobState) !== "unloaded"
+    ) {
+      yield* handOffToLaunchAgent([
+        runtimePaths.entryPath,
+        "service",
+        "install",
+        "--base-dir",
+        input.baseDir,
+        ...(options?.allowDowngrade === true ? ["--allow-downgrade"] : []),
+      ]);
+      const unit = yield* readUnit().pipe(
+        Effect.mapError((cause) => new BootServiceInstallError({ cause })),
+      );
+      return { ...planForUnit(unit), handedOff: true };
+    }
     // Task Scheduler restarts the task itself, so the files are written as for a deferred
     // restart while this launcher keeps running, then the restart is handed to the manager.
     const handoff =
@@ -1475,7 +1655,18 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
           const previousStateText = yield* fs.readFileString(statePath).pipe(Effect.option);
           if (Option.isSome(previousStateText)) {
             const installedVersion = serviceStateActiveVersion(previousStateText.value);
-            if (serviceStateHasPendingUpdate(previousStateText.value)) {
+            // Uninstall keeps the state file, so without a unit nothing can finish the update and
+            // this install's preflight vouches for the database. An interrupted rollback is the
+            // exception: only the old launcher finishes restoring the snapshot.
+            const pendingUpdate = serviceStateHasPendingUpdate(previousStateText.value)
+              ? (parseServiceState(previousStateText.value)?.update ?? null)
+              : undefined;
+            if (
+              pendingUpdate !== undefined &&
+              (currentlyInstalled ||
+                pendingUpdate === null ||
+                (yield* fs.exists(restoreMarkerPath(input.baseDir, pendingUpdate.id))))
+            ) {
               const windows = platform === "win32";
               const quote = (word: string) => `'${word.replaceAll("'", windows ? "''" : "'\\''")}'`;
               const launcher = (version: string) =>
@@ -1581,6 +1772,27 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
     const installedBaseDir = bootServiceBaseDirOf(unit.value);
     if (installedBaseDir === undefined || !(yield* isThisHome(installedBaseDir))) {
       return "skipped" as const;
+    }
+    if (
+      runningInsideService &&
+      manager.kind === "launchd" &&
+      (yield* launchdJobState) !== "unloaded"
+    ) {
+      const domainTarget = `gui/${uid}`;
+      yield* handOffToLaunchAgent(
+        [
+          "/bin/sh",
+          "-c",
+          LAUNCHD_RELOAD_SCRIPT,
+          "_",
+          `${domainTarget}/${BOOT_SERVICE_LAUNCHD_LABEL}`,
+          domainTarget,
+          unitPath,
+        ],
+        // Marked like the other queued restarts, so the outgoing server keeps its relay tunnel.
+        (steps) => stopForRestart(steps, true),
+      );
+      return "queued" as const;
     }
     // Writes no state, and the launcher lets an update transition in flight
     // finish before the queued stop tears it down.

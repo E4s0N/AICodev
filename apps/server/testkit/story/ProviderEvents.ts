@@ -18,6 +18,7 @@ import {
   type ThreadId,
   TurnItemId,
 } from "@aicodev/contracts";
+import * as IdAllocator from "@aicodev/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@aicodev/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -182,6 +183,23 @@ export const ProviderEvents = {
       Effect.succeed({
         events: [providerTurn(turn, "running", null, usedTokens)],
         ingested: providerTurnIs(turn, "running"),
+      }),
+    ),
+
+  /** Running snapshots of one turn whose usage climbs from `from`, against a known compaction point. */
+  usageTicks: (threadId: ThreadId, from: number, count: number, autoCompactThreshold: number) =>
+    builder(threadId, `${count} usage ticks from ${from}`, (turn) =>
+      Effect.succeed({
+        events: Array.from({ length: count }, (_, tick) => {
+          const event = providerTurn(turn, "running", null, from + tick);
+          return {
+            ...event,
+            providerTurn: {
+              ...event.providerTurn,
+              tokenUsage: { ...event.providerTurn.tokenUsage!, autoCompactThreshold },
+            },
+          };
+        }),
       }),
     ),
 
@@ -570,14 +588,14 @@ export const ProviderEvents = {
   streamEnded: (threadId: ThreadId) =>
     builder(threadId, "event stream ended", () => Effect.succeed({ events: [], end: "eof" })),
 
-  /** The event stream fails; `raisedByAICodev` marks a release AICodev started, not a dead process. */
+  /** The event stream fails; `raisedByAICodev` marks a release AICODEV started, not a dead process. */
   streamFailed: (
     threadId: ThreadId,
     input: { readonly cause: string; readonly raisedByAICodev?: boolean },
   ) =>
     builder(
       threadId,
-      `event stream failed (${input.raisedByAICodev === true ? "released by AICodev" : input.cause})`,
+      `event stream failed (${input.raisedByAICodev === true ? "released by AICODEV" : input.cause})`,
       (turn) =>
         Effect.succeed({
           events: [],
@@ -988,13 +1006,21 @@ export const ProviderEvents = {
       threadId,
       `steer ${input.status}${input.atPromptStart === true ? " at prompt start" : ""}`,
       Effect.fn("Story.Provider.steerUpdated")(function* (turn, ctx) {
-        const { turnItems } = yield* projectionOf(ctx.orchestrator, turn.threadId);
+        const { turnItems, messages, runs } = yield* projectionOf(ctx.orchestrator, turn.threadId);
+        const run = runs.find((candidate) => candidate.id === turn.runId);
         const steer = turnItems.findLast(
           (item) =>
-            item.type === "user_message" &&
-            (item.inputIntent === "steer" || item.inputIntent === "promoted_queued_to_steer"),
+            (item.type === "user_message" &&
+              (item.inputIntent === "steer" || item.inputIntent === "promoted_queued_to_steer")) ||
+            (item.type === "notification" &&
+              item.runId === turn.runId &&
+              (run === undefined ||
+                item.id !== IdAllocator.derive.userTurnItem({ messageId: run.userMessageId }))),
         );
-        if (steer?.type !== "user_message" || steer.runId === null) {
+        const messageId = messages.find(
+          (message) => IdAllocator.derive.userTurnItem({ messageId: message.id }) === steer?.id,
+        )?.id;
+        if (steer?.runId == null || messageId === undefined) {
           return yield* new StepFailed({
             message: `Provider.steerUpdated: ${turn.threadId} has no steer`,
           });
@@ -1006,15 +1032,21 @@ export const ProviderEvents = {
               driver: turn.driver,
               threadId: turn.threadId,
               runId: steer.runId,
-              messageId: steer.messageId,
+              messageId,
               status: input.status,
               ...(input.atPromptStart === undefined ? {} : { atPromptStart: input.atPromptStart }),
             },
           ],
-          ingested: (event) =>
-            event.type === "turn-item.updated" &&
-            event.payload.id === steer.id &&
-            event.payload.status === input.status,
+          // A repeated status, or a launch notice dropped unread, changes nothing.
+          ...(steer.status === input.status ||
+          (steer.type === "notification" && input.status === "cancelled")
+            ? {}
+            : {
+                ingested: (event: OrchestrationV2DomainEvent) =>
+                  event.type === "turn-item.updated" &&
+                  event.payload.id === steer.id &&
+                  event.payload.status === input.status,
+              }),
         };
       }),
     ),

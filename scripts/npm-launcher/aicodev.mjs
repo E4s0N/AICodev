@@ -16,7 +16,7 @@ const TERMINATE_GRACE_MS = 5_000;
 
 function aicodevHome() {
   const raw = (process.env.AICODEV_HOME || "").trim();
-  if (raw === "") return path.join(os.homedir(), ".aicodev");
+  if (raw === "") return path.join(os.homedir(), ".t3");
   if (raw === "~") return os.homedir();
   if (raw.startsWith("~/") || raw.startsWith("~\\")) return path.join(os.homedir(), raw.slice(2));
   return path.resolve(raw);
@@ -64,7 +64,7 @@ async function download(url, file) {
         shown = step;
         const percent = total ? ` ${step}%` : "";
         process.stderr.write(
-          `\r\x1b[2Kaicodev: downloading ${version}${percent} (${(received / 1048576).toFixed(1)} MB)`,
+          `\r\x1b[2Kt3: downloading AICodev ${version}${percent} (${(received / 1048576).toFixed(1)} MB)`,
         );
       }
     }
@@ -75,10 +75,12 @@ async function download(url, file) {
   return hash.digest("hex");
 }
 
+const executable = (dir) => path.join(dir, process.platform === "win32" ? "t3.exe" : "t3");
+
 async function install(dir, key) {
-  const archive = `AICodev-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
+  const archive = `t3-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
   const base = (
-    process.env.AICODEV_RELEASE_BASE_URL || "https://github.com/E4s0N/AICodev/releases/download"
+    process.env.AICODEV_RELEASE_BASE_URL || "https://github.com/pingdotgg/aicodev/releases/download"
   ).replace(/\/+$/, "");
   const sums = await (await get(`${base}/v${version}/SHA256SUMS`)).text();
   const expected = /^([0-9a-f]{64})\s+\*?(.+)$/im;
@@ -104,16 +106,12 @@ async function install(dir, key) {
     });
     if (extract.status !== 0) throw new Error(`could not extract ${archive}`);
     fs.rmSync(file);
-    const validate = spawnSync(
-      path.join(staging, process.platform === "win32" ? "aicodev.exe" : "aicodev"),
-      ["--version"],
-      {
-        stdio: ["ignore", "ignore", "pipe"],
-        encoding: "utf8",
-        timeout: 30_000,
-        killSignal: "SIGKILL",
-      },
-    );
+    const validate = spawnSync(executable(staging), ["--version"], {
+      stdio: ["ignore", "ignore", "pipe"],
+      encoding: "utf8",
+      timeout: 30_000,
+      killSignal: "SIGKILL",
+    });
     if (validate.status !== 0) {
       throw executableError(
         key,
@@ -131,13 +129,16 @@ async function install(dir, key) {
 
 const isComplete = (dir) => {
   try {
-    return fs.readFileSync(path.join(dir, ".install-complete"), "utf8").trim() === version;
+    return (
+      fs.readFileSync(path.join(dir, ".install-complete"), "utf8").trim() === version &&
+      fs.statSync(executable(dir)).isFile()
+    );
   } catch {
     return false;
   }
 };
 
-/** Preserve concurrently published complete installs; replace only incomplete folders without the completion marker. */
+/** Preserve concurrently published complete installs; replace only incomplete folders. */
 function publish(staging, dir) {
   try {
     fs.renameSync(staging, dir);
@@ -152,7 +153,7 @@ function publish(staging, dir) {
   } catch (error) {
     if (error.code !== "EEXIST") throw error;
     throw new Error(
-      `another aicodev is installing ${version}. If none is running, delete ${lock} and try again.`,
+      `another t3 is installing ${version}. If none is running, delete ${lock} and try again.`,
       { cause: error },
     );
   }
@@ -178,8 +179,8 @@ async function main() {
   const key = `${process.platform}-${process.arch}`;
   if (!SUPPORTED.includes(key)) {
     throw new Error(
-      `no aicodev CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).\n` +
-        "The desktop app is at https://github.com/E4s0N/AICodev/releases",
+      `no AICodev CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).\n` +
+        "The desktop app is at https://github.com/pingdotgg/aicodev/releases",
     );
   }
   const dir = path.join(aicodevHome(), "runtime", "versions", version);
@@ -187,15 +188,11 @@ async function main() {
 
   // Service IPC and signals must reach the child; terminal Ctrl-C already does, so do not forward SIGINT twice.
   const ipc = process.send !== undefined;
-  const child = spawn(
-    path.join(dir, process.platform === "win32" ? "aicodev.exe" : "aicodev"),
-    process.argv.slice(2),
-    {
-      stdio: ipc ? ["inherit", "inherit", "inherit", "ipc"] : "inherit",
-      // The executable lives in the AICodev home, so this is how it knows npm launched it.
-      env: { ...process.env, AICODEV_NPM_LAUNCHER_PATH: import.meta.filename },
-    },
-  );
+  const child = spawn(executable(dir), process.argv.slice(2), {
+    stdio: ipc ? ["inherit", "inherit", "inherit", "ipc"] : "inherit",
+    // The executable lives in the AICODEV home, so this is how it knows npm launched it.
+    env: { ...process.env, AICODEV_NPM_LAUNCHER_PATH: import.meta.filename },
+  });
   if (ipc) {
     process.on("message", (message) => child.connected && child.send(message));
     child.on("message", (message) => process.connected && process.send(message));
@@ -240,7 +237,7 @@ function killTree(child) {
 
 function executableError(key, detail) {
   return new Error(
-    `could not run aicodev ${version} for ${key}: ${detail}` +
+    `could not run AICodev ${version} for ${key}: ${detail}` +
       (process.platform === "linux"
         ? "\nThe Linux release requires glibc; musl-based systems such as Alpine are not supported. Use a glibc-based Linux environment."
         : ""),
@@ -248,7 +245,7 @@ function executableError(key, detail) {
 }
 
 function fail(error) {
-  process.stderr.write(`aicodev: ${error.message}\n`);
+  process.stderr.write(`t3: ${error.message}\n`);
   process.exit(1);
 }
 

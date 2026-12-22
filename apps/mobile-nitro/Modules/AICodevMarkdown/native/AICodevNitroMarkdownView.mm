@@ -9,6 +9,7 @@
 #import "ENRMFeatureFlags.h"
 #import "ENRMImageAttachment.h"
 #import "ENRMLinkContextMenus.h"
+#import "ENRMLinkPillText.h"
 #import "ENRMLinkRegexConfig.h"
 #import "ENRMMarkdownParser.h"
 #import "ENRMMarkdownTextView.h"
@@ -48,7 +49,7 @@ static os_log_t AICodevMarkdownPerformanceLog()
   static os_log_t log;
   static dispatch_once_t once;
   dispatch_once(&once, ^{
-    log = os_log_create("cn.aicodev.nitro", "markdown");
+    log = os_log_create("com.t3tools.nitrotrial", "markdown");
   });
   return log;
 }
@@ -84,7 +85,7 @@ static NSString *AICodevString(id value)
   return [value isKindOfClass:[NSString class]] ? value : @"";
 }
 
-static id _Nullable AICodevParseJSON(NSString *json)
+static id _Nullable T3ParseJSON(NSString *json)
 {
   NSData *data = [json dataUsingEncoding:NSUTF8StringEncoding];
   return data != nil ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
@@ -373,7 +374,7 @@ static const NSUInteger kAICodevBlockViewPoolLimit = 3;
   if (cached != nil) {
     return cached;
   }
-  NSDictionary *style = AICodevParseJSON(json);
+  NSDictionary *style = T3ParseJSON(json);
   if (![style isKindOfClass:[NSDictionary class]]) {
     return nil;
   }
@@ -456,7 +457,7 @@ static const NSUInteger kAICodevBlockViewPoolLimit = 3;
   if (cached != nil) {
     return cached;
   }
-  NSArray<LinkVariantConfig *> *variants = AICodevLinkVariants(AICodevParseJSON(linksJSON));
+  NSArray<LinkVariantConfig *> *variants = AICodevLinkVariants(T3ParseJSON(linksJSON));
   StyleConfig *config = _config;
   if (variants.count > 0) {
     config = [_config copy];
@@ -473,7 +474,7 @@ static const NSUInteger kAICodevBlockViewPoolLimit = 3;
   if (linksJSON.length == 0 || ![linksJSON containsString:@"textLinkPattern"]) {
     return nil;
   }
-  id entries = AICodevParseJSON(linksJSON);
+  id entries = T3ParseJSON(linksJSON);
   if (![entries isKindOfClass:[NSArray class]]) {
     return nil;
   }
@@ -793,6 +794,17 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
   }
 }
 
+static void AICodevVisitQuoteText(NSArray<UIView *> *views, id<UITextViewDelegate> delegate)
+{
+  for (UIView *view in views) {
+    if ([view isKindOfClass:[EnrichedMarkdownInternalText class]]) {
+      ((EnrichedMarkdownInternalText *)view).textView.delegate = delegate;
+    } else if ([view isKindOfClass:[ENRMBlockquoteContainerView class]]) {
+      AICodevVisitQuoteText(((ENRMBlockquoteContainerView *)view).segmentViews, delegate);
+    }
+  }
+}
+
 - (void)attachSegmentView:(UIView *)view
 {
   __weak AICodevNitroMarkdownView *weakSelf = self;
@@ -830,6 +842,7 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
       quote.config = _config;
     }
     quote.accessibilityLabels = AICodevMarkdownAccessibilityLabels();
+    AICodevVisitQuoteText(quote.segmentViews, self);
     quote.dynamicProps = _dynamicBlockProps;
     quote.onLinkPress = ^(NSString *url) { [weakSelf emitLinkPress:url]; };
     quote.onImagePress = ^(NSString *url, NSString *altText) { [weakSelf emitImagePress:url]; };
@@ -877,6 +890,7 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
     codeBlock.onCopyPress = nil;
   } else if ([view isKindOfClass:[ENRMBlockquoteContainerView class]]) {
     ENRMBlockquoteContainerView *quote = (ENRMBlockquoteContainerView *)view;
+    AICodevVisitQuoteText(quote.segmentViews, nil);
     quote.onLinkPress = nil;
     quote.onImagePress = nil;
     quote.onCopyPress = nil;
@@ -1087,6 +1101,7 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
                             }
                             [view applyBlockquoteNode:segment.blockquoteSegment.blockquoteNode
                                       taskIndexOffset:segment.blockquoteSegment.taskIndexOffset];
+                            AICodevVisitQuoteText(view.segmentViews, strongSelf);
                             [strongSelf animateBlockViewIfNeeded:view];
                             return view;
                           }
@@ -1098,6 +1113,7 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
                             }
                             [quote applyBlockquoteNode:segment.blockquoteSegment.blockquoteNode
                                        taskIndexOffset:segment.blockquoteSegment.taskIndexOffset];
+                            AICodevVisitQuoteText(quote.segmentViews, strongSelf);
                           }]];
 
   [handlers addObject:[ENRMSegmentViewHandler handlerWithKind:ENRMSegmentKindBlockSlot
@@ -1287,7 +1303,7 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
 {
   NSMutableArray<ENRMLinkContextMenuEntry *> *entries = [NSMutableArray array];
   NSMutableDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *itemIds = [NSMutableDictionary dictionary];
-  id custom = _linkMenusJSON.length > 0 ? AICodevParseJSON(_linkMenusJSON) : nil;
+  id custom = _linkMenusJSON.length > 0 ? T3ParseJSON(_linkMenusJSON) : nil;
   if ([custom isKindOfClass:[NSArray class]]) {
     for (id value in (NSArray *)custom) {
       if (![value isKindOfClass:[NSDictionary class]]) {
@@ -1362,6 +1378,36 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
   return _linkMenus;
 }
 
+static void AICodevAppendCitationText(NSArray<UIView *> *views, NSMutableString *text, UITextView *selected, NSRange *selection)
+{
+  for (UIView *view in views) {
+    if ([view isKindOfClass:[ENRMBlockquoteContainerView class]]) {
+      AICodevAppendCitationText(((ENRMBlockquoteContainerView *)view).segmentViews, text, selected, selection);
+      continue;
+    }
+    UITextView *leaf = [view isKindOfClass:[EnrichedMarkdownInternalText class]]
+                           ? ((EnrichedMarkdownInternalText *)view).textView : nil;
+    NSString *part = nil;
+    if (leaf) {
+      if (leaf == selected) *selection = leaf.selectedRange;
+      part = ENRMAttributedStringByExpandingLinkPills(leaf.attributedText, leaf == selected ? selection : NULL).string;
+    } else if ([view conformsToProtocol:@protocol(ENRMRenderedTextProviding)]) {
+      part = ((id<ENRMRenderedTextProviding>)view).renderedText;
+    }
+    if (!part.length) continue;
+    if (text.length) [text appendString:@"\n"];
+    if (selected && leaf == selected) selection->location += text.length;
+    [text appendString:part];
+  }
+}
+
+- (NSString *)citationText
+{
+  NSMutableString *text = [NSMutableString string];
+  AICodevAppendCitationText(_segmentViews, text, nil, NULL);
+  return text;
+}
+
 - (UIMenu *)textView:(UITextView *)textView
     editMenuForTextInRange:(NSRange)range
           suggestedActions:(NSArray<UIMenuElement *> *)suggestedActions API_AVAILABLE(ios(16.0))
@@ -1383,8 +1429,40 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
       .copyImageUrlPluralTemplates = nil,
   };
   NSString *markdown = extractMarkdownFromAttributedString(textView.attributedText, range);
-  return buildEditMenuForSelection(textView.attributedText, range, markdown, _config, suggestedActions, nil,
-                                   menuConfig, nil);
+  UIMenu *menu = buildEditMenuForSelection(textView.attributedText, range, markdown, _config, suggestedActions, nil,
+                                            menuConfig, nil);
+  if (_onCite && range.length > 0) {
+    __weak UITextView *selected = textView;
+    __weak AICodevNitroMarkdownView *weakSelf = self;
+    UIAction *cite = [UIAction actionWithTitle:_citeLabel image:[UIImage systemImageNamed:@"quote.bubble"]
+                                    identifier:nil handler:^(__unused UIAction *action) {
+      AICodevNitroMarkdownView *owner = weakSelf;
+      UITextView *leaf = selected;
+      if (!owner.onCite || !leaf || !NSEqualRanges(leaf.selectedRange, range)) return;
+      NSMutableString *text = [NSMutableString string];
+      NSRange selection = NSMakeRange(NSNotFound, 0);
+      AICodevAppendCitationText(owner->_segmentViews, text, leaf, &selection);
+      if (selection.length > 0) owner.onCite(text, selection.location, NSMaxRange(selection));
+    }];
+    // Enriched Markdown puts Copy in the standard edit group, or first at the root without that group.
+    NSMutableArray<UIMenuElement *> *items = [menu.children mutableCopy];
+    for (NSUInteger i = 0; i < items.count; i++) {
+      if (![items[i] isKindOfClass:UIMenu.class]) continue;
+      UIMenu *group = (UIMenu *)items[i];
+      if (![group.identifier isEqualToString:UIMenuStandardEdit]) continue;
+      NSMutableArray<UIMenuElement *> *children = [group.children mutableCopy];
+      NSUInteger copyIndex = [children indexOfObjectPassingTest:
+          ^BOOL(UIMenuElement *item, __unused NSUInteger idx, __unused BOOL *stop) {
+            return [item isKindOfClass:UIAction.class] && [item.title isEqualToString:copyLabel];
+          }];
+      [children insertObject:cite atIndex:copyIndex == NSNotFound ? children.count : copyIndex + 1];
+      items[i] = [group menuByReplacingChildren:children];
+      return [menu menuByReplacingChildren:items];
+    }
+    [items insertObject:cite atIndex:1];
+    return [menu menuByReplacingChildren:items];
+  }
+  return menu;
 }
 
 #pragma mark - Props
@@ -1516,7 +1594,7 @@ static void AICodevUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BO
   NSMutableSet<NSString *> *ids = [NSMutableSet set];
   NSMutableDictionary<NSString *, NSNumber *> *heights = [NSMutableDictionary dictionary];
   if (_blockSlotsJSON.length > 0) {
-    id parsed = AICodevParseJSON(_blockSlotsJSON);
+    id parsed = T3ParseJSON(_blockSlotsJSON);
     if ([parsed isKindOfClass:[NSDictionary class]]) {
       [(NSDictionary *)parsed enumerateKeysAndObjectsUsingBlock:^(id key, id value, BOOL *stop) {
         if ([key isKindOfClass:[NSString class]] && [value isKindOfClass:[NSNumber class]]) {
@@ -2145,7 +2223,7 @@ static NSMutableSet<NSString *> *sPrewarmInFlightKeys;
     sPrewarmInFlightKeys = [NSMutableSet set];
     dispatch_queue_attr_t attr =
         dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0);
-    parseQueue = dispatch_queue_create("cn.aicodev.aicodevmarkdown.prewarm", attr);
+    parseQueue = dispatch_queue_create("com.t3tools.t3markdown.prewarm", attr);
   });
 
   if ([sPrewarmInFlightKeys containsObject:docKey]) {

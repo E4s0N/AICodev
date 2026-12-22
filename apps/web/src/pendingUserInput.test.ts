@@ -1,6 +1,6 @@
 import { EnvironmentId, ThreadId } from "@aicodev/contracts";
 import { describe, expect, it } from "vite-plus/test";
-import { formatInlineContextReference } from "./lib/composerContextReferences";
+import { formatInlineContextReference } from "@aicodev/client-runtime/composer-editor/inline-context-references";
 import { threadContextRecord } from "@aicodev/shared/composerContextReferences";
 
 import {

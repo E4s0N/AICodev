@@ -1,6 +1,6 @@
-// AICodev ingest retains events and deduplicates retries by UUID.
+// AICODEV ingest retains events and deduplicates retries by UUID.
 import * as HostProcess from "@aicodev/shared/HostProcess";
-import { isDoNotTrackSet } from "@aicodev/shared/otelEnvironment";
+import { isCiEnvironment, isDoNotTrackSet } from "@aicodev/shared/otelEnvironment";
 import type { ClientOs } from "@aicodev/contracts";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
@@ -68,8 +68,12 @@ function retryDelayMs(failures: number, random: number): number {
 }
 
 const TelemetryEnvConfig = Config.all({
-  ingestKey: Config.String("AICODEV_TELEMETRY_KEY").pipe(Config.withDefault("")),
-  ingestHost: Config.String("AICODEV_TELEMETRY_HOST").pipe(Config.withDefault("")),
+  ingestKey: Config.String("AICODEV_TELEMETRY_KEY").pipe(
+    Config.withDefault("phc_XOWci4oZP4VvLiEyrFqkFjP4CZn55mjYYBMREK5Wd6m"),
+  ),
+  ingestHost: Config.String("AICODEV_TELEMETRY_HOST").pipe(
+    Config.withDefault("https://ingest.aicodev.cn"),
+  ),
   enabled: Config.Boolean("AICODEV_TELEMETRY_ENABLED").pipe(Config.option),
   flushBatchSize: Config.Number("AICODEV_TELEMETRY_FLUSH_BATCH_SIZE").pipe(Config.withDefault(20)),
   maxBufferedEvents: Config.Number("AICODEV_TELEMETRY_MAX_BUFFERED_EVENTS").pipe(
@@ -148,28 +152,20 @@ export const make = Effect.gen(function* () {
   const telemetryConfig = yield* TelemetryEnvConfig;
   const hostEnvironment = yield* HostProcess.Environment;
   const awaitingShellConsent = hostEnvironment.AICODEV_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
-  const ingestKey = telemetryConfig.ingestKey.trim();
-  const ingestHost = telemetryConfig.ingestHost.trim();
-  const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => false);
+  const enabledByDefault = !isCiEnvironment(hostEnvironment);
+  const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => enabledByDefault);
   // A managed policy can switch analytics off over the environment, never on.
   const policyAllows =
     ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
-  // A cached PATH does not establish consent from the current login shell.
+  // The desktop's startup preference can come from the previous login shell's cache.
   const telemetryEnabled = Effect.suspend(() => {
-    if (
-      !enabledAtStartup ||
-      !ingestKey ||
-      !ingestHost ||
-      !policyAllows ||
-      isDoNotTrackSet(hostEnvironment)
-    )
-      return Effect.succeed(false);
-    if (!awaitingShellConsent) return Effect.succeed(true);
+    if (!policyAllows || isDoNotTrackSet(hostEnvironment)) return Effect.succeed(false);
+    if (!awaitingShellConsent) return Effect.succeed(enabledAtStartup);
     if (hostEnvironment.AICODEV_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
       return Effect.succeed(false);
     const preference = hostEnvironment.AICODEV_TELEMETRY_ENABLED;
     return Config.Boolean("AICODEV_TELEMETRY_ENABLED").pipe(
-      Config.withDefault(false),
+      Config.withDefault(enabledByDefault),
       Effect.provideService(
         ConfigProvider.ConfigProvider,
         ConfigProvider.fromEnv({
@@ -243,7 +239,7 @@ export const make = Effect.gen(function* () {
     if (!(yield* telemetryEnabled) || !distinctId) return;
 
     const payload = {
-      api_key: ingestKey,
+      api_key: telemetryConfig.ingestKey,
       batch: events.map((event) => ({
         uuid: event.uuid,
         event: event.event,
@@ -275,7 +271,7 @@ export const make = Effect.gen(function* () {
       })),
     };
 
-    yield* HttpClientRequest.post(`${ingestHost}/batch/`).pipe(
+    yield* HttpClientRequest.post(`${telemetryConfig.ingestHost}/batch/`).pipe(
       HttpClientRequest.bodyJson(payload),
       Effect.flatMap(httpClient.execute),
       Effect.flatMap(HttpClientResponse.filterStatusOk),

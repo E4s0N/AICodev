@@ -5,6 +5,12 @@ import * as NodePath from "node:path";
 import * as NodeVM from "node:vm";
 import { PI_AICODEV_MCP_EXTENSION_SOURCE } from "./mcpExtensionSource.ts";
 
+// Only stub modules supplied by Pi and Node. A leftover AICODEV import must fail here.
+const source = NodeModule.stripTypeScriptTypes(PI_AICODEV_MCP_EXTENSION_SOURCE)
+  .replace(/^import [^;]+ from "(?:node:[^"]+|@earendil-works\/pi-coding-agent|typebox)";/gm, "")
+  .replace("export default async function", "async function");
+export const mcpExtensionScript = new NodeVM.Script(`${source}\nt3McpExtension(pi)`);
+
 interface RegisteredTool {
   readonly name: string;
   readonly description: string;
@@ -70,7 +76,7 @@ export async function loadMcpBridge(
   const tools: RegisteredTool[] = [];
   const requests: Array<{ readonly method: string; readonly params?: unknown }> = [];
   let activeTools = ["read"];
-  let bridgeSourcePath = "/fixture/pi-aicodev-extension.ts";
+  let bridgeSourcePath = "/fixture/pi-t3-extension.ts";
   const transports: Array<{
     readonly url: string;
     readonly authorization: string;
@@ -95,19 +101,13 @@ export async function loadMcpBridge(
     inputSchema: options.inputSchema ?? { type: "object", properties: {} },
     outputSchema: { type: "object", properties: { count: { type: "number" } } },
   }));
-  const source = NodeModule.stripTypeScriptTypes(
-    PI_AICODEV_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
-      "export default async function",
-      "async function",
-    ),
-  );
-  await NodeVM.runInNewContext(`${source}\naicodevMcpExtension(pi)`, {
+  await mcpExtensionScript.runInNewContext({
     process: {
       env: {
         AICODEV_MCP_BROWSER_TOOLS: options.browserToolsAvailable ? "1" : "0",
         AICODEV_MCP_URL: "http://fixture.invalid/mcp",
         AICODEV_MCP_BEARER_TOKEN: "fixture-token",
-        AICODEV_PI_MCP_EXTENSION_PATH: "/fixture/pi-aicodev-extension.ts",
+        AICODEV_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
         AICODEV_PI_RUNTIME_MODE: options.runtimeMode,
       },
     },

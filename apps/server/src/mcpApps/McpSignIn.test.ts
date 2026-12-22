@@ -215,10 +215,12 @@ const seedThread = Effect.fn("seedSignInThread")(function* (options: {
 const withHarness = <A, E>(
   options: {
     readonly enabled: boolean;
-    /** AICodev's discovery finds no OAuth sign-in for the server. */
+    /** AICODEV's discovery finds no OAuth sign-in for the server. */
     readonly aicodevCantSignIn?: boolean;
-    /** AICodev refused where the server sends its sign-in. */
+    /** AICODEV refused where the server sends its sign-in. */
     readonly untrusted?: boolean;
+    /** Fails the second AICODEV start attempt as untrusted to exercise retry overlap. */
+    readonly untrustedAfterFirst?: boolean;
     /** Settings no longer have the server the route was recorded for. */
     readonly removed?: boolean;
     /** The thread's session already reaches the server through the gateway. */
@@ -241,6 +243,7 @@ const withHarness = <A, E>(
   }) => Effect.Effect<A, E>,
 ) => {
   let releasedCount = 0;
+  let startCount = 0;
   let holdsToken = options.routed === true;
   const calls = {
     aicodevCompleted: [] as Array<string>,
@@ -294,18 +297,21 @@ const withHarness = <A, E>(
   const layerOAuth = Layer.succeed(
     McpClientOAuth.McpClientOAuth,
     McpClientOAuth.McpClientOAuth.of({
-      start: (server) =>
-        options.aicodevCantSignIn || options.untrusted
+      start: (server) => {
+        startCount += 1;
+        const untrusted = options.untrusted || (options.untrustedAfterFirst && startCount > 1);
+        return options.aicodevCantSignIn || untrusted
           ? Effect.fail(
               new McpClientOAuth.McpClientOAuthError({
                 server: server.name,
-                detail: options.untrusted
+                detail: untrusted
                   ? "logs sends its sign-in to a server it doesn't trust."
                   : "logs doesn't offer an OAuth sign-in.",
-                ...(options.untrusted ? { untrusted: true } : {}),
+                ...(untrusted ? { untrusted: true } : {}),
               }),
             )
-          : Effect.succeed({ authorizationUrl: "https://logs.example/authorize" }),
+          : Effect.succeed({ authorizationUrl: "https://logs.example/authorize" });
+      },
       complete: (_server, callbackUrl) =>
         Effect.sync(() => {
           holdsToken = true;
@@ -394,7 +400,7 @@ const withHarness = <A, E>(
 
 const callbackUrl = "http://127.0.0.1:4000/callback?code=c";
 
-it.effect("signs a gateway server in through AICodev, then reopens the idle agent through it", () =>
+it.effect("signs a gateway server in through AICODEV, then reopens the idle agent through it", () =>
   Effect.gen(function* () {
     // Routed when the session started, or added after it and so not routed yet.
     for (const unrouted of [false, true]) {
@@ -413,7 +419,7 @@ it.effect("signs a gateway server in through AICodev, then reopens the idle agen
 );
 
 it.effect(
-  "keeps the agent's own sign-in when Labs is off or AICodev can't sign the server in",
+  "keeps the agent's own sign-in when Labs is off or AICODEV can't sign the server in",
   () =>
     Effect.gen(function* () {
       for (const options of [{ enabled: false }, { enabled: true, aicodevCantSignIn: true }]) {
@@ -432,17 +438,31 @@ it.effect(
 );
 
 it.effect("finishes a sign-in only with the owner that started it", () =>
-  // Without a AICodev start, a pasted address goes to the agent, never to AICodev's OAuth.
+  // Without an active start, a pasted address goes to neither AICODEV's OAuth nor the agent.
   withHarness({ enabled: true }, ({ service, calls }) =>
     Effect.gen(function* () {
-      yield* service.complete({ ...input, callbackUrl });
+      const error = yield* Effect.flip(service.complete({ ...input, callbackUrl }));
+      assert.strictEqual(error.detail, "Start the sign-in to logs again.");
       assert.deepStrictEqual(calls.aicodevCompleted, []);
-      assert.deepStrictEqual(calls.native, ["complete"]);
+      assert.deepStrictEqual(calls.native, []);
     }),
   ),
 );
 
-it.effect("never falls back to the agent when AICodev refused to trust the sign-in server", () =>
+it.effect("keeps the active AICODEV sign-in owner when a second start fails", () =>
+  withHarness({ enabled: true, untrustedAfterFirst: true }, ({ service, calls }) =>
+    Effect.gen(function* () {
+      yield* service.start(input);
+      const retryError = yield* Effect.flip(service.start(input));
+      assert.include(retryError.detail, "doesn't trust");
+      yield* service.complete({ ...input, callbackUrl });
+      assert.deepStrictEqual(calls.aicodevCompleted, [callbackUrl]);
+      assert.deepStrictEqual(calls.native, []);
+    }),
+  ),
+);
+
+it.effect("never falls back to the agent when AICODEV refused to trust the sign-in server", () =>
   withHarness({ enabled: true, untrusted: true }, ({ service, calls }) =>
     Effect.gen(function* () {
       const error = yield* Effect.flip(service.start(input));
@@ -454,7 +474,7 @@ it.effect("never falls back to the agent when AICodev refused to trust the sign-
 
 it.effect("checks the server against current settings, and spares a session already routed", () =>
   Effect.gen(function* () {
-    // Removed since the route was recorded: AICodev no longer signs it in; the agent's own card does.
+    // Removed since the route was recorded: AICODEV no longer signs it in; the agent's own card does.
     yield* withHarness({ enabled: true, removed: true }, ({ service }) =>
       Effect.gen(function* () {
         const started = yield* service.start(input);
@@ -515,7 +535,7 @@ const withToolsHarness = <A, E, R = never>(
     readonly readNotices: Effect.Effect<ReadonlyArray<string>>;
   }) => Effect.Effect<A, E, R>,
 ) => {
-  // `old` is switched off in settings but still holds AICodev's sign-in.
+  // `old` is switched off in settings but still holds AICODEV's sign-in.
   // Grants by server name and configured client, as the real store matches them.
   const grantOf = (server: ResolvedMcpServer) =>
     `${server.name}\n${server.transport.type === "http" ? (server.transport.oauth?.clientId ?? "") : ""}`;
@@ -700,7 +720,7 @@ it.effect("lists the environment's servers for the gateway without a secret", ()
   ),
 );
 
-it.effect("signs a server in and out from Settings, and only while AICodev can serve it", () =>
+it.effect("signs a server in and out from Settings, and only while AICODEV can serve it", () =>
   Effect.gen(function* () {
     const logs = { server: McpServerName.make("logs") };
     yield* withToolsHarness(true, {}, ({ service, calls }) =>
