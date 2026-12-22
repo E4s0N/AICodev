@@ -68,10 +68,7 @@ export function WindowPreviewControlStatus() {
             data-window-preview-control
             className="shrink-0 [-webkit-app-region:no-drag]"
           >
-            <span className="relative inline-flex size-2 shrink-0" aria-hidden>
-              <span className="absolute inline-flex size-full rounded-full bg-destructive opacity-50 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2 rounded-full bg-destructive" />
-            </span>
+            <span className="inline-flex size-2 shrink-0 rounded-full bg-destructive" aria-hidden />
             <span className="text-xs font-medium">{gt`Remote control active`}</span>
           </Button>
         }

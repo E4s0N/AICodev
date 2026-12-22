@@ -44,9 +44,7 @@ it("appears only while controlling, shows the control actions, and disappears wh
   await act(() => preview.set({ active: true, controlActive: true, title: "Sharing Desktop" }));
   const button = controlButton();
   await expect.element(button).toBeVisible();
-  await vi.waitFor(() =>
-    expect(button.element().querySelector('[class*="animate-ping"]')).not.toBeNull(),
-  );
+  expect(button.element().querySelector('[class*="animate-"]')).toBeNull();
 
   await userEvent.click(button);
   await expect
