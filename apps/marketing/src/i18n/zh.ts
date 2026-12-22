@@ -38,6 +38,11 @@ export const zh: Messages = {
     endorsementsSub: "有些人甚至发推夸了它。",
     endorsementsLabel: "开发者评价",
     readPost: "在 X 上阅读 {handle} 的帖子",
+    remoteTitle: "用手机远程控制项目应用",
+    remoteBody:
+      "在 Windows 电脑上共享应用窗口，授权配对的手机点击、滚动和输入，随手测试刚改好的功能。你可以随时在电脑上停止共享。",
+    remoteAlt: "电脑和手机同步显示 hello-world-go 的深色远程控制测试台",
+    remoteGuide: "设置远程访问",
     harnessTitle: "自带订阅",
     harnessBody:
       "AICodev 不转售 token。用你现有的凭据接入 Claude Code、Codex、Antigravity、OpenCode、Grok Build 或 Muse Code。我们负责调度，你的套餐还是你的。",

@@ -38,6 +38,11 @@ export const ko: Messages = {
     endorsementsSub: "몇몇은 트윗까지 했습니다.",
     endorsementsLabel: "개발자 추천",
     readPost: "X에서 {handle}님의 게시물 읽기",
+    remoteTitle: "휴대폰으로 앱 원격 제어하기",
+    remoteBody:
+      "Windows PC에서 지원되는 앱 창을 공유하세요. 페어링한 휴대폰에 제어 권한을 주면 탭, 스크롤, 텍스트 입력으로 변경 사항을 테스트할 수 있습니다. PC에서 언제든지 공유를 중지할 수 있습니다.",
+    remoteAlt: "컴퓨터와 페어링한 휴대폰에 다크 모드로 표시된 hello-world-go 테스트 앱",
+    remoteGuide: "원격 액세스 설정",
     harnessTitle: "쓰던 구독 그대로",
     harnessBody:
       "AICodev는 토큰을 재판매하지 않습니다. 이미 쓰고 있는 계정으로 Claude Code, Codex, Antigravity, OpenCode, Grok Build, Muse Code를 연결하세요. 오케스트레이션은 저희가, 요금제는 그대로.",

@@ -38,6 +38,11 @@ export const en = {
     endorsementsSub: "Some of them even tweeted about it.",
     endorsementsLabel: "Developer endorsements",
     readPost: "Read {handle}'s post on X",
+    remoteTitle: "Control your app from your phone",
+    remoteBody:
+      "Share a supported app window on your Windows PC. Give your paired phone control to tap, scroll, and type as you test your latest changes. Stop sharing from your PC at any time.",
+    remoteAlt: "The hello-world-go test app in dark mode on a computer and a paired phone",
+    remoteGuide: "Set up remote access",
     harnessTitle: "Bring your own sub",
     harnessBody:
       "AICodev doesn't resell tokens. Plug in Claude Code, Codex, Antigravity, OpenCode, Grok Build, or Muse Code with the credentials you already have. We orchestrate them, you keep your plan.",

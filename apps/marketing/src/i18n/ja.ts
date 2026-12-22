@@ -39,6 +39,12 @@ export const ja: Messages = {
     endorsementsSub: "温かいツイートまでいただいています。",
     endorsementsLabel: "開発者の声",
     readPost: "X で {handle} の投稿を読む",
+    remoteTitle: "スマホからアプリを遠隔操作",
+    remoteBody:
+      "Windows PC で対応アプリのウィンドウを共有します。ペアリングしたスマホに操作を許可すると、タップやスクロール、文字入力で変更を試せます。共有は PC からいつでも停止できます。",
+    remoteAlt:
+      "PC とペアリング済みのスマホで同時に表示したダークモードの hello-world-go テスト画面",
+    remoteGuide: "リモートアクセスを設定",
     harnessTitle: "サブスクは持ち込みで",
     harnessBody:
       "AICodev はトークンの上乗せ販売を行いません。すでにお持ちの認証情報で、Claude Code、Codex、Antigravity、OpenCode、Grok Build、Muse Code をつなぐだけ。AICodev は制御プレーンのみを提供。プランは今のままで。",

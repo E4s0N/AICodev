@@ -39,6 +39,12 @@ export const fr: Messages = {
     endorsementsSub: "Certains en ont même dit du bien sur X.",
     endorsementsLabel: "Avis de développeurs",
     readPost: "Lire le post de {handle} sur X",
+    remoteTitle: "Pilotez votre application depuis votre téléphone",
+    remoteBody:
+      "Partagez une fenêtre compatible sur votre PC Windows. Autorisez le contrôle depuis votre téléphone associé pour toucher, faire défiler et saisir du texte. Arrêtez le partage à tout moment sur votre PC.",
+    remoteAlt:
+      "L’application de test hello-world-go en mode sombre sur ordinateur et téléphone associé",
+    remoteGuide: "Configurer l’accès à distance",
     harnessTitle: "Apportez votre abonnement",
     harnessBody:
       "AICodev ne revend pas de tokens. Branchez Claude Code, Codex, Antigravity, OpenCode, Grok Build ou Muse Code avec les identifiants que vous avez déjà. Nous les orchestrons, vous gardez votre abonnement.",

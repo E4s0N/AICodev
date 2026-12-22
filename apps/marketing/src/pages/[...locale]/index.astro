@@ -1,5 +1,6 @@
 ---
-import { getImage } from "astro:assets";
+import { getImage, Image } from "astro:assets";
+import remoteDemo from "../../assets/remote-hello-world.png";
 import desktopScreenshot from "../../assets/app-desktop.webp";
 import Layout from "../../layouts/Layout.astro";
 import {
@@ -115,6 +116,29 @@ const screenshot = await getImage({
           </figure>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="remote-control" aria-labelledby="remote-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="remote-title">{t.remoteTitle}</h2>
+        <p>{t.remoteBody}</p>
+        <a class="remote-guide" href={sitePath("/docs/remote-access/")}>
+          {t.remoteGuide} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <a class="remote-demo" href={remoteDemo.src}>
+        <Image
+          src={remoteDemo}
+          alt={t.remoteAlt}
+          widths={[640, 960, 1440, 1920, 2400]}
+          sizes="(max-width: 1240px) 100vw, 1176px"
+          format="webp"
+          quality={94}
+          loading="lazy"
+        />
+      </a>
     </div>
   </section>
 
@@ -415,6 +439,38 @@ const screenshot = await getImage({
     font-size: 18px;
     max-width: 620px;
     letter-spacing: -0.005em;
+  }
+
+  .remote-guide {
+    display: inline-block;
+    margin-top: 18px;
+    color: #a8c8ff;
+  }
+
+  .remote-guide:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  #remote-control .section-head {
+    margin: 0 auto 24px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  #remote-control .section-head p {
+    margin-inline: auto;
+  }
+
+  .remote-demo {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .remote-demo img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .checklist {

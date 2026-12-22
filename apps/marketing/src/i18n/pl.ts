@@ -39,6 +39,12 @@ export const pl: Messages = {
     endorsementsSub: "Niektórzy nawet tweetowali o tym.",
     endorsementsLabel: "Opinie programistów",
     readPost: "Przeczytaj post {handle} na X",
+    remoteTitle: "Steruj aplikacją z telefonu",
+    remoteBody:
+      "Udostępnij obsługiwane okno aplikacji na komputerze z Windows. Przyznaj sparowanemu telefonowi uprawnienia do sterowania, aby klikać, przewijać i wpisywać tekst. W każdej chwili możesz zakończyć udostępnianie na komputerze.",
+    remoteAlt:
+      "Aplikacja testowa hello-world-go w trybie ciemnym na komputerze i sparowanym telefonie",
+    remoteGuide: "Skonfiguruj dostęp zdalny",
     harnessTitle: "Przynieś własną subskrypcję",
     harnessBody:
       "AICodev nie odsprzedaje tokenów. Podłącz Claude Code, Codex, Antigravity, OpenCode, Grok Build lub Muse Code z danymi uwierzytelniającymi, które już masz. My nimi orkiestrujemy, a Ty zachowujesz swój plan.",

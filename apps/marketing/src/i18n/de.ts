@@ -39,6 +39,11 @@ export const de: Messages = {
     endorsementsSub: "Ein paar haben sogar Nettes getwittert.",
     endorsementsLabel: "Stimmen von Entwicklern",
     readPost: "Beitrag von {handle} auf X lesen",
+    remoteTitle: "Steuere deine App vom Smartphone aus",
+    remoteBody:
+      "Gib ein unterstütztes App-Fenster auf deinem Windows-PC frei. Mit der nötigen Berechtigung kannst du auf dem gekoppelten Smartphone tippen, scrollen und Text eingeben. Beende die Freigabe jederzeit am PC.",
+    remoteAlt: "Die Test-App hello-world-go im Dunkelmodus auf Computer und gekoppeltem Smartphone",
+    remoteGuide: "Fernzugriff einrichten",
     harnessTitle: "Bring dein eigenes Abo mit",
     harnessBody:
       "AICodev verkauft keine Tokens weiter. Verbinde Claude Code, Codex, Antigravity, OpenCode, Grok Build oder Muse Code mit den Zugangsdaten, die du schon hast. Wir orchestrieren sie, du behältst dein Abo.",

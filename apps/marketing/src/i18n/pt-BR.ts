@@ -39,6 +39,11 @@ export const ptBR: Messages = {
     endorsementsSub: "Alguns até tuitaram sobre isso.",
     endorsementsLabel: "Depoimentos de desenvolvedores",
     readPost: "Ler o post de {handle} no X",
+    remoteTitle: "Controle seu app pelo celular",
+    remoteBody:
+      "Compartilhe uma janela compatível no PC com Windows. Com permissão de controle, use o celular pareado para tocar, rolar e digitar enquanto testa suas alterações. Encerre o compartilhamento pelo PC a qualquer momento.",
+    remoteAlt: "O app de teste hello-world-go no modo escuro no computador e no celular pareado",
+    remoteGuide: "Configurar acesso remoto",
     harnessTitle: "Traga sua própria assinatura",
     harnessBody:
       "O AICodev não revende tokens. Conecte Claude Code, Codex, Antigravity, OpenCode, Grok Build ou Muse Code com as credenciais que você já tem. Nós orquestramos, você mantém seu plano.",

@@ -38,6 +38,11 @@ export const sv: Messages = {
     endorsementsSub: "Några har till och med tweetat om det.",
     endorsementsLabel: "Omdömen från utvecklare",
     readPost: "Läs inlägget från {handle} på X",
+    remoteTitle: "Styr din app från mobilen",
+    remoteBody:
+      "Dela ett appfönster som stöds på din Windows-dator. Ge den parkopplade mobilen behörighet att styra så att du kan trycka, rulla och skriva när du testar dina ändringar. Avsluta delningen när du vill från datorn.",
+    remoteAlt: "Testappen hello-world-go i mörkt läge på datorn och den parkopplade mobilen",
+    remoteGuide: "Konfigurera fjärråtkomst",
     harnessTitle: "Ta med eget abonnemang",
     harnessBody:
       "AICodev säljer inte vidare tokens. Anslut Claude Code, Codex, Antigravity, OpenCode, Grok Build eller Muse Code med de inloggningsuppgifter du redan har. Vi orkestrerar dem, du behåller ditt abonnemang.",

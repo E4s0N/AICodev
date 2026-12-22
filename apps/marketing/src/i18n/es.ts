@@ -39,6 +39,12 @@ export const es: Messages = {
     endorsementsSub: "Algunos hasta tuitearon cosas buenas.",
     endorsementsLabel: "Opiniones de desarrolladores",
     readPost: "Leer la publicación de {handle} en X",
+    remoteTitle: "Controla tu aplicación desde el móvil",
+    remoteBody:
+      "Comparte una ventana compatible en tu PC con Windows. Con permiso de control, puedes tocar, desplazarte y escribir desde el móvil vinculado para probar tus cambios. Deja de compartir cuando quieras desde el PC.",
+    remoteAlt:
+      "La aplicación de prueba hello-world-go en modo oscuro en el PC y el móvil vinculado",
+    remoteGuide: "Configurar el acceso remoto",
     harnessTitle: "Trae tu propia suscripción",
     harnessBody:
       "AICodev no revende tokens. Conecta Claude Code, Codex, Antigravity, OpenCode, Grok Build o Muse Code con las credenciales que ya tienes. Nosotros los orquestamos, tú conservas tu plan.",
