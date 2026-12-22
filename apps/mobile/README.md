@@ -22,7 +22,7 @@ repository-root `.env` or `.env.local`, not an `apps/mobile/.env` file. See
 
 ## Development
 
-For an Android emulator, run `vp run mobile:dev` from the repository root or double-click
+For an Android emulator, run `vp run dev:mobile` (also available as `mobile:dev`) from the repository root or double-click
 `mobile-dev.cmd` on Windows. It boots or reuses the emulator, checks the native client, sets up
 ADB reverse forwarding and starts or reuses this checkout's Metro. Open aicodev Dev at
 `http://127.0.0.1:8081`. Saved Metro URLs on 8085 also reach 8081. Run the AICodev backend separately
