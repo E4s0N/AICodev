@@ -52,6 +52,7 @@ import {
 } from "../../lib/layout";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FloatingActionButton } from "../../components/ui/FloatingActionButton";
+import { Button } from "../../components/ui/Button";
 import type { WorkspaceEnvironment, WorkspaceState } from "../../state/workspaceModel";
 import { useSavedEnvironmentLabels } from "../../state/use-remote-environment-registry";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
@@ -979,7 +980,14 @@ export function HomeScreen(props: HomeScreenProps) {
                   actionLabel={emptyState.showsAddEnvironment ? gt`Add environment` : undefined}
                   onAction={emptyState.showsAddEnvironment ? props.onAddConnection : undefined}
                   action={
-                    Platform.OS === "android" && emptyState.showsAddEnvironment ? (
+                    props.windowPreview ? (
+                      <Button
+                        tone="primary"
+                        icon="desktopcomputer"
+                        label={gt`Window preview`}
+                        onPress={props.windowPreview.onPress}
+                      />
+                    ) : Platform.OS === "android" && emptyState.showsAddEnvironment ? (
                       <FloatingActionButton
                         label={gt`Add environment`}
                         icon="plus"
