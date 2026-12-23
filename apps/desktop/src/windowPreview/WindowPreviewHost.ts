@@ -1676,7 +1676,16 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               session.projectControl =
                 gate?.supported === true && (gate.ready || gate.canRenderOffscreen === true);
             }
-            if (!choose(binaryWindow, "binary", undefined, remembered || session.projectControl)) {
+            if (
+              !choose(
+                binaryWindow,
+                "binary",
+                undefined,
+                remembered ||
+                  session.projectControl ||
+                  (session.canLaunch && command.viewer.canControl === true),
+              )
+            ) {
               yield* failNoSurface;
               return;
             }

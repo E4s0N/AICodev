@@ -696,6 +696,44 @@ it.effect("only auto-starts a new project window for a control-scoped viewer", (
   }),
 );
 
+it.effect("auto-approves a launched project window without a Wails control gate", () =>
+  Effect.gen(function* () {
+    for (const [canControl, canLaunch, expected] of [
+      [true, true, true],
+      [true, false, false],
+      [false, true, false],
+    ] as const) {
+      const { port, state } = makeFakePort();
+      state.controlGate = { supported: false, ready: false };
+      state.sources = [
+        {
+          id: "window:medassist",
+          name: "MedAssist   ·   患者数据工作站",
+          processId: 42,
+          processStartTimeMs: 1700000000001,
+          processPath:
+            "C:\\Users\\demo\\AppData\\Roaming\\uv\\python\\cpython-3.8-windows-x86_64-none\\python.exe",
+        },
+      ];
+      const host = yield* makeHost(port);
+      const command = automaticRequestCommand({
+        workspaceRoot: "D:\\Code\\Python\\medassist-info-sender-py",
+      });
+      yield* host.handleCommandLine(
+        JSON.stringify({
+          ...command,
+          project: { ...command.project, title: "medassist-info-sender-py" },
+          viewer: { ...command.viewer, canControl, canLaunch },
+        }),
+      );
+      const init = yield* invokeIpc<WindowPreviewInit>(state.windows[0]!, WINDOW_PREVIEW_IPC.ready);
+      expect(init.selectedToken).toBeDefined();
+      expect(init.autoApprove).toBe(expected ? true : undefined);
+      expect(state.windows[0]!.options.allowCaptureWithoutUserGesture?.()).toBe(expected);
+    }
+  }),
+);
+
 it.effect(
   "auto-selects the project's binary window and remembers its approval until forgotten",
   () =>
