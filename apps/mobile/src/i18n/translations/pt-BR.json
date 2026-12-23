@@ -14751,6 +14751,8 @@
   "9a15d17fb6060462": "View a desktop window only after someone approves it on that computer.",
   "f396c8c77fba2187": "Window preview",
   "e2084bce310cfee0": "AICodev, Threads",
+  "02c414de271a46d5": ["Showing only ", ["filter"]],
+  "9d86aa16167ae06e": "Show all threads",
   "b7a6a8d6c37949f6": ["Move ", ["name"], " to another machine"],
   "e8f79aa0723ad606": "Open window preview",
   "9cb1b20dc7b96370": "Window preview needs permission",

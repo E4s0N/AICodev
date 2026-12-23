@@ -32,6 +32,7 @@ import {
 } from "react";
 import {
   Platform,
+  Pressable,
   ScrollView,
   useWindowDimensions,
   View,
@@ -51,6 +52,7 @@ import {
   deriveCenteredContentHorizontalPadding,
 } from "../../lib/layout";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { AppText } from "../../components/ui/AppText";
 import { FloatingActionButton } from "../../components/ui/FloatingActionButton";
 import { Button } from "../../components/ui/Button";
 import type { WorkspaceEnvironment, WorkspaceState } from "../../state/workspaceModel";
@@ -921,6 +923,9 @@ export function HomeScreen(props: HomeScreenProps) {
     props.selectedEnvironmentId === null
       ? null
       : (environmentLabelsById.get(props.selectedEnvironmentId) ?? "this environment");
+  const activeFilterLabel = [selectedEnvironmentLabel, scopedProjectGroup?.title ?? null]
+    .filter((label): label is string => label !== null)
+    .join(" · ");
   const discovering = useAtomValue(
     relayEnvironmentDiscovery.stateValueAtom,
     (state) => !props.catalogState.hasConnections && state.refreshing,
@@ -1046,6 +1051,27 @@ export function HomeScreen(props: HomeScreenProps) {
               : undefined
           }
         />
+      ) : null}
+      {Platform.OS === "android" && workspace && activeFilterLabel.length > 0 ? (
+        <View className="mx-4 mb-2 flex-row items-center gap-3 rounded-2xl bg-subtle px-3 py-2">
+          <AppText className="min-w-0 flex-1 text-xs text-foreground-muted" numberOfLines={1}>
+            {gt`Showing only ${{ filter: activeFilterLabel }}`}
+          </AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={gt`Show all threads`}
+            hitSlop={8}
+            onPress={() => {
+              props.onEnvironmentChange(null);
+              props.onProjectChange(null);
+            }}
+            className="active:opacity-60"
+          >
+            <AppText className="font-aicodev-medium text-xs text-primary-text">
+              {gt`Show all`}
+            </AppText>
+          </Pressable>
+        </View>
       ) : null}
     </>
   );
