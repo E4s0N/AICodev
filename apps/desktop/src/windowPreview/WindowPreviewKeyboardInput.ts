@@ -4,24 +4,22 @@ export interface WindowPreviewKeyStroke {
   readonly virtualKey: number;
   readonly scanCode: number;
   readonly extended: boolean;
-  readonly character: boolean;
 }
 
 const keyStroke = (
   virtualKey: number,
   scanCode: number,
-  options: { readonly extended?: boolean; readonly character?: boolean } = {},
+  options: { readonly extended?: boolean } = {},
 ): WindowPreviewKeyStroke => ({
   virtualKey,
   scanCode,
   extended: options.extended === true,
-  character: options.character === true,
 });
 
 export const windowPreviewKeyStrokes: Readonly<Record<WindowPreviewKey, WindowPreviewKeyStroke>> = {
-  enter: keyStroke(0x0d, 0x1c, { character: true }),
-  backspace: keyStroke(0x08, 0x0e, { character: true }),
-  tab: keyStroke(0x09, 0x0f, { character: true }),
+  enter: keyStroke(0x0d, 0x1c),
+  backspace: keyStroke(0x08, 0x0e),
+  tab: keyStroke(0x09, 0x0f),
   escape: keyStroke(0x1b, 0x01),
   delete: keyStroke(0x2e, 0x53, { extended: true }),
   arrowup: keyStroke(0x26, 0x48, { extended: true }),

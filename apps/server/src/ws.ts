@@ -5008,6 +5008,7 @@ const layerWsRpc = (
                 windowPreviewService.request(currentSessionId, input, {
                   viewerLabel,
                   canControl: currentSession.scopes.includes(AuthDesktopPreviewControlScope),
+                  canLaunch: currentSession.scopes.includes(AuthTerminalOperateScope),
                 }),
               ),
             ),

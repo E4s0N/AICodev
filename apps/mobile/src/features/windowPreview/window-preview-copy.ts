@@ -172,9 +172,9 @@ export const windowPreviewLabels = {
   tryAgain: msg("Try again"),
   applyAgain: msg("Apply again"),
   startAgain: msg("Start again"),
-  waitingTitle: msg("Waiting for approval"),
+  waitingTitle: msg("Preparing preview…"),
   waitingDetail: msg(
-    "Approve this window on your computer to start viewing. The computer will ask which window to share.",
+    "Your computer may need to start the project. If prompted, choose a window to share.",
   ),
   startingTitle: msg("Starting preview…"),
   connectingTitle: msg("Connecting video…"),

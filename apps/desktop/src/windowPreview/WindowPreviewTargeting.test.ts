@@ -3,8 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   chooseBrowserWindowSource,
   findBinaryArtifactWindows,
+  findProjectWindows,
   findRememberedSource,
   isProjectArtifactProcessPath,
+  isProjectPythonWindow,
   matchesRememberedGrant,
   resolveCaptureVisibility,
 } from "./WindowPreviewTargeting.ts";
@@ -74,6 +76,32 @@ describe("window preview auto targeting", () => {
         [ROOT],
       ).map((entry) => entry.id),
     ).toEqual(["window:2", "window:5"]);
+  });
+
+  it("recognizes a Python desktop app's project virtualenv and titled runtime window", () => {
+    const pythonRoot = "D:\\Code\\Python\\medassist-info-sender-py";
+    expect(
+      isProjectArtifactProcessPath(`${pythonRoot}\\.venv\\Scripts\\python.exe`, [pythonRoot]),
+    ).toBe(true);
+    expect(
+      isProjectArtifactProcessPath(`${pythonRoot}\\.venv\\Scripts\\pythonw.exe`, [pythonRoot]),
+    ).toBe(true);
+    expect(isProjectArtifactProcessPath("C:\\Python311\\python.exe", [pythonRoot])).toBe(false);
+    const titled = source(
+      "window:medassist",
+      "MedAssist   ·   患者数据工作站",
+      "C:\\Python311\\python.exe",
+    );
+    expect(isProjectPythonWindow(titled, [pythonRoot], "medassist-info-sender-py")).toBe(true);
+    const unrelated = source("window:other", "Other Python window", "C:\\Python311\\python.exe");
+    expect(
+      findProjectWindows(
+        [titled, unrelated, source("window:note", "Notepad", "C:\\Windows\\notepad.exe")],
+        [pythonRoot],
+        "medassist-info-sender-py",
+      ).map((entry) => entry.id),
+    ).toEqual(["window:medassist"]);
+    expect(findProjectWindows([unrelated], [pythonRoot], "medassist-info-sender-py")).toEqual([]);
   });
 
   it("reuses the approved window and ignores title changes once a grant matches", () => {

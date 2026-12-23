@@ -466,6 +466,7 @@ export const WindowPreviewHostEnded = Schema.Struct({
   type: Schema.Literal("ended"),
   sessionId: WindowPreviewSessionId,
   reason: WindowPreviewReason,
+  missingProjectWindow: Schema.optionalKey(Schema.Boolean),
 });
 export type WindowPreviewHostEnded = typeof WindowPreviewHostEnded.Type;
 
@@ -529,6 +530,7 @@ export const WindowPreviewHostRequestCommand = Schema.Struct({
   ),
   viewer: Schema.Struct({
     canControl: Schema.optionalKey(Schema.Boolean),
+    canLaunch: Schema.optionalKey(Schema.Boolean),
     sessionId: AuthSessionId,
     label: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(120))),
   }),

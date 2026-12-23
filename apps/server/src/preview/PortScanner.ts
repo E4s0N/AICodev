@@ -1731,6 +1731,7 @@ export const layerTestWith = (
   overrides?: Partial<Pick<PortDiscovery["Service"], "hasAgentServerForThreads">>,
 ) =>
   Layer.mock(PortDiscovery)({
+    scan: () => Effect.succeed([]),
     trackAgent: () => () => undefined,
     watchAgentCommandStops: () => Effect.void,
     hasAgentServerForThreads: overrides?.hasAgentServerForThreads ?? (() => Effect.succeed(false)),

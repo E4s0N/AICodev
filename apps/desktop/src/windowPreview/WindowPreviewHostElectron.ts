@@ -54,7 +54,10 @@ import {
   parseWindowsProcessParentTable,
   type WindowPreviewProcessIdentity,
 } from "./WindowPreviewReplacement.ts";
-import { chooseBrowserWindowSource } from "./WindowPreviewTargeting.ts";
+import {
+  chooseBrowserWindowSource,
+  isProjectArtifactProcessPath,
+} from "./WindowPreviewTargeting.ts";
 import {
   findUnoccludedWheelScreenPoint,
   isWheelPointOccludedByHigherWindow,
@@ -258,13 +261,28 @@ const ownsTargetWindow = (
   api.getProcessCreationTimeMs(target.processId) === target.processStartTimeMs;
 
 const isWailsWindow = (api: WindowsForegroundApi, handle: bigint) =>
-  api.getWindowClassName(handle) === "WailsWebviewWindow" &&
-  api.isWindowVisible(handle) &&
-  !api.isWindowCloaked(handle);
+  api.getWindowClassName(handle) === "WailsWebviewWindow" && !api.isWindowCloaked(handle);
 
-const minimizedWailsSources = (
+// Wails v3 registers a message-only window for SingleInstanceOptions. Only that
+// process can handle a second launch without starting another development app.
+const hasSingleInstanceHandler = (api: WindowsForegroundApi, pid: number) => {
+  let item = 0n;
+  for (let i = 0; i < 4096; i++) {
+    item = api.firstChildWindow(-3n, item); // HWND_MESSAGE
+    if (!item) break;
+    if (
+      /^wails-app-.+-sic$/.test(api.getWindowClassName(item)) &&
+      api.getWindowThreadAndProcessId(item).processId === pid
+    )
+      return true;
+  }
+  return false;
+};
+
+const inactiveWailsSources = (
   api: WindowsForegroundApi,
   known: ReadonlyMap<string, DesktopCapturerSource>,
+  hiddenProjectRoots: ReadonlyArray<string>,
 ) => {
   const result: WindowPreviewSource[] = [];
   let handle = 0n;
@@ -272,9 +290,20 @@ const minimizedWailsSources = (
     handle = api.findTopLevelWindow(handle, "WailsWebviewWindow");
     if (!handle) break;
     const id = `window:${handle}:0`;
-    if (!known.has(id) && api.isWindowMinimized(handle) && isWailsWindow(api, handle)) {
-      result.push(sourceWithProcess({ id, name: api.getWindowText(handle) }, api));
-    }
+    if (known.has(id) || !isWailsWindow(api, handle)) continue;
+    const hidden = !api.isWindowVisible(handle);
+    if (!hidden && !api.isWindowMinimized(handle)) continue;
+    const source = sourceWithProcess({ id, name: api.getWindowText(handle) }, api);
+    // Wails also owns a hidden message window. Only the project WebView is a capture target.
+    if (
+      hidden &&
+      (source.processId === undefined ||
+        !isProjectArtifactProcessPath(source.processPath, hiddenProjectRoots) ||
+        findWebViewInputChild(handle, api) === null ||
+        !hasSingleInstanceHandler(api, source.processId))
+    )
+      continue;
+    result.push(hidden ? { ...source, hiddenSingleInstance: true } : source);
   }
   return result;
 };
@@ -300,7 +329,7 @@ const readControlGate = (
       supported: true,
       ready: false,
       reason: "target_hidden",
-      canRenderOffscreen: windowsApi.isWindowMinimized(handle) && isWailsWindow(windowsApi, handle),
+      canRenderOffscreen: isWailsWindow(windowsApi, handle),
     };
   }
   const size = windowsApi.getClientSize(child);
@@ -538,14 +567,7 @@ const deliverControlInput = async (
         if (canRelease()) post(WM_KEYUP, BigInt(key.virtualKey), up);
         return { accepted: false, reason };
       }
-      if (key.character) {
-        if (!post(WM_CHAR, BigInt(key.virtualKey), down)) {
-          if (canRelease()) post(WM_KEYUP, BigInt(key.virtualKey), up);
-          return { accepted: false, reason: "injection_failed" };
-        }
-        await delay(INPUT_MESSAGE_DELAY_MS);
-        if (!canRelease()) return { accepted: false, reason: "target_closed" };
-      }
+      // The Wails message loop translates WM_KEYDOWN into WM_CHAR. Posting both submits twice.
       if (!post(WM_KEYUP, BigInt(key.virtualKey), up))
         return { accepted: false, reason: "injection_failed" };
       return { accepted: true };
@@ -594,6 +616,7 @@ const monitorPlacement = (
     }
     if (
       !api.isWindowMinimized(handle) ||
+      !api.isWindowVisible(handle) ||
       !owns() ||
       !isWailsWindow(api, handle) ||
       findWebViewInputChild(handle, api) === null
@@ -1010,6 +1033,7 @@ export const makeElectronWindowPreviewHostPort = (
   const listSources = async (
     thumbnails: boolean,
     includeMinimized = false,
+    hiddenProjectRoots: ReadonlyArray<string> = [],
   ): Promise<WindowPreviewSource[] | null> => {
     try {
       placementState.refresh?.();
@@ -1032,7 +1056,7 @@ export const makeElectronWindowPreviewHostPort = (
         sourceWithProcess(toPreviewSource(source), windowsApi),
       );
       if (includeMinimized && windowsApi)
-        previews.push(...minimizedWailsSources(windowsApi, rawSources));
+        previews.push(...inactiveWailsSources(windowsApi, rawSources, hiddenProjectRoots));
       return previews;
     } catch {
       return null;
@@ -1105,11 +1129,26 @@ export const makeElectronWindowPreviewHostPort = (
   };
 
   return {
-    listSources: async ({ thumbnails, includeMinimized }) =>
-      listSources(thumbnails, includeMinimized),
+    listSources: async ({ thumbnails, includeMinimized, hiddenProjectRoots }) =>
+      listSources(thumbnails, includeMinimized, hiddenProjectRoots),
     ownMediaSourceIds,
     windowVisibility: (sourceId) => readWindowVisibility(sourceId, platform),
     processAncestry,
+    hasLiveLauncher: async (ancestors) => {
+      const launchers = ancestors.filter(
+        (item) =>
+          /[\\/]wails3?\.exe$/i.test(item.processPath ?? "") &&
+          item.processStartTimeMs !== undefined,
+      );
+      if (launchers.length === 0) return true;
+      const api = await getControlWindowsApi();
+      return (
+        !api ||
+        launchers.some(
+          (item) => api.getProcessCreationTimeMs(item.processId) === item.processStartTimeMs,
+        )
+      );
+    },
     openWebPreviewWindow,
     controlGate: async (target) => {
       const api = await getControlWindowsApi();
@@ -1192,6 +1231,31 @@ export const makeElectronWindowPreviewHostPort = (
             findWebViewInputChild(handle, api) === null
           )
             return undefined;
+          if (!api.isWindowVisible(handle)) {
+            if (
+              !target.wakeSingleInstance ||
+              !target.processPath ||
+              !target.processId ||
+              !hasSingleInstanceHandler(api, target.processId) ||
+              api.getProcessImagePath(target.processId) !== target.processPath
+            )
+              return undefined;
+            // ShowWindow alone leaves the Wails WebView2 controller hidden.
+            const wake = NodeChildProcess.spawn(target.processPath, [], {
+              windowsHide: true,
+              stdio: "ignore",
+            });
+            let failed = false;
+            wake.on("error", () => {
+              failed = true;
+            });
+            for (let i = 0; i < 40 && !failed; i++) {
+              await delay(100);
+              if (!ownsTargetWindow(api, handle, target)) return undefined;
+              if (api.isWindowVisible(handle)) return monitorPlacement(api, target, handle);
+            }
+            return undefined;
+          }
           return monitorPlacement(api, target, handle);
         },
       );

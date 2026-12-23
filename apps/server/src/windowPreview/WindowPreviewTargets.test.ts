@@ -1,3 +1,6 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { EventId, ProjectId, ThreadId } from "@aicodev/contracts";
 import { parseAICodevProjectFile } from "@aicodev/shared/aicodevProjectFile";
@@ -12,6 +15,8 @@ import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as AICodevProjectFileLoader from "../project/AICodevProjectFileLoader.ts";
+import * as PortScanner from "../preview/PortScanner.ts";
+import { detectLaunch } from "./WindowPreviewDevelopment.ts";
 import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
 
 const webProjectId = ProjectId.make("project:window-preview-web");
@@ -36,6 +41,7 @@ const layerStores = Layer.mergeAll(
 
 const layerTest = WindowPreviewTargets.layer.pipe(
   Layer.provideMerge(layerStores),
+  Layer.provide(PortScanner.layerTest),
   Layer.provide(
     Layer.succeed(AICodevProjectFileLoader.AICodevProjectFileLoader, {
       load: (workspaceRoot) =>
@@ -150,7 +156,7 @@ it.layer(layerTest)("WindowPreviewTargets", (it) => {
         _tag: "found",
         projectTitle: "Web Preview",
         workspaceRoot: webProjectRoot,
-        previewUrls: ["http://127.0.0.1:5173/"],
+        scripts: webProjectFile.scripts,
       });
       expect(
         yield* targets.resolve({ projectId, threadId: ThreadId.make("thread:missing") }),
@@ -161,3 +167,58 @@ it.layer(layerTest)("WindowPreviewTargets", (it) => {
     }),
   );
 });
+
+it.effect(
+  "prefers explicit remote scripts, then desktop frameworks over frontend scripts and respects the package manager",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped();
+      expect(yield* detectLaunch(root, [])).toBeNull();
+      yield* fs.writeFileString(
+        path.join(root, "package.json"),
+        '{"packageManager":"pnpm@10","scripts":{"dev":"vite","start":"node server"}}',
+      );
+      expect(yield* detectLaunch(root, [])).toMatchObject({
+        command: "pnpm run dev",
+        desktop: false,
+      });
+      yield* fs.writeFileString(path.join(root, "Taskfile.yml"), "");
+      yield* fs.writeFileString(
+        path.join(root, "go.mod"),
+        "require github.com/wailsapp/wails/v3 v3.0.0",
+      );
+      expect(yield* detectLaunch(root, [])).toMatchObject({
+        command: "wails3 task dev",
+        desktop: true,
+      });
+      expect(yield* detectLaunch(root, [{ name: "Remote", command: "custom dev" }])).toMatchObject({
+        command: "custom dev",
+      });
+    }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect("detects a Python GUI entrypoint and launches it with the project virtualenv", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const root = yield* fs.makeTempDirectoryScoped();
+    yield* fs.makeDirectory(path.join(root, ".venv", "Scripts"), { recursive: true });
+    yield* fs.makeDirectory(path.join(root, ".venv", "bin"), { recursive: true });
+    yield* fs.writeFileString(path.join(root, ".venv", "Scripts", "python.exe"), "");
+    yield* fs.writeFileString(path.join(root, ".venv", "bin", "python"), "");
+    yield* fs.writeFileString(
+      path.join(root, "medassist.py"),
+      'import tkinter as tk\nif __name__ == "__main__":\n    tk.Tk().mainloop()\n',
+    );
+    yield* fs.writeFileString(path.join(root, "medassist - copy.py"), "import tkinter as tk\n");
+    yield* fs.writeFileString(path.join(root, "server.py"), "print('hello')\n");
+    expect(yield* detectLaunch(root, [])).toMatchObject({
+      desktop: true,
+    });
+    const plan = yield* detectLaunch(root, []);
+    expect(plan?.command).toMatch(/^\.(?:\\|\/)\.venv/);
+    expect(plan?.command).toContain('"medassist.py"');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);

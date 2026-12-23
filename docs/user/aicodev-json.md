@@ -78,3 +78,23 @@ Import `aicodev.json` scripts or define local actions in **Settings → Projects
 | `autoOpenPreview`     | Automatically opens the browser panel at `previewUrl` on script start.                                                                                                                        |
 
 > Note: In multi-repo projects, only the project folder's `aicodev.json` is read—nested repo `aicodev.json` files are ignored.
+
+### Start a project from Remote
+
+On a connected desktop host, **Remote** looks for a project window or a running development server. With terminal access, opening Remote can execute project code before you approve window sharing. Use it only with projects you trust.
+
+For a custom command or a monorepo, add a **Remote** action in project settings or in the checkout's `aicodev.json`. Set `previewUrl` for a specific web page. Omit it for a desktop app.
+
+```json
+{
+  "scripts": [
+    {
+      "name": "Remote",
+      "command": "pnpm --filter frontend dev",
+      "previewUrl": "http://localhost:5173/"
+    }
+  ]
+}
+```
+
+If no Remote action exists, AICodev looks for a preview action or a development script, then checks for familiar project files such as Wails, Tauri and Node manifests. Install the project's dependencies and development tools on the host first. The command runs in the selected thread's worktree or the project root. Ending the preview closes the terminal it started and leaves previously running apps alone.

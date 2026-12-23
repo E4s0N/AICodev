@@ -25,6 +25,10 @@ const EXCLUDED_PROJECT_SEGMENTS = new Set([
   "site-packages",
   "venv",
 ]);
+// A project's virtualenv interpreter is its own window process even though .venv is excluded
+// from general artifact discovery (Electron and other libraries under it are not app binaries).
+const PROJECT_PYTHON_INTERPRETER_PATH =
+  /^(?:\.venv|venv)\/(?:scripts|bin)\/pythonw?(?:\d+(?:\.\d+)*)?(?:\.exe)?$/;
 
 const BROWSER_PROCESS_NAMES = new Set([
   "arc",
@@ -93,11 +97,22 @@ export function isProjectArtifactProcessPath(
     const root = normalizePathForComparison(rawRoot);
     if (root.length === 0 || !isInsideRoot(normalized, root)) continue;
     const relative = normalized.slice(root.length + 1);
+    if (PROJECT_PYTHON_INTERPRETER_PATH.test(relative)) return true;
     const segments = relative.split("/");
     if (segments.some((segment) => EXCLUDED_PROJECT_SEGMENTS.has(segment))) continue;
     return true;
   }
   return false;
+}
+
+// A shared Electron runtime can suggest a local picker choice, never an auto-approved artifact.
+export function isProjectElectronWindow(source: WindowPreviewSource, roots: ReadonlyArray<string>) {
+  const path = normalizePathForComparison(source.processPath ?? "");
+  return (
+    /\/node_modules\/electron\/dist\/electron(?:\.exe|\.app\/contents\/macos\/electron)?$/.test(
+      path,
+    ) && roots.some((root) => isInsideRoot(path, normalizePathForComparison(root)))
+  );
 }
 
 export function findBinaryArtifactWindows(
@@ -106,6 +121,91 @@ export function findBinaryArtifactWindows(
 ): ReadonlyArray<WindowPreviewSource> {
   return sources.filter((source) =>
     isProjectArtifactProcessPath(source.processPath, workspaceRoots),
+  );
+}
+
+const GENERIC_PROJECT_NAME_TOKENS = new Set([
+  "app",
+  "apps",
+  "application",
+  "client",
+  "code",
+  "data",
+  "demo",
+  "desktop",
+  "file",
+  "files",
+  "info",
+  "local",
+  "main",
+  "project",
+  "python",
+  "repo",
+  "server",
+  "source",
+  "test",
+  "tests",
+  "tool",
+  "tools",
+  "window",
+  "windows",
+]);
+
+const tokenize = (value: string): ReadonlyArray<string> =>
+  value
+    .normalize("NFKC")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length > 0);
+
+/**
+ * A Python interpreter can live outside the project or in its shared venv, so process path alone
+ * cannot name the project. Pair the Python runtime with a distinctive project name token in the
+ * window title as a picker suggestion; approval still stays local.
+ */
+export function isProjectPythonWindow(
+  source: WindowPreviewSource,
+  workspaceRoots: ReadonlyArray<string>,
+  projectTitle: string | undefined,
+): boolean {
+  if (
+    source.processPath === undefined ||
+    workspaceRoots.length === 0 ||
+    projectTitle === undefined
+  ) {
+    return false;
+  }
+  if (!/^(?:pythonw?|pyw?)(?:\d+(?:\.\d+)*)?$/.test(processImageName(source.processPath))) {
+    return false;
+  }
+  const titleTokens = new Set(tokenize(source.name));
+  const projectNames = [
+    projectTitle,
+    ...workspaceRoots.map(
+      (root) =>
+        root
+          .replace(/[\\/]+$/u, "")
+          .split(/[\\/]/u)
+          .at(-1) ?? "",
+    ),
+  ];
+  const distinctive = new Set(
+    projectNames
+      .flatMap(tokenize)
+      .filter((token) => token.length >= 4 && !GENERIC_PROJECT_NAME_TOKENS.has(token)),
+  );
+  return [...distinctive].some((token) => titleTokens.has(token));
+}
+
+export function findProjectWindows(
+  sources: ReadonlyArray<WindowPreviewSource>,
+  workspaceRoots: ReadonlyArray<string>,
+  projectTitle?: string,
+): ReadonlyArray<WindowPreviewSource> {
+  return sources.filter(
+    (source) =>
+      isProjectArtifactProcessPath(source.processPath, workspaceRoots) ||
+      isProjectPythonWindow(source, workspaceRoots, projectTitle),
   );
 }
 

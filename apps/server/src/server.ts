@@ -145,6 +145,7 @@ import * as ServerBrowserStream from "./preview/ServerBrowserStream.ts";
 import * as PreviewBrowser from "./preview/PreviewBrowser.ts";
 import * as WindowPreviewHostChannel from "./windowPreview/WindowPreviewHostChannel.ts";
 import * as WindowPreviewService from "./windowPreview/WindowPreviewService.ts";
+import * as WindowPreviewDevelopment from "./windowPreview/WindowPreviewDevelopment.ts";
 import * as WindowPreviewTargets from "./windowPreview/WindowPreviewTargets.ts";
 import * as ProcessRunner from "./processRunner.ts";
 import * as GitManager from "./git/GitManager.ts";
@@ -620,6 +621,7 @@ const layerPreview = Layer.empty.pipe(
 const layerWindowPreview = Layer.empty.pipe(
   Layer.provideMerge(WindowPreviewService.layer),
   Layer.provideMerge(WindowPreviewTargets.layer),
+  Layer.provide(WindowPreviewDevelopment.layer),
   Layer.provideMerge(WindowPreviewHostChannel.layer),
   Layer.provide(AICodevProjectFileLoader.layer),
 );

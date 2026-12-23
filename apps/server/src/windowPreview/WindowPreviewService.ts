@@ -46,6 +46,7 @@ import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -55,6 +56,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
+import * as WindowPreviewDevelopment from "./WindowPreviewDevelopment.ts";
 import * as WindowPreviewHostChannel from "./WindowPreviewHostChannel.ts";
 import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
 
@@ -77,6 +79,11 @@ interface HostAttachment {
 }
 
 interface SessionRecord {
+  development?: {
+    readonly retry: Queue.Queue<void>;
+    readonly run: Effect.Effect<void>;
+    fiber?: Fiber.Fiber<void>;
+  };
   readonly sessionId: WindowPreviewSessionId;
   readonly viewerSessionId: AuthSessionId;
   readonly projectId: ProjectId;
@@ -129,6 +136,7 @@ interface ServiceState {
 }
 
 export interface WindowPreviewRequestOptions {
+  readonly canLaunch?: boolean;
   readonly canControl?: boolean;
   readonly viewerLabel?: string;
 }
@@ -257,6 +265,7 @@ const rejectPendingControlLocked = (
 
 const make = Effect.gen(function* () {
   const channel = yield* WindowPreviewHostChannel.WindowPreviewHostChannel;
+  const development = yield* WindowPreviewDevelopment.WindowPreviewDevelopment;
   const targets = yield* WindowPreviewTargets.WindowPreviewTargets;
   const random = yield* SecureRandom.SecureRandom;
   const mutex = yield* Semaphore.make(1);
@@ -268,13 +277,15 @@ const make = Effect.gen(function* () {
     activeSessionId: null,
   });
 
-  const resolveTargets = (projectId: ProjectId, threadId?: ThreadId) =>
-    targets.resolve({ projectId, ...(threadId === undefined ? {} : { threadId }) }).pipe(
-      Effect.tapError((cause) =>
-        Effect.logWarning("Window preview target lookup failed", { errorTag: cause._tag }),
-      ),
-      Effect.mapError(() => new WindowPreviewError({ reason: "internal_error" })),
-    );
+  const resolveTargets = (projectId: ProjectId, threadId?: ThreadId, identityOnly = false) =>
+    targets
+      .resolve({ projectId, identityOnly, ...(threadId === undefined ? {} : { threadId }) })
+      .pipe(
+        Effect.tapError((cause) =>
+          Effect.logWarning("Window preview target lookup failed", { errorTag: cause._tag }),
+        ),
+        Effect.mapError(() => new WindowPreviewError({ reason: "internal_error" })),
+      );
 
   const publishLocked = (
     session: SessionRecord,
@@ -315,6 +326,10 @@ const make = Effect.gen(function* () {
     const previousState = session.state;
     const now = yield* DateTime.now;
     session.state = "ended";
+    if (session.development?.fiber) {
+      yield* Fiber.interrupt(session.development.fiber).pipe(Effect.forkIn(scope));
+    }
+    delete session.development;
     session.reason = reason;
     session.revision += 1;
     session.endedAtMillis = DateTime.toEpochMillis(now);
@@ -742,6 +757,20 @@ const make = Effect.gen(function* () {
             ) {
               return undefined;
             }
+            if (
+              event.reason === "no_preview_surface" &&
+              event.missingProjectWindow &&
+              session.state === "waiting_for_approval" &&
+              session.development
+            ) {
+              const task = session.development;
+              if (task.fiber === undefined) {
+                task.fiber = yield* task.run.pipe(Effect.forkIn(scope));
+              } else {
+                yield* Queue.offer(task.retry, undefined);
+              }
+              return undefined;
+            }
             yield* endSessionLocked(session, event.reason, false);
             return undefined;
           }
@@ -773,7 +802,7 @@ const make = Effect.gen(function* () {
   const capabilities: WindowPreviewService["Service"]["capabilities"] = Effect.fn(
     "WindowPreviewService.capabilities",
   )(function* (input) {
-    const resolution = yield* resolveTargets(input.projectId);
+    const resolution = yield* resolveTargets(input.projectId, undefined, true);
     if (resolution._tag !== "found") return yield* targetError(resolution);
     const hostState = yield* mutex.withPermits(1)(
       Effect.gen(function* () {
@@ -1028,10 +1057,55 @@ const make = Effect.gen(function* () {
               }),
           viewer: {
             sessionId: viewerSessionId,
+            ...(options?.canLaunch === true ? { canLaunch: true } : {}),
             ...(options?.canControl === true ? { canControl: true } : {}),
             ...(viewerLabel === undefined ? {} : { label: viewerLabel }),
           },
         };
+        if (options?.canLaunch && !resolution.previewUrls?.length) {
+          const retry = yield* Queue.dropping<void>(1);
+          const run = Effect.gen(function* () {
+            const scan = yield* development.start({
+              sessionId,
+              cwd: resolution.worktreePath ?? resolution.workspaceRoot,
+              scripts: resolution.scripts ?? [],
+            });
+            if (scan !== null) {
+              while (session.state === "waiting_for_approval") {
+                yield* Effect.sleep("2 seconds");
+                const urls = yield* scan;
+                const sent = yield* mutex
+                  .withPermits(1)(
+                    Effect.gen(function* () {
+                      if (session.state !== "waiting_for_approval") return false;
+                      if (DateTime.toEpochMillis(yield* DateTime.now) >= expiresAtMillis - 5_000)
+                        return false;
+                      yield* channel.send(
+                        urls.length === 0
+                          ? command
+                          : {
+                              ...command,
+                              project: { ...command.project, previewUrls: urls },
+                            },
+                      );
+                      return true;
+                    }),
+                  )
+                  .pipe(Effect.catch(() => hostLost("host_unavailable").pipe(Effect.as(false))));
+                if (!sent) break;
+                yield* Queue.take(retry);
+              }
+            }
+            yield* mutex.withPermits(1)(
+              Effect.gen(function* () {
+                if (session.state !== "waiting_for_approval") return;
+                delete session.development;
+                yield* endSessionLocked(session, "no_preview_surface", false);
+              }),
+            );
+          }).pipe(Effect.scoped);
+          session.development = { retry, run };
+        }
         return { kind: "created" as const, session, command };
       }),
     );

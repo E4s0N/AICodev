@@ -31,6 +31,7 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
+import * as WindowPreviewDevelopment from "./WindowPreviewDevelopment.ts";
 import * as WindowPreviewHostChannel from "./WindowPreviewHostChannel.ts";
 import * as WindowPreviewService from "./WindowPreviewService.ts";
 import * as WindowPreviewTargets from "./WindowPreviewTargets.ts";
@@ -45,7 +46,10 @@ const hostInstanceId = WindowPreviewHostInstanceId.make("host-instance-1");
 const encodeJson = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value)}\n`);
 const decodeCommand = Schema.decodeUnknownSync(Schema.fromJsonString(WindowPreviewHostCommand));
 
-const makeHarness = Effect.fn("windowPreviewTest.makeHarness")(function* () {
+const makeHarness = Effect.fn("windowPreviewTest.makeHarness")(function* (
+  start: WindowPreviewDevelopment.WindowPreviewDevelopment["Service"]["start"] = () =>
+    Effect.succeed(null),
+) {
   const input = yield* Queue.unbounded<Uint8Array, Cause.Done>();
   const commands = yield* Queue.unbounded<string>();
   const failWrites = yield* Ref.make(false);
@@ -88,6 +92,11 @@ const makeHarness = Effect.fn("windowPreviewTest.makeHarness")(function* () {
   const layer = WindowPreviewService.layer.pipe(
     Layer.provide(Layer.succeed(WindowPreviewHostChannel.WindowPreviewHostChannel, channel)),
     Layer.provide(Layer.succeed(WindowPreviewTargets.WindowPreviewTargets, targets)),
+    Layer.provide(
+      Layer.succeed(WindowPreviewDevelopment.WindowPreviewDevelopment, {
+        start,
+      }),
+    ),
     Layer.provide(NodeCrypto.layerSecureRandom),
   );
   return { input, commands, failWrites, layer };
@@ -1237,4 +1246,54 @@ it.effect("does not revive an ended session from a late host decision", () =>
       expect(Array.from(events)).toHaveLength(1);
     }).pipe(Effect.provide(harness.layer));
   }),
+);
+
+it.effect(
+  "starts once on a confirmed missing surface, retries discovery and releases only the managed terminal",
+  () =>
+    Effect.gen(function* () {
+      const lifecycle = yield* Queue.unbounded<string>();
+      let scans = 0;
+      const harness = yield* makeHarness(({ cwd }) =>
+        Effect.acquireRelease(
+          Queue.offer(lifecycle, cwd).pipe(
+            Effect.as(Effect.sync(() => (++scans === 1 ? [] : ["http://localhost:4173/"]))),
+          ),
+          () => Queue.offer(lifecycle, "closed"),
+        ),
+      );
+      yield* Effect.gen(function* () {
+        const service = yield* WindowPreviewService.WindowPreviewService;
+        yield* emitHost(harness.input, hello());
+        yield* takeCommand(harness.commands);
+        for (const canLaunch of [false, true]) {
+          const { sessionId } = yield* service.request(viewer, { projectId }, { canLaunch });
+          const request = yield* takeCommand(harness.commands);
+          const missing = {
+            type: "ended",
+            sessionId,
+            reason: "no_preview_surface",
+            missingProjectWindow: true,
+          } as const;
+          yield* emitHost(harness.input, missing);
+          if (!canLaunch) {
+            const events = yield* collectStream(yield* service.subscribe(viewer, { sessionId }));
+            yield* Fiber.join(events.fiber);
+            expect(yield* Queue.size(lifecycle)).toBe(0);
+            continue;
+          }
+          expect(yield* Queue.take(lifecycle)).toBe("D:\\workspace\\desktop-template");
+          yield* TestClock.adjust(2000);
+          expect(yield* takeCommand(harness.commands)).toEqual(request);
+          yield* emitHost(harness.input, missing);
+          yield* TestClock.adjust(2000);
+          expect(yield* takeCommand(harness.commands)).toMatchObject({
+            sessionId,
+            project: { previewUrls: ["http://localhost:4173/"] },
+          });
+          yield* service.stop(viewer, { sessionId });
+          expect(yield* Queue.take(lifecycle)).toBe("closed");
+        }
+      }).pipe(Effect.provide(harness.layer));
+    }),
 );

@@ -833,6 +833,7 @@ it.effect(
         type: "ended",
         sessionId,
         reason: "no_preview_surface",
+        missingProjectWindow: true,
       });
       expect(state.windows).toHaveLength(0);
       yield* Fiber.interrupt(collector.fiber);
@@ -1693,4 +1694,24 @@ it.effect("revokes control when the desktop locks or the capture geometry change
     expect(state.cancelControlInputCount).toBe(2);
     yield* Fiber.interrupt(collector.fiber);
   }),
+);
+
+it.effect(
+  "requires a local choice for a project Electron runtime instead of launching a second instance",
+  () =>
+    Effect.gen(function* () {
+      const { port, state } = makeFakePort();
+      state.sources = [
+        {
+          id: "window:electron",
+          name: "Dev",
+          processPath: "D:/Code/demo/hello-world-go/node_modules/electron/dist/electron.exe",
+        },
+      ];
+      const host = yield* makeHost(port);
+      yield* host.handleCommandLine(JSON.stringify(automaticRequestCommand()));
+      const init = yield* invokeIpc<WindowPreviewInit>(state.windows[0]!, WINDOW_PREVIEW_IPC.ready);
+      expect(init.selectedToken).toBeDefined();
+      expect(init.autoApprove).toBeUndefined();
+    }),
 );

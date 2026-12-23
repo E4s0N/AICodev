@@ -71,7 +71,8 @@ import {
   type WindowPreviewReplacementCandidate,
 } from "./WindowPreviewReplacement.ts";
 import {
-  findBinaryArtifactWindows,
+  findProjectWindows,
+  isProjectElectronWindow,
   findRememberedSource,
   isBrowserWindowSource,
   matchesRememberedGrant,
@@ -181,6 +182,7 @@ interface HostSession {
   readonly mode: WindowPreviewMode;
   readonly viewerLabel: string;
   readonly canControl: boolean;
+  readonly canLaunch: boolean;
   readonly candidates: Map<string, CandidateBinding>;
   phase: HostSessionPhase;
   window: WindowPreviewWindowPort | null;
@@ -305,9 +307,17 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
 
   const listSources = (
     thumbnails: boolean,
-    includeMinimized = false,
+    session?: HostSession,
   ): Effect.Effect<ReadonlyArray<WindowPreviewSource> | null> =>
-    Effect.promise(() => port.listSources({ thumbnails, includeMinimized }));
+    Effect.promise(() =>
+      port.listSources({
+        thumbnails,
+        includeMinimized: session?.canControl ?? false,
+        ...(session?.canControl && session.canLaunch
+          ? { hiddenProjectRoots: session.workspaceRoots }
+          : {}),
+      }),
+    );
 
   const buildCandidates = Effect.fn("WindowPreviewHost.buildCandidates")(function* (
     session: HostSession,
@@ -491,6 +501,16 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
   const finishSession = (session: HostSession, finishOptions: FinishOptions): Effect.Effect<void> =>
     mutex.withPermits(1)(finishSessionLocked(session, finishOptions));
 
+  const launcherExited = (lineage: WindowPreviewProcessLineage) => {
+    const check = port.hasLiveLauncher;
+    return check
+      ? Effect.promise(() => check(lineage.ancestors)).pipe(
+          Effect.map((alive) => !alive),
+          Effect.catchCause(() => Effect.succeed(false)),
+        )
+      : Effect.succeed(false);
+  };
+
   const replacementHintFor = Effect.fn("WindowPreviewHost.replacementHintFor")(function* (
     session: HostSession,
     capture: CaptureState,
@@ -503,6 +523,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
     ) {
       return null;
     }
+    if (yield* launcherExited(lineage)) return null;
     const expiresAtMs = DateTime.toEpochMillis(
       DateTime.add(yield* DateTime.now, { milliseconds: REPLACEMENT_HINT_TTL_MS }),
     );
@@ -524,6 +545,10 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
       return null;
     }
     if (hint.projectId !== session.projectId || hint.threadId !== session.threadId) return null;
+    if (yield* launcherExited(hint.lineage)) {
+      replacementHint = null;
+      return null;
+    }
     return hint;
   });
 
@@ -713,7 +738,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           const binding = session.candidates.get(session.selectedToken);
           if (binding === undefined) return null;
           session.capturePending = true;
-          const sources = yield* listSources(false, session.canControl);
+          const sources = yield* listSources(false, session);
           if (sources === null) {
             session.capturePending = false;
             return null;
@@ -746,6 +771,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           session.grantedSource = {
             sourceId: source.id,
             sourceName: source.name,
+            ...(session.canLaunch && session.canControl && source.hiddenSingleInstance
+              ? { wakeSingleInstance: true }
+              : {}),
             ...(session.canControl && session.targetKind !== "web" ? { keepRendering: true } : {}),
             ...(source.processId === undefined ? {} : { processId: source.processId }),
             ...(source.processStartTimeMs === undefined
@@ -1438,6 +1466,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           previewUrls,
           mode: "view",
           canControl: command.viewer.canControl === true,
+          canLaunch: command.viewer.canLaunch === true,
           viewerLabel: viewerLabel.length > 0 ? viewerLabel : strings.viewerFallback,
           candidates: new Map(),
           phase: "approval",
@@ -1455,7 +1484,9 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
           desktopPaused: false,
         };
         active = session;
-        const failNoSurface = Effect.gen(function* () {
+        const noSurface = Effect.fn("WindowPreviewHost.noSurface")(function* (
+          missingProjectWindow = false,
+        ) {
           const retainedHint = yield* validReplacementHintFor(session);
           yield* Effect.logInfo("Window preview found no project window or web preview surface.", {
             projectId: session.projectId,
@@ -1467,11 +1498,13 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               type: "ended",
               sessionId: session.sessionId,
               reason: retainedHint === null ? "no_preview_surface" : "recompiling",
+              ...(missingProjectWindow ? { missingProjectWindow: true } : {}),
             },
             closeWindow: true,
             replacementHint: retainedHint,
           });
         });
+        const failNoSurface = noSurface();
         const launch = () =>
           Effect.sync(() => openApprovalWindow(session)).pipe(
             Effect.catchCause(() =>
@@ -1481,7 +1514,7 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               }).pipe(Effect.ignoreCause),
             ),
           );
-        const sources = yield* listSources(true, session.canControl);
+        const sources = yield* listSources(true, session);
         if (sources === null) {
           yield* failNoSurface;
           return;
@@ -1579,7 +1612,11 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
             const artifactWindows =
               session.workspaceRoots.length === 0
                 ? []
-                : findBinaryArtifactWindows(shareableSources(sources), session.workspaceRoots);
+                : findProjectWindows(
+                    shareableSources(sources),
+                    session.workspaceRoots,
+                    session.projectTitle,
+                  );
             if (artifactWindows.length === 0) {
               yield* failNoSurface;
               return;
@@ -1597,9 +1634,10 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
         }
 
         if (session.workspaceRoots.length > 0) {
-          const artifactWindows = findBinaryArtifactWindows(
+          const artifactWindows = findProjectWindows(
             shareableSources(sources),
             session.workspaceRoots,
+            session.projectTitle,
           );
           const rememberedArtifact =
             artifactWindows.length > 1
@@ -1688,8 +1726,14 @@ export const makeWithPort = Effect.fn("WindowPreviewHost.makeWithPort")(function
               }
             }
           } else if (artifactWindows.length === 0) {
-            yield* failNoSurface;
-            return;
+            const runtimes = shareableSources(sources).filter((source) =>
+              isProjectElectronWindow(source, session.workspaceRoots),
+            );
+            if (runtimes.length === 0) {
+              yield* noSurface(true);
+              return;
+            }
+            if (runtimes.length === 1) choose(runtimes[0]!, "manual", undefined, false);
           }
         } else {
           // Older servers do not send target hints; keep the manual picker. A previously
