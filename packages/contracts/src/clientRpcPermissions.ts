@@ -40,6 +40,9 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.windowPreviewReleaseControl]: AuthOrchestrationReadScope,
   // A viewer may close its own session after losing the view scope.
   [WS_METHODS.windowPreviewStop]: AuthOrchestrationReadScope,
+  [WS_METHODS.hybridTransportOpen]: AuthOrchestrationReadScope,
+  [WS_METHODS.hybridTransportAnswer]: AuthOrchestrationReadScope,
+  [WS_METHODS.hybridTransportClose]: AuthOrchestrationReadScope,
   [WS_METHODS.serverRunStorageCleanup]: AuthSettingsWriteScope,
   // Restarts the server, as an update does.
   [WS_METHODS.serverReclaimDatabaseSpace]: AuthEnvironmentMaintainScope,

@@ -143,6 +143,7 @@
         "plugins/*.cjs",
         "scripts/generate-device-stream.mts",
         "src/features/devices/device-stream.browser.ts!",
+        "src/features/connection/hybrid-transport.browser.ts!",
         "src/features/browser/preview-stream.browser.ts!",
         "src/features/development/window-stream.browser.ts!",
         "src/features/windowPreview/window-preview-stream.browser.ts!",

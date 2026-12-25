@@ -398,6 +398,14 @@ import {
   WindowPreviewSubscribeInput,
 } from "./windowPreview.ts";
 import {
+  HybridTransportAnswerInput,
+  HybridTransportAnswerResult,
+  HybridTransportCloseInput,
+  HybridTransportCloseResult,
+  HybridTransportOpenInput,
+  HybridTransportOpenResult,
+} from "./hybridTransport.ts";
+import {
   DeviceActionInput,
   DeviceCloseInput,
   DeviceConfigureInput,
@@ -659,6 +667,9 @@ export const WS_METHODS = {
   windowPreviewInput: "windowPreview.input",
   windowPreviewReleaseControl: "windowPreview.releaseControl",
   windowPreviewStop: "windowPreview.stop",
+  hybridTransportOpen: "hybridTransport.open",
+  hybridTransportAnswer: "hybridTransport.answer",
+  hybridTransportClose: "hybridTransport.close",
 
   deviceConfigure: "device.configure",
   deviceList: "device.list",
@@ -2433,6 +2444,24 @@ const WsWindowPreviewStopRpc = Rpc.make(WS_METHODS.windowPreviewStop, {
   error: Schema.Union([WindowPreviewError, EnvironmentAuthorizationError]),
 });
 
+const WsHybridTransportOpenRpc = Rpc.make(WS_METHODS.hybridTransportOpen, {
+  payload: HybridTransportOpenInput,
+  success: HybridTransportOpenResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsHybridTransportAnswerRpc = Rpc.make(WS_METHODS.hybridTransportAnswer, {
+  payload: HybridTransportAnswerInput,
+  success: HybridTransportAnswerResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsHybridTransportCloseRpc = Rpc.make(WS_METHODS.hybridTransportClose, {
+  payload: HybridTransportCloseInput,
+  success: HybridTransportCloseResult,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsOrchestrationV2DispatchCommandRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
   payload: OrchestrationV2RpcSchemas.dispatchCommand.input,
   success: OrchestrationV2RpcSchemas.dispatchCommand.output,
@@ -3116,6 +3145,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsWindowPreviewInputRpc,
   WsWindowPreviewReleaseControlRpc,
   WsWindowPreviewStopRpc,
+  WsHybridTransportOpenRpc,
+  WsHybridTransportAnswerRpc,
+  WsHybridTransportCloseRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,

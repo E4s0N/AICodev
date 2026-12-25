@@ -46,3 +46,5 @@ export const generatePreviewStreamScript = () => generateWebViewScript("browser"
 export const generateWindowStreamScript = () => generateWebViewScript("development", "Window");
 export const generateWindowPreviewStreamScript = () =>
   generateWebViewScript("windowPreview", "WindowPreview", "window-preview-stream");
+export const generateHybridTransportScript = () =>
+  generateWebViewScript("connection", "HybridTransport", "hybrid-transport");

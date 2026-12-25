@@ -23,6 +23,7 @@ const generatedWindowPreviewStreamRoot = path.join(
   ".generated",
   "window-preview-stream",
 );
+const generatedHybridTransportRoot = path.join(__dirname, ".generated", "hybrid-transport");
 
 config.watchFolders = [...new Set([...(config.watchFolders ?? []), workspaceRoot])];
 config.resolver = {
@@ -42,6 +43,7 @@ config.resolver = {
     "@aicodev/mobile-preview-stream": generatedPreviewStreamRoot,
     "@aicodev/mobile-window-stream": path.join(__dirname, ".generated", "window-stream"),
     "@aicodev/mobile-window-preview-stream": generatedWindowPreviewStreamRoot,
+    "@aicodev/mobile-hybrid-transport": generatedHybridTransportRoot,
   },
 };
 
@@ -81,6 +83,7 @@ async function prepareStreamScripts() {
   const {
     generateDeviceStreamScript,
     generatePreviewStreamScript,
+    generateHybridTransportScript,
     generateWindowPreviewStreamScript,
     generateWindowStreamScript,
   } = await import(
@@ -90,6 +93,7 @@ async function prepareStreamScripts() {
     Promise.all([
       generateDeviceStreamScript(),
       generatePreviewStreamScript(),
+      generateHybridTransportScript(),
       generateWindowPreviewStreamScript(),
     ]);
   await generateAll();
@@ -111,6 +115,11 @@ async function prepareStreamScripts() {
         "apps/mobile/src/features/browser",
         ["preview-stream.browser.ts"],
         generatePreviewStreamScript,
+      ],
+      [
+        "apps/mobile/src/features/connection",
+        ["hybrid-transport.browser.ts"],
+        generateHybridTransportScript,
       ],
       [
         "apps/mobile/src/features/windowPreview",

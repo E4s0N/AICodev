@@ -68,6 +68,7 @@ export * from "./preview.ts";
 export * from "./previewAutomation.ts";
 export * from "./previewCapture.ts";
 export * from "./windowPreview.ts";
+export * from "./hybridTransport.ts";
 export * from "./usage.ts";
 export * from "./scheduledTask.ts";
 export * from "./homeWidget.ts";

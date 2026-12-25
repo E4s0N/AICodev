@@ -38,7 +38,7 @@ import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
-import type * as Scope from "effect/Scope";
+import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import type * as Rpc from "effect/rpc/Rpc";
 import * as RpcClient from "effect/rpc/RpcClient";
@@ -58,6 +58,8 @@ import {
   ConnectionBlockedError,
   ConnectionTransientError as ConnectionTransientErrorClass,
 } from "../connection/model.ts";
+import type { HybridTransportProvider } from "../connection/hybridTransport.ts";
+import { HybridTransportSetupError, makeHybridSocket } from "../connection/hybridTransport.ts";
 import {
   applyServerConfigProjection,
   expandServerConfigStreamEvent,
@@ -73,6 +75,7 @@ const DEFAULT_PING_INTERVAL = Duration.seconds(5);
 const MAX_PING_REPLY_GRACE_NANOS = Duration.toNanosUnsafe("5 seconds");
 const MIN_COALESCED_PING_IDLE_NANOS = Duration.toNanosUnsafe("1 second");
 const CLIENT_PING_FRAME = '{"_tag":"Ping"}';
+const isHybridSetupError = Schema.is(HybridTransportSetupError);
 
 const minBigInt = (a: bigint, b: bigint) => (a < b ? a : b);
 const maxBigInt = (a: bigint, b: bigint) => (a > b ? a : b);
@@ -326,6 +329,7 @@ export interface RpcSessionOptions {
   readonly modelCapabilityProfiles?: boolean;
   readonly pingInterval?: Duration.Input;
   readonly onInitialConfig?: () => void;
+  readonly hybridTransport?: HybridTransportProvider;
 }
 
 export type ServerConfigSubscriptionDefaults = Omit<
@@ -516,7 +520,10 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
     return rest;
   };
 
-  const connect = Effect.fnUntraced(function* (connection: PreparedConnection) {
+  const openSession = Effect.fnUntraced(function* (
+    connection: PreparedConnection,
+    hybridSocket?: Socket.Socket,
+  ) {
     const serverConfigInput = serverConfigInputFor(connection.target);
     const sessionWireSubscriptionInput = normalizedSubscriptionInput(serverConfigInput);
     const cachedConfigFiber = Option.isSome(cacheStore)
@@ -586,6 +593,29 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
     const socketUrl = new URL(connection.socketUrl);
     socketUrl.searchParams.set(SOCKET_FRAME_PARTS_QUERY_PARAM, "1");
     socketUrl.searchParams.set(SOCKET_ACK_WINDOW_QUERY_PARAM, String(DEFAULT_SOCKET_ACK_WINDOW));
+    const countedHybridSocket =
+      hybridSocket === undefined
+        ? undefined
+        : Socket.make({
+            reader: Effect.map(hybridSocket.reader, (reader) => ({
+              ...reader,
+              pull: Effect.map(reader.pull, (frames) => {
+                inboundFrames += 1;
+                awaitingReply.closeUnsafe();
+                return frames;
+              }),
+            })),
+            writer: hybridSocket.writer,
+          });
+    const layerBaseSocket =
+      countedHybridSocket === undefined
+        ? Socket.layerWebSocket(socketUrl.toString(), {
+            openTimeout: SOCKET_OPEN_TIMEOUT,
+            ...(connection.socketHeaders ? { headers: connection.socketHeaders } : {}),
+          }).pipe(
+            Layer.provide(Layer.succeed(Socket.WebSocketConstructor, countingWebSocketConstructor)),
+          )
+        : Layer.succeed(Socket.Socket, countedHybridSocket);
     const layerSocket = Layer.effect(
       Socket.Socket,
       Effect.gen(function* () {
@@ -600,15 +630,7 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
           pingCohort,
         });
       }),
-    ).pipe(
-      Layer.provide(
-        Socket.layerWebSocket(socketUrl.toString(), {
-          openTimeout: SOCKET_OPEN_TIMEOUT,
-          ...(connection.socketHeaders ? { headers: connection.socketHeaders } : {}),
-        }),
-      ),
-      Layer.provide(Layer.succeed(Socket.WebSocketConstructor, countingWebSocketConstructor)),
-    );
+    ).pipe(Layer.provide(layerBaseSocket));
     const layerProtocol = Layer.effect(
       RpcClient.Protocol,
       RpcClient.makeProtocolSocket({
@@ -1121,6 +1143,210 @@ export const make = Effect.fn("RpcSessionFactory.make")(function* (
       // The config stream also fails on disconnect, and only it can report a decode failure.
       closed: Deferred.await(configSubscriptionClosed),
     } satisfies RpcSession;
+  });
+
+  const hybridCooldowns = yield* Ref.make(new Map<string, number>());
+  const logContext = yield* Effect.context<never>();
+  const runPromise = Effect.runPromiseWith(logContext);
+  const logHybrid = (effect: Effect.Effect<void>) => {
+    void Effect.runForkWith(logContext)(effect);
+  };
+
+  const connect = Effect.fn("RpcSessionFactory.connect")(function* (
+    connection: PreparedConnection,
+  ) {
+    const provider = options.hybridTransport;
+    const eligible =
+      provider !== undefined &&
+      (connection.target._tag === "RelayConnectionTarget" ||
+        connection.target._tag === "BearerConnectionTarget");
+    if (!eligible) return yield* openSession(connection);
+    const now = yield* Clock.currentTimeMillis;
+    const cooldownUntil = (yield* Ref.get(hybridCooldowns)).get(connection.environmentId);
+    if (cooldownUntil !== undefined && cooldownUntil > now) {
+      return yield* openSession(connection);
+    }
+
+    const parentScope = yield* Effect.scope;
+    const baselineScope = yield* Scope.fork(parentScope);
+    const baseline = yield* openSession(connection).pipe(
+      Effect.provideService(Scope.Scope, baselineScope),
+    );
+    let hybridScope: Scope.Closeable | undefined;
+    let hybridTransportId: string | undefined;
+    let keepHybrid = false;
+    let failureReason: string | undefined;
+
+    const attempt = Effect.gen(function* () {
+      const openedOption = yield* baseline.client[WS_METHODS.hybridTransportOpen]({}).pipe(
+        Effect.timeoutOption("6 seconds"),
+        Effect.catchCause((cause) =>
+          Effect.logDebug("Hybrid transport open failed.", { cause }).pipe(Effect.as(undefined)),
+        ),
+      );
+      if (openedOption === undefined || Option.isNone(openedOption)) {
+        failureReason = "signaling_failed";
+        return undefined;
+      }
+      const opened = openedOption.value;
+      if (
+        !opened.available ||
+        opened.transportId === undefined ||
+        opened.sdp === undefined ||
+        opened.ice === undefined
+      ) {
+        failureReason = "server_unavailable";
+        return undefined;
+      }
+      hybridTransportId = opened.transportId;
+      hybridScope = yield* Scope.fork(parentScope);
+      const sendAnswer = (sdp: string) =>
+        runPromise(
+          baseline.client[WS_METHODS.hybridTransportAnswer]({
+            transportId: opened.transportId!,
+            sdp,
+          }).pipe(
+            Effect.flatMap((result) =>
+              result.ok
+                ? Effect.void
+                : Effect.fail(
+                    new HybridTransportSetupError({
+                      message: "The environment rejected the hybrid answer.",
+                    }),
+                  ),
+            ),
+            Effect.mapError((cause) =>
+              isHybridSetupError(cause)
+                ? cause
+                : new HybridTransportSetupError({ message: "Hybrid answer signaling failed." }),
+            ),
+          ),
+        );
+      const duplexOption = yield* Effect.tryPromise({
+        try: () =>
+          provider.create({
+            ice: opened.ice!,
+            offerSdp: opened.sdp!,
+            sendAnswer,
+            reportRoute: (route) => {
+              logHybrid(
+                Effect.logInfo("Hybrid transport selected route.", {
+                  environmentId: connection.environmentId,
+                  environmentLabel: connection.label,
+                  route,
+                }),
+              );
+            },
+          }),
+        catch: (cause) =>
+          new HybridTransportSetupError({
+            message: cause instanceof Error ? cause.message : "Hybrid peer setup failed.",
+          }),
+      }).pipe(
+        Effect.catchCause((cause) =>
+          Effect.logDebug("Hybrid transport peer setup failed.", { cause }).pipe(
+            Effect.as(undefined),
+          ),
+        ),
+      );
+      if (duplexOption === undefined) {
+        failureReason = "webrtc_failed";
+        return undefined;
+      }
+      const openedSessionOption = yield* openSession(
+        connection,
+        makeHybridSocket(duplexOption),
+      ).pipe(
+        Effect.provideService(Scope.Scope, hybridScope),
+        Effect.catchCause((cause) =>
+          Effect.logDebug("Hybrid transport RPC construction failed.", { cause }).pipe(
+            Effect.as(undefined),
+          ),
+        ),
+      );
+      if (openedSessionOption === undefined) {
+        failureReason = "rpc_setup_failed";
+        return undefined;
+      }
+      const readyOption = yield* openedSessionOption.ready.pipe(
+        Effect.timeoutOption("4 seconds"),
+        Effect.catchCause((cause) =>
+          Effect.logDebug("Hybrid transport RPC did not become ready.", { cause }).pipe(
+            Effect.as(undefined),
+          ),
+        ),
+      );
+      if (readyOption === undefined || Option.isNone(readyOption)) {
+        failureReason = "rpc_ready_failed";
+        return undefined;
+      }
+      keepHybrid = true;
+      yield* Scope.close(baselineScope, Exit.void);
+      // A broken or poor-quality hybrid link reconnects over the baseline route for a while
+      // instead of repeatedly spending the setup budget on the same path.
+      yield* openedSessionOption.closed.pipe(
+        Effect.ignoreCause,
+        Effect.flatMap(() => Clock.currentTimeMillis),
+        Effect.flatMap((closedAt) =>
+          Ref.update(hybridCooldowns, (current) => {
+            const next = new Map(current);
+            next.set(
+              connection.environmentId,
+              Math.max(current.get(connection.environmentId) ?? 0, closedAt + 30_000),
+            );
+            return next;
+          }),
+        ),
+        Effect.forkIn(parentScope),
+      );
+      logHybrid(
+        Effect.logInfo("Hybrid transport connected.", {
+          environmentId: connection.environmentId,
+          environmentLabel: connection.label,
+        }),
+      );
+      return openedSessionOption;
+    });
+
+    const outcome = yield* attempt.pipe(
+      Effect.timeoutOption("30 seconds"),
+      Effect.catchCause((cause) =>
+        Effect.logDebug("Hybrid transport attempt failed.", { cause }).pipe(
+          Effect.andThen(Effect.sync(() => (failureReason = "attempt_failed"))),
+          Effect.as(undefined),
+        ),
+      ),
+      Effect.ensuring(
+        Effect.gen(function* () {
+          if (keepHybrid) return;
+          if (hybridScope !== undefined) {
+            yield* Scope.close(hybridScope, Exit.void).pipe(Effect.ignoreCause);
+          }
+          if (hybridTransportId !== undefined) {
+            yield* baseline.client[WS_METHODS.hybridTransportClose]({
+              transportId: hybridTransportId,
+            }).pipe(Effect.ignore, Effect.timeoutOption("500 millis"));
+          }
+          const failedAt = yield* Clock.currentTimeMillis;
+          yield* Ref.update(hybridCooldowns, (current) => {
+            const next = new Map(current);
+            next.set(connection.environmentId, failedAt + 60_000);
+            return next;
+          });
+        }).pipe(Effect.ignoreCause),
+      ),
+    );
+    if (outcome !== undefined && Option.isSome(outcome) && outcome.value !== undefined) {
+      return outcome.value;
+    }
+    logHybrid(
+      Effect.logInfo("Hybrid transport unavailable; using baseline route.", {
+        environmentId: connection.environmentId,
+        environmentLabel: connection.label,
+        reason: failureReason ?? "attempt_timeout",
+      }),
+    );
+    return baseline;
   });
 
   return RpcSessionFactory.of({ connect });
