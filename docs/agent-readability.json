@@ -1,0 +1,27 @@
+{
+  "artifacts": {
+    "markdown": {
+      "pattern": "https://aicodev.cn/docs/{route}.md"
+    },
+    "api": {
+      "openapi": "https://aicodev.cn/docs/openapi.json",
+      "pages": "https://aicodev.cn/docs/api/docs/pages.json"
+    },
+    "llmsFullTxt": "https://aicodev.cn/docs/llms-full.txt",
+    "llmsTxt": "https://aicodev.cn/docs/llms.txt",
+    "aiCatalog": "https://aicodev.cn/docs/.well-known/ai-catalog.json",
+    "apiCatalog": "https://aicodev.cn/docs/.well-known/api-catalog",
+    "agentSkills": "https://aicodev.cn/docs/.well-known/agent-skills/index.json",
+    "sitemap": "https://aicodev.cn/docs/sitemap.xml"
+  },
+  "description": "How to install, use, and run AICodev, the open-source control plane for coding agents.",
+  "generator": "blume@2.2.7",
+  "name": "AICodev Docs",
+  "site": "https://aicodev.cn",
+  "contentUsage": {
+    "search": true,
+    "ai-input": true,
+    "ai-train": true
+  },
+  "repository": "https://github.com/E4s0N/AICodev"
+}

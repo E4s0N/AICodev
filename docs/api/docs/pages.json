@@ -1,0 +1,627 @@
+{
+  "count": 62,
+  "generator": "blume@2.2.7",
+  "pages": [
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/index.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/index.md",
+      "route": "/",
+      "title": "AICodev User Guide",
+      "url": "https://aicodev.cn/docs"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/activity-log.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/activity-log.md",
+      "route": "/activity-log",
+      "title": "Activity log",
+      "url": "https://aicodev.cn/docs/activity-log"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/aicodev-connect-troubleshooting.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/aicodev-connect-troubleshooting.md",
+      "route": "/aicodev-connect-troubleshooting",
+      "title": "AICodev Connect troubleshooting",
+      "url": "https://aicodev.cn/docs/aicodev-connect-troubleshooting"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/aicodev-json.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/aicodev-json.md",
+      "route": "/aicodev-json",
+      "title": "Project configuration (aicodev.json) and actions",
+      "url": "https://aicodev.cn/docs/aicodev-json"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/appearance.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/appearance.md",
+      "route": "/appearance",
+      "title": "Appearance and themes",
+      "url": "https://aicodev.cn/docs/appearance"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/background-service.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/background-service.md",
+      "route": "/background-service",
+      "title": "Running AICodev in the background",
+      "url": "https://aicodev.cn/docs/background-service"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/browser.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/browser.md",
+      "route": "/browser",
+      "title": "Built-in browser",
+      "url": "https://aicodev.cn/docs/browser"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/browser-import.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/browser-import.md",
+      "route": "/browser-import",
+      "title": "Import browser sessions",
+      "url": "https://aicodev.cn/docs/browser-import"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/cli.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/cli.md",
+      "route": "/cli",
+      "title": "CLI reference (aicodev)",
+      "url": "https://aicodev.cn/docs/cli"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/composer.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/composer.md",
+      "route": "/composer",
+      "title": "Messages and context",
+      "url": "https://aicodev.cn/docs/composer"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/cursor.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/cursor.md",
+      "route": "/cursor",
+      "title": "Grok Build",
+      "url": "https://aicodev.cn/docs/cursor"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/custom-frontends.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/custom-frontends.md",
+      "route": "/custom-frontends",
+      "title": "Custom frontends on desktop",
+      "url": "https://aicodev.cn/docs/custom-frontends"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/default-browser.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/default-browser.md",
+      "route": "/default-browser",
+      "title": "Use AICodev as your default browser",
+      "url": "https://aicodev.cn/docs/default-browser"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/devices.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/devices.md",
+      "route": "/devices",
+      "title": "Devices",
+      "url": "https://aicodev.cn/docs/devices"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/diagnostics.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/diagnostics.md",
+      "route": "/diagnostics",
+      "title": "Maintenance, power, and diagnostics",
+      "url": "https://aicodev.cn/docs/diagnostics"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/diffs.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/diffs.md",
+      "route": "/diffs",
+      "title": "Diffs and workspace files",
+      "url": "https://aicodev.cn/docs/diffs"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/faq.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/faq.md",
+      "route": "/faq",
+      "title": "FAQ",
+      "url": "https://aicodev.cn/docs/faq"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/guest-links.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/guest-links.md",
+      "route": "/guest-links",
+      "title": "Guest links",
+      "url": "https://aicodev.cn/docs/guest-links"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/home-screen-widgets.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/home-screen-widgets.md",
+      "route": "/home-screen-widgets",
+      "title": "Home Screen widgets",
+      "url": "https://aicodev.cn/docs/home-screen-widgets"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/html-renders.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/html-renders.md",
+      "route": "/html-renders",
+      "title": "Visual replies and MCP apps",
+      "url": "https://aicodev.cn/docs/html-renders"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/install.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/install.md",
+      "route": "/install",
+      "title": "Install AICodev",
+      "url": "https://aicodev.cn/docs/install"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/keybindings.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/keybindings.md",
+      "route": "/keybindings",
+      "title": "Keybindings",
+      "url": "https://aicodev.cn/docs/keybindings"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/keyboard-focus.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/keyboard-focus.md",
+      "route": "/keyboard-focus",
+      "title": "Keyboard focus",
+      "url": "https://aicodev.cn/docs/keyboard-focus"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/managed-policy.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/managed-policy.md",
+      "route": "/managed-policy",
+      "title": "Managed policy",
+      "url": "https://aicodev.cn/docs/managed-policy"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/mobile-notifications.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/mobile-notifications.md",
+      "route": "/mobile-notifications",
+      "title": "Mobile notifications",
+      "url": "https://aicodev.cn/docs/mobile-notifications"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/multi-repo-projects.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/multi-repo-projects.md",
+      "route": "/multi-repo-projects",
+      "title": "Projects with several repositories",
+      "url": "https://aicodev.cn/docs/multi-repo-projects"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/open-source-licenses.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/open-source-licenses.md",
+      "route": "/open-source-licenses",
+      "title": "Open source licenses",
+      "url": "https://aicodev.cn/docs/open-source-licenses"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/outside-agents.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/outside-agents.md",
+      "route": "/outside-agents",
+      "title": "Outside agents",
+      "url": "https://aicodev.cn/docs/outside-agents"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/permission-modes.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/permission-modes.md",
+      "route": "/permission-modes",
+      "title": "Permission modes",
+      "url": "https://aicodev.cn/docs/permission-modes"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/portable-handoffs.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/portable-handoffs.md",
+      "route": "/portable-handoffs",
+      "title": "Context in portable handoffs",
+      "url": "https://aicodev.cn/docs/portable-handoffs"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/project-settings.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/project-settings.md",
+      "route": "/project-settings",
+      "title": "Settings and project overrides",
+      "url": "https://aicodev.cn/docs/project-settings"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/prompt-links.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/prompt-links.md",
+      "route": "/prompt-links",
+      "title": "Prompt links",
+      "url": "https://aicodev.cn/docs/prompt-links"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-acp.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-acp.md",
+      "route": "/providers-acp",
+      "title": "ACP providers",
+      "url": "https://aicodev.cn/docs/providers-acp"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-antigravity.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-antigravity.md",
+      "route": "/providers-antigravity",
+      "title": "Antigravity",
+      "url": "https://aicodev.cn/docs/providers-antigravity"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-claude.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-claude.md",
+      "route": "/providers-claude",
+      "title": "Claude",
+      "url": "https://aicodev.cn/docs/providers-claude"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-codex.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-codex.md",
+      "route": "/providers-codex",
+      "title": "Codex",
+      "url": "https://aicodev.cn/docs/providers-codex"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-fx.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-fx.md",
+      "route": "/providers-fx",
+      "title": "fx",
+      "url": "https://aicodev.cn/docs/providers-fx"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-grok.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-grok.md",
+      "route": "/providers-grok",
+      "title": "Grok Build",
+      "url": "https://aicodev.cn/docs/providers-grok"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-kiro.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-kiro.md",
+      "route": "/providers-kiro",
+      "title": "Kiro",
+      "url": "https://aicodev.cn/docs/providers-kiro"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-muse.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-muse.md",
+      "route": "/providers-muse",
+      "title": "Muse Code",
+      "url": "https://aicodev.cn/docs/providers-muse"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-opencode.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-opencode.md",
+      "route": "/providers-opencode",
+      "title": "OpenCode",
+      "url": "https://aicodev.cn/docs/providers-opencode"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/providers-pi.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/providers-pi.md",
+      "route": "/providers-pi",
+      "title": "Pi",
+      "url": "https://aicodev.cn/docs/providers-pi"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/question-attachments.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/question-attachments.md",
+      "route": "/question-attachments",
+      "title": "Files in question answers",
+      "url": "https://aicodev.cn/docs/question-attachments"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/remote-access.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/remote-access.md",
+      "route": "/remote-access",
+      "title": "Remote access",
+      "url": "https://aicodev.cn/docs/remote-access"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/secrets.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/secrets.md",
+      "route": "/secrets",
+      "title": "Secrets",
+      "url": "https://aicodev.cn/docs/secrets"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/secrets-1password-connect.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/secrets-1password-connect.md",
+      "route": "/secrets-1password-connect",
+      "title": "1Password Connect on a remote server",
+      "url": "https://aicodev.cn/docs/secrets-1password-connect"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/secrets-1password-service-account.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/secrets-1password-service-account.md",
+      "route": "/secrets-1password-service-account",
+      "title": "1Password service account on a remote server",
+      "url": "https://aicodev.cn/docs/secrets-1password-service-account"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/snap-shot.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/snap-shot.md",
+      "route": "/snap-shot",
+      "title": "SnapShots",
+      "url": "https://aicodev.cn/docs/snap-shot"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/source-control.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/source-control.md",
+      "route": "/source-control",
+      "title": "Source control",
+      "url": "https://aicodev.cn/docs/source-control"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/subagents.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/subagents.md",
+      "route": "/subagents",
+      "title": "Subagents and delegation",
+      "url": "https://aicodev.cn/docs/subagents"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/telemetry.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/telemetry.md",
+      "route": "/telemetry",
+      "title": "Product usage data and diagnostics",
+      "url": "https://aicodev.cn/docs/telemetry"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/terminal.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/terminal.md",
+      "route": "/terminal",
+      "title": "Terminal",
+      "url": "https://aicodev.cn/docs/terminal"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/text-generation.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/text-generation.md",
+      "route": "/text-generation",
+      "title": "Text generation models",
+      "url": "https://aicodev.cn/docs/text-generation"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/thread-migration.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/thread-migration.md",
+      "route": "/thread-migration",
+      "title": "Threads from older AICodev versions",
+      "url": "https://aicodev.cn/docs/thread-migration"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/thread-sidebar.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/thread-sidebar.md",
+      "route": "/thread-sidebar",
+      "title": "Working with threads",
+      "url": "https://aicodev.cn/docs/thread-sidebar"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/tools.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/tools.md",
+      "route": "/tools",
+      "title": "MCP servers and skills",
+      "url": "https://aicodev.cn/docs/tools"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/triage.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/triage.md",
+      "route": "/triage",
+      "title": "Triage an issue",
+      "url": "https://aicodev.cn/docs/triage"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/updating.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/updating.md",
+      "route": "/updating",
+      "title": "Updating AICodev",
+      "url": "https://aicodev.cn/docs/updating"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/usage.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/usage.md",
+      "route": "/usage",
+      "title": "Usage and limits",
+      "url": "https://aicodev.cn/docs/usage"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/voice-input.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/voice-input.md",
+      "route": "/voice-input",
+      "title": "Voice input",
+      "url": "https://aicodev.cn/docs/voice-input"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/welcome-page.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/welcome-page.md",
+      "route": "/welcome-page",
+      "title": "Welcome page",
+      "url": "https://aicodev.cn/docs/welcome-page"
+    },
+    {
+      "contentType": "doc",
+      "json": "https://aicodev.cn/docs/api/docs/pages/workflows.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://aicodev.cn/docs/workflows.md",
+      "route": "/workflows",
+      "title": "Workflows",
+      "url": "https://aicodev.cn/docs/workflows"
+    }
+  ],
+  "site": "https://aicodev.cn"
+}

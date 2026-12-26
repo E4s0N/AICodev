@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/open-source-licenses.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/open-source-licenses.md",
+  "route": "/open-source-licenses",
+  "title": "Open source licenses",
+  "url": "https://aicodev.cn/docs/open-source-licenses",
+  "markdown": "# Open source licenses\n\nView third-party license and attribution notices (including optional on-demand device tools) inside AICodev:\n\n- **Web and desktop**: **Settings → About → Legal → Open source licenses → View licenses**.\n- **Mobile**: **Settings → About AICodev → Open source licenses**.\n\nSearch by package name, version, license, or component, and select any entry to read its full notice.\n"
+}

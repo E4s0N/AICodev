@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/mobile-notifications.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/mobile-notifications.md",
+  "route": "/mobile-notifications",
+  "title": "Mobile notifications",
+  "url": "https://aicodev.cn/docs/mobile-notifications",
+  "markdown": "# Mobile notifications\n\nGet push alerts, Live Activities, and home-screen widgets on iOS and Android when agents finish, fail, or need your approval or input.\n\n## Prerequisites\n\n- Sign in to **AICodev Connect** on both your phone and host machine (direct/Tailscale connections alone do not deliver background push notifications).\n- Enable **Publish agent activity** in **Settings → Sharing & access** on the host.\n- Enable **Device Notifications** in **Settings → Notifications** on mobile (Android requires Android 7.0+ and Google Play services).\n\n## Live updates and widgets\n\n- **Live progress**: Enable **Live Activity Updates** (iOS), **Agent Live Updates** (Android 16+, check **Live Update Settings** if missing), or **Ongoing Agent Activity** (older Android). Finished results stay visible for up to 15 minutes.\n- **Silent live updates (Android 8+)**: Keep **Ongoing agent activity** on and disable **Agent alerts** in Android system notification settings.\n- **iOS widget**: Add the **Agent Activity** widget to your Home Screen or Lock Screen (refreshes when you open AICodev; marks unfinished work stale after 10 minutes).\n\n## Notes\n\n- Ordinary alerts are muted while the mobile app is in the foreground, though viewing a thread on another device does not silence your phone.\n- Force-stopping AICodev in Android system Settings pauses push delivery until you reopen the app.\n"
+}

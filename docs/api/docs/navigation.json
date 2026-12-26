@@ -1,0 +1,430 @@
+{
+  "actions": [
+    {
+      "href": "https://aicodev.cn/download",
+      "label": "Download"
+    }
+  ],
+  "cta": null,
+  "featured": [],
+  "root": "/",
+  "selectors": [],
+  "sidebar": [
+    {
+      "kind": "page",
+      "label": "AICodev User Guide",
+      "pageId": "filesystem:README.md",
+      "route": "/"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Install AICodev",
+          "pageId": "filesystem:install.md",
+          "route": "/install"
+        },
+        {
+          "kind": "page",
+          "label": "Welcome page",
+          "pageId": "filesystem:welcome-page.md",
+          "route": "/welcome-page"
+        },
+        {
+          "kind": "page",
+          "label": "FAQ",
+          "pageId": "filesystem:faq.md",
+          "route": "/faq"
+        },
+        {
+          "kind": "page",
+          "label": "Threads from older AICodev versions",
+          "pageId": "filesystem:thread-migration.md",
+          "route": "/thread-migration"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Getting started"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Working with threads",
+          "pageId": "filesystem:thread-sidebar.md",
+          "route": "/thread-sidebar"
+        },
+        {
+          "kind": "page",
+          "label": "Messages and context",
+          "pageId": "filesystem:composer.md",
+          "route": "/composer"
+        },
+        {
+          "kind": "page",
+          "label": "Permission modes",
+          "pageId": "filesystem:permission-modes.md",
+          "route": "/permission-modes"
+        },
+        {
+          "kind": "page",
+          "label": "Diffs and workspace files",
+          "pageId": "filesystem:diffs.md",
+          "route": "/diffs"
+        },
+        {
+          "kind": "page",
+          "label": "Source control",
+          "pageId": "filesystem:source-control.md",
+          "route": "/source-control"
+        },
+        {
+          "kind": "page",
+          "label": "Activity log",
+          "pageId": "filesystem:activity-log.md",
+          "route": "/activity-log"
+        },
+        {
+          "kind": "page",
+          "label": "Subagents and delegation",
+          "pageId": "filesystem:subagents.md",
+          "route": "/subagents"
+        },
+        {
+          "kind": "page",
+          "label": "Context in portable handoffs",
+          "pageId": "filesystem:portable-handoffs.md",
+          "route": "/portable-handoffs"
+        },
+        {
+          "kind": "page",
+          "label": "Files in question answers",
+          "pageId": "filesystem:question-attachments.md",
+          "route": "/question-attachments"
+        },
+        {
+          "kind": "page",
+          "label": "Terminal",
+          "pageId": "filesystem:terminal.md",
+          "route": "/terminal"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Everyday workflow"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Built-in browser",
+          "pageId": "filesystem:browser.md",
+          "route": "/browser"
+        },
+        {
+          "kind": "page",
+          "label": "Import browser sessions",
+          "pageId": "filesystem:browser-import.md",
+          "route": "/browser-import"
+        },
+        {
+          "kind": "page",
+          "label": "Use AICodev as your default browser",
+          "pageId": "filesystem:default-browser.md",
+          "route": "/default-browser"
+        },
+        {
+          "kind": "page",
+          "label": "Devices",
+          "pageId": "filesystem:devices.md",
+          "route": "/devices"
+        },
+        {
+          "kind": "page",
+          "label": "Visual replies and MCP apps",
+          "pageId": "filesystem:html-renders.md",
+          "route": "/html-renders"
+        },
+        {
+          "kind": "page",
+          "label": "SnapShots",
+          "pageId": "filesystem:snap-shot.md",
+          "route": "/snap-shot"
+        },
+        {
+          "kind": "page",
+          "label": "Voice input",
+          "pageId": "filesystem:voice-input.md",
+          "route": "/voice-input"
+        },
+        {
+          "kind": "page",
+          "label": "Prompt links",
+          "pageId": "filesystem:prompt-links.md",
+          "route": "/prompt-links"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Workspace tools & media"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Settings and project overrides",
+          "pageId": "filesystem:project-settings.md",
+          "route": "/project-settings"
+        },
+        {
+          "kind": "page",
+          "label": "Project configuration (aicodev.json) and actions",
+          "pageId": "filesystem:aicodev-json.md",
+          "route": "/aicodev-json"
+        },
+        {
+          "kind": "page",
+          "label": "Projects with several repositories",
+          "pageId": "filesystem:multi-repo-projects.md",
+          "route": "/multi-repo-projects"
+        },
+        {
+          "kind": "page",
+          "label": "Workflows",
+          "pageId": "filesystem:workflows.md",
+          "route": "/workflows"
+        },
+        {
+          "kind": "page",
+          "label": "Text generation models",
+          "pageId": "filesystem:text-generation.md",
+          "route": "/text-generation"
+        },
+        {
+          "kind": "page",
+          "label": "MCP servers and skills",
+          "pageId": "filesystem:tools.md",
+          "route": "/tools"
+        },
+        {
+          "kind": "page",
+          "label": "Appearance and themes",
+          "pageId": "filesystem:appearance.md",
+          "route": "/appearance"
+        },
+        {
+          "kind": "page",
+          "label": "Custom frontends on desktop",
+          "pageId": "filesystem:custom-frontends.md",
+          "route": "/custom-frontends"
+        },
+        {
+          "kind": "page",
+          "label": "Keybindings",
+          "pageId": "filesystem:keybindings.md",
+          "route": "/keybindings"
+        },
+        {
+          "kind": "page",
+          "label": "Keyboard focus",
+          "pageId": "filesystem:keyboard-focus.md",
+          "route": "/keyboard-focus"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Projects, automation & customization"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Codex",
+          "pageId": "filesystem:providers-codex.md",
+          "route": "/providers-codex"
+        },
+        {
+          "kind": "page",
+          "label": "Claude",
+          "pageId": "filesystem:providers-claude.md",
+          "route": "/providers-claude"
+        },
+        {
+          "kind": "page",
+          "label": "Grok Build",
+          "pageId": "filesystem:providers-grok.md",
+          "route": "/providers-grok"
+        },
+        {
+          "kind": "page",
+          "label": "Antigravity",
+          "pageId": "filesystem:providers-antigravity.md",
+          "route": "/providers-antigravity"
+        },
+        {
+          "kind": "page",
+          "label": "OpenCode",
+          "pageId": "filesystem:providers-opencode.md",
+          "route": "/providers-opencode"
+        },
+        {
+          "kind": "page",
+          "label": "Kiro",
+          "pageId": "filesystem:providers-kiro.md",
+          "route": "/providers-kiro"
+        },
+        {
+          "kind": "page",
+          "label": "Pi",
+          "pageId": "filesystem:providers-pi.md",
+          "route": "/providers-pi"
+        },
+        {
+          "kind": "page",
+          "label": "Muse Code",
+          "pageId": "filesystem:providers-muse.md",
+          "route": "/providers-muse"
+        },
+        {
+          "kind": "page",
+          "label": "fx",
+          "pageId": "filesystem:providers-fx.md",
+          "route": "/providers-fx"
+        },
+        {
+          "kind": "page",
+          "label": "ACP providers",
+          "pageId": "filesystem:providers-acp.md",
+          "route": "/providers-acp"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Providers"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Remote access",
+          "pageId": "filesystem:remote-access.md",
+          "route": "/remote-access"
+        },
+        {
+          "kind": "page",
+          "label": "AICodev Connect troubleshooting",
+          "pageId": "filesystem:aicodev-connect-troubleshooting.md",
+          "route": "/aicodev-connect-troubleshooting"
+        },
+        {
+          "kind": "page",
+          "label": "Mobile notifications",
+          "pageId": "filesystem:mobile-notifications.md",
+          "route": "/mobile-notifications"
+        },
+        {
+          "kind": "page",
+          "label": "Home Screen widgets",
+          "pageId": "filesystem:home-screen-widgets.md",
+          "route": "/home-screen-widgets"
+        },
+        {
+          "kind": "page",
+          "label": "Guest links",
+          "pageId": "filesystem:guest-links.md",
+          "route": "/guest-links"
+        },
+        {
+          "kind": "page",
+          "label": "Outside agents",
+          "pageId": "filesystem:outside-agents.md",
+          "route": "/outside-agents"
+        },
+        {
+          "kind": "page",
+          "label": "Secrets",
+          "pageId": "filesystem:secrets.md",
+          "route": "/secrets"
+        },
+        {
+          "kind": "page",
+          "label": "1Password service account on a remote server",
+          "pageId": "filesystem:secrets-1password-service-account.md",
+          "route": "/secrets-1password-service-account"
+        },
+        {
+          "kind": "page",
+          "label": "1Password Connect on a remote server",
+          "pageId": "filesystem:secrets-1password-connect.md",
+          "route": "/secrets-1password-connect"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Remote, mobile & integrations"
+    },
+    {
+      "children": [
+        {
+          "kind": "page",
+          "label": "Running AICodev in the background",
+          "pageId": "filesystem:background-service.md",
+          "route": "/background-service"
+        },
+        {
+          "kind": "page",
+          "label": "Updating AICodev",
+          "pageId": "filesystem:updating.md",
+          "route": "/updating"
+        },
+        {
+          "kind": "page",
+          "label": "Usage and limits",
+          "pageId": "filesystem:usage.md",
+          "route": "/usage"
+        },
+        {
+          "kind": "page",
+          "label": "Maintenance, power, and diagnostics",
+          "pageId": "filesystem:diagnostics.md",
+          "route": "/diagnostics"
+        },
+        {
+          "kind": "page",
+          "label": "CLI reference (aicodev)",
+          "pageId": "filesystem:cli.md",
+          "route": "/cli"
+        },
+        {
+          "kind": "page",
+          "label": "Product usage data and diagnostics",
+          "pageId": "filesystem:telemetry.md",
+          "route": "/telemetry"
+        },
+        {
+          "kind": "page",
+          "label": "Triage an issue",
+          "pageId": "filesystem:triage.md",
+          "route": "/triage"
+        },
+        {
+          "kind": "page",
+          "label": "Managed policy",
+          "pageId": "filesystem:managed-policy.md",
+          "route": "/managed-policy"
+        },
+        {
+          "kind": "page",
+          "label": "Open source licenses",
+          "pageId": "filesystem:open-source-licenses.md",
+          "route": "/open-source-licenses"
+        }
+      ],
+      "display": "flat",
+      "kind": "group",
+      "label": "Operations, monitoring & admin"
+    }
+  ],
+  "tabs": []
+}

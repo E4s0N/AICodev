@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/question-attachments.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/question-attachments.md",
+  "route": "/question-attachments",
+  "title": "Files in question answers",
+  "url": "https://aicodev.cn/docs/question-attachments",
+  "markdown": "# Files in question answers\n\nWhen an agent asks a question that accepts a custom answer, you can attach files or paste images alongside (or instead of) a typed response.\n\n- **Web and desktop**: Click **Attach files** or paste an image into the answer field.\n- **Mobile**: Tap the attachment button to choose photos or files.\n\n## Behavior and limits\n\n- **Limits**: Up to 100 files across one set of answers, with the same per-file and image size limits as the [composer](/docs/composer#attach-files).\n- **Per-question drafts**: Each question keeps its own attachments while you move between questions, separate from your main composer draft. Wait for uploads to finish before submitting.\n- **How the agent sees them**: Files upload to the thread's environment (including remote environments), and the agent receives their saved file paths with your answer.\n- **Availability**: Only shown for questions that accept custom text (not fixed-choice-only questions). Requires an up-to-date server.\n- **Cleanup**: Submitted attachments stay in thread history and are cleaned up when you revert past or delete the thread.\n"
+}

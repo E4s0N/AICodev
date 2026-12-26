@@ -1,0 +1,16 @@
+# AICodev
+
+> The open-source control plane for coding agents. AICodev is an independent, unofficial fork of T3 Code. It runs Claude Code, Codex, Grok Build, Muse Code, OpenCode, Antigravity, and other coding agents from one desktop, web, and mobile app.
+
+## Links
+
+- [Documentation](https://aicodev.cn/docs): the user guide; its own index for agents is https://aicodev.cn/docs/llms.txt
+- [Download AICodev](https://aicodev.cn/download): macOS, Windows, and Linux installers
+- [Source code](https://github.com/E4s0N/AICodev): the MIT-licensed repository
+- [Releases](https://github.com/E4s0N/AICodev/releases): release builds and changelogs
+
+## Policies
+
+- [Security policy](https://aicodev.cn/security-policy)
+- [Privacy policy](https://aicodev.cn/privacy-policy)
+- [Terms of service](https://aicodev.cn/terms-of-service)

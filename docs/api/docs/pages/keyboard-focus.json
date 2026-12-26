@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/keyboard-focus.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/keyboard-focus.md",
+  "route": "/keyboard-focus",
+  "title": "Keyboard focus",
+  "url": "https://aicodev.cn/docs/keyboard-focus",
+  "markdown": "# Keyboard focus\n\nNavigate AICodev's workspace, sidebar, and settings entirely from the keyboard on web and desktop. See [Keybindings](/docs/keybindings) to customize shortcuts.\n\n## Move between workspace areas\n\nPress `F6` or `Shift+F6` to cycle between visible workspace areas—the Threads sidebar, conversation, composer, and open panels (or the section list and content pane in Settings). Each area remembers its last focused control, and hidden areas are skipped.\n\nIn a web browser, plain `F6` may focus the browser toolbar. Use `mod+F6` and `mod+Shift+F6` instead (`Cmd` on macOS, `Ctrl` elsewhere), or run **Focus Next / Previous Workspace Area** from the command palette.\n\n## Browse threads and settings\n\n- `Tab`: Moves through each thread row and its actions.\n- `Up` / `Down`: Moves between threads (or Settings sections) without opening them.\n- `Enter`: Opens the focused thread or toggles a group.\n- `Right` / `Left`: Expands and collapses groups.\n- `F2`: Renames the focused thread.\n- `Shift+F10` (or Context Menu key): Opens the focused thread's menu (`Esc` closes it).\n\n## Focus behavior\n\n- Closing the command palette returns focus to the composer in chat (or the previous control elsewhere).\n- While the command palette or model picker is open, number shortcuts select its entries instead of switching threads.\n- If you resume typing in the composer while a terminal is starting, the composer keeps focus when the terminal finishes loading.\n"
+}

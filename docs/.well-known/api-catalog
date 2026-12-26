@@ -1,0 +1,19 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://aicodev.cn/docs/api/docs",
+      "service-desc": [
+        {
+          "href": "https://aicodev.cn/docs/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://aicodev.cn/docs",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/thread-migration.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/thread-migration.md",
+  "route": "/thread-migration",
+  "title": "Threads from older AICodev versions",
+  "url": "https://aicodev.cn/docs/thread-migration",
+  "markdown": "# Threads from older AICodev versions\n\nOn your first V2 launch, AICodev automatically copies your V1 database (`state.sqlite`) to `statev2.sqlite` in the same data directory and migrates it. V1 and V2 stay independent afterward (changes in one do not sync to the other), while settings, attachments, and workspace files remain shared.\n\n## What migrates\n\n- **Included**: Thread metadata (title, project, provider/model, modes, branch/worktree, archive/settle/snooze/pin state, linked PR), user/assistant messages, timestamps, and supported attachments. On desktop, first launch also copies V1 stashed prompts, drafts, layout, and theme (browser cookies/caches do not carry over).\n- **Not included**: Live provider sessions, old run records, checkpoints/diffs, tool activity, approvals, and proposed plan history.\n\n## Continuing a migrated thread\n\nSending your first message starts a fresh provider session using the [portable handoff budget](/docs/portable-handoffs). Omitted text remains saved in the thread and readable by the agent, though for long or critical threads it's worth restating key constraints—or starting a fresh thread with a short summary.\n\n## Keeping a recovery copy\n\nAICodev does not have a whole-thread export command. Before a major server update, stop the server and back up your `userdata` directory (`~/.aicodev/userdata` by default, or `<base-dir>/userdata`).\n\nIf a migrated transcript is missing, inspect your backup read-only without pointing a server at it:\n\n```sh\nsqlite3 -readonly /path/to/recovery-copy/state.sqlite\n```\n\n```sql\n-- List legacy threads\n.headers on\n.mode tabs\nSELECT thread_id, title, updated_at\nFROM projection_threads\nORDER BY updated_at DESC;\n\n-- Print one transcript\nSELECT role, text, created_at\nFROM projection_thread_messages\nWHERE thread_id = '<thread-id>'\n  AND role IN ('user', 'assistant')\nORDER BY created_at, message_id;\n```\n"
+}

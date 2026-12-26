@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/triage.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/triage.md",
+  "route": "/triage",
+  "title": "Triage an issue",
+  "url": "https://aicodev.cn/docs/triage",
+  "markdown": "# Triage an issue\n\nLet your own coding agent investigate an AICodev problem—reading local logs/state, inspecting the source for your installed version, checking known issues, and helping draft a GitHub issue. The agent always asks before applying fixes or posting anything.\n\n## In the app\n\nOpen the command palette (`Cmd/Ctrl+K`) and run **Triage an issue**. A no-project thread opens on the active machine with the triage playbook attached—pick any provider, describe the problem, and send.\n\n## In a terminal\n\nIf the app won't start or in-app triage fails, run:\n\n```sh\naicodev triage\n# Or choose a specific CLI agent and model:\naicodev triage --agent codex --model <model-id>\naicodev triage --agent antigravity\n```\n\nSupports Claude Code, Codex, and standalone Antigravity (`agy` on `PATH` with its own sign-in; AICodev's managed ACP runtime does not include the standalone terminal CLI).\n"
+}

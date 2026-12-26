@@ -1,0 +1,107 @@
+# AICodev Docs
+
+> How to install, use, and run AICodev, the open-source control plane for coding agents.
+
+## Docs
+
+- [AICodev User Guide](https://aicodev.cn/docs)
+
+## Getting started
+
+- [Install AICodev](https://aicodev.cn/docs/install)
+- [Welcome page](https://aicodev.cn/docs/welcome-page)
+- [FAQ](https://aicodev.cn/docs/faq)
+- [Threads from older AICodev versions](https://aicodev.cn/docs/thread-migration)
+
+## Everyday workflow
+
+- [Working with threads](https://aicodev.cn/docs/thread-sidebar)
+- [Messages and context](https://aicodev.cn/docs/composer)
+- [Permission modes](https://aicodev.cn/docs/permission-modes)
+- [Diffs and workspace files](https://aicodev.cn/docs/diffs)
+- [Source control](https://aicodev.cn/docs/source-control)
+- [Activity log](https://aicodev.cn/docs/activity-log)
+- [Subagents and delegation](https://aicodev.cn/docs/subagents)
+- [Context in portable handoffs](https://aicodev.cn/docs/portable-handoffs)
+- [Files in question answers](https://aicodev.cn/docs/question-attachments)
+- [Terminal](https://aicodev.cn/docs/terminal)
+
+## Workspace tools & media
+
+- [Built-in browser](https://aicodev.cn/docs/browser)
+- [Import browser sessions](https://aicodev.cn/docs/browser-import)
+- [Use AICodev as your default browser](https://aicodev.cn/docs/default-browser)
+- [Devices](https://aicodev.cn/docs/devices)
+- [Visual replies and MCP apps](https://aicodev.cn/docs/html-renders)
+- [SnapShots](https://aicodev.cn/docs/snap-shot)
+- [Voice input](https://aicodev.cn/docs/voice-input)
+- [Prompt links](https://aicodev.cn/docs/prompt-links)
+
+## Projects, automation & customization
+
+- [Settings and project overrides](https://aicodev.cn/docs/project-settings)
+- [Project configuration (aicodev.json) and actions](https://aicodev.cn/docs/aicodev-json)
+- [Projects with several repositories](https://aicodev.cn/docs/multi-repo-projects)
+- [Workflows](https://aicodev.cn/docs/workflows)
+- [Text generation models](https://aicodev.cn/docs/text-generation)
+- [MCP servers and skills](https://aicodev.cn/docs/tools)
+- [Appearance and themes](https://aicodev.cn/docs/appearance)
+- [Custom frontends on desktop](https://aicodev.cn/docs/custom-frontends)
+- [Keybindings](https://aicodev.cn/docs/keybindings)
+- [Keyboard focus](https://aicodev.cn/docs/keyboard-focus)
+
+## Providers
+
+- [Codex](https://aicodev.cn/docs/providers-codex)
+- [Claude](https://aicodev.cn/docs/providers-claude)
+- [Grok Build](https://aicodev.cn/docs/providers-grok)
+- [Antigravity](https://aicodev.cn/docs/providers-antigravity)
+- [OpenCode](https://aicodev.cn/docs/providers-opencode)
+- [Kiro](https://aicodev.cn/docs/providers-kiro)
+- [Pi](https://aicodev.cn/docs/providers-pi)
+- [Muse Code](https://aicodev.cn/docs/providers-muse)
+- [fx](https://aicodev.cn/docs/providers-fx)
+- [ACP providers](https://aicodev.cn/docs/providers-acp)
+
+## Remote, mobile & integrations
+
+- [Remote access](https://aicodev.cn/docs/remote-access)
+- [AICodev Connect troubleshooting](https://aicodev.cn/docs/aicodev-connect-troubleshooting)
+- [Mobile notifications](https://aicodev.cn/docs/mobile-notifications)
+- [Home Screen widgets](https://aicodev.cn/docs/home-screen-widgets)
+- [Guest links](https://aicodev.cn/docs/guest-links)
+- [Outside agents](https://aicodev.cn/docs/outside-agents)
+- [Secrets](https://aicodev.cn/docs/secrets)
+- [1Password service account on a remote server](https://aicodev.cn/docs/secrets-1password-service-account)
+- [1Password Connect on a remote server](https://aicodev.cn/docs/secrets-1password-connect)
+
+## Operations, monitoring & admin
+
+- [Running AICodev in the background](https://aicodev.cn/docs/background-service)
+- [Updating AICodev](https://aicodev.cn/docs/updating)
+- [Usage and limits](https://aicodev.cn/docs/usage)
+- [Maintenance, power, and diagnostics](https://aicodev.cn/docs/diagnostics)
+- [CLI reference (aicodev)](https://aicodev.cn/docs/cli)
+- [Product usage data and diagnostics](https://aicodev.cn/docs/telemetry)
+- [Triage an issue](https://aicodev.cn/docs/triage)
+- [Managed policy](https://aicodev.cn/docs/managed-policy)
+- [Open source licenses](https://aicodev.cn/docs/open-source-licenses)
+
+## Other
+
+- [Grok Build](https://aicodev.cn/docs/cursor)
+
+## Agent skills
+
+- [aicodev-docs](https://aicodev.cn/docs/.well-known/agent-skills/aicodev-docs/SKILL.md): Read the AICodev Docs instead of answering from memory. How to install, use, and run AICodev, the open-source control plane for coding agents. Use when a task involves AICodev Docs: how it works, how to set it up or configure it, or its API.
+
+## Agent resources
+
+- [llms-full.txt](https://aicodev.cn/docs/llms-full.txt): The full Markdown of every page in one file.
+- [Page Markdown](https://aicodev.cn/docs/index.md): Append `.md` to any page URL to fetch that page as raw Markdown.
+- [JSON API](https://aicodev.cn/docs/api/docs/pages.json): Page index of the JSON docs API; each entry links the page's JSON and Markdown forms. Described by the OpenAPI document at https://aicodev.cn/docs/openapi.json.
+- [Agent skills](https://aicodev.cn/docs/.well-known/agent-skills/index.json): Agent Skills discovery index of the skills this site publishes.
+- [API catalog](https://aicodev.cn/docs/.well-known/api-catalog): RFC 9727 linkset of the APIs documented here.
+- [AI catalog](https://aicodev.cn/docs/.well-known/ai-catalog.json): ARD manifest of the agent-facing resources on this site (MCP server, skills, APIs).
+- [agent-readability.json](https://aicodev.cn/docs/agent-readability.json): Manifest of every agent-facing artifact on this site.
+- [Sitemap](https://aicodev.cn/docs/sitemap.xml): Every indexable page URL with its last-modified date.

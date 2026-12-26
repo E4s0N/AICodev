@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/providers-muse.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/providers-muse.md",
+  "route": "/providers-muse",
+  "title": "Muse Code",
+  "url": "https://aicodev.cn/docs/providers-muse",
+  "markdown": "# Muse Code\n\nRun [Muse Code](https://dev.meta.ai/docs/muse-code) on your AICodev server. Muse Code is disabled by default.\n\n## Set up Muse Code\n\n1. Install Muse Code on the server machine and run `muse login` as the user running AICodev.\n2. Open **Settings → Providers**, select the environment, enable **Muse Code** (set **Binary path** if not on `PATH`), and refresh provider status.\n\n> Note: Provider status does not verify login—if you are signed out, turns fail until you run `muse login` on the host.\n\n- **API key**: AICodev ignores inherited server `META_API_KEY`. To bill an instance via API key instead of `muse login`, add `META_API_KEY` in that instance's **Environment** settings (overrides the saved login).\n- **Multiple instances**: Instances on the same host share `muse login` unless given their own `META_API_KEY`.\n- **Updates**: In-app updates work when AICodev recognizes the Muse launcher; otherwise update Muse on the host manually.\n\n## Models, permissions, and limitations\n\n- **Models**: Reported by Muse on the host (refresh provider status after config changes). If a listed model fails with an access error, pick another or add an allowed ID under **Custom models**.\n- **Permission modes**: **Supervised** asks before commands and edits; **Auto** uses Muse's own reviewer; **Full access** runs without approval prompts. **Auto-accept edits** is unavailable.\n- **Skills**: Muse loads its own skills (`muse skills` on the host); they do not appear in the composer's `$` menu.\n- **Forks & rewind**: Forking starts a new session with copied conversation context; conversation rewind is not supported.\n- **AICodev tools**: Muse can use AICodev's MCP tools when reachable (turns continue without them if unavailable).\n"
+}

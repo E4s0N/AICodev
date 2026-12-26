@@ -1,0 +1,5 @@
+Contact: https://github.com/E4s0N/AICodev/security
+Policy: https://aicodev.cn/security-policy
+Canonical: https://aicodev.cn/.well-known/security.txt
+Preferred-Languages: en
+Expires: 2027-12-26T11:08:36.638Z

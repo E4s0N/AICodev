@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "displayName": "aicodev-docs",
+      "identifier": "urn:air:aicodev.cn:skill:aicodev-docs",
+      "representativeQueries": [
+        "load the aicodev-docs agent skill",
+        "how do I use aicodev-docs"
+      ],
+      "type": "application/agent-skills+md",
+      "url": "https://aicodev.cn/docs/.well-known/agent-skills/aicodev-docs/SKILL.md",
+      "description": "Read the AICodev Docs instead of answering from memory. How to install, use, and run AICodev, the open-source control plane for coding agents. Use when a task involves AICodev Docs: how it works, how to set it up or configure it, or its API."
+    },
+    {
+      "displayName": "AICodev Docs API",
+      "identifier": "urn:air:aicodev.cn:api:docs",
+      "representativeQueries": [
+        "fetch a page of the AICodev Docs as JSON",
+        "list the pages in the AICodev Docs",
+        "get the navigation tree of the AICodev Docs"
+      ],
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://aicodev.cn/docs/openapi.json",
+      "description": "REST API over the AICodev Docs: the page index, each page as JSON or Markdown, and the navigation tree, described by this OpenAPI document."
+    },
+    {
+      "displayName": "AICodev Docs llms.txt",
+      "identifier": "urn:air:aicodev.cn:docs:llms-txt",
+      "representativeQueries": [
+        "what is AICodev Docs",
+        "overview of the AICodev Docs"
+      ],
+      "type": "text/plain",
+      "url": "https://aicodev.cn/docs/llms.txt",
+      "description": "llms.txt index of the AICodev Docs: every page with a one-line summary, plus the agent-facing resources on this site."
+    }
+  ],
+  "host": {
+    "displayName": "AICodev Docs",
+    "documentationUrl": "https://aicodev.cn/docs",
+    "identifier": "did:web:aicodev.cn"
+  },
+  "specVersion": "1.0"
+}
