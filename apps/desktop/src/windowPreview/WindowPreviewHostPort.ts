@@ -42,12 +42,17 @@ export interface WindowPreviewWindowPort {
   readonly loadHtml: (html: string) => Promise<void>;
   readonly onClosed: (listener: () => void) => void;
   readonly onRenderGone: (listener: () => void) => void;
+  readonly status?: (route: string, expires: number) => void;
+  readonly approveRenewal?: (viewer: string) => Promise<boolean>;
   readonly showSharing: (title: string) => void;
   readonly destroy: () => void;
   readonly isDestroyed: () => boolean;
 }
 
 export interface OpenWindowPreviewOptions {
+  readonly viewer?: string;
+  readonly device?: string;
+  readonly onRevoke?: () => void;
   readonly onDesktopPause: (paused: boolean) => void;
   readonly title: string;
   readonly preloadPath: string;
@@ -65,13 +70,26 @@ export type WindowPreviewControlGateFailure =
   | "unsupported_target"
   | "not_foreground"
   | "target_hidden"
-  | "target_closed";
+  | "target_closed"
+  | "geometry_changed";
+
+export interface WindowPreviewControlGeometry {
+  readonly widthPx: number;
+  readonly heightPx: number;
+}
+
+export interface WindowPreviewControlGeometryScale {
+  readonly x: number;
+  readonly y: number;
+}
 
 export interface WindowPreviewControlGate {
   readonly supported: boolean;
   readonly canRenderOffscreen?: boolean;
   readonly ready: boolean;
   readonly reason?: WindowPreviewControlGateFailure;
+  /** Live client size of the target, used to relate capture pixels to native pixels. */
+  readonly clientSize?: { readonly width: number; readonly height: number };
 }
 
 export type WindowPreviewControlInputRejection =
@@ -108,9 +126,14 @@ export interface WindowPreviewHostPort {
   ) => Promise<boolean>;
   /** Opens a web preview in the computer's default browser and returns its window source id. */
   readonly openWebPreviewWindow?: (url: string) => Promise<string | null>;
-  /** Resolves the Wails/WebView2 child window and checks identity and visibility. */
+  /**
+   * Resolves the Wails/WebView2 child window and checks identity and visibility. With the
+   * approved capture geometry, also requires the foreground target and matching live size.
+   */
   readonly controlGate?: (
     target: WindowPreviewCaptureAuthorization,
+    geometry?: WindowPreviewControlGeometry,
+    geometryScale?: WindowPreviewControlGeometryScale,
   ) => Promise<WindowPreviewControlGate>;
   /** Delivers one ordered event to the approved target without system-level input. */
   readonly injectControlInput?: (
@@ -118,8 +141,11 @@ export interface WindowPreviewHostPort {
     event: WindowPreviewInputEvent,
     expiresAtMs: number,
     isCancelled: () => boolean,
+    geometry?: WindowPreviewControlGeometry,
+    geometryScale?: WindowPreviewControlGeometryScale,
   ) => Promise<WindowPreviewControlInputResult>;
   /** Releases any pointer button held by the last delivered input. */
   readonly cancelControlInput?: (target: WindowPreviewCaptureAuthorization) => Promise<void>;
+  readonly confirmLaunch?: (detail: string) => Promise<boolean>;
   readonly openWindow: (options: OpenWindowPreviewOptions) => WindowPreviewWindowPort;
 }

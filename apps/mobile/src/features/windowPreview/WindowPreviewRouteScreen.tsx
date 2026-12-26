@@ -9,7 +9,8 @@ import {
   windowPreviewSourceLabel,
   type WindowPreviewMessageKey,
 } from "@aicodev/client-runtime/windowPreview/viewer";
-import { EnvironmentId, ProjectId, ThreadId } from "@aicodev/contracts";
+import type { NetworkSample } from "@aicodev/client-runtime/windowPreview/network";
+import { EnvironmentId, ProjectId, ThreadId, type WindowPreviewPolicy } from "@aicodev/contracts";
 import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
@@ -105,6 +106,10 @@ function WindowPreviewViewerScreen(props: {
   const safeArea = useSafeAreaInsets();
   const [screen, setScreen] = useState<WindowPreviewLayoutSize | null>(null);
   const [rotatedMedia, setRotatedMedia] = useState<string | null>(null);
+  const [network, setNetwork] = useState<{ key: string; sample: NetworkSample } | null>(null);
+  const [policy, setPolicy] = useState<WindowPreviewPolicy | undefined>(undefined);
+  const [previousPolicy, setPreviousPolicy] = useState<WindowPreviewPolicy | undefined>(undefined);
+  const [networkOpen, setNetworkOpen] = useState(false);
   const [mouseKey, setMouseKey] = useState<string | null>(null);
   const [menuKey, setMenuKey] = useState<string | null>(null);
   const [minimalKey, setMinimalKey] = useState<string | null>(null);
@@ -117,6 +122,7 @@ function WindowPreviewViewerScreen(props: {
     gate,
     state,
     media,
+    canLaunch,
     canControl,
     controlRequesting,
     controlReleasing,
@@ -130,6 +136,14 @@ function WindowPreviewViewerScreen(props: {
     onFirstFrame,
     onError,
     retry,
+    switchPolicy,
+    ready,
+    recovery,
+    switchingPolicy,
+    reminder,
+    renew,
+    keep,
+    onNetwork,
     exit,
     refreshGate,
   } = useWindowPreviewViewer({
@@ -166,7 +180,7 @@ function WindowPreviewViewerScreen(props: {
     sourceLabel ??
     (session !== null && session.epoch > 0 ? m(windowPreviewLabels.desktopWindow) : null);
   const geometry = windowPreviewGeometry(state);
-  const localViewKey = media?.key ?? null;
+  const localViewKey = session?.sessionId ?? null;
   const localViewport =
     geometry !== null &&
     localViewSize !== null &&
@@ -225,6 +239,7 @@ function WindowPreviewViewerScreen(props: {
       ? null
       : `${session.sessionId}:${session.epoch}:${controlLease.controlLeaseId}`;
   const controlActive =
+    ready &&
     controlLease !== undefined &&
     state.phase === "viewing" &&
     geometry !== null &&
@@ -347,6 +362,12 @@ function WindowPreviewViewerScreen(props: {
           : null;
   const permissionBlocked =
     gate.kind === "permission_required" || state.failure?.kind === "permission";
+  const keepRecoverySurface =
+    state.session?.resumable === true &&
+    state.session.epoch > 0 &&
+    state.session.state !== "ended" &&
+    state.phase !== "ended" &&
+    gate.kind !== "permission_required";
   const permissionLabel = windowPreviewPermissionLabel(m);
   const permissionDescription = windowPreviewPermissionDescription(m);
   const hasPermissionOption = windowPreviewPermissionOption() !== undefined;
@@ -407,7 +428,7 @@ function WindowPreviewViewerScreen(props: {
     </WindowPreviewStateCard>
   );
   let center: ReactNode = null;
-  if (gate.kind === "checking") {
+  if (gate.kind === "checking" && !keepRecoverySurface) {
     center = (
       <WindowPreviewStateCard
         loading
@@ -453,7 +474,7 @@ function WindowPreviewViewerScreen(props: {
         </AppText>
       </WindowPreviewStateCard>
     );
-  } else if (gate.kind === "unavailable" || gate.kind === "failed") {
+  } else if ((gate.kind === "unavailable" || gate.kind === "failed") && !keepRecoverySurface) {
     const copyKey = windowPreviewGateCopyKey(gate) ?? "internal_error";
     const copy = windowPreviewCopy(copyKey, m);
     center = (
@@ -552,7 +573,14 @@ function WindowPreviewViewerScreen(props: {
           break;
         }
         const copyKey = windowPreviewEndedCopyKey(state);
-        const copy = windowPreviewCopy(copyKey, m);
+        const copy = {
+          ...windowPreviewCopy(copyKey, m),
+          ...(state.ended?.reason === "no_preview_surface" && !canLaunch
+            ? {
+                detail: gt`Start the project on your computer, then retry. To launch from here, pair with Start project previews enabled.`,
+              }
+            : {}),
+        };
         center = (
           <WindowPreviewStateCard
             icon={iconForMessageKey(copyKey)}
@@ -658,6 +686,13 @@ function WindowPreviewViewerScreen(props: {
       }
     />
   );
+  const metrics = network && media?.key === network.key ? network.sample : null;
+  const choices = [
+    { value: undefined, label: gt`Use desktop settings` },
+    { value: "auto", label: gt`Prefer direct` },
+    { value: "direct", label: gt`Direct only` },
+    { value: "relay", label: gt`Relay only` },
+  ] as const;
   const bottomSpacing = Math.max(insets.bottom, 12);
   const content = (
     <>
@@ -675,8 +710,13 @@ function WindowPreviewViewerScreen(props: {
               key={media.key}
               ref={attachWebView}
               epoch={media.epoch}
+              ice={session?.ice}
               localView={localView}
               onOffer={onOffer}
+              onNetwork={(sample) => {
+                onNetwork(sample);
+                setNetwork({ key: media.key, sample });
+              }}
               onFirstFrame={onFirstFrame}
               onError={onError}
             />
@@ -727,6 +767,133 @@ function WindowPreviewViewerScreen(props: {
         </ScrollView>
       ) : null}
 
+      {(gate.kind === "ready" || keepRecoverySurface) &&
+      (live || recovery !== null || state.phase === "failed" || state.phase === "ended") &&
+      !menuOpen &&
+      !keyboardOpen ? (
+        <View
+          className="absolute left-3"
+          style={{
+            top: Math.max(insets.top, 12) + (live ? 0 : 70),
+            marginLeft: insets.left,
+            zIndex: 5,
+          }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={gt`Connection policy`}
+            accessibilityState={{ expanded: networkOpen }}
+            onPress={() => setNetworkOpen(!networkOpen)}
+            className="self-start rounded-2xl bg-black/80 px-3 py-2"
+          >
+            <AppText className="font-aicodev-medium text-xs text-white">
+              {live
+                ? (metrics?.route ?? "…") + "  ·  " + (metrics?.rtt ?? "…") + " ms"
+                : gt`Connection policy`}
+              {networkOpen ? "  ▴" : "  ▾"}
+            </AppText>
+            {live && metrics ? (
+              <AppText className="text-xs text-white/80">
+                {(metrics.kbps ?? "…") +
+                  " kbps  ·  " +
+                  (metrics.fps ?? "…") +
+                  " fps  ·  " +
+                  gt`Loss` +
+                  " " +
+                  (metrics.loss ?? "…") +
+                  "%"}
+              </AppText>
+            ) : null}
+          </Pressable>
+          {recovery !== null ? (
+            <View className="mt-1 rounded-xl border border-amber-400 bg-black/95 p-3">
+              <AppText className="font-aicodev-semibold text-sm text-white">
+                {switchingPolicy
+                  ? gt`Switching reconnects the preview`
+                  : gt`Input paused` + " · " + (gt`Reconnecting` as string)}
+              </AppText>
+              <AppText className="mt-1 text-xs text-white/80">
+                {choices.find((choice) => choice.value === policy)?.label} · {recovery}s
+              </AppText>
+              {switchingPolicy ? (
+                <Pressable
+                  className="py-2"
+                  onPress={() => {
+                    setPolicy(previousPolicy);
+                    switchPolicy(previousPolicy);
+                  }}
+                >
+                  <AppText className="text-white">{gt`Return to previous policy`}</AppText>
+                </Pressable>
+              ) : null}
+              <View className="flex-row gap-4">
+                <Pressable className="py-2" onPress={() => switchPolicy(policy)}>
+                  <AppText className="text-white">{tryAgainLabel}</AppText>
+                </Pressable>
+                <Pressable className="py-2" onPress={exit}>
+                  <AppText className="text-white">{m(windowPreviewLabels.endPreview)}</AppText>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+          {reminder && recovery === null ? (
+            <Pressable className="mt-1 rounded-xl bg-black/90 p-3" onPress={renew}>
+              <AppText className="text-white">
+                {reminder === "control"
+                  ? gt`Renew control · under 30s left`
+                  : session?.renewal === "pending"
+                    ? gt`Waiting for approval`
+                    : session?.renewal === "denied"
+                      ? gt`Renewal declined`
+                      : gt`Renew viewing · under 60s left`}
+              </AppText>
+            </Pressable>
+          ) : null}
+          {networkOpen ? (
+            <View className="mt-1 rounded-2xl bg-black/90 p-2">
+              <AppText className="px-2 py-1 text-xs text-white/70">{gt`Switching reconnects the preview`}</AppText>
+              {metrics ? (
+                <AppText className="px-2 py-1 text-xs text-white/80">
+                  {metrics.route} · {metrics.rtt ?? "…"} ms
+                </AppText>
+              ) : null}
+              {session?.ice?.iceServers.find((server) => server.urls.startsWith("turn"))?.urls ? (
+                <AppText numberOfLines={1} className="max-w-60 px-2 text-xs text-white/70">
+                  {
+                    session.ice.iceServers
+                      .find((server) => server.urls.startsWith("turn"))
+                      ?.urls.split("?")[0]
+                  }
+                </AppText>
+              ) : null}
+              {choices.map((choice) => (
+                <Pressable
+                  key={choice.value ?? "inherit"}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: choice.value === policy }}
+                  className="px-2 py-3"
+                  onPress={() => {
+                    setNetworkOpen(false);
+                    if (choice.value !== policy) {
+                      setPreviousPolicy(policy);
+                      setPolicy(choice.value);
+                      switchPolicy(choice.value);
+                    }
+                  }}
+                >
+                  <AppText className="text-sm text-white">
+                    {choice.value === policy ? "✓  " : "    "}
+                    {choice.label}
+                    {choice.value === undefined && session?.desktopPolicy
+                      ? " · " + choices.find((c) => c.value === session.desktopPolicy)?.label
+                      : ""}
+                  </AppText>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {!live ? (
         <View
           className="absolute left-3 right-3"
@@ -1039,11 +1206,23 @@ function WindowPreviewViewerScreen(props: {
                     }}
                   />
                 ) : null}
+                {session?.launched ? (
+                  <Button
+                    size="compact"
+                    tone="secondary"
+                    label={gt`End sharing · keep debugging for 30 min`}
+                    onPress={keep}
+                  />
+                ) : null}
                 <Button
                   size="compact"
                   tone="danger"
                   icon="stop.fill"
-                  label={m(windowPreviewLabels.endPreview)}
+                  label={
+                    session?.launched
+                      ? gt`Stop sharing and debugging`
+                      : m(windowPreviewLabels.endPreview)
+                  }
                   onPress={exit}
                 />
               </View>

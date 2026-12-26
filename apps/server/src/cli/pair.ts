@@ -1,6 +1,10 @@
 import {
   type AuthEnvironmentScope,
+  AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewLaunchScope,
+  AuthDesktopPreviewViewScope,
   AuthStandardClientScopes,
+  AuthTerminalOperateScope,
   ExecutionEnvironmentDescriptor,
   ORCHESTRATION_PROTOCOL_VERSION,
   PortSchema,
@@ -94,6 +98,31 @@ export class IncompatibleServerProtocolError extends Schema.TaggedError<Incompat
     return [
       `The running aicodev server (${this.serverVersion}) speaks orchestration protocol ${String(this.serverProtocolVersion)}, but this CLI speaks protocol ${String(ORCHESTRATION_PROTOCOL_VERSION)}.`,
       `Pair with the matching CLI instead: \`${this.pairCommand}\`.`,
+    ].join("\n");
+  }
+}
+
+export class AmbiguousPairTargetError extends Schema.TaggedError<AmbiguousPairTargetError>()(
+  "AmbiguousPairTargetError",
+  {
+    candidates: Schema.Array(
+      Schema.Struct({
+        label: Schema.String,
+        origin: Schema.String,
+        development: Schema.Boolean,
+        variant: Schema.Literals(["userdata", "dev"]),
+      }),
+    ),
+  },
+) {
+  override get message(): string {
+    return [
+      "More than one running aicodev server matched; refusing to guess the pairing target.",
+      ...this.candidates.map(
+        (candidate) =>
+          `  - ${candidate.label} (${candidate.origin}), Environment: ${candidate.development ? "development" : "production"} (${candidate.variant})`,
+      ),
+      "No pairing token was created. Stop the extra server, or run pair from a directory with only one running server.",
     ].join("\n");
   }
 }
@@ -211,15 +240,53 @@ const resolveTailscaleLocalTarget = (
   return { localPort: state.port };
 };
 
+const pairCapabilityLines = (scopes: ReadonlyArray<AuthEnvironmentScope>): Array<string> => {
+  const selected = new Set(scopes);
+  const lines: Array<string> = [];
+  if (selected.has(AuthDesktopPreviewViewScope)) {
+    lines.push(
+      "  - View desktop windows: View a desktop window only after someone approves it on that computer.",
+    );
+  }
+  if (selected.has(AuthDesktopPreviewControlScope)) {
+    lines.push(
+      "  - Control desktop windows: Send mouse and keyboard input to the approved window." +
+        (selected.has(AuthDesktopPreviewViewScope)
+          ? ""
+          : " Requires View desktop windows, which is not granted here."),
+    );
+  }
+  const terminalOperate = selected.has(AuthTerminalOperateScope);
+  const launch = selected.has(AuthDesktopPreviewLaunchScope);
+  const projectScopeLimit =
+    " Applies to every project in this environment; per-project launch grants are not implemented yet.";
+  if (launch) {
+    lines.push(
+      "  - Start project previews: Run development scripts for a project when no window is available. Only allow trusted projects." +
+        projectScopeLimit,
+    );
+  } else if (terminalOperate) {
+    lines.push(
+      "  - Start project previews (allowed by legacy terminal:operate): Run development scripts for a project when no window is available. Only allow trusted projects. The desktop asks once before each run." +
+        projectScopeLimit,
+    );
+  }
+  return lines;
+};
+
 const formatPairOutput = (input: {
   readonly serverLabel: string;
   readonly origin: string;
+  readonly development: boolean;
+  readonly stateVariant: PairStateVariant;
+  readonly scopes: ReadonlyArray<AuthEnvironmentScope>;
   readonly pairingUrl: string;
   readonly token: string;
   readonly expiresAt: DateTime.Utc;
   readonly notes: ReadonlyArray<string>;
-}): string =>
-  [
+}): string => {
+  const capabilityLines = pairCapabilityLines(input.scopes);
+  return [
     `Pairing with ${input.serverLabel} (${input.origin}).`,
     "",
     renderTerminalQrCode(input.pairingUrl),
@@ -228,9 +295,14 @@ const formatPairOutput = (input: {
     `App link: ${buildPairingAppLink(input.pairingUrl)}`,
     `Token: ${input.token}`,
     `Expires: ${DateTime.formatIso(input.expiresAt)}`,
+    "",
+    `Environment: ${input.development ? "development" : "production"} (${input.stateVariant})`,
+    `Scopes: ${input.scopes.join(", ")}`,
+    ...(capabilityLines.length > 0 ? ["Capabilities:", ...capabilityLines] : []),
     ...input.notes.flatMap((note) => ["", `Note: ${note}`]),
     "",
   ].join("\n");
+};
 
 type EnvironmentProbeResult =
   | { readonly _tag: "descriptor"; readonly descriptor: ExecutionEnvironmentDescriptor }
@@ -271,6 +343,7 @@ interface DiscoveredPairTarget {
 
 const discoverPairTarget = Effect.fn("pair.discoverPairTarget")(function* (
   explicitBaseDir: string | undefined,
+  devOnly: boolean,
 ) {
   const bases: Array<string> = [];
   let inLinkedWorktree = false;
@@ -293,6 +366,7 @@ const discoverPairTarget = Effect.fn("pair.discoverPairTarget")(function* (
   }
 
   const checkedStatePaths: Array<string> = [];
+  const devCandidates: Array<DiscoveredPairTarget> = [];
   for (const baseDir of new Set(bases)) {
     for (const variant of ["userdata", "dev"] as const) {
       const derivedPaths = yield* ServerConfig.deriveServerPaths(
@@ -310,16 +384,49 @@ const discoverPairTarget = Effect.fn("pair.discoverPairTarget")(function* (
       if (!isProcessAlive(state.value.pid)) {
         continue;
       }
+      // Worktree dev servers can use `userdata`; only a recorded dev web URL marks a dev server.
+      const development = state.value.devUrl !== undefined;
+      if (devOnly && !development) {
+        continue;
+      }
       const probed = yield* probeEnvironmentDescriptor(state.value.origin);
       if (probed._tag !== "descriptor") {
         continue;
       }
-      return {
+      const target = {
         baseDir,
         variant,
         state: state.value,
         descriptor: probed.descriptor,
       } satisfies DiscoveredPairTarget;
+      if (!devOnly) {
+        // The default target keeps its precedence: `userdata` first, then `dev`.
+        return target;
+      }
+      devCandidates.push(target);
+    }
+  }
+  if (devOnly) {
+    const distinctTargets = new Map<string, DiscoveredPairTarget>();
+    for (const candidate of devCandidates) {
+      const key = `${candidate.descriptor.environmentId}\u0000${candidate.state.origin}`;
+      if (!distinctTargets.has(key)) {
+        distinctTargets.set(key, candidate);
+      }
+    }
+    const targets = [...distinctTargets.values()];
+    if (targets.length > 1) {
+      return yield* new AmbiguousPairTargetError({
+        candidates: targets.map((candidate) => ({
+          label: candidate.descriptor.label,
+          origin: candidate.state.origin,
+          development: candidate.state.devUrl !== undefined,
+          variant: candidate.variant,
+        })),
+      });
+    }
+    if (targets.length === 1) {
+      return targets[0]!;
     }
   }
   const baseDirArgs = hasExplicitBaseDir ? ["--base-dir", explicitBaseDir] : [];
@@ -531,6 +638,12 @@ const tailscaleServePortFlag = Flag.Int("tailscale-serve-port").pipe(
 );
 
 export const pairCommand = Command.make("pair", {
+  devOnly: Flag.Boolean("dev-only").pipe(
+    Flag.withDefault(false),
+    Flag.withDescription(
+      "Pair only with a running development instance. Refuses when more than one development instance matches.",
+    ),
+  ),
   baseDir: baseDirFlag,
   scopes: authScopesFlag(AuthStandardClientScopes),
   ttl: ttlFlag,
@@ -547,7 +660,7 @@ export const pairCommand = Command.make("pair", {
       const logLevel = Option.getOrElse(cliLogLevel, () => "Warn" as const);
 
       const explicitBaseDir = Option.getOrUndefined(flags.baseDir);
-      const target = yield* discoverPairTarget(explicitBaseDir);
+      const target = yield* discoverPairTarget(explicitBaseDir, flags.devOnly);
       // Each protocol keeps auth in its own database, so a token minted here
       // for another protocol's server would never be accepted by it. Refuse
       // before any local layer opens (and migrates) that database.
@@ -617,6 +730,9 @@ export const pairCommand = Command.make("pair", {
         formatPairOutput({
           serverLabel: target.descriptor.label,
           origin: target.state.origin,
+          development: target.state.devUrl !== undefined,
+          stateVariant: target.variant,
+          scopes: flags.scopes,
           pairingUrl,
           token: issued.credential,
           expiresAt: issued.expiresAt,

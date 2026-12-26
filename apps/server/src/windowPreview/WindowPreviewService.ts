@@ -41,6 +41,7 @@ import {
   type WindowPreviewUnavailableReason,
   type WindowPreviewViewerSignal,
 } from "@aicodev/contracts";
+import { makePreviewIce } from "./WindowPreviewIce.ts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -73,12 +74,26 @@ const PAUSE_REASONS = new Set<WindowPreviewReason>([
 ]);
 
 interface HostAttachment {
+  readonly resumable: boolean;
   readonly instanceId: string;
   readonly platform: string;
   readonly modes: ReadonlyArray<WindowPreviewMode>;
 }
 
 interface SessionRecord {
+  desktopPolicy: WindowPreviewSession["desktopPolicy"];
+  ice: WindowPreviewSession["ice"];
+  readonly resumable: boolean;
+  serverTime: number;
+  route?: string;
+  frameAt?: number;
+  disconnected?: boolean;
+  recoveryStartedAtMillis?: number;
+  renewal?: WindowPreviewSession["renewal"];
+  recoveringUntil?: number;
+  recoveryRestarts?: number;
+  lastRestart?: { epoch: number; seq: number; policy: string | undefined };
+
   development?: {
     readonly retry: Queue.Queue<void>;
     readonly run: Effect.Effect<void>;
@@ -136,6 +151,7 @@ interface ServiceState {
 }
 
 export interface WindowPreviewRequestOptions {
+  readonly confirmLaunch?: boolean;
   readonly canLaunch?: boolean;
   readonly canControl?: boolean;
   readonly viewerLabel?: string;
@@ -174,10 +190,12 @@ export class WindowPreviewService extends Context.Service<
     ) => Effect.Effect<WindowPreviewReleaseControlResult, WindowPreviewError>;
     readonly stop: (
       viewerSessionId: AuthSessionId,
-      input: { readonly sessionId: WindowPreviewSessionId },
+      input: { readonly sessionId: WindowPreviewSessionId; readonly keepDevelopment?: boolean },
     ) => Effect.Effect<WindowPreviewStopResult, WindowPreviewError>;
     /** Best-effort cleanup when a viewer socket closes or its session is revoked. */
     readonly disconnectViewer: (viewerSessionId: AuthSessionId) => Effect.Effect<void>;
+    /** Ends every active preview owned by a revoked session without a recovery grace period. */
+    readonly revokeViewer: (viewerSessionId: AuthSessionId) => Effect.Effect<void>;
   }
 >()("@aicodev/cli/windowPreview/WindowPreviewService") {}
 
@@ -202,6 +220,22 @@ const snapshotOf = (session: SessionRecord): WindowPreviewSession => ({
   sessionId: session.sessionId,
   projectId: session.projectId,
   ...(session.threadId === undefined ? {} : { threadId: session.threadId }),
+  ...(session.ice && session.state !== "waiting_for_approval" && session.state !== "ended"
+    ? { ice: session.ice }
+    : {}),
+  ...(session.resumable
+    ? {
+        resumable: true,
+        ...(session.desktopPolicy ? { desktopPolicy: session.desktopPolicy } : {}),
+        serverTime: session.serverTime,
+        ...(session.development?.fiber ? { launched: true } : {}),
+        ...(session.renewal ? { renewal: session.renewal } : {}),
+        ...(session.disconnected ? { disconnected: true } : {}),
+        ...(!session.disconnected || session.recoveringUntil === undefined
+          ? {}
+          : { recoveryDeadline: session.recoveringUntil }),
+      }
+    : {}),
   mode: session.mode,
   state: session.state,
   epoch: session.epoch,
@@ -264,6 +298,7 @@ const rejectPendingControlLocked = (
 };
 
 const make = Effect.gen(function* () {
+  const issueIce = yield* makePreviewIce;
   const channel = yield* WindowPreviewHostChannel.WindowPreviewHostChannel;
   const development = yield* WindowPreviewDevelopment.WindowPreviewDevelopment;
   const targets = yield* WindowPreviewTargets.WindowPreviewTargets;
@@ -287,15 +322,20 @@ const make = Effect.gen(function* () {
         Effect.mapError(() => new WindowPreviewError({ reason: "internal_error" })),
       );
 
-  const publishLocked = (
+  const publishLocked = Effect.fn("WindowPreviewService.publish")(function* (
     session: SessionRecord,
     event: WindowPreviewStreamEvent,
-  ): Effect.Effect<void> =>
-    Effect.forEach(
+  ) {
+    if (event.type === "state" && session.resumable) {
+      session.serverTime = DateTime.toEpochMillis(yield* DateTime.now);
+      event = stateEvent(session);
+    }
+    yield* Effect.forEach(
       [...session.subscribers],
       (queue) => Queue.offer(queue, event).pipe(Effect.asVoid),
       { discard: true },
     );
+  });
 
   const pruneEndedLocked = Effect.fn("WindowPreviewService.pruneEnded")(function* (
     preserveSessionId: WindowPreviewSessionId,
@@ -462,6 +502,63 @@ const make = Effect.gen(function* () {
           : "host_unavailable",
     );
 
+  const beginRecoveryLocked = Effect.fn("WindowPreviewService.beginRecovery")(function* (
+    session: SessionRecord,
+  ) {
+    const hadControl = session.control !== undefined || session.controlPending !== undefined;
+    yield* rejectPendingControlLocked(session, "invalid_state");
+    session.control = undefined;
+    delete session.frameAt;
+    session.disconnected = true;
+    session.recoveryStartedAtMillis = DateTime.toEpochMillis(yield* DateTime.now);
+    session.recoveringUntil ??= DateTime.toEpochMillis(yield* DateTime.now) + 20000;
+    session.revision++;
+    yield* publishLocked(session, stateEvent(session));
+    if (!hadControl) return undefined;
+    return {
+      type: "releaseControl",
+      sessionId: session.sessionId,
+      epoch: session.epoch,
+      reason: "viewer_released",
+    } satisfies WindowPreviewHostCommand;
+  });
+
+  const retainDevelopmentLocked = Effect.fn("WindowPreviewService.retainDevelopment")(function* (
+    session: SessionRecord,
+  ) {
+    const owned = session.development?.fiber;
+    if (owned === undefined) return false;
+    yield* Effect.sleep("30 minutes").pipe(
+      Effect.andThen(Fiber.interrupt(owned)),
+      Effect.forkIn(scope),
+    );
+    delete session.development;
+    return true;
+  });
+
+  const monitorSession = Effect.fn("WindowPreviewService.monitor")(function* (
+    session: SessionRecord,
+  ) {
+    while (session.state !== "ended") {
+      yield* Effect.sleep("1 second");
+      const command = yield* mutex.withPermits(1)(
+        Effect.gen(function* () {
+          if (session.state === "ended") return;
+          const now = DateTime.toEpochMillis(yield* DateTime.now);
+          if (session.recoveringUntil !== undefined && now >= session.recoveringUntil) {
+            if (session.resumable && session.epoch > 0 && (session.recoveryRestarts ?? 0) > 0)
+              yield* retainDevelopmentLocked(session);
+            return yield* endSessionLocked(session, "viewer_disconnected", true);
+          }
+          if (session.control && (session.frameAt === undefined || now - session.frameAt > 5000)) {
+            return yield* beginRecoveryLocked(session);
+          }
+        }),
+      );
+      if (command) yield* trySend(command);
+    }
+  });
+
   const handleHostEvent = Effect.fn("WindowPreviewService.handleHostEvent")(function* (
     event: WindowPreviewHostEvent,
   ) {
@@ -504,6 +601,7 @@ const make = Effect.gen(function* () {
             yield* Ref.update(stateRef, (current) => ({
               ...current,
               host: {
+                resumable: event.resumable === true,
                 instanceId: event.hostInstanceId,
                 platform: event.platform,
                 modes: event.modes,
@@ -549,7 +647,40 @@ const make = Effect.gen(function* () {
             session.expiresAtMillis = expiresAtMillis;
             yield* publishLocked(session, stateEvent(session));
             yield* scheduleExpiry(session.sessionId, expiresAtMillis, "view");
+            if (session.resumable) yield* monitorSession(session).pipe(Effect.forkIn(scope));
             return undefined;
+          }
+          case "renewal":
+          case "revokeControl": {
+            const session = state.sessions.get(event.sessionId);
+            if (
+              !session ||
+              session.state === "ended" ||
+              session.epoch !== event.epoch ||
+              session.hostInstanceId !== state.host?.instanceId
+            )
+              return;
+            if (event.type === "revokeControl") {
+              session.controlAllowed = false;
+              session.control = undefined;
+              yield* rejectPendingControlLocked(session, "control_not_allowed");
+            } else {
+              if (session.renewal !== "pending") return;
+              const now = yield* DateTime.now;
+              if (DateTime.toEpochMillis(now) >= session.expiresAtMillis) return;
+              session.renewal = event.approved ? "approved" : "denied";
+              if (event.approved) {
+                delete session.route;
+                session.expiresAt = DateTime.add(now, {
+                  milliseconds: WINDOW_PREVIEW_VIEW_TIMEOUT_MS,
+                });
+                session.expiresAtMillis = DateTime.toEpochMillis(session.expiresAt);
+                yield* scheduleExpiry(session.sessionId, session.expiresAtMillis, "view");
+              }
+            }
+            session.revision++;
+            yield* publishLocked(session, stateEvent(session));
+            return;
           }
           case "state": {
             const session = state.sessions.get(event.sessionId);
@@ -578,6 +709,7 @@ const make = Effect.gen(function* () {
                 };
               }
             }
+            if (geometryChanged || event.state === "paused") delete session.frameAt;
             if (event.state === "viewing") {
               session.state = "viewing";
               session.reason = undefined;
@@ -886,6 +1018,9 @@ const make = Effect.gen(function* () {
         if (session.epoch !== input.epoch) return yield* fail("stale_epoch", session.sessionId);
         if (session.state !== "viewing") return yield* fail("invalid_state", session.sessionId);
         if (
+          (session.resumable &&
+            (session.frameAt === undefined ||
+              DateTime.toEpochMillis(yield* DateTime.now) - session.frameAt > 5000)) ||
           !session.controlAllowed ||
           state.host === null ||
           !state.host.modes.includes("control")
@@ -995,6 +1130,9 @@ const make = Effect.gen(function* () {
         });
         const expiresAtMillis = DateTime.toEpochMillis(expiresAt);
         const session: SessionRecord = {
+          ...(yield* issueIce(sessionId, expiresAtMillis, input.policy)),
+          resumable: state.host.resumable && input.resumable === true,
+          serverTime: DateTime.toEpochMillis(now),
           sessionId,
           viewerSessionId,
           projectId: input.projectId,
@@ -1033,6 +1171,8 @@ const make = Effect.gen(function* () {
         yield* scheduleExpiry(sessionId, expiresAtMillis, "approval");
         const command: WindowPreviewHostCommand = {
           type: "request",
+          ...(session.resumable ? { resumable: true } : {}),
+          ...(session.ice ? { ice: session.ice } : {}),
           sessionId,
           project: {
             id: input.projectId,
@@ -1057,7 +1197,9 @@ const make = Effect.gen(function* () {
               }),
           viewer: {
             sessionId: viewerSessionId,
-            ...(options?.canLaunch === true ? { canLaunch: true } : {}),
+            ...(options?.canLaunch === true
+              ? { canLaunch: true, ...(options.confirmLaunch ? { confirmLaunch: true } : {}) }
+              : {}),
             ...(options?.canControl === true ? { canControl: true } : {}),
             ...(viewerLabel === undefined ? {} : { label: viewerLabel }),
           },
@@ -1082,9 +1224,17 @@ const make = Effect.gen(function* () {
                         return false;
                       yield* channel.send(
                         urls.length === 0
-                          ? command
+                          ? {
+                              ...command,
+                              viewer: command.viewer.confirmLaunch
+                                ? { ...command.viewer, confirmLaunch: false }
+                                : command.viewer,
+                            }
                           : {
                               ...command,
+                              viewer: command.viewer.confirmLaunch
+                                ? { ...command.viewer, confirmLaunch: false }
+                                : command.viewer,
                               project: { ...command.project, previewUrls: urls },
                             },
                       );
@@ -1159,6 +1309,13 @@ const make = Effect.gen(function* () {
         if (!["connecting", "viewing", "paused"].includes(session.state)) {
           return yield* fail("invalid_state", session.sessionId);
         }
+        if (
+          input.signal.type === "restart" &&
+          session.lastRestart?.epoch === input.epoch &&
+          session.lastRestart.seq === input.seq &&
+          session.lastRestart.policy === input.signal.policy
+        )
+          return undefined;
         if (session.epoch !== input.epoch) {
           return yield* fail("stale_epoch", session.sessionId);
         }
@@ -1166,6 +1323,115 @@ const make = Effect.gen(function* () {
           return yield* fail("stale_signal", session.sessionId);
         }
         const viewerSignal: WindowPreviewViewerSignal = input.signal;
+        if (viewerSignal.type !== "offer" && viewerSignal.type !== "ice") {
+          if (!session.resumable) return yield* fail("protocol_unsupported", session.sessionId);
+          const now = DateTime.toEpochMillis(yield* DateTime.now);
+          if (now >= session.expiresAtMillis)
+            return yield* fail("invalid_state", session.sessionId);
+          session.lastViewerSeq = input.seq;
+          if (viewerSignal.type === "frame") {
+            if (
+              session.state !== "viewing" ||
+              viewerSignal.geometryVersion !== session.geometry?.version
+            )
+              return yield* fail("stale_geometry", session.sessionId);
+            const wasDisconnected = session.disconnected === true;
+            if (
+              wasDisconnected &&
+              session.recoveryStartedAtMillis !== undefined &&
+              now - session.recoveryStartedAtMillis < 600
+            ) {
+              // An acknowledgement already in flight when recovery started still belongs to
+              // the stream that just went away and must not cancel the recovery budget.
+              return undefined;
+            }
+            session.frameAt = now;
+            delete session.recoveringUntil;
+            delete session.disconnected;
+            delete session.recoveryStartedAtMillis;
+            delete session.recoveryRestarts;
+            if (wasDisconnected) {
+              session.revision++;
+              yield* publishLocked(session, stateEvent(session));
+            }
+            const route = viewerSignal.route ?? "…";
+            if (session.route === route) return undefined;
+            session.route = route;
+            return {
+              type: "viewerStatus",
+              sessionId: session.sessionId,
+              epoch: session.epoch,
+              route,
+              expires: session.expiresAtMillis,
+            } satisfies WindowPreviewHostCommand;
+          }
+          if (viewerSignal.type === "renewView") {
+            if (
+              session.renewal === "pending" ||
+              session.expiresAtMillis - now > 61000 ||
+              session.disconnected
+            )
+              return yield* fail("invalid_state", session.sessionId);
+            session.renewal = "pending";
+            session.revision++;
+            yield* publishLocked(session, stateEvent(session));
+            return {
+              type: "renewView",
+              sessionId: session.sessionId,
+              epoch: session.epoch,
+            } satisfies WindowPreviewHostCommand;
+          }
+          if (viewerSignal.type === "suspend" || viewerSignal.type === "recovering") {
+            return yield* beginRecoveryLocked(session);
+          }
+          const { ice, desktopPolicy } = yield* issueIce(
+            session.sessionId,
+            now,
+            viewerSignal.policy,
+          );
+          session.desktopPolicy = desktopPolicy;
+          if (session.recoveringUntil !== undefined && now >= session.recoveringUntil)
+            return yield* fail("invalid_state", session.sessionId);
+          session.recoveryRestarts = (session.recoveryRestarts ?? 0) + 1;
+          session.recoveringUntil ??= now + 20000;
+          const next = session.epoch + 1;
+          const sent = yield* channel
+            .send({
+              type: "resetMedia",
+              epoch: next,
+              sessionId: session.sessionId,
+              ...(ice ? { ice } : {}),
+            })
+            .pipe(Effect.isSuccess);
+          if (!sent) {
+            yield* hostLostLocked("host_unavailable");
+            return yield* fail("host_unavailable");
+          }
+          yield* rejectPendingControlLocked(session, "stale_epoch");
+          session.control = undefined;
+          delete session.frameAt;
+          delete session.disconnected;
+          session.renewal = undefined;
+          session.lastRestart = {
+            epoch: session.epoch,
+            seq: input.seq,
+            policy: viewerSignal.policy,
+          };
+          session.epoch = next;
+          delete session.route;
+          session.ice = ice;
+          session.revision++;
+          session.reason = undefined;
+          session.state = "connecting";
+          session.lastControlSeq = session.lastHostSeq = session.lastViewerSeq = -1;
+          session.hostSdpSignals =
+            session.viewerSdpSignals =
+            session.hostIceCandidates =
+            session.viewerIceCandidates =
+              0;
+          yield* publishLocked(session, stateEvent(session));
+          return undefined;
+        }
         if (viewerSignal.type === "offer") {
           if (viewerSignal.sdp.trim().length === 0) {
             return yield* fail("invalid_signal", session.sessionId);
@@ -1199,7 +1465,7 @@ const make = Effect.gen(function* () {
         } satisfies WindowPreviewHostCommand;
       }),
     );
-    const sent = yield* trySend(command);
+    const sent = command === undefined || (yield* trySend(command));
     if (!sent) return yield* fail("host_unavailable");
     return { accepted: true } satisfies WindowPreviewSignalResult;
   });
@@ -1231,6 +1497,14 @@ const make = Effect.gen(function* () {
             return yield* fail("stale_input", session.sessionId);
           }
           const nowMillis = DateTime.toEpochMillis(yield* DateTime.now);
+          if (
+            session.resumable &&
+            (session.disconnected ||
+              session.frameAt === undefined ||
+              nowMillis - session.frameAt > 5000 ||
+              nowMillis >= session.expiresAtMillis)
+          )
+            return yield* fail("invalid_state", session.sessionId);
           if (nowMillis >= control.expiresAtMillis) {
             session.control = undefined;
             session.revision += 1;
@@ -1288,6 +1562,14 @@ const make = Effect.gen(function* () {
             return yield* fail("session_not_found", input.sessionId);
           }
           if (session.state === "ended") return { command: undefined, closed: true } as const;
+          if (
+            input.keepDevelopment &&
+            session.resumable &&
+            session.development?.fiber &&
+            session.epoch > 0
+          ) {
+            yield* retainDevelopmentLocked(session);
+          }
           const command = yield* endSessionLocked(session, "viewer_stopped", true);
           return { command, closed: true } as const;
         }),
@@ -1306,12 +1588,32 @@ const make = Effect.gen(function* () {
         let lastCommand: WindowPreviewHostCommand | undefined;
         for (const session of state.sessions.values()) {
           if (session.viewerSessionId !== viewerSessionId || session.state === "ended") continue;
-          lastCommand = yield* endSessionLocked(session, "viewer_disconnected", true);
+          if (session.resumable && session.epoch > 0) {
+            lastCommand = yield* beginRecoveryLocked(session);
+          } else lastCommand = yield* endSessionLocked(session, "viewer_disconnected", true);
         }
         return lastCommand;
       }),
     );
     if (command !== undefined) yield* trySend(command).pipe(Effect.ignore);
+  });
+
+  const revokeViewer: WindowPreviewService["Service"]["revokeViewer"] = Effect.fn(
+    "WindowPreviewService.revokeViewer",
+  )(function* (viewerSessionId) {
+    const commands = yield* mutex.withPermits(1)(
+      Effect.gen(function* () {
+        const state = yield* Ref.get(stateRef);
+        const stopped: WindowPreviewHostCommand[] = [];
+        for (const session of state.sessions.values()) {
+          if (session.viewerSessionId !== viewerSessionId || session.state === "ended") continue;
+          const command = yield* endSessionLocked(session, "viewer_stopped", true);
+          if (command !== undefined) stopped.push(command);
+        }
+        return stopped;
+      }),
+    );
+    for (const command of commands) yield* trySend(command).pipe(Effect.ignore);
   });
 
   return WindowPreviewService.of({
@@ -1324,6 +1626,7 @@ const make = Effect.gen(function* () {
     releaseControl,
     stop,
     disconnectViewer,
+    revokeViewer,
   });
 });
 

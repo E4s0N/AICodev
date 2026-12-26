@@ -24,7 +24,7 @@ export const WINDOW_PREVIEW_MAX_ICE_CANDIDATES_PER_EPOCH = 128;
 export const WINDOW_PREVIEW_MAX_SDP_SIGNALS_PER_EPOCH = 8;
 export const WINDOW_PREVIEW_MAX_RETAINED_ENDED_SESSIONS = 32;
 export const WINDOW_PREVIEW_MAX_TEXT_INPUT_LENGTH = 64;
-const WINDOW_PREVIEW_MAX_WHEEL_DELTA = 1_200;
+export const WINDOW_PREVIEW_MAX_WHEEL_DELTA = 1_200;
 
 export const WindowPreviewSessionId = TrimmedNonEmptyString.pipe(
   Schema.brand("WindowPreviewSessionId"),
@@ -189,7 +189,56 @@ export const WindowPreviewControlLease = Schema.Struct({
 });
 export type WindowPreviewControlLease = typeof WindowPreviewControlLease.Type;
 
+export const WindowPreviewPolicy = Schema.Literals(["auto", "direct", "relay"]);
+export type WindowPreviewPolicy = typeof WindowPreviewPolicy.Type;
+
+export const WindowPreviewRelaySettings = Schema.Struct({
+  enabled: Schema.Boolean,
+  urls: Schema.Array(Schema.String.check(Schema.isMaxLength(512))).check(Schema.isMaxLength(8)),
+  policy: WindowPreviewPolicy,
+});
+export type WindowPreviewRelaySettings = typeof WindowPreviewRelaySettings.Type;
+
+export const WindowPreviewRelayCommand = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("read") }),
+  Schema.Struct({ type: Schema.Literal("test") }),
+  Schema.Struct({
+    type: Schema.Literal("save"),
+    settings: WindowPreviewRelaySettings,
+    secret: Schema.optionalKey(Schema.String),
+  }),
+]);
+export type WindowPreviewRelayCommand = typeof WindowPreviewRelayCommand.Type;
+
+export const WindowPreviewIce = Schema.Struct({
+  iceTransportPolicy: Schema.Literals(["all", "relay"]),
+  iceServers: Schema.Array(
+    Schema.Struct({
+      urls: TrimmedNonEmptyString.check(Schema.isMaxLength(512)),
+      username: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(128))),
+      credential: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(128))),
+    }),
+  ).check(Schema.isMaxLength(8)),
+});
+export type WindowPreviewIce = typeof WindowPreviewIce.Type;
+
+export const WindowPreviewRelayResult = Schema.Struct({
+  settings: WindowPreviewRelaySettings,
+  hasSecret: Schema.Boolean,
+  testIce: Schema.optionalKey(WindowPreviewIce),
+});
+export type WindowPreviewRelayResult = typeof WindowPreviewRelayResult.Type;
+
 export const WindowPreviewSession = Schema.Struct({
+  resumable: Schema.optionalKey(Schema.Boolean),
+  launched: Schema.optionalKey(Schema.Boolean),
+  renewal: Schema.optionalKey(Schema.Literals(["pending", "denied", "approved"])),
+  disconnected: Schema.optionalKey(Schema.Boolean),
+  recoveryDeadline: Schema.optionalKey(Schema.Number),
+  desktopPolicy: Schema.optionalKey(WindowPreviewPolicy),
+  serverTime: Schema.optionalKey(Schema.Number),
+
+  ice: Schema.optionalKey(WindowPreviewIce),
   version: Schema.Literal(WINDOW_PREVIEW_PROTOCOL_VERSION),
   sessionId: WindowPreviewSessionId,
   projectId: ProjectId,
@@ -208,6 +257,8 @@ export const WindowPreviewSession = Schema.Struct({
 export type WindowPreviewSession = typeof WindowPreviewSession.Type;
 
 export const WindowPreviewRequestInput = Schema.Struct({
+  resumable: Schema.optionalKey(Schema.Boolean),
+  policy: Schema.optionalKey(WindowPreviewPolicy),
   projectId: ProjectId,
   threadId: Schema.optionalKey(ThreadId),
   requestId: Schema.optionalKey(WindowPreviewRequestId),
@@ -215,9 +266,26 @@ export const WindowPreviewRequestInput = Schema.Struct({
 });
 export type WindowPreviewRequestInput = typeof WindowPreviewRequestInput.Type;
 
-export const WindowPreviewViewerSignal = Schema.Union([
+const WindowPreviewTransportSignal = Schema.Union([
   Schema.Struct({ type: Schema.Literal("offer"), sdp: Schema.String }),
   Schema.Struct({ type: Schema.Literal("ice"), candidate: Schema.String }),
+]);
+export const WindowPreviewViewerSignal = Schema.Union([
+  WindowPreviewTransportSignal,
+  Schema.Struct({
+    type: Schema.Literal("restart"),
+    policy: Schema.optionalKey(WindowPreviewPolicy),
+  }),
+  Schema.Struct({
+    type: Schema.Literal("frame"),
+    route: Schema.optionalKey(
+      Schema.Literals(["P2P", "TURN", "TURN UDP", "TURN TCP", "TURN TLS", "…"]),
+    ),
+    geometryVersion: PositiveInt,
+  }),
+  Schema.Struct({ type: Schema.Literal("recovering") }),
+  Schema.Struct({ type: Schema.Literal("suspend") }),
+  Schema.Struct({ type: Schema.Literal("renewView") }),
 ]);
 export type WindowPreviewViewerSignal = typeof WindowPreviewViewerSignal.Type;
 
@@ -385,6 +453,7 @@ export const WindowPreviewStreamEvent = Schema.Union([
 export type WindowPreviewStreamEvent = typeof WindowPreviewStreamEvent.Type;
 
 export const WindowPreviewStopInput = Schema.Struct({
+  keepDevelopment: Schema.optionalKey(Schema.Boolean),
   sessionId: WindowPreviewSessionId,
 });
 export type WindowPreviewStopInput = typeof WindowPreviewStopInput.Type;
@@ -418,6 +487,7 @@ const WindowPreviewTarget = Schema.Struct({
 });
 
 export const WindowPreviewHostHello = Schema.Struct({
+  resumable: Schema.optionalKey(Schema.Boolean),
   type: Schema.Literal("hello"),
   version: Schema.Int,
   hostInstanceId: WindowPreviewHostInstanceId,
@@ -496,6 +566,18 @@ export const WindowPreviewHostBye = Schema.Struct({
 export type WindowPreviewHostBye = typeof WindowPreviewHostBye.Type;
 
 export const WindowPreviewHostEvent = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("renewal"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+    approved: Schema.Boolean,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("revokeControl"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+  }),
+
   WindowPreviewHostHello,
   WindowPreviewHostDecision,
   WindowPreviewHostStateUpdate,
@@ -508,6 +590,8 @@ export const WindowPreviewHostEvent = Schema.Union([
 export type WindowPreviewHostEvent = typeof WindowPreviewHostEvent.Type;
 
 export const WindowPreviewHostRequestCommand = Schema.Struct({
+  resumable: Schema.optionalKey(Schema.Boolean),
+  ice: Schema.optionalKey(WindowPreviewIce),
   type: Schema.Literal("request"),
   sessionId: WindowPreviewSessionId,
   project: Schema.Struct({
@@ -531,6 +615,7 @@ export const WindowPreviewHostRequestCommand = Schema.Struct({
   viewer: Schema.Struct({
     canControl: Schema.optionalKey(Schema.Boolean),
     canLaunch: Schema.optionalKey(Schema.Boolean),
+    confirmLaunch: Schema.optionalKey(Schema.Boolean),
     sessionId: AuthSessionId,
     label: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(120))),
   }),
@@ -549,6 +634,25 @@ export const WindowPreviewHostCommand = Schema.Union([
   }),
   WindowPreviewHostRequestCommand,
   Schema.Struct({
+    type: Schema.Literal("viewerStatus"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+    route: Schema.String,
+    expires: NonNegativeInt,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("resetMedia"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+    ice: Schema.optionalKey(WindowPreviewIce),
+  }),
+  Schema.Struct({
+    type: Schema.Literal("renewView"),
+    sessionId: WindowPreviewSessionId,
+    epoch: NonNegativeInt,
+  }),
+
+  Schema.Struct({
     type: Schema.Literal("cancelRequest"),
     sessionId: WindowPreviewSessionId,
     reason: WindowPreviewReason,
@@ -558,7 +662,7 @@ export const WindowPreviewHostCommand = Schema.Union([
     sessionId: WindowPreviewSessionId,
     epoch: NonNegativeInt,
     seq: NonNegativeInt,
-    signal: WindowPreviewViewerSignal,
+    signal: WindowPreviewTransportSignal,
   }),
   Schema.Struct({
     type: Schema.Literal("stop"),
@@ -573,6 +677,7 @@ export const WindowPreviewHostCommand = Schema.Union([
   }),
   Schema.Struct({
     type: Schema.Literal("releaseControl"),
+    suspendMedia: Schema.optionalKey(Schema.Boolean),
     sessionId: WindowPreviewSessionId,
     epoch: NonNegativeInt,
     controlLeaseId: Schema.optionalKey(WindowPreviewControlLeaseId),

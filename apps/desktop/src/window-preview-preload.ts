@@ -117,6 +117,20 @@ const hostBridge: WindowPreviewHostBridge = {
     ipcRenderer.on(WINDOW_PREVIEW_IPC.forgetRequested, handler);
     return () => ipcRenderer.removeListener(WINDOW_PREVIEW_IPC.forgetRequested, handler);
   },
+  onResetMedia: (listener) =>
+    subscribe(
+      WINDOW_PREVIEW_IPC.resetMedia,
+      (value) =>
+        isRecord(value) && isNonNegativeInteger(value.epoch)
+          ? {
+              epoch: value.epoch,
+              ...(isRecord(value.ice)
+                ? { ice: value.ice as import("@aicodev/contracts").WindowPreviewIce }
+                : {}),
+            }
+          : null,
+      listener,
+    ),
   onOffer: (listener) => subscribe(WINDOW_PREVIEW_IPC.offer, parseOffer, listener),
   onIce: (listener) => subscribe(WINDOW_PREVIEW_IPC.viewerIce, parseViewerIce, listener),
 };

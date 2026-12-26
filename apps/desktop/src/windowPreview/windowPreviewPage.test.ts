@@ -75,6 +75,7 @@ const ANSWER_SDP = [
 ].join("\r\n");
 
 interface Listeners {
+  reset?: (input: { epoch: number }) => void;
   paused: ((paused: boolean) => void) | null;
   offer: ((offer: WindowPreviewOffer) => void) | null;
   ice: ((ice: WindowPreviewViewerIce) => void) | null;
@@ -133,6 +134,12 @@ const createBridge = (init: WindowPreviewInit) => {
       listeners.paused = listener;
       return () => {
         listeners.paused = null;
+      };
+    }),
+    onResetMedia: vi.fn((listener: (input: { epoch: number }) => void) => {
+      listeners.reset = listener;
+      return () => {
+        delete listeners.reset;
       };
     }),
     onOffer: vi.fn((listener: (offer: WindowPreviewOffer) => void) => {
@@ -874,6 +881,117 @@ describe("window preview page", () => {
       epoch: 7,
       state: "viewing",
       geometry: { widthPx: 1280, heightPx: 720 },
+    });
+  });
+
+  it("replaces the peer without reopening the approved capture or accepting delayed offers", async () => {
+    const { listeners, peers, mocks, capture, getDisplayMedia } = await connectSharing({
+      init: { ...createInit(), resumable: true },
+    });
+    for (let epoch = 8; epoch <= 17; epoch++) {
+      listeners.reset?.({ epoch });
+      emitOffer(listeners, { epoch: epoch - 1, seq: 1, sdp: OFFER_SDP });
+      emitOffer(listeners, { epoch, seq: 0, sdp: OFFER_SDP });
+      await flushPromises();
+      expect(peers[epoch - 8]?.close).toHaveBeenCalledTimes(1);
+      expect(mocks.answer).toHaveBeenLastCalledWith(expect.objectContaining({ epoch }));
+    }
+    expect(peers).toHaveLength(11);
+    expect(getDisplayMedia).toHaveBeenCalledTimes(1);
+    expect(capture.track.stop).not.toHaveBeenCalled();
+    expect(mocks.stop).not.toHaveBeenCalled();
+  });
+
+  it("keeps a resumable capture alive across transient disconnects and restarts media on reset", async () => {
+    const scheduled = captureTimers();
+    const { mocks, listeners, capture, peers, getDisplayMedia } = await connectSharing({
+      init: { ...createInit(), resumable: true },
+    });
+    const first = peers[0];
+    if (!first) throw new Error("peer connection missing");
+    first.emitConnectionState("connected");
+    expect(mocks.state).toHaveBeenLastCalledWith({
+      epoch: 7,
+      state: "viewing",
+      geometry: { widthPx: 1024, heightPx: 768 },
+    });
+    mocks.state.mockClear();
+
+    first.emitConnectionState("disconnected");
+    expect(byId("sharing-status").textContent).toBe(STRINGS.paused);
+    expect(mocks.state).not.toHaveBeenCalled();
+    expect(scheduled.filter((entry) => entry.delay >= 10_000)).toEqual([]);
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(capture.track.stop).not.toHaveBeenCalled();
+
+    first.emitConnectionState("failed");
+    expect(byId("sharing-status").textContent).toBe(STRINGS.paused);
+    expect(mocks.state).not.toHaveBeenCalled();
+    expect(scheduled.filter((entry) => entry.delay >= 10_000)).toEqual([]);
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(capture.track.stop).not.toHaveBeenCalled();
+
+    listeners.reset?.({ epoch: 8 });
+    emitOffer(listeners, { epoch: 7, seq: 2, sdp: OFFER_SDP });
+    emitOffer(listeners, { epoch: 8, seq: 0, sdp: OFFER_SDP });
+    await flushPromises();
+    expect(first.close).toHaveBeenCalledTimes(1);
+    expect(peers).toHaveLength(2);
+    expect(getDisplayMedia).toHaveBeenCalledTimes(1);
+    expect(capture.track.stop).not.toHaveBeenCalled();
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(mocks.state).not.toHaveBeenCalled();
+    expect(byId("sharing-status").textContent).toBe(STRINGS.waitingViewer);
+
+    first.emitConnectionState("failed");
+    expect(mocks.stop).not.toHaveBeenCalled();
+    const second = peers[1];
+    if (!second) throw new Error("replacement peer connection missing");
+    second.emitConnectionState("connected");
+    expect(byId("sharing-status").textContent).toBe(STRINGS.connected);
+    expect(mocks.state).toHaveBeenLastCalledWith({
+      epoch: 8,
+      state: "viewing",
+      geometry: { widthPx: 1024, heightPx: 768 },
+    });
+
+    byId<HTMLButtonElement>("stop-button").click();
+    expect(mocks.stop).toHaveBeenCalledTimes(1);
+    expect(capture.track.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("applies resetMedia that arrives before the page finishes entering sharing", async () => {
+    const { bridge, mocks, listeners } = createBridge({ ...createInit(), resumable: true });
+    const capture = createCapture();
+    setDisplayMedia(vi.fn(async () => capture.stream));
+    const peers = installPeerConnection();
+    const ready = Promise.withResolvers<WindowPreviewCaptureReady>();
+    mocks.captureReady.mockReturnValueOnce(ready.promise);
+    mountPage(bridge);
+    await flushPromises();
+    selectCandidate(0);
+    clickAllow();
+    await flushPromises();
+    expect(mocks.captureReady).toHaveBeenCalledTimes(1);
+
+    listeners.reset?.({ epoch: 8 });
+    emitOffer(listeners, { epoch: 8, seq: 0, sdp: OFFER_SDP });
+    emitOffer(listeners, { epoch: 7, seq: 1, sdp: OFFER_SDP });
+    ready.resolve({ epoch: 7, label: "Desktop Template" });
+    await flushPromises();
+
+    expect(peers).toHaveLength(1);
+    expect(mocks.answer).toHaveBeenCalledTimes(1);
+    expect(mocks.answer).toHaveBeenCalledWith(expect.objectContaining({ epoch: 8 }));
+    expect(mocks.stop).not.toHaveBeenCalled();
+    expect(capture.track.stop).not.toHaveBeenCalled();
+    const pc = peers[0];
+    if (!pc) throw new Error("peer connection missing");
+    pc.emitConnectionState("connected");
+    expect(mocks.state).toHaveBeenLastCalledWith({
+      epoch: 8,
+      state: "viewing",
+      geometry: { widthPx: 1024, heightPx: 768 },
     });
   });
 

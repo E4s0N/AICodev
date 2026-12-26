@@ -167,7 +167,9 @@ export const IS_CUSTOM_FRONTEND_CHANNEL = "desktop:is-custom-frontend";
 export const RESTORE_BUNDLED_FRONTEND_CHANNEL = "desktop:restore-bundled-frontend";
 export const CHOOSE_CUSTOM_FRONTEND_CHANNEL = "desktop:choose-custom-frontend";
 
+export const WINDOW_PREVIEW_RELAY_CHANNEL = "desktop:window-preview-relay";
 export const WINDOW_PREVIEW_GET_STATE_CHANNEL = "desktop:window-preview-get-state";
 export const WINDOW_PREVIEW_STATE_CHANNEL = "desktop:window-preview-state";
 export const WINDOW_PREVIEW_STOP_CHANNEL = "desktop:window-preview-stop";
 export const WINDOW_PREVIEW_FORGET_CHANNEL = "desktop:window-preview-forget";
+export const WINDOW_PREVIEW_REVOKE_CHANNEL = "desktop:window-preview-revoke";

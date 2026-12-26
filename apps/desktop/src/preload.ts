@@ -140,6 +140,7 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     return () => ipcRenderer.removeListener(IpcChannels.SET_NOTIFICATION_BADGE_CHANNEL, handler);
   },
   windowPreview: {
+    relay: (command) => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_RELAY_CHANNEL, command),
     getState: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_GET_STATE_CHANNEL),
     onStateChange: (listener) => {
       const handler = (_event: Electron.IpcRendererEvent, state: unknown) => {
@@ -159,6 +160,7 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     },
     stopSharing: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_STOP_CHANNEL),
     forgetWindow: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_FORGET_CHANNEL),
+    revokeControl: () => ipcRenderer.invoke(IpcChannels.WINDOW_PREVIEW_REVOKE_CHANNEL),
   },
   onSystemResume: (listener) => {
     const handler = () => listener();

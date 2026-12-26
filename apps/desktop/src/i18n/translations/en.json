@@ -261,5 +261,8 @@
   "c38ec1ad5100c82e": "Manual update required",
   "c78a32ba4f07c22a": ["aicodev ", ["version"], " is available."],
   "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
-  "9836bb67559ddebc": "Open downloads"
+  "9836bb67559ddebc": "Open downloads",
+  "2fb0a8ca91b897d0": "Allow another 30 minutes of viewing?",
+  "a4620bf76d66be52": "Allow",
+  "c44d7e3e14c327e8": "Allow this device to run development scripts in this project once?"
 }

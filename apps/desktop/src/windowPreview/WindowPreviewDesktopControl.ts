@@ -8,6 +8,7 @@ const inactiveState: DesktopWindowPreviewState = {
 
 interface ActiveSession {
   readonly id: symbol;
+  readonly revoke?: () => void;
   readonly stop: () => void;
   readonly forget: () => void;
   state: DesktopWindowPreviewState;
@@ -20,7 +21,7 @@ export const getWindowPreviewDesktopState = (): DesktopWindowPreviewState =>
 
 export const activateWindowPreviewDesktopSession = (
   id: symbol,
-  actions: { readonly stop: () => void; readonly forget: () => void },
+  actions: { readonly revoke?: () => void; readonly stop: () => void; readonly forget: () => void },
 ): void => {
   activeSession = { id, ...actions, state: inactiveState };
 };
@@ -47,3 +48,5 @@ export const requestStopWindowPreview = (): void => {
 export const requestForgetWindowPreview = (): void => {
   activeSession?.forget();
 };
+
+export const requestRevokeWindowPreview = () => activeSession?.revoke?.();

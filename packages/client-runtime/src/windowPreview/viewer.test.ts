@@ -1,7 +1,9 @@
+import { createNetworkSampler } from "./network.ts";
 import {
   ProjectId,
   WindowPreviewControlLeaseId,
   WindowPreviewSessionId,
+  type WindowPreviewInput,
   type WindowPreviewCapabilities,
   type WindowPreviewControlLease,
   type WindowPreviewReason,
@@ -13,6 +15,7 @@ import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  queuePreviewInput,
   acceptHostSignal,
   classifyWindowPreviewError,
   classifyWindowPreviewSignalError,
@@ -861,4 +864,91 @@ describe("window preview control ended notice", () => {
       }),
     ).toBeNull();
   });
+});
+
+it("reports only the selected ICE route and measures recent video traffic", () => {
+  const sample = createNetworkSampler();
+  const rows = [
+    { type: "transport", selectedCandidatePairId: "live" },
+    {
+      type: "candidate-pair",
+      id: "old",
+      nominated: true,
+      state: "succeeded",
+      localCandidateId: "unused",
+    },
+    {
+      type: "candidate-pair",
+      id: "live",
+      localCandidateId: "a",
+      remoteCandidateId: "b",
+      currentRoundTripTime: 0.015,
+    },
+    { type: "local-candidate", id: "unused", candidateType: "relay" },
+    { type: "remote-candidate", id: "b", candidateType: "srflx" },
+  ];
+  const video = {
+    type: "inbound-rtp",
+    kind: "video",
+    id: "track",
+    timestamp: 1000,
+    bytesReceived: 400,
+    framesDecoded: 3,
+    packetsLost: 20,
+    packetsReceived: 60,
+  };
+  expect(
+    sample([...rows, { type: "local-candidate", id: "a", candidateType: "host" }, video]),
+  ).toEqual({
+    route: "P2P",
+    rtt: 15,
+    kbps: null,
+    fps: null,
+    loss: null,
+  });
+  expect(
+    sample([
+      ...rows,
+      { type: "local-candidate", id: "a", candidateType: "relay", relayProtocol: "tcp" },
+      {
+        ...video,
+        timestamp: 3000,
+        bytesReceived: 100400,
+        framesDecoded: 43,
+        packetsLost: 21,
+        packetsReceived: 159,
+      },
+    ]),
+  ).toEqual({
+    route: "TURN TCP",
+    rtt: 15,
+    kbps: 400,
+    fps: 20,
+    loss: 1,
+  });
+  expect(sample([]).route).toBe("…");
+});
+
+it("preserves in-flight moves, button edges and text while coalescing pending moves", () => {
+  const queue: WindowPreviewInput[] = [];
+  const input = (
+    seq: number,
+    kind: "pointer.move" | "pointer.down" | "pointer.up",
+  ): WindowPreviewInput => ({
+    sessionId: WindowPreviewSessionId.make("s"),
+    epoch: 1,
+    controlLeaseId: WindowPreviewControlLeaseId.make("l"),
+    geometryVersion: 1,
+    seq,
+    event: { kind, x: 0.1, y: 0.5 },
+  });
+  for (let i = 0; i < 100; i++) queuePreviewInput(queue, input(i, "pointer.move"));
+  queuePreviewInput(queue, input(100, "pointer.down"));
+  queuePreviewInput(queue, input(101, "pointer.move"));
+  queuePreviewInput(queue, input(102, "pointer.up"));
+  queuePreviewInput(queue, {
+    ...input(103, "pointer.move"),
+    event: { kind: "text", text: "hello" },
+  });
+  expect(queue.map((x) => x.seq)).toEqual([0, 99, 100, 101, 102, 103]);
 });

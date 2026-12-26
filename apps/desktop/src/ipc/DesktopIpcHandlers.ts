@@ -90,7 +90,9 @@ import {
 import * as PreviewIpc from "./methods/preview.ts";
 import {
   forgetWindowPreviewWindow,
+  revokeWindowPreviewControl,
   getWindowPreviewState,
+  windowPreviewRelay,
   stopWindowPreviewSharing,
 } from "./methods/windowPreview.ts";
 import * as AppActivationIpc from "./methods/appActivation.ts";
@@ -215,6 +217,8 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(PreviewIpc.listBrowserImportSources);
   yield* ipc.handle(PreviewIpc.importBrowserCookies);
   yield* ipc.handle(getWindowPreviewState);
+  yield* ipc.handle(windowPreviewRelay);
   yield* ipc.handle(stopWindowPreviewSharing);
   yield* ipc.handle(forgetWindowPreviewWindow);
+  yield* ipc.handle(revokeWindowPreviewControl);
 });

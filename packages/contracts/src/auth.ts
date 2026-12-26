@@ -37,6 +37,7 @@ export const AuthEnvironmentMaintainScope = "environment:maintain" as const;
 export const AuthPreviewOperateScope = "preview:operate" as const;
 /** Viewing a locally approved desktop window is separate from browser previews. */
 export const AuthDesktopPreviewViewScope = "desktop-preview:view" as const;
+export const AuthDesktopPreviewLaunchScope = "desktop-preview:launch" as const;
 export const AuthDesktopPreviewControlScope = "desktop-preview:control" as const;
 export const AuthDiagnosticsReadScope = "diagnostics:read" as const;
 export const AuthTerminalReadScope = "terminal:read" as const;
@@ -60,6 +61,7 @@ export const AuthEnvironmentScope = Schema.Literals([
   AuthPreviewOperateScope,
   AuthDesktopPreviewViewScope,
   AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewLaunchScope,
   AuthDiagnosticsReadScope,
   AuthTerminalReadScope,
   AuthTerminalOperateScope,
@@ -121,6 +123,7 @@ const legacyParents: Partial<Record<AuthEnvironmentScope, AuthEnvironmentScope>>
 // desktop window view or control to a session paired before those scopes existed.
 const legacyDenialParents: Partial<Record<AuthEnvironmentScope, AuthEnvironmentScope>> = {
   [AuthDesktopPreviewViewScope]: AuthOrchestrationReadScope,
+  [AuthDesktopPreviewLaunchScope]: AuthOrchestrationOperateScope,
   [AuthDesktopPreviewControlScope]: AuthOrchestrationOperateScope,
 };
 
@@ -190,6 +193,7 @@ export const AuthAdministrativeClientScopes = [
   ...AuthStandardClientScopes,
   AuthDesktopPreviewViewScope,
   AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewLaunchScope,
   AuthRelayConfigureScope,
 ] as const;
 

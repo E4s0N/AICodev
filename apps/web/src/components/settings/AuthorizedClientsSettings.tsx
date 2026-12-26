@@ -1,12 +1,17 @@
 import { thrownErrorMessage } from "@aicodev/client-runtime/errors";
 
 import { managedCapabilityDenial } from "@aicodev/client-runtime/contract-labels";
-import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@aicodev/shared/authScopeOptions";
+import {
+  AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS,
+  applyDesktopPreviewCapabilityDependencies,
+} from "@aicodev/shared/authScopeOptions";
 import { CheckIcon, PlugIcon, PlusIcon, QrCodeIcon } from "lucide-react";
 import { type ReactNode, memo, useId, useRef, useState } from "react";
 import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import {
   AuthAccessWriteScope,
+  AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewViewScope,
   AuthDiagnosticsReadScope,
   AuthOrchestrationReadScope,
   AuthFilesystemReadScope,
@@ -79,6 +84,7 @@ import {
   endpointShareHint,
 } from "./ConnectionsSettings.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { WindowPreviewCapabilitySummary } from "./SessionPermissions";
 
 function AccessScopeSummary({
   scopes,
@@ -653,6 +659,12 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
     ...AuthStandardClientScopes,
   ]);
   const selectedScopes = pairingScopes.filter((scope) => delegatableScopes.includes(scope));
+  const pairingScopeOptions = PAIRING_SCOPE_OPTIONS.filter(
+    ({ scope }) =>
+      delegatableScopes.includes(scope) &&
+      (scope !== AuthDesktopPreviewControlScope ||
+        delegatableScopes.includes(AuthDesktopPreviewViewScope)),
+  );
   const terminalSelected = selectedScopes.includes(AuthTerminalOperateScope);
   const relayAdminSelected = selectedScopes.includes(AuthRelayConfigureScope);
   const [isCreatingPairingLink, setIsCreatingPairingLink] = useState(false);
@@ -705,7 +717,13 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
   };
 
   const togglePairingScope = (scope: AuthGrantScope, checked: boolean) => {
-    setPairingScopes((current) => togglePairingScopeSelection(current, scope, checked));
+    setPairingScopes((current) =>
+      applyDesktopPreviewCapabilityDependencies(
+        togglePairingScopeSelection(current, scope, checked),
+        { scope, checked },
+        delegatableScopes,
+      ),
+    );
   };
 
   return (
@@ -826,40 +844,41 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                   </Button>
                 </div>
               </div>
+              <WindowPreviewCapabilitySummary
+                mode="pairing"
+                scopes={selectedScopes}
+                availableScopes={delegatableScopes}
+              />
               <div className="divide-y divide-border/60 rounded-lg border border-input bg-muted/25">
-                {PAIRING_SCOPE_OPTIONS.filter(({ scope }) => delegatableScopes.includes(scope)).map(
-                  ({ scope, title, description }) => (
-                    <label
-                      key={scope}
-                      className="flex cursor-pointer items-start gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40"
-                    >
-                      <Checkbox
-                        className="mt-0.5"
-                        checked={pairingScopes.includes(scope)}
-                        disabled={isCreatingPairingLink}
-                        onCheckedChange={(checked) => togglePairingScope(scope, checked === true)}
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-xs font-medium text-foreground">
-                          {m(title)}
-                        </span>
-                        <span className="block text-xs leading-snug text-muted-foreground">
-                          {m(description)}
-                        </span>
-                        {terminalSelected && scope === AuthTerminalOperateScope ? (
-                          <span className="block text-xs text-warning">
-                            {gt`Terminal commands can read or change files within the server account’s permissions.`}
-                          </span>
-                        ) : null}
-                        {relayAdminSelected && scope === AuthRelayConfigureScope ? (
-                          <span className="block text-xs text-warning">
-                            {gt`This client can change who can issue pairing credentials.`}
-                          </span>
-                        ) : null}
+                {pairingScopeOptions.map(({ scope, title, description }) => (
+                  <label
+                    key={scope}
+                    className="flex cursor-pointer items-start gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40"
+                  >
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={pairingScopes.includes(scope)}
+                      disabled={isCreatingPairingLink}
+                      onCheckedChange={(checked) => togglePairingScope(scope, checked === true)}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-medium text-foreground">{m(title)}</span>
+                      <span className="block text-xs leading-snug text-muted-foreground">
+                        {m(description)}
                       </span>
-                    </label>
-                  ),
-                )}
+                      {terminalSelected && scope === AuthTerminalOperateScope ? (
+                        <span className="block text-xs text-warning">
+                          {gt`Terminal commands can read or change files within the server account’s permissions.`}
+                        </span>
+                      ) : null}
+                      {relayAdminSelected && scope === AuthRelayConfigureScope ? (
+                        <span className="block text-xs text-warning">
+                          {gt`This client can change who can issue pairing credentials.`}
+                        </span>
+                      ) : null}
+                    </span>
+                  </label>
+                ))}
               </div>
               {selectedScopes.length === 0 ? (
                 <p className="text-xs text-destructive">

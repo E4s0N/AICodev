@@ -1,6 +1,7 @@
 import type {
   WindowPreviewHostSignalRejectReason,
   WindowPreviewMode,
+  WindowPreviewIce,
   WindowPreviewSessionId,
 } from "@aicodev/contracts";
 
@@ -23,6 +24,7 @@ export const WINDOW_PREVIEW_IPC = {
   capturePaused: "window-preview:capture-paused",
   stopRequested: "window-preview:stop-requested",
   forgetRequested: "window-preview:forget-requested",
+  resetMedia: "window-preview:reset-media",
   offer: "window-preview:offer",
   viewerIce: "window-preview:viewer-ice",
 } as const;
@@ -75,6 +77,8 @@ export interface WindowPreviewPageStrings {
 }
 
 export interface WindowPreviewInit {
+  readonly resumable?: boolean;
+  readonly ice?: WindowPreviewIce;
   readonly request: WindowPreviewApprovalRequest;
   readonly candidates: ReadonlyArray<WindowPreviewWindowCandidate>;
   readonly selectedToken?: string;
@@ -140,6 +144,9 @@ export interface WindowPreviewHostBridge {
   readonly onCapturePaused: (listener: (paused: boolean) => void) => () => void;
   readonly onStopRequested?: (listener: () => void) => () => void;
   readonly onForgetRequested?: (listener: () => void) => () => void;
+  readonly onResetMedia: (
+    listener: (value: { epoch: number; ice?: WindowPreviewIce }) => void,
+  ) => () => void;
   readonly onOffer: (listener: (offer: WindowPreviewOffer) => void) => () => void;
   readonly onIce: (listener: (ice: WindowPreviewViewerIce) => void) => () => void;
 }

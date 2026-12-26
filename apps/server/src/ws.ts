@@ -48,6 +48,7 @@ import {
   AuthAccessStreamError,
   type AuthAccessStreamEvent,
   AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewLaunchScope,
   AuthOrchestrationOperateScope,
   AuthTerminalOperateScope,
   AuthProvidersManageScope,
@@ -5010,7 +5011,13 @@ const layerWsRpc = (
                 windowPreviewService.request(currentSessionId, input, {
                   viewerLabel,
                   canControl: currentSession.scopes.includes(AuthDesktopPreviewControlScope),
-                  canLaunch: currentSession.scopes.includes(AuthTerminalOperateScope),
+                  // The explicit project-preview launch scope is independently granted. Older
+                  // terminal-scoped sessions keep a compatibility path, but every launch needs
+                  // a fresh local confirmation because they were never granted launch rights.
+                  confirmLaunch: !currentSession.scopes.includes(AuthDesktopPreviewLaunchScope),
+                  canLaunch:
+                    currentSession.scopes.includes(AuthDesktopPreviewLaunchScope) ||
+                    currentSession.scopes.includes(AuthTerminalOperateScope),
                 }),
               ),
             ),
@@ -5124,6 +5131,7 @@ export const makeWsRoute = <E, R>(
     R | RpcServer.Protocol | RpcSerialization.RpcSerialization | Scope.Scope
   >,
   hybridTransport?: HybridTransportService.HybridTransportService["Service"],
+  windowPreviewService?: WindowPreviewService.WindowPreviewService["Service"],
 ) =>
   HttpRouter.add(
     "GET",
@@ -5243,6 +5251,11 @@ export const makeWsRoute = <E, R>(
           Effect.raceFirst(
             framedRpcWebSocketHttpEffect,
             sessions.awaitInvalidation(session.sessionId, session.proofKeyThumbprint).pipe(
+              Effect.tap(
+                () =>
+                  windowPreviewService?.revokeViewer(session.sessionId).pipe(Effect.ignore) ??
+                  Effect.void,
+              ),
               Effect.as(HttpServerResponse.empty()),
               Effect.catchTags({
                 SessionCredentialVerificationError: (error) =>
@@ -5278,6 +5291,7 @@ export const layer = Layer.unwrap(
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
     const hybridTransport = yield* HybridTransportService.HybridTransportService;
+    const windowPreviewService = yield* WindowPreviewService.WindowPreviewService;
     return makeWsRoute(
       (connection) =>
         RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
@@ -5349,6 +5363,7 @@ export const layer = Layer.unwrap(
           ),
         ),
       hybridTransport,
+      windowPreviewService,
     );
   }),
 ).pipe(Layer.provide(NpmRelease.layer), Layer.provide(HybridTransportService.layer));

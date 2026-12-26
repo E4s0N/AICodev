@@ -1,4 +1,8 @@
 import {
+  createNetworkSampler,
+  type NetworkSample,
+} from "@aicodev/client-runtime/windowPreview/network";
+import {
   isWindowPreviewStreamEpoch,
   isWindowPreviewStreamIceCandidate,
   isWindowPreviewStreamSdp,
@@ -16,6 +20,7 @@ const ICE_GATHERING_TIMEOUT_MS = 10_000;
 const MAX_PENDING_ICE = 128;
 
 type PostedMessage =
+  | { readonly type: "network"; readonly epoch: number; readonly sample: NetworkSample }
   | { readonly type: "offer"; readonly epoch: number; readonly sdp: string }
   | { readonly type: "first-frame"; readonly epoch: number }
   | {
@@ -25,6 +30,7 @@ type PostedMessage =
     };
 
 interface StreamSession {
+  statsTimer: ReturnType<typeof setTimeout> | null;
   readonly epoch: number;
   readonly peer: RTCPeerConnection;
   readonly video: HTMLVideoElement;
@@ -85,6 +91,44 @@ const reportFirstFrame = (session: StreamSession): void => {
   if (current !== session || session.disposed || session.firstFrameReported) return;
   session.firstFrameReported = true;
   post({ type: "first-frame", epoch: session.epoch });
+  if (typeof session.peer.getStats !== "function") return;
+  const sample = createNetworkSampler();
+  const poll = async () => {
+    if (current !== session || session.disposed) return;
+    if (!session.paused && !session.pageHidden) {
+      try {
+        const report = await session.peer.getStats();
+        const rows: Record<string, unknown>[] = [];
+        report.forEach((row: unknown) => {
+          if (isRecord(row)) rows.push(row);
+        });
+        if (current === session && !session.disposed)
+          post({
+            type: "network",
+            epoch: session.epoch,
+            sample: {
+              ...sample(rows),
+              healthy:
+                session.remoteDescriptionReady &&
+                session.peer.connectionState === "connected" &&
+                session.remoteTrack?.readyState === "live",
+              width: session.video.videoWidth,
+              height: session.video.videoHeight,
+            },
+          });
+      } catch {
+        if (current === session && !session.disposed)
+          post({
+            type: "network",
+            epoch: session.epoch,
+            sample: { ...sample([]), healthy: false },
+          });
+      }
+    }
+    if (current === session && !session.disposed)
+      session.statsTimer = setTimeout(() => void poll(), 1000);
+  };
+  void poll();
 };
 
 const armFirstFrame = (session: StreamSession): void => {
@@ -191,6 +235,7 @@ const flushPendingIce = (session: StreamSession): void => {
 
 const teardown = (session: StreamSession): void => {
   session.disposed = true;
+  if (session.statsTimer !== null) clearTimeout(session.statsTimer);
   if (current === session) current = null;
   const finishGathering = session.gatheringFinish;
   session.gatheringFinish = null;
@@ -332,7 +377,10 @@ export function start(configuration: WindowPreviewStreamConfiguration): void {
   }
   let peer: RTCPeerConnection;
   try {
-    peer = new RTCPeerConnection({ iceServers: [] });
+    peer = new RTCPeerConnection({
+      iceServers: [...(configuration.ice?.iceServers ?? [])],
+      ...(configuration.ice ? { iceTransportPolicy: configuration.ice.iceTransportPolicy } : {}),
+    });
   } catch {
     postError("offer_failed", "peer_init_failed");
     return;
@@ -402,12 +450,21 @@ export function start(configuration: WindowPreviewStreamConfiguration): void {
     disposed: false,
     gatheringFinish: null,
     gatheringTimer: null,
+    statsTimer: null,
   };
   current = session;
 
   peer.onconnectionstatechange = () => {
     if (current !== session || session.disposed) return;
     const state = peer.connectionState;
+    if (state === "disconnected" && session.firstFrameReported) {
+      post({
+        type: "network",
+        epoch: session.epoch,
+        sample: { ...createNetworkSampler()([]), healthy: false },
+      });
+      return;
+    }
     if (state === "failed") failSession(session, "connection_failed", "connection_failed");
     else if (state === "disconnected") {
       failSession(session, "connection_failed", "connection_disconnected");
@@ -545,6 +602,19 @@ export function setViewTransform(input: { scale: number; offsetX: number; offset
       : `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
 }
 
+export function restartIce(): void {
+  const session = current;
+  if (
+    !session ||
+    session.disposed ||
+    !session.remoteDescriptionReady ||
+    session.peer.signalingState !== "stable"
+  )
+    return;
+  session.peer.restartIce();
+  session.remoteDescriptionReady = false;
+  void negotiate(session);
+}
 /** Stops playback and releases the peer connection without reporting an error. */
 export function stop(): void {
   const session = current;

@@ -6,7 +6,13 @@ import * as NodePath from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { AuthStandardClientScopes, ORCHESTRATION_PROTOCOL_VERSION } from "@aicodev/contracts";
+import {
+  AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewLaunchScope,
+  AuthDesktopPreviewViewScope,
+  AuthStandardClientScopes,
+  ORCHESTRATION_PROTOCOL_VERSION,
+} from "@aicodev/contracts";
 import * as NetService from "@aicodev/shared/Net";
 import * as HostProcess from "@aicodev/shared/HostProcess";
 import { assert, describe, expect, it } from "@effect/vitest";
@@ -36,8 +42,8 @@ import {
   persistServerRuntimeState,
   type PersistedServerRuntimeState,
 } from "../serverRuntimeState.ts";
-import { resolveHostCliCommand } from "./invocation.ts";
-import { ServePortOccupiedError } from "./pair.ts";
+import { hostShellWord, resolveHostCliCommand } from "./invocation.ts";
+import { AmbiguousPairTargetError, ServePortOccupiedError } from "./pair.ts";
 
 import packageJson from "../../package.json" with { type: "json" };
 import { buildPairingAppLink } from "@aicodev/shared/remote";
@@ -109,6 +115,48 @@ const withDescriptorServer = <A, E, R>(
       return run(`http://${host === "::1" ? "[::1]" : host}:${String(address.port)}`);
     },
     (server) => Effect.sync(() => server.close()),
+  );
+
+const descriptorFor = (environmentId: string, label: string) => ({
+  ...testDescriptor,
+  environmentId,
+  label,
+});
+
+const persistPairRuntimeState = (input: {
+  readonly baseDir: string;
+  readonly variant: "userdata" | "dev";
+  readonly origin: string;
+  readonly devUrl?: string;
+}) =>
+  Effect.gen(function* () {
+    yield* persistServerRuntimeState({
+      path: NodePath.join(input.baseDir, input.variant, "server-runtime.json"),
+      state: yield* makePersistedServerRuntimeState({
+        config: {
+          host: "127.0.0.1",
+          devUrl: input.devUrl === undefined ? undefined : new URL(input.devUrl),
+        },
+        port: Number(new URL(input.origin).port),
+      }),
+    });
+  });
+
+const provideMintContext = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+  effect.pipe(
+    Effect.provideService(HostProcess.Environment, {
+      ...process.env,
+      [SERVICE_LAUNCHER_CONTEXT_ENV]: JSON.stringify({
+        protocol: SERVICE_LAUNCHER_PROTOCOL,
+        childVersion: packageJson.version,
+      }),
+    }),
+    Effect.provideService(ServiceLauncherClient.ServiceLauncherHostProcess, {
+      connected: false,
+      send: () => false,
+      on: () => undefined,
+      off: () => undefined,
+    }),
   );
 
 describe("aicodev pair", () => {
@@ -289,7 +337,20 @@ describe("aicodev pair", () => {
           }),
         });
 
+        const refusal = yield* provideCliTestLayers(
+          Effect.flip(runCli(["pair", "--dev-only", "--base-dir", baseDir])),
+        );
+        assert.include(String(refusal), "No running aicodev server found.");
+        assert.deepEqual(NodeFS.readdirSync(NodePath.join(baseDir, "userdata")), [
+          "server-runtime.json",
+        ]);
         const output = yield* captureStdout(runCli(["pair", "--base-dir", baseDir]));
+        assert.include(output, "Environment: production (userdata)");
+        assert.include(output, `Scopes: ${AuthStandardClientScopes.join(", ")}`);
+        assert.include(output, "Capabilities:");
+        assert.include(output, "Start project previews (allowed by legacy terminal:operate)");
+        assert.include(output, "The desktop asks once before each run.");
+        assert.include(output, "per-project launch grants are not implemented yet");
 
         assert.include(output, `Pairing with pair-test (${origin})`);
         assert.include(output, `Pairing URL: ${origin}/pair#token=`);
@@ -331,6 +392,195 @@ describe("aicodev pair", () => {
         off: () => undefined,
       }),
     ),
+  );
+
+  it.effect("refuses to guess between two live development instances and mints nothing", () =>
+    withDescriptorServer(
+      (firstOrigin) =>
+        withDescriptorServer(
+          (secondOrigin) =>
+            Effect.gen(function* () {
+              const baseDir = NodeFS.mkdtempSync(
+                NodePath.join(NodeOS.tmpdir(), "aicodev-pair-ambiguous-test-"),
+              );
+              yield* persistPairRuntimeState({
+                baseDir,
+                variant: "userdata",
+                origin: firstOrigin,
+                devUrl: firstOrigin,
+              });
+              yield* persistPairRuntimeState({
+                baseDir,
+                variant: "dev",
+                origin: secondOrigin,
+                devUrl: secondOrigin,
+              });
+
+              const exit = yield* provideCliTestLayers(
+                runCli(["pair", "--dev-only", "--base-dir", baseDir]).pipe(Effect.exit),
+              );
+
+              assert.isTrue(Exit.isFailure(exit));
+              if (Exit.isFailure(exit)) {
+                const error = Cause.squash(exit.cause);
+                assert.instanceOf(error, AmbiguousPairTargetError);
+                const message = String(error);
+                assert.include(message, "More than one running aicodev server matched");
+                assert.include(message, `Ambiguous Dev A (${firstOrigin})`);
+                assert.include(message, `Ambiguous Dev B (${secondOrigin})`);
+                assert.include(message, "Environment: development (userdata)");
+                assert.include(message, "Environment: development (dev)");
+                assert.include(message, "No pairing token was created.");
+                assert.notInclude(message, "Pairing URL");
+                assert.notInclude(message, "Token:");
+                assert.notInclude(message, "#token=");
+              }
+              // Refusing happens before any target database is opened or any credential is minted.
+              assert.deepEqual(NodeFS.readdirSync(NodePath.join(baseDir, "userdata")), [
+                "server-runtime.json",
+              ]);
+              assert.deepEqual(NodeFS.readdirSync(NodePath.join(baseDir, "dev")), [
+                "server-runtime.json",
+              ]);
+              const listed = JSON.parse(
+                yield* captureStdout(
+                  runCli(["auth", "pairing", "list", "--base-dir", baseDir, "--json"]),
+                ),
+              ) as ReadonlyArray<unknown>;
+              assert.lengthOf(listed, 0);
+            }),
+          "127.0.0.1",
+          descriptorFor("pair-ambiguous-dev-b", "Ambiguous Dev B"),
+        ),
+      "127.0.0.1",
+      descriptorFor("pair-ambiguous-dev-a", "Ambiguous Dev A"),
+    ).pipe(
+      Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+      provideMintContext,
+    ),
+  );
+
+  it.effect(
+    "picks the dev instance when --dev-only is set and a production instance also runs",
+    () =>
+      withDescriptorServer(
+        (productionOrigin) =>
+          withDescriptorServer(
+            (developmentOrigin) =>
+              Effect.gen(function* () {
+                const baseDir = NodeFS.mkdtempSync(
+                  NodePath.join(NodeOS.tmpdir(), "aicodev-pair-dev-only-test-"),
+                );
+                yield* persistPairRuntimeState({
+                  baseDir,
+                  variant: "userdata",
+                  origin: productionOrigin,
+                });
+                yield* persistPairRuntimeState({
+                  baseDir,
+                  variant: "dev",
+                  origin: developmentOrigin,
+                  devUrl: developmentOrigin,
+                });
+
+                const output = yield* captureStdout(
+                  runCli(["pair", "--dev-only", "--base-dir", baseDir]),
+                );
+
+                assert.include(output, "Environment: development (dev)");
+                assert.include(output, `Pairing with Dev Instance (${developmentOrigin})`);
+                assert.include(output, `Pairing URL: ${developmentOrigin}/pair#token=`);
+                assert.notInclude(output, "Production Instance");
+                assert.notInclude(output, productionOrigin);
+                // The production state directory was never opened.
+                assert.deepEqual(NodeFS.readdirSync(NodePath.join(baseDir, "userdata")), [
+                  "server-runtime.json",
+                ]);
+              }),
+            "127.0.0.1",
+            descriptorFor("pair-dev-only-dev", "Dev Instance"),
+          ),
+        "127.0.0.1",
+        descriptorFor("pair-dev-only-production", "Production Instance"),
+      ).pipe(
+        Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+        provideMintContext,
+      ),
+  );
+
+  it.effect(
+    "prints capability risks and persists exactly the requested preview scopes for a dev target",
+    () =>
+      withDescriptorServer(
+        (origin) =>
+          Effect.gen(function* () {
+            const baseDir = NodeFS.mkdtempSync(
+              NodePath.join(NodeOS.tmpdir(), "aicodev-pair-dev-scopes-test-"),
+            );
+            const devUrl = "http://127.0.0.1:5179";
+            // A dev server started with an explicit home keeps its state under `userdata`.
+            yield* persistPairRuntimeState({
+              baseDir,
+              variant: "userdata",
+              origin,
+              devUrl,
+            });
+            const requestedScopes = [
+              AuthDesktopPreviewViewScope,
+              AuthDesktopPreviewControlScope,
+              AuthDesktopPreviewLaunchScope,
+            ] as const;
+
+            const output = yield* captureStdout(
+              runCli([
+                "pair",
+                "--dev-only",
+                "--base-dir",
+                baseDir,
+                "--scope",
+                AuthDesktopPreviewViewScope,
+                "--scope",
+                AuthDesktopPreviewControlScope,
+                "--scope",
+                AuthDesktopPreviewLaunchScope,
+              ]),
+            );
+
+            assert.include(output, "Environment: development (userdata)");
+            assert.include(output, `Scopes: ${requestedScopes.join(", ")}`);
+            assert.include(output, "Capabilities:");
+            assert.include(
+              output,
+              "View desktop windows: View a desktop window only after someone approves it on that computer.",
+            );
+            assert.include(
+              output,
+              "Control desktop windows: Send mouse and keyboard input to the approved window.",
+            );
+            assert.include(
+              output,
+              "Start project previews: Run development scripts for a project when no window is available. Only allow trusted projects.",
+            );
+            assert.include(output, "per-project launch grants are not implemented yet");
+            assert.include(output, `Pairing URL: ${devUrl}/pair#token=`);
+
+            const listed = JSON.parse(
+              yield* captureStdout(
+                runCli(["auth", "pairing", "list", "--base-dir", baseDir, "--json"]),
+              ),
+            ) as ReadonlyArray<{ readonly scopes: ReadonlyArray<string> }>;
+            assert.lengthOf(listed, 1);
+            assert.deepEqual(listed[0]?.scopes, [...requestedScopes]);
+            for (const defaultScope of AuthStandardClientScopes) {
+              assert.notInclude(listed[0]?.scopes ?? [], defaultScope);
+            }
+          }),
+        "127.0.0.1",
+        descriptorFor("pair-dev-scopes", "Dev Scope Instance"),
+      ).pipe(
+        Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+        provideMintContext,
+      ),
   );
 
   it.effect("refuses --tailscale before turning on Serve when the policy keeps clients local", () =>
@@ -481,7 +731,7 @@ describe("aicodev pair", () => {
           if (Exit.isFailure(exit)) {
             assert.include(
               String(Cause.squash(exit.cause)),
-              `@aicodev/cli@0.0.45 pair --base-dir ${baseDir}`,
+              `@aicodev/cli@0.0.45 pair --base-dir ${hostShellWord(yield* HostProcess.Platform, baseDir)}`,
             );
           }
         }),

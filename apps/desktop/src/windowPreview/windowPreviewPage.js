@@ -85,6 +85,8 @@
   const host = window.windowPreviewHost;
 
   let offOffer = null;
+  let offResetMedia = null;
+  let resumable = false;
   let offIce = null;
   let offControlActive = null;
   let offCapturePaused = null;
@@ -106,13 +108,16 @@
   let strings = {};
   let capturedStream = null;
   let capturedTrack = null;
+  let rtcConfig = { iceServers: [] };
   let peer = null;
   let geometry = null;
   let phase = "waiting";
   let trackMuted = false;
+  let recoveringTransport = false;
   let lastStateKey = "";
   let pendingOffers = [];
   let pendingIce = [];
+  let pendingReset = null;
   let recoveryTimer;
   let iceGatherTimer;
   let iceGatherSettle = null;
@@ -311,6 +316,8 @@
       } catch {}
     }
     sharingActive = false;
+    recoveringTransport = false;
+    pendingReset = null;
   };
 
   const renderStaticCopy = () => {
@@ -503,7 +510,7 @@
     if (phase === "connected") {
       if (trackMuted) reportState("paused", "window_hidden");
       else reportState("viewing");
-    } else if (phase === "paused") {
+    } else if (phase === "paused" && !recoveringTransport) {
       reportState("paused", trackMuted ? "window_hidden" : "paused_by_host");
     }
   };
@@ -530,13 +537,35 @@
     }
   };
 
-  const startRecoveryTimer = () => {
+  const startRecoveryTimer = (epoch) => {
     if (recoveryTimer !== undefined || terminal || disposed) return;
     recoveryTimer = window.setTimeout(() => {
       recoveryTimer = undefined;
-      if (disposed || terminal || phase === "connected") return;
+      if (disposed || terminal || phase === "connected" || epoch !== captureEpoch) return;
       failConnection();
     }, RECOVERY_TIMEOUT_MS);
+  };
+
+  const applyResetMedia = (epoch, ice) => {
+    clearRecoveryTimer();
+    recoveringTransport = false;
+    const old = peer;
+    peer = null;
+    if (iceGatherSettle) iceGatherSettle();
+    if (old) {
+      old.onconnectionstatechange = null;
+      old.onicegatheringstatechange = null;
+      old.close();
+    }
+    pendingIce = pendingIce.filter((item) => item.epoch === epoch);
+    pendingOffers = pendingOffers.filter((offer) => offer.epoch === epoch);
+    remoteDescriptionReady = false;
+    negotiationStarted = false;
+    captureEpoch = epoch;
+    lastStateKey = "";
+    phase = "waiting";
+    rtcConfig = ice ?? { iceServers: [] };
+    applySharingStatus();
   };
 
   const failConnection = () => {
@@ -554,14 +583,23 @@
     const next = connection.connectionState;
     if (next === "connected") {
       clearRecoveryTimer();
+      recoveringTransport = false;
       phase = "connected";
       applySharingStatus();
       reportConnectionState();
-    } else if (next === "disconnected") {
+    } else if (resumable && (next === "disconnected" || next === "failed")) {
+      // The server owns the recovery budget and sends resetMedia or stop for a resumable
+      // session, so keep the last frame/track alive and do not schedule a page-side timeout.
+      recoveringTransport = true;
+      lastStateKey = "";
       phase = "paused";
       applySharingStatus();
+    } else if (next === "disconnected") {
+      phase = "paused";
+      recoveringTransport = false;
+      applySharingStatus();
       reportConnectionState();
-      startRecoveryTimer();
+      startRecoveryTimer(captureEpoch);
     } else if (next === "failed" || next === "closed") {
       failConnection();
     } else if (phase !== "paused" && phase !== "connected") {
@@ -672,7 +710,7 @@
     }
     let connection;
     try {
-      connection = new RTCPeerConnection({ iceServers: [] });
+      connection = peer ?? new RTCPeerConnection(rtcConfig);
     } catch {
       rejectAndStop(epoch, "internal_error");
       return;
@@ -730,7 +768,12 @@
       if (pendingOffers.length < MAX_PENDING_OFFERS) pendingOffers.push(offer);
       return;
     }
-    if (offer.epoch !== captureEpoch || negotiationStarted) return;
+    if (
+      offer.epoch !== captureEpoch ||
+      (negotiationStarted &&
+        (!resumable || !peer || peer.signalingState !== "stable" || !remoteDescriptionReady))
+    )
+      return;
     negotiationStarted = true;
     void negotiate(offer);
   };
@@ -752,6 +795,7 @@
     geometry = { widthPx: size.widthPx, heightPx: size.heightPx };
     phase = "waiting";
     trackMuted = false;
+    recoveringTransport = false;
     lastStateKey = "";
     negotiationStarted = false;
     remoteDescriptionReady = false;
@@ -786,6 +830,11 @@
     if (track.readyState === "ended") {
       handleTrackEnded();
       return;
+    }
+    if (pendingReset !== null) {
+      const reset = pendingReset;
+      pendingReset = null;
+      if (reset.epoch === captureEpoch + 1) applyResetMedia(reset.epoch, reset.ice);
     }
     if (track.muted === true) handleTrackMute();
     drainPendingOffers();
@@ -977,6 +1026,8 @@
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("pagehide", onPageHide);
     window.removeEventListener("unload", onUnload);
+    offResetMedia?.();
+    offResetMedia = null;
     if (offOffer) {
       offOffer();
       offOffer = null;
@@ -1010,6 +1061,8 @@
     const init = await host.ready();
     if (disposed) return;
     const source = isRecord(init) ? init : {};
+    resumable = source.resumable === true;
+    rtcConfig = source.ice ?? { iceServers: [] };
     strings = normalizeStrings(source.strings);
     const request = normalizeRequest(source.request);
     candidates = normalizeCandidates(source.candidates);
@@ -1067,6 +1120,16 @@
   if (typeof host.onForgetRequested === "function") {
     offForgetRequested = host.onForgetRequested(requestForget);
   }
+  if (typeof host.onResetMedia === "function")
+    offResetMedia = host.onResetMedia(({ epoch, ice }) => {
+      if (terminal || disposed || !isNonNegativeInteger(epoch)) return;
+      if (!sharingActive || captureEpoch === undefined) {
+        pendingReset = { epoch, ice };
+        return;
+      }
+      if (epoch !== captureEpoch + 1) return;
+      applyResetMedia(epoch, ice);
+    });
   if (typeof host.onOffer === "function") offOffer = host.onOffer(handleOffer);
   if (typeof host.onIce === "function") offIce = host.onIce(handleIce);
   void initialize().catch(() => {

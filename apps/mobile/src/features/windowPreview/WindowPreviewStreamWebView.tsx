@@ -1,3 +1,4 @@
+import type { NetworkSample } from "@aicodev/client-runtime/windowPreview/network";
 import windowPreviewStreamScript from "@aicodev/mobile-window-preview-stream";
 import {
   useEffect,
@@ -30,13 +31,16 @@ export interface WindowPreviewStreamWebViewHandle {
   ice(input: { epoch: number; candidate: string }): void;
   reject(input: { epoch: number; reason: string }): void;
   setPaused(paused: boolean): void;
+  restartIce(): void;
   stop(): void;
 }
 
 export interface WindowPreviewStreamWebViewProps {
+  ice?: import("@aicodev/contracts").WindowPreviewIce | undefined;
   epoch: number;
   localView?: WindowPreviewLocalView;
   onOffer: (sdp: string) => void;
+  onNetwork: (sample: NetworkSample) => void;
   onFirstFrame: () => void;
   onError: (code: WindowPreviewStreamErrorCode) => void;
 }
@@ -50,7 +54,7 @@ export const WindowPreviewStreamWebView = forwardRef<
   WindowPreviewStreamWebViewHandle,
   WindowPreviewStreamWebViewProps
 >(function WindowPreviewStreamWebView(
-  { epoch, localView = WINDOW_PREVIEW_FIT_VIEW, onOffer, onFirstFrame, onError },
+  { epoch, ice, localView = WINDOW_PREVIEW_FIT_VIEW, onOffer, onNetwork, onFirstFrame, onError },
   ref,
 ) {
   const webView = useRef<WebView<object>>(null);
@@ -58,9 +62,9 @@ export const WindowPreviewStreamWebView = forwardRef<
   const source = useMemo(
     () =>
       validEpoch
-        ? { html: windowPreviewStreamDocument({ epoch }, windowPreviewStreamScript) }
+        ? { html: windowPreviewStreamDocument({ epoch, ice }, windowPreviewStreamScript) }
         : null,
-    [epoch, validEpoch],
+    [epoch, validEpoch, ice],
   );
   useImperativeHandle(ref, () => {
     const inject = (command: unknown) => {
@@ -83,6 +87,9 @@ export const WindowPreviewStreamWebView = forwardRef<
       setPaused(paused) {
         inject({ method: "setPaused", paused });
       },
+      restartIce() {
+        inject({ method: "restartIce" });
+      },
       stop() {
         inject({ method: "stop" });
       },
@@ -99,6 +106,7 @@ export const WindowPreviewStreamWebView = forwardRef<
       localView={localView}
       webView={webView}
       onOffer={onOffer}
+      onNetwork={onNetwork}
       onFirstFrame={onFirstFrame}
       onError={onError}
     />
@@ -111,6 +119,7 @@ function WindowPreviewStreamDocumentView({
   localView,
   webView,
   onOffer,
+  onNetwork,
   onFirstFrame,
   onError,
 }: {
@@ -118,6 +127,7 @@ function WindowPreviewStreamDocumentView({
   readonly source: { readonly html: string };
   readonly localView: WindowPreviewLocalView;
   readonly webView: RefObject<WebView<object> | null>;
+  readonly onNetwork: (sample: NetworkSample) => void;
   readonly onOffer: (sdp: string) => void;
   readonly onFirstFrame: () => void;
   readonly onError: (code: WindowPreviewStreamErrorCode) => void;
@@ -182,6 +192,10 @@ function WindowPreviewStreamDocumentView({
           if (!active.current) return;
           const message = windowPreviewStreamMessage(event.nativeEvent.data);
           if (message === null) return;
+          if (message.type === "network") {
+            if (!failed.current && message.epoch === epoch) onNetwork(message.sample);
+            return;
+          }
           if (message.type === "offer") {
             if (failed.current || message.epoch !== epoch) return;
             onOffer(message.sdp);

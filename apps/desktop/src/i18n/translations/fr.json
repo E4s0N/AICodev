@@ -269,5 +269,8 @@
   "c38ec1ad5100c82e": "Mise à jour manuelle requise",
   "c78a32ba4f07c22a": ["aicodev ", ["version"], " est disponible."],
   "50423d47fe8e463f": "Cette copie ne peut pas installer les mises à jour. Lancez directement l’AppImage ou installez le paquet .deb sous Ubuntu ou Debian.",
-  "9836bb67559ddebc": "Voir les téléchargements"
+  "9836bb67559ddebc": "Voir les téléchargements",
+  "2fb0a8ca91b897d0": "Allow another 30 minutes of viewing?",
+  "a4620bf76d66be52": "Allow",
+  "c44d7e3e14c327e8": "Allow this device to run development scripts in this project once?"
 }

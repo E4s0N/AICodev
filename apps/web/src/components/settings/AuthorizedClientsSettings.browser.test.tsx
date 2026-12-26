@@ -1,13 +1,22 @@
 import { RegistryContext } from "@effect/atom-react";
 import {
+  AuthAdministrativeClientScopes,
+  AuthDesktopPreviewControlScope,
+  AuthDesktopPreviewLaunchScope,
+  AuthDesktopPreviewViewScope,
   AuthStandardClientScopes,
+  AuthTerminalOperateScope,
   EnvironmentId,
   managedCapabilityDenial,
   type ManagedPolicySummary,
 } from "@aicodev/contracts";
+import {
+  applyDesktopPreviewCapabilityDependencies,
+  summarizeDesktopPreviewCapabilities,
+} from "@aicodev/shared/authScopeOptions";
 import type { Atom } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
@@ -117,6 +126,194 @@ describe("AuthorizedClientsHeaderAction", () => {
     expect(state.createPairingCredential).toHaveBeenCalledWith(
       expect.objectContaining({ input: expect.objectContaining({ label: "iPad" }) }),
     );
+  });
+
+  it("summarizes preview capabilities with risks, dependencies, and selection state", async () => {
+    setup([]);
+    await using screen = await render(
+      <RegistryContext.Provider value={appAtomRegistry}>
+        <AuthorizedClientsHeaderAction
+          environmentId={localId}
+          onPairingLinkCreated={() => {}}
+          clientSessions={null}
+          isRevokingOtherClients={false}
+          onRevokeOtherClients={() => {}}
+          delegatableScopes={[...AuthAdministrativeClientScopes]}
+        />
+      </RegistryContext.Provider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
+    const capability = async (scope: string) =>
+      page.elementLocator(
+        await vi.waitFor(() => {
+          const element = document.querySelector(`[data-preview-capability="${scope}"]`);
+          expect(element).not.toBeNull();
+          return element!;
+        }),
+      );
+    const legacyLaunchNote = () =>
+      page.getByText(
+        "terminal:operate is selected, so this device can start dev tasks. The desktop asks once before each run.",
+      );
+
+    await expect.element(page.getByText("Window preview capabilities")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Lets this device see a desktop window after someone on this computer approves it.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Requires View window.")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Applies to every project in this environment; per-project launch grants are not implemented yet.",
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(await capability("desktop-preview:view"))
+      .toHaveAttribute("data-preview-capability-state", "not-included");
+    await expect
+      .element(await capability("desktop-preview:control"))
+      .toHaveAttribute("data-preview-capability-state", "not-included");
+    await expect
+      .element(await capability("desktop-preview:launch"))
+      .toHaveAttribute("data-preview-capability-state", "legacy");
+    await expect.element(legacyLaunchNote()).toBeVisible();
+
+    const view = page.getByRole("checkbox", { name: /View desktop windows/ });
+    const control = page.getByRole("checkbox", { name: /Control desktop windows/ });
+    const launch = page.getByRole("checkbox", { name: /Start project previews/ });
+    await userEvent.click(control);
+    await expect.element(control).toBeChecked();
+    await expect.element(view).toBeChecked();
+    await expect
+      .element(await capability("desktop-preview:view"))
+      .toHaveAttribute("data-preview-capability-state", "included");
+    await expect
+      .element(await capability("desktop-preview:control"))
+      .toHaveAttribute("data-preview-capability-state", "included");
+
+    await userEvent.click(view);
+    await expect.element(view).not.toBeChecked();
+    await expect.element(control).not.toBeChecked();
+    await expect
+      .element(await capability("desktop-preview:view"))
+      .toHaveAttribute("data-preview-capability-state", "not-included");
+    await expect
+      .element(await capability("desktop-preview:control"))
+      .toHaveAttribute("data-preview-capability-state", "not-included");
+
+    await userEvent.click(view);
+    await userEvent.click(launch);
+    await expect.element(launch).toBeChecked();
+    await expect
+      .element(await capability("desktop-preview:launch"))
+      .toHaveAttribute("data-preview-capability-state", "included");
+    await expect.element(legacyLaunchNote()).not.toBeInTheDocument();
+  });
+
+  it("marks preview capabilities unavailable when this connection cannot grant them", async () => {
+    setup([]);
+    await using screen = await render(
+      <RegistryContext.Provider value={appAtomRegistry}>
+        <AuthorizedClientsHeaderAction
+          environmentId={localId}
+          onPairingLinkCreated={() => {}}
+          clientSessions={null}
+          isRevokingOtherClients={false}
+          onRevokeOtherClients={() => {}}
+          delegatableScopes={[...AuthStandardClientScopes]}
+        />
+      </RegistryContext.Provider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Create link" }));
+    await expect.element(page.getByText("Window preview capabilities")).toBeVisible();
+    const capability = (scope: string) =>
+      page.elementLocator(document.querySelector(`[data-preview-capability="${scope}"]`)!);
+
+    await expect
+      .element(capability("desktop-preview:view"))
+      .toHaveAttribute("data-preview-capability-state", "unavailable");
+    await expect
+      .element(capability("desktop-preview:control"))
+      .toHaveAttribute("data-preview-capability-state", "unavailable");
+    await expect
+      .element(
+        page.getByText(
+          "Your current connection doesn't have this permission, so this link can't grant it.",
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText("View window is unavailable, so Control window cannot be granted."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("checkbox", { name: /View desktop windows/ }))
+      .not.toBeInTheDocument();
+  });
+});
+
+describe("desktop preview capability summary", () => {
+  it("derives dependencies and legacy terminal launch from selected scopes", () => {
+    const summary = summarizeDesktopPreviewCapabilities({
+      scopes: [AuthDesktopPreviewViewScope, AuthTerminalOperateScope],
+    });
+    const byScope = Object.fromEntries(summary.map((capability) => [capability.scope, capability]));
+    expect(byScope[AuthDesktopPreviewViewScope]).toMatchObject({
+      included: true,
+      available: true,
+      legacyTerminalOperate: true,
+    });
+    expect(byScope[AuthDesktopPreviewControlScope]).toMatchObject({
+      included: false,
+      available: true,
+      missingDependencies: [],
+      legacyTerminalOperate: true,
+    });
+    expect(byScope[AuthDesktopPreviewLaunchScope]).toMatchObject({
+      included: false,
+      available: true,
+      legacyTerminalOperate: true,
+    });
+
+    const controlOnly = summarizeDesktopPreviewCapabilities({
+      scopes: [AuthDesktopPreviewControlScope],
+    });
+    expect(
+      controlOnly.find((capability) => capability.scope === AuthDesktopPreviewControlScope),
+    ).toMatchObject({
+      included: true,
+      available: true,
+      missingDependencies: [AuthDesktopPreviewViewScope],
+    });
+
+    const unavailable = summarizeDesktopPreviewCapabilities({
+      scopes: [AuthDesktopPreviewControlScope],
+      availableScopes: [AuthDesktopPreviewControlScope],
+    });
+    expect(
+      unavailable.find((capability) => capability.scope === AuthDesktopPreviewControlScope),
+    ).toMatchObject({ available: false });
+  });
+
+  it("keeps Control window paired with View window in pairing choices", () => {
+    const availableScopes = [AuthDesktopPreviewViewScope, AuthDesktopPreviewControlScope];
+    const selected = applyDesktopPreviewCapabilityDependencies(
+      [],
+      { scope: AuthDesktopPreviewControlScope, checked: true },
+      availableScopes,
+    );
+    expect(selected).toEqual([AuthDesktopPreviewControlScope, AuthDesktopPreviewViewScope]);
+    expect(
+      applyDesktopPreviewCapabilityDependencies(
+        selected,
+        { scope: AuthDesktopPreviewViewScope, checked: false },
+        availableScopes,
+      ),
+    ).toEqual([]);
   });
 });
 

@@ -1,3 +1,4 @@
+import { WINDOW_PREVIEW_MAX_WHEEL_DELTA, type WindowPreviewInput } from "@aicodev/contracts";
 import type {
   WindowPreviewCapabilities,
   WindowPreviewErrorReason,
@@ -789,4 +790,43 @@ export function windowPreviewEndedCopyKey(
 ): WindowPreviewMessageKey {
   const reason = state.ended?.reason ?? state.session?.reason ?? "internal_error";
   return WINDOW_PREVIEW_REASON_KEYS[reason];
+}
+
+export function queuePreviewInput(queue: WindowPreviewInput[], input: WindowPreviewInput) {
+  const last = queue.length > 1 ? queue.at(-1) : undefined;
+  if (
+    last &&
+    last.controlLeaseId === input.controlLeaseId &&
+    last.sessionId === input.sessionId &&
+    last.geometryVersion === input.geometryVersion &&
+    last.epoch === input.epoch
+  ) {
+    const a = last.event,
+      b = input.event;
+    if (
+      (a.kind === "wheel" || a.kind === "pointer.move") &&
+      (b.kind === "wheel" || b.kind === "pointer.move") &&
+      a.shiftKey === b.shiftKey &&
+      a.ctrlKey === b.ctrlKey
+    ) {
+      if (a.kind === "pointer.move" && b.kind === "pointer.move") {
+        queue[queue.length - 1] = input;
+        return true;
+      }
+      if (
+        a.kind === "wheel" &&
+        b.kind === "wheel" &&
+        a.x === b.x &&
+        a.y === b.y &&
+        a.deltaY * b.deltaY > 0 &&
+        Math.abs(a.deltaY + b.deltaY) <= WINDOW_PREVIEW_MAX_WHEEL_DELTA
+      ) {
+        queue[queue.length - 1] = { ...input, event: { ...b, deltaY: a.deltaY + b.deltaY } };
+        return true;
+      }
+    }
+  }
+  if (queue.length >= 64) return false;
+  queue.push(input);
+  return true;
 }

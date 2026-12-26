@@ -25,6 +25,7 @@ import {
 import type {
   OpenWindowPreviewOptions,
   WindowPreviewCaptureAuthorization,
+  WindowPreviewControlGeometry,
   WindowPreviewControlGate,
   WindowPreviewControlInputResult,
   WindowPreviewHostPort,
@@ -54,6 +55,8 @@ interface FakeHostState {
   openWebPreviewHandler: ((url: string) => Promise<string | null>) | null;
   windowVisibility: WindowPreviewWindowVisibility | undefined;
   controlGate: WindowPreviewControlGate | undefined;
+  readonly controlGateGeometries: Array<WindowPreviewControlGeometry | undefined>;
+  readonly controlInputGeometries: Array<WindowPreviewControlGeometry | undefined>;
   readonly controlInputs: Array<{
     readonly sourceId: string;
     readonly event: WindowPreviewInputEvent;
@@ -77,6 +80,8 @@ const makeFakePort = (): {
     openWebPreviewHandler: null,
     windowVisibility: undefined,
     controlGate: undefined,
+    controlGateGeometries: [],
+    controlInputGeometries: [],
     controlInputs: [],
     controlInputResult: { accepted: true },
     cancelControlInputCount: 0,
@@ -150,9 +155,14 @@ const makeFakePort = (): {
       windowVisibility: async () => state.windowVisibility ?? "unknown",
       processAncestry: async (processId) => state.processAncestry.get(processId) ?? null,
       openWebPreviewWindow: async (url) => state.openWebPreviewHandler?.(url) ?? null,
-      controlGate: async () =>
-        state.controlGate ?? { supported: false, ready: false, reason: "unsupported_target" },
-      injectControlInput: async ({ sourceId }, event) => {
+      controlGate: async (_target, geometry) => {
+        state.controlGateGeometries.push(geometry);
+        return (
+          state.controlGate ?? { supported: false, ready: false, reason: "unsupported_target" }
+        );
+      },
+      injectControlInput: async ({ sourceId }, event, _expiresAtMs, _isCancelled, geometry) => {
+        state.controlInputGeometries.push(geometry);
         state.controlInputs.push({ sourceId, event });
         return state.controlInputResult;
       },
@@ -1318,6 +1328,87 @@ it.effect("rejects an unavailable target and revokes a lease when the adapter lo
   }),
 );
 
+it.effect("revokes control for input failures on foreground loss and geometry mismatch", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    const window = yield* startControlTarget(host, state, collector);
+    const requestControl = () =>
+      host.handleCommandLine(
+        JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+      );
+    const sendInput = (controlLeaseId: string, seq: number, event: WindowPreviewInputEvent) =>
+      host.handleCommandLine(
+        JSON.stringify({
+          type: "input",
+          input: {
+            sessionId,
+            epoch: 1,
+            controlLeaseId,
+            geometryVersion: 1,
+            seq,
+            event,
+          },
+        }),
+      );
+
+    yield* requestControl();
+    const first = yield* nextEvent(collector.events);
+    if (first.type !== "control") return yield* Effect.die("expected control");
+    expect(state.controlGateGeometries).toContainEqual({ widthPx: 1000, heightPx: 600 });
+
+    state.controlInputResult = { accepted: false, reason: "not_foreground" };
+    yield* sendInput(first.controlLeaseId, 0, { kind: "pointer.move", x: 0.5, y: 0.5 });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: first.controlLeaseId,
+      reason: "focus_lost",
+    });
+    expect(state.controlInputGeometries).toEqual([{ widthPx: 1000, heightPx: 600 }]);
+    expect(state.cancelControlInputCount).toBe(1);
+
+    state.controlInputResult = { accepted: true };
+    yield* requestControl();
+    const second = yield* nextEvent(collector.events);
+    if (second.type !== "control") return yield* Effect.die("expected control");
+    state.controlInputResult = { accepted: false, reason: "geometry_changed" };
+    yield* sendInput(second.controlLeaseId, 0, { kind: "pointer.move", x: 0.5, y: 0.5 });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: second.controlLeaseId,
+      reason: "geometry_changed",
+    });
+    expect(state.controlInputGeometries).toEqual([
+      { widthPx: 1000, heightPx: 600 },
+      { widthPx: 1000, heightPx: 600 },
+    ]);
+    expect(state.cancelControlInputCount).toBe(2);
+
+    state.controlGate = { supported: true, ready: true };
+    yield* requestControl();
+    const third = yield* nextEvent(collector.events);
+    if (third.type !== "control") return yield* Effect.die("expected control");
+    state.controlGate = { supported: true, ready: false, reason: "geometry_changed" };
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: third.controlLeaseId,
+      reason: "geometry_changed",
+    });
+    expect(state.controlGateGeometries.at(-1)).toEqual({ widthPx: 1000, heightPx: 600 });
+    expect(state.cancelControlInputCount).toBe(3);
+
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "host_stopped",
+    });
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
 const replacementWorkspace = "D:\\Code\\demo\\hello-world-go";
 const replacementArtifactPath =
   "D:\\Code\\demo\\hello-world-go\\bin\\go-wails3-shadcn-template-dev.exe";
@@ -1686,7 +1777,7 @@ it.effect("revokes control when the desktop locks or the capture geometry change
     expect(yield* nextEvent(collector.events)).toMatchObject({
       type: "state",
       state: "paused",
-      reason: "window_hidden",
+      reason: "session_locked",
     });
     expect(state.cancelControlInputCount).toBe(1);
     yield* sendIpc(window, WINDOW_PREVIEW_IPC.state, { epoch: 1, state: "viewing" });
@@ -1730,6 +1821,119 @@ it.effect("revokes control when the desktop locks or the capture geometry change
       geometry: { widthPx: 800, heightPx: 600 },
     });
     expect(state.cancelControlInputCount).toBe(2);
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("keeps a desktop revoke when resetMedia advances the epoch", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    const canceled = Promise.withResolvers<void>();
+    const host = yield* makeHost({
+      ...port,
+      cancelControlInput: async () => {
+        state.cancelControlInputCount += 1;
+        await canceled.promise;
+      },
+    });
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    const window = yield* startControlTarget(host, state, collector);
+    yield* host.handleCommandLine(
+      JSON.stringify({ type: "requestControl", sessionId, epoch: 1, geometryVersion: 1 }),
+    );
+    const granted = yield* nextEvent(collector.events);
+    if (granted.type !== "control") return yield* Effect.die("expected control");
+
+    window.options.onRevoke?.();
+    const resetting = yield* host
+      .handleCommandLine(JSON.stringify({ type: "resetMedia", sessionId, epoch: 2 }))
+      .pipe(Effect.forkChild);
+    canceled.resolve();
+    yield* Fiber.join(resetting);
+
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "controlEnded",
+      controlLeaseId: granted.controlLeaseId,
+      reason: "host_released",
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "revokeControl",
+      sessionId,
+      epoch: 1,
+    });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "revokeControl",
+      sessionId,
+      epoch: 2,
+    });
+    expect(
+      window.sent.find((entry) => entry.channel === WINDOW_PREVIEW_IPC.resetMedia)?.payload,
+    ).toMatchObject({ epoch: 2 });
+    expect(window.sent).toContainEqual({
+      channel: WINDOW_PREVIEW_IPC.capturePaused,
+      payload: false,
+    });
+    expect(state.cancelControlInputCount).toBe(1);
+
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "host_stopped",
+    });
+    yield* Fiber.interrupt(collector.fiber);
+  }),
+);
+
+it.effect("keeps a hidden capture paused across resetMedia", () =>
+  Effect.gen(function* () {
+    const { port, state } = makeFakePort();
+    const host = yield* makeHost(port);
+    const collector = yield* collectEvents(host);
+    yield* nextEvent(collector.events);
+    const window = yield* startControlTarget(host, state, collector);
+
+    state.windowVisibility = "hidden";
+    yield* TestClock.adjust("2 seconds");
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      sessionId,
+      state: "paused",
+      reason: "window_hidden",
+    });
+    expect(window.sent.at(-1)).toEqual({
+      channel: WINDOW_PREVIEW_IPC.capturePaused,
+      payload: true,
+    });
+
+    const sentBeforeReset = window.sent.length;
+    yield* host.handleCommandLine(JSON.stringify({ type: "resetMedia", sessionId, epoch: 2 }));
+    expect(window.sent.slice(sentBeforeReset)).toMatchObject([
+      {
+        channel: WINDOW_PREVIEW_IPC.resetMedia,
+        payload: { epoch: 2 },
+      },
+    ]);
+
+    state.windowVisibility = "visible";
+    yield* TestClock.adjust("2 seconds");
+    expect(window.sent.at(-1)).toEqual({
+      channel: WINDOW_PREVIEW_IPC.capturePaused,
+      payload: false,
+    });
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.state, { epoch: 2, state: "viewing" });
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "state",
+      sessionId,
+      epoch: 2,
+      state: "viewing",
+    });
+
+    yield* sendIpc(window, WINDOW_PREVIEW_IPC.stop);
+    expect(yield* nextEvent(collector.events)).toMatchObject({
+      type: "ended",
+      reason: "host_stopped",
+    });
     yield* Fiber.interrupt(collector.fiber);
   }),
 );

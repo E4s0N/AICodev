@@ -1,3 +1,6 @@
+import { issueRelay } from "@aicodev/shared/windowPreviewIce";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { ServerConfig } from "../config.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   AuthSessionId,
@@ -24,6 +27,8 @@ import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
@@ -98,6 +103,8 @@ const makeHarness = Effect.fn("windowPreviewTest.makeHarness")(function* (
       }),
     ),
     Layer.provide(NodeCrypto.layerSecureRandom),
+    Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "aicodev-preview-" })),
+    Layer.provideMerge(NodeServices.layer),
   );
   return { input, commands, failWrites, layer };
 });
@@ -130,6 +137,78 @@ const collectStream = (stream: Stream.Stream<WindowPreviewStreamEvent>) =>
     ).pipe(Effect.forkChild);
     return { events, fiber };
   });
+
+it("inherits desktop routing and only sends TURN credentials when the selected policy permits it", () => {
+  const config = {
+    enabled: true,
+    policy: "relay" as const,
+    urls: ["stun:rtc.test", "turn:rtc.test"],
+    sharedSecret: "test-only-secret-for-window-preview",
+  };
+  expect(issueRelay(config, undefined, "a", 123)?.iceTransportPolicy).toBe("relay");
+  expect(issueRelay(config, "auto", "a", 123)?.iceTransportPolicy).toBe("all");
+  expect(issueRelay(config, "direct", "a", 123)).toEqual({
+    iceTransportPolicy: "all",
+    iceServers: [{ urls: "stun:rtc.test" }],
+  });
+  expect(issueRelay({ ...config, enabled: false }, "relay", "a", 123)).toBeNull();
+  expect(issueRelay({ ...config, enabled: false }, "auto", "a", 123)).toBeUndefined();
+});
+
+it.effect("issues scoped TURN credentials to both peers without forwarding the shared secret", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const { secretsDir } = yield* ServerConfig;
+      yield* fs.makeDirectory(secretsDir, { recursive: true });
+      const file = path.join(secretsDir, "window-preview-ice.json");
+      const urls = ["stun:rtc.test:3478", "turn:rtc.test:3478?transport=tcp"];
+      yield* emitHost(harness.input, hello());
+      yield* takeCommand(harness.commands);
+      yield* fs.writeFileString(file, JSON.stringify({ urls, relayOnly: true }));
+      expect((yield* Effect.flip(service.request(viewer, { projectId }))).reason).toBe(
+        "internal_error",
+      );
+      const sharedSecret = "test-only-secret-for-window-preview";
+      yield* fs.writeFileString(file, JSON.stringify({ urls, sharedSecret }));
+      const session = yield* service.request(viewer, { projectId });
+      const command = yield* takeCommand(harness.commands);
+      expect(session.ice).toBeUndefined();
+      if (command.type !== "request") throw new Error("Expected a preview request");
+      const stream = yield* collectStream(
+        yield* service.subscribe(viewer, { sessionId: session.sessionId }),
+      );
+      yield* takeEvent(stream.events);
+      yield* emitHost(harness.input, {
+        type: "decision",
+        sessionId: session.sessionId,
+        approved: true,
+        target: { id: "target-1", label: "Desktop Template" },
+        geometry: { widthPx: 1000, heightPx: 600 },
+      });
+      expect(yield* takeEvent(stream.events)).toMatchObject({
+        type: "state",
+        session: { state: "connecting", ice: command.ice },
+      });
+      expect(command.ice).toEqual({
+        iceTransportPolicy: "all",
+        iceServers: [
+          { urls: urls[0] },
+          {
+            urls: urls[1],
+            username: expect.stringContaining(":" + session.sessionId),
+            credential: expect.stringMatching(/^[a-zA-Z0-9+/]{27}=$/),
+          },
+        ],
+      });
+      expect(JSON.stringify([command, session])).not.toContain(sharedSecret);
+      yield* Fiber.interrupt(stream.fiber);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
 
 it.effect("reports capability reasons without leaking host or window details", () =>
   Effect.gen(function* () {
@@ -201,14 +280,19 @@ const startControlView = (
     readonly commands: Queue.Queue<string>;
   },
   service: WindowPreviewService.WindowPreviewService["Service"],
-  options: { readonly controlModes?: boolean; readonly controlAllowed?: boolean } = {},
+  options: {
+    readonly resumable?: boolean;
+    readonly controlModes?: boolean;
+    readonly controlAllowed?: boolean;
+  } = {},
 ) =>
   Effect.gen(function* () {
     const modes: ReadonlyArray<"view" | "control"> =
       options.controlModes === false ? ["view"] : ["view", "control"];
-    yield* emitHost(harness.input, hello({ modes }));
+    const flags = options.resumable ? { resumable: true } : {};
+    yield* emitHost(harness.input, { ...hello({ modes }), ...flags });
     expect(yield* takeCommand(harness.commands)).toEqual({ type: "welcome", version: 1 });
-    const pending = yield* service.request(viewer, { projectId, threadId });
+    const pending = yield* service.request(viewer, { projectId, threadId, ...flags });
     expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "request" });
     const stream = yield* collectStream(
       yield* service.subscribe(viewer, { sessionId: pending.sessionId }),
@@ -1296,4 +1380,274 @@ it.effect(
         }
       }).pipe(Effect.provide(harness.layer));
     }),
+);
+
+it.effect("retains the target across ten path switches and rejects stale frames and leases", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const { sessionId, events, fiber } = yield* startControlView(harness, service, {
+        resumable: true,
+      });
+      for (let epoch = 1; epoch <= 10; epoch++) {
+        expect(
+          (yield* Effect.flip(service.requestControl(viewer, { sessionId, epoch }))).reason,
+        ).toBe("control_not_allowed");
+        const frame = {
+          sessionId,
+          epoch,
+          seq: 0,
+          signal: { type: "frame", geometryVersion: 1 },
+        } as const;
+        yield* service.signal(viewer, frame);
+        expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "viewerStatus", epoch });
+        if (epoch === 1) {
+          yield* grantControl(
+            harness,
+            service,
+            sessionId,
+            WindowPreviewControlLeaseId.make("lease-before-switch"),
+          );
+          yield* takeEvent(events);
+        }
+        const restart = {
+          sessionId,
+          epoch,
+          seq: 1,
+          signal: { type: "restart", policy: "direct" },
+        } as const;
+        yield* service.signal(viewer, restart);
+        yield* service.signal(viewer, restart);
+        expect(yield* takeCommand(harness.commands)).toMatchObject({
+          type: "resetMedia",
+          sessionId,
+          epoch: epoch + 1,
+        });
+        expect(yield* takeEvent(events)).toMatchObject({
+          session: { sessionId, epoch: epoch + 1, state: "connecting" },
+        });
+        expect((yield* Effect.flip(service.signal(viewer, frame))).reason).toBe("stale_epoch");
+        yield* emitHost(harness.input, {
+          type: "state",
+          sessionId,
+          epoch: epoch + 1,
+          state: "viewing",
+          geometry: { widthPx: 1000, heightPx: 600 },
+        });
+        expect(yield* takeEvent(events)).toMatchObject({
+          session: { state: "viewing", geometry: { version: 1 } },
+        });
+      }
+      yield* service.disconnectViewer(viewer);
+      expect(yield* takeEvent(events)).toMatchObject({ session: { disconnected: true } });
+      yield* TestClock.adjust("21 seconds");
+      expect(yield* takeEvent(events)).toMatchObject({
+        session: { state: "ended", reason: "viewer_disconnected" },
+      });
+      yield* Fiber.interrupt(fiber);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect(
+  "keeps the last viewing frame through connection recovery and clears it on frame ack",
+  () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness();
+      yield* Effect.gen(function* () {
+        const service = yield* WindowPreviewService.WindowPreviewService;
+        const { sessionId, events, fiber } = yield* startControlView(harness, service, {
+          resumable: true,
+        });
+        expect(
+          yield* service.signal(viewer, {
+            sessionId,
+            epoch: 1,
+            seq: 0,
+            signal: { type: "frame", geometryVersion: 1 },
+          }),
+        ).toEqual({ accepted: true });
+        expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "viewerStatus" });
+
+        expect(
+          yield* service.signal(viewer, {
+            sessionId,
+            epoch: 1,
+            seq: 1,
+            signal: { type: "recovering" },
+          }),
+        ).toEqual({ accepted: true });
+        const recovering = yield* takeEvent(events);
+        expect(recovering).toMatchObject({
+          type: "state",
+          session: { state: "viewing", disconnected: true },
+        });
+        if (recovering.type === "state") {
+          expect(recovering.session.recoveryDeadline).toBeGreaterThan(0);
+        }
+        // A late frame ack from the old path is rejected while control is gated off, and input
+        // cannot reach the host until the viewer proves a new healthy frame.
+        expect(
+          (yield* Effect.flip(service.requestControl(viewer, { sessionId, epoch: 1 }))).reason,
+        ).toBe("control_not_allowed");
+
+        expect(
+          yield* service.signal(viewer, {
+            sessionId,
+            epoch: 1,
+            seq: 2,
+            signal: { type: "frame", geometryVersion: 1 },
+          }),
+        ).toEqual({ accepted: true });
+        // An acknowledgement already in flight from the interrupted stream is ignored while
+        // the recovery budget is fresh, so it cannot cancel recovery before the epoch advances.
+        expect(
+          (yield* Effect.flip(service.requestControl(viewer, { sessionId, epoch: 1 }))).reason,
+        ).toBe("control_not_allowed");
+        yield* TestClock.adjust("650 millis");
+        expect(
+          yield* service.signal(viewer, {
+            sessionId,
+            epoch: 1,
+            seq: 3,
+            signal: { type: "frame", geometryVersion: 1 },
+          }),
+        ).toEqual({ accepted: true });
+        const recovered = yield* takeEvent(events);
+        expect(recovered).toMatchObject({
+          type: "state",
+          session: { state: "viewing" },
+        });
+        if (recovered.type === "state") {
+          expect(recovered.session.disconnected).toBeUndefined();
+          expect(recovered.session.recoveryDeadline).toBeUndefined();
+        }
+        yield* Fiber.interrupt(fiber);
+      }).pipe(Effect.provide(harness.layer));
+    }),
+);
+
+it.effect(
+  "pauses media only for a host pause and renegotiates a disconnected viewer in place",
+  () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness();
+      yield* Effect.gen(function* () {
+        const service = yield* WindowPreviewService.WindowPreviewService;
+        const { sessionId, events, fiber } = yield* startControlView(harness, service, {
+          resumable: true,
+        });
+        yield* service.disconnectViewer(viewer);
+        const disconnected = yield* takeEvent(events);
+        expect(disconnected).toMatchObject({
+          type: "state",
+          session: { state: "viewing", disconnected: true },
+        });
+        if (disconnected.type === "state") {
+          expect(disconnected.session.recoveryDeadline).toBeGreaterThan(0);
+        }
+        // No releaseControl command is needed when no lease existed, and the host page must not
+        // be told to suspend capture just because signaling dropped.
+        expect(
+          yield* service.signal(viewer, {
+            sessionId,
+            epoch: 1,
+            seq: 0,
+            signal: { type: "restart" },
+          }),
+        ).toEqual({ accepted: true });
+        expect(yield* takeCommand(harness.commands)).toMatchObject({
+          type: "resetMedia",
+          epoch: 2,
+        });
+        expect(yield* takeEvent(events)).toMatchObject({
+          type: "state",
+          session: { state: "connecting", epoch: 2 },
+        });
+        yield* emitHost(harness.input, {
+          type: "state",
+          sessionId,
+          epoch: 2,
+          state: "viewing",
+          geometry: { widthPx: 1000, heightPx: 600 },
+        });
+        expect(yield* takeEvent(events)).toMatchObject({
+          type: "state",
+          session: { state: "viewing", epoch: 2 },
+        });
+        expect(
+          yield* service.signal(viewer, {
+            sessionId,
+            epoch: 2,
+            seq: 0,
+            signal: { type: "frame", geometryVersion: 1 },
+          }),
+        ).toEqual({ accepted: true });
+        expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "viewerStatus" });
+        yield* Fiber.interrupt(fiber);
+      }).pipe(Effect.provide(harness.layer));
+    }),
+);
+
+it.effect("ends a revoked viewer without a recovery grace period", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const { sessionId, events, fiber } = yield* startControlView(harness, service, {
+        resumable: true,
+      });
+      yield* service.revokeViewer(viewer);
+      expect(yield* takeEvent(events)).toMatchObject({
+        type: "state",
+        session: { sessionId, state: "ended", reason: "viewer_stopped" },
+      });
+      expect(yield* takeCommand(harness.commands)).toEqual({
+        type: "stop",
+        sessionId,
+        reason: "viewer_stopped",
+      });
+      // A late disconnect finalizer must not resurrect a recovery period for the ended session.
+      yield* service.disconnectViewer(viewer);
+      yield* TestClock.adjust("21 seconds");
+      yield* Fiber.interrupt(fiber);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
+
+it.effect("keeps viewing through a denied renewal and blocks control after host revocation", () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness();
+    yield* Effect.gen(function* () {
+      const service = yield* WindowPreviewService.WindowPreviewService;
+      const { sessionId, events, fiber } = yield* startControlView(harness, service, {
+        resumable: true,
+      });
+      yield* TestClock.adjust(WINDOW_PREVIEW_VIEW_TIMEOUT_MS - 59000);
+      yield* service.signal(viewer, { sessionId, epoch: 1, seq: 0, signal: { type: "renewView" } });
+      expect(yield* takeCommand(harness.commands)).toMatchObject({ type: "renewView" });
+      expect(yield* takeEvent(events)).toMatchObject({ session: { renewal: "pending" } });
+      yield* emitHost(harness.input, { type: "renewal", sessionId, epoch: 1, approved: false });
+      expect(yield* takeEvent(events)).toMatchObject({
+        session: { state: "viewing", renewal: "denied" },
+      });
+      yield* emitHost(harness.input, { type: "revokeControl", sessionId, epoch: 1 });
+      expect(yield* takeEvent(events)).toMatchObject({
+        session: { state: "viewing", controlAllowed: false },
+      });
+      yield* service.signal(viewer, {
+        sessionId,
+        epoch: 1,
+        seq: 1,
+        signal: { type: "frame", geometryVersion: 1 },
+      });
+      expect(
+        (yield* Effect.flip(service.requestControl(viewer, { sessionId, epoch: 1 }))).reason,
+      ).toBe("control_not_allowed");
+      yield* TestClock.adjust(60000);
+      expect(yield* takeEvent(events)).toMatchObject({ session: { state: "ended" } });
+      yield* Fiber.interrupt(fiber);
+    }).pipe(Effect.provide(harness.layer));
+  }),
 );

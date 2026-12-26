@@ -984,6 +984,7 @@
       "types": "./src/state/windowPreview.ts",
       "default": "./src/state/windowPreview.ts"
     },
+    "./windowPreview/network": "./src/windowPreview/network.ts",
     "./windowPreview/viewer": {
       "types": "./src/windowPreview/viewer.ts",
       "default": "./src/windowPreview/viewer.ts"

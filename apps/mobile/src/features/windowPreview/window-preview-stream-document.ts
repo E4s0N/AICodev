@@ -1,3 +1,9 @@
+import {
+  readNetworkSample,
+  type NetworkSample,
+} from "@aicodev/client-runtime/windowPreview/network";
+import type { WindowPreviewIce } from "@aicodev/contracts";
+
 export const WINDOW_PREVIEW_STREAM_MAX_SDP_BYTES = 64 * 1024;
 export const WINDOW_PREVIEW_STREAM_MAX_ICE_BYTES = 4 * 1024;
 export const WINDOW_PREVIEW_STREAM_MAX_DETAIL_BYTES = 512;
@@ -13,10 +19,12 @@ export const WINDOW_PREVIEW_STREAM_ERROR_CODES = [
 export type WindowPreviewStreamErrorCode = (typeof WINDOW_PREVIEW_STREAM_ERROR_CODES)[number];
 
 export interface WindowPreviewStreamConfiguration {
+  readonly ice?: WindowPreviewIce | undefined;
   readonly epoch: number;
 }
 
 export type WindowPreviewStreamMessage =
+  | { readonly type: "network"; readonly epoch: number; readonly sample: NetworkSample }
   | {
       readonly type: "offer";
       readonly epoch: number;
@@ -106,6 +114,11 @@ export function windowPreviewStreamMessage(data: string): WindowPreviewStreamMes
   }
   if (!isRecord(message)) return null;
   const type = message["type"];
+  if (type === "network") {
+    const epoch = message["epoch"];
+    const sample = readNetworkSample(message["sample"]);
+    return isWindowPreviewStreamEpoch(epoch) && sample ? { type, epoch, sample } : null;
+  }
   if (type === "offer") {
     const epoch = message["epoch"];
     const sdp = message["sdp"];
@@ -142,8 +155,18 @@ export function windowPreviewStreamDocument(
   if (!isWindowPreviewStreamEpoch(rawEpoch)) {
     throw new RangeError("Window preview stream epoch must be a non-negative safe integer.");
   }
-  // Only the validated epoch crosses into the page; extra fields never reach the document.
-  const safeConfiguration = JSON.stringify({ epoch: rawEpoch }).replace(/</g, "\\u003c");
+  const ice = configuration.ice;
+  const safeConfiguration = JSON.stringify({
+    epoch: rawEpoch,
+    ice: ice && {
+      iceTransportPolicy: ice.iceTransportPolicy,
+      iceServers: ice.iceServers.map(({ urls, username, credential }) => ({
+        urls,
+        username,
+        credential,
+      })),
+    },
+  }).replace(/</g, "\\u003c");
   const safeScript = script.replace(/<\/script/gi, "<\\/script");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="${WINDOW_PREVIEW_STREAM_CSP}"><style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;pointer-events:none}</style></head><body><script>(function(){var failed=false;function fail(){if(failed)return;failed=true;try{if(window.AICodevWindowPreviewStream&&typeof window.AICodevWindowPreviewStream.stop==="function")window.AICodevWindowPreviewStream.stop()}catch(e){}try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify({type:"error",code:"offer_failed",detail:"page_error"}))}catch(e){}}window.addEventListener("error",fail);window.addEventListener("unhandledrejection",fail);window.__aicodevWindowPreviewFail=fail})();\n${safeScript}\ntry{if(window.AICodevWindowPreviewStream&&typeof window.AICodevWindowPreviewStream.start==="function"){window.AICodevWindowPreviewStream.start(${safeConfiguration})}else{window.__aicodevWindowPreviewFail()}}catch(e){window.__aicodevWindowPreviewFail()}</script></body></html>`;
 }
@@ -159,6 +182,7 @@ export function windowPreviewStreamInjection(
   if (!isWindowPreviewStreamEpoch(currentEpoch) || !isRecord(command)) return null;
   const target = "window.AICodevWindowPreviewStream";
   const method = command["method"];
+  if (method === "restartIce") return `${target}?.restartIce()`;
   if (method === "stop") return `${target}?.stop()`;
   if (method === "setPaused") {
     const paused = command["paused"];

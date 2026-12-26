@@ -45,7 +45,8 @@ anything.
 
 See the [fork documentation conventions](../AGENTS.md#plans-and-work-artifacts) for plans, designs, research, and decisions.
 
-- [移动端桌面应用预览与交互调试](./plans/AICodev-Desktop-Preview.md) — A2 模拟器 WebRTC 接收已验收，B1 只读协议/服务端、B2 桌面宿主/本地选窗与 B3 移动端查看器/入口/权限/标签已实现（A2 真机待补）
+- [移动端桌面应用预览与交互调试](./plans/AICodev-Desktop-Preview.md) — 初始架构、窗口授权、输入隔离与分阶段验证记录
+- [远程控制改进需求](./plans/AICodev-Remote-Control-Requirements.md) — 基于 Android 真机与公网 Coturn 测试的待评审需求、优先级和验收矩阵
 
 ### Internals (in reading order)
 

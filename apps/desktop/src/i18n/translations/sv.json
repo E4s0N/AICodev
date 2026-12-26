@@ -266,5 +266,8 @@
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "c78a32ba4f07c22a": ["aicodev ", ["version"], " är tillgänglig."],
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
-  "9836bb67559ddebc": "Öppna nedladdningssidan"
+  "9836bb67559ddebc": "Öppna nedladdningssidan",
+  "2fb0a8ca91b897d0": "Allow another 30 minutes of viewing?",
+  "a4620bf76d66be52": "Allow",
+  "c44d7e3e14c327e8": "Allow this device to run development scripts in this project once?"
 }

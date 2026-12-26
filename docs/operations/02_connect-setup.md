@@ -77,3 +77,65 @@ Unsigned `dev:desktop` cannot exercise passkeys. For renderer HMR with passkeys,
 VITE_DEV_SERVER_URL=http://127.0.0.1:5733 AICODEV_PORT=13773 \
   "/Applications/AICodev (Alpha).app/Contents/MacOS/AICodev (Alpha)"
 ```
+
+## Optional Coturn for mobile window preview
+
+The environment server sends WebRTC settings over the existing authenticated preview connection. The mobile viewer gets credentials after desktop approval. Control events stay on that connection. Video uses ICE directly between peers or through Coturn. No Worker deployment change is required.
+
+### Deploy Coturn
+
+On a dedicated Linux host with a public IP, install Coturn (for example, `sudo apt install coturn` on Debian). Point a DNS record directly at that host. Generate a secret with `openssl rand -hex 32` and put the same value in both configurations below. Keep clocks synchronized. Protect the files with service-account-only read access.
+
+Example `/etc/turnserver.conf` for a public IPv4 host
+
+```ini
+realm=turn.example.net
+listening-port=3478
+min-port=49160
+max-port=49260
+fingerprint
+use-auth-secret
+static-auth-secret=REPLACE_WITH_GENERATED_SECRET
+no-cli
+no-multicast-peers
+no-tls
+no-dtls
+user-quota=12
+total-quota=96
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=100.64.0.0-100.127.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+```
+
+Restrict egress to prevent access to internal services and metadata endpoints. Leave loopback peers disabled. Adjust quotas, port range and bandwidth limits to your capacity. Allow inbound UDP and TCP 3478 plus UDP 49160–49260 for relayed traffic, including when clients use TCP. Behind one-to-one NAT, configure `external-ip=PUBLIC_IP/PRIVATE_IP` and forward the same ports without remapping. Start or restart the configured service with `sudo systemctl restart coturn` and check `sudo systemctl status coturn`.
+
+For TURN over TLS, remove `no-tls`, set `cert` and `pkey` to readable certificate chain and key paths, open TCP 5349 and add `turns:turn.example.net:5349?transport=tcp` to the environment configuration. See [Coturn configuration](https://github.com/coturn/coturn/blob/master/examples/etc/turnserver.conf).
+
+### Configure each environment
+
+In the desktop app, open **Settings → Environments → Video relay**. Enter one server URL per line and the Coturn shared secret. Leave the password field blank to retain the stored secret. Save before testing. The test checks candidate gathering only. Verify video on a real call.
+
+In mobile preview, tap the network indicator to switch between the desktop default, preferred direct, direct only and relay only. Switching requests a new preview and may restart an automatically launched project. The override lasts until you leave the viewer.
+
+Create `secrets/window-preview-ice.json` under the server state directory (normally `~/.aicodev/userdata`, or `~/.aicodev/dev` for a default development server). Keep it out of repositories, client builds and public environment variables.
+
+```json
+{
+  "urls": [
+    "stun:turn.example.net:3478",
+    "turn:turn.example.net:3478?transport=udp",
+    "turn:turn.example.net:3478?transport=tcp"
+  ],
+  "sharedSecret": "REPLACE_WITH_GENERATED_SECRET",
+  "enabled": true,
+  "policy": "auto"
+}
+```
+
+New sessions read this file. Use up to eight URLs and a shared secret of at least 32 characters for TURN. For STUN alone omit the secret and TURN URLs. Without the file, preview uses local candidates only. Invalid configuration can block new previews. Check the environment log for `Cannot load secrets/window-preview-ice.json`.
+
+ICE gathers candidates together and prefers a working direct route. TURN allocations can appear even on direct calls. To verify relaying, temporarily set `policy` to `"relay"`, open a new preview, interact with the window and check Coturn peer byte counts after closing. Restore `"auto"` for automatic selection. Use `"direct"` to omit TURN. Legacy `relayOnly` is read as a default when `policy` is absent. Mobile viewers can override the default, so it cannot enforce a privacy restriction. Removing the file restores local-only behavior for new sessions. Upgrade both endpoints before relying on relay-only behavior. Temporary credentials can be reused until expiry even after a preview closes.

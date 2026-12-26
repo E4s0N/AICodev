@@ -1129,6 +1129,10 @@ export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
 export const DesktopWindowPreviewStateSchema = Schema.Struct({
+  viewer: Schema.optionalKey(Schema.String),
+  device: Schema.optionalKey(Schema.String),
+  route: Schema.optionalKey(Schema.String),
+  expires: Schema.optionalKey(Schema.Number),
   active: Schema.Boolean,
   controlActive: Schema.Boolean,
   title: Schema.String,
@@ -1154,9 +1158,13 @@ export interface DesktopBridge {
   setNotificationBadge: (badge: { count: number; image: string | null }) => Promise<void>;
   onNotificationBadgeClear: (listener: () => void) => () => void;
   windowPreview?: {
+    relay: (
+      command: import("./windowPreview.ts").WindowPreviewRelayCommand,
+    ) => Promise<import("./windowPreview.ts").WindowPreviewRelayResult>;
     getState: () => Promise<DesktopWindowPreviewState>;
     onStateChange: (listener: (state: DesktopWindowPreviewState) => void) => () => void;
     stopSharing: () => Promise<void>;
+    revokeControl?: () => Promise<void>;
     forgetWindow: () => Promise<void>;
   };
   onSystemResume: (listener: () => void) => () => void;
