@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/browser-import.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/browser-import.md",
+  "route": "/browser-import",
+  "title": "Import browser sessions",
+  "url": "https://aicodev.cn/docs/browser-import",
+  "markdown": "# Import browser sessions\n\nImport cookies from another browser into the desktop app's [preview browser](/docs/browser) so you can reuse existing signed-in sessions.\n\n## Import a profile\n\n1. Close the source browser.\n2. Open **Settings → Browser → Browser profiles → Add profile** and choose a browser under **Import from**.\n3. Allow any OS keyring unlock prompt.\n\nThis is a one-time copy—later login changes stay separate, and some sites may still require signing in again.\n\n## Platform notes\n\n- **macOS (Safari)**: Requires temporary **Full Disk Access** (grant in System Settings, quit/reopen AICodev if macOS requires it, then reopen the import wizard). You can revoke Full Disk Access afterward.\n- **Windows**: Supports Firefox, Zen, and Helium profiles using standard encryption. Other Chromium browsers use app-bound encryption and cannot be imported.\n- Partitioned cookies are skipped on all platforms. Administrators can disable cookie import via [managed policy](/docs/managed-policy#other-capabilities).\n"
+}

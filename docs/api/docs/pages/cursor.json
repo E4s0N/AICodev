@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/cursor.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/cursor.md",
+  "route": "/cursor",
+  "title": "Grok Build",
+  "url": "https://aicodev.cn/docs/cursor",
+  "markdown": "# Grok Build\n\nCursor’s AICodev integration is now [Grok Build](/docs/providers-grok).\n"
+}

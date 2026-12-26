@@ -1,0 +1,26 @@
+{
+  "code": "PAGE_NOT_FOUND",
+  "detail": "We couldn't find the page you're looking for.",
+  "resolution": "Where to look next: https://aicodev.cn/docs, https://aicodev.cn/docs/sitemap.xml, https://aicodev.cn/docs/llms.txt, https://aicodev.cn/docs/openapi.json",
+  "status": 404,
+  "title": "Page not found",
+  "type": "about:blank",
+  "links": [
+    {
+      "href": "https://aicodev.cn/docs",
+      "label": "Back to home"
+    },
+    {
+      "href": "https://aicodev.cn/docs/sitemap.xml",
+      "label": "Sitemap"
+    },
+    {
+      "href": "https://aicodev.cn/docs/llms.txt",
+      "label": "Docs index for AI agents (llms.txt)"
+    },
+    {
+      "href": "https://aicodev.cn/docs/openapi.json",
+      "label": "JSON API description (openapi.json)"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "contentType": "doc",
+  "json": "https://aicodev.cn/docs/api/docs/pages/default-browser.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://aicodev.cn/docs/default-browser.md",
+  "route": "/default-browser",
+  "title": "Use AICodev as your default browser",
+  "url": "https://aicodev.cn/docs/default-browser",
+  "markdown": "# Use AICodev as your default browser\n\nOn macOS, you can set the AICodev desktop app as your default web browser so links from other apps and local HTML files open directly in AICodev.\n\n## Enable\n\nChoose **AICodev** in **System Settings → Desktop & Dock → Default web browser** (switch back there anytime).\n\n## How links open\n\n- If the active thread has its browser panel open, the link opens as a new tab there; otherwise AICodev opens a new no-project thread with the browser panel maximized so you can ask an agent about the page right away.\n- Pull request links for connected projects open in the PR view (when **Open pull requests in AICodev** is enabled).\n- [Prompt links](/docs/prompt-links) to `app.aicodev.cn` open as a draft.\n"
+}
