@@ -15,7 +15,12 @@ import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import { ChildProcessSpawner } from "effect/process";
 
-import { createDevRunnerEnv, resolveModePortOffsets, runDevRunnerWithInput } from "./dev-runner.ts";
+import {
+  createDevRunnerEnv,
+  resolveDevLanAddresses,
+  resolveModePortOffsets,
+  runDevRunnerWithInput,
+} from "./dev-runner.ts";
 
 const emptyConfigLayer = ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }));
 const netServiceLayer = Layer.succeed(NetService.NetService, {
@@ -48,6 +53,11 @@ function mockProcess(exit: number | PlatformError.PlatformError) {
   });
 }
 
+const mockSpawnerLayer = Layer.succeed(
+  ChildProcessSpawner.ChildProcessSpawner,
+  ChildProcessSpawner.make(() => Effect.succeed(mockProcess(0))),
+);
+
 // The runner locks its home on disk, so tests never point it at a shared path.
 const devServerHome = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "aicodev-dev-runner-"));
 afterAll(() => NodeFS.rmSync(devServerHome, { recursive: true, force: true }));
@@ -63,6 +73,7 @@ const devServerInput = {
   devUrl: undefined,
   dryRun: false,
   share: false,
+  lan: false,
   built: false,
   runArgs: ["--inspect", "secret-token-value"],
 } as const;
@@ -168,6 +179,91 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         assert.equal(env.AICODEV_LAN, undefined);
       }),
     );
+
+    it("keeps physical private IPv4 LAN interfaces and skips virtual adapters", () => {
+      const nic = (address: string, mac = "aa:bb:cc:dd:ee:ff") => ({
+        address,
+        netmask: "255.255.255.0",
+        family: "IPv4" as const,
+        mac,
+        internal: false,
+        cidr: `${address}/24`,
+      });
+      const addresses = resolveDevLanAddresses({
+        platform: "win32",
+        networkInterfaces: {
+          以太网: [nic("192.168.1.3")],
+          "Wi-Fi": [nic("192.168.1.4"), nic("169.254.10.2"), nic("198.18.0.1")],
+          "vEthernet (WSL)": [nic("172.20.16.1")],
+          Tailscale: [nic("100.64.1.2")],
+          Loopback: [{ ...nic("127.0.0.1"), internal: true }],
+        },
+      });
+      assert.deepStrictEqual(addresses, ["192.168.1.3", "192.168.1.4"]);
+    });
+
+    it.effect("wires --lan for browser dev to LAN web and backend origins", () =>
+      Effect.gen(function* () {
+        const env = yield* createDevRunnerEnv({
+          mode: "dev",
+          baseEnv: {},
+          serverOffset: 0,
+          webOffset: 0,
+          aicodevHome: undefined,
+          browser: undefined,
+          autoBootstrapProjectFromCwd: undefined,
+          logWebSocketEvents: undefined,
+          host: undefined,
+          port: undefined,
+          devUrl: undefined,
+          lan: true,
+          lanAddresses: ["192.168.1.3", "10.0.0.8"],
+        });
+
+        assert.equal(env.AICODEV_DEV_WEB_HOST, "0.0.0.0");
+        assert.equal(env.AICODEV_HOST, "0.0.0.0");
+        assert.equal(env.HOST, undefined);
+        assert.equal(env.AICODEV_SINGLE_ORIGIN_DEV, "1");
+        assert.equal(env.VITE_HTTP_URL, undefined);
+        assert.equal(env.VITE_WS_URL, undefined);
+        assert.equal(env.VITE_DEV_SERVER_URL, "http://192.168.1.3:5733");
+        assert.equal(env.AICODEV_DEV_ALLOWED_HOSTS, "192.168.1.3,10.0.0.8");
+        assert.equal(
+          env.AICODEV_DEV_ALLOWED_ORIGINS,
+          "http://192.168.1.3:5733,http://10.0.0.8:5733",
+        );
+      }),
+    );
+
+    it.effect("wires --lan for desktop dev while keeping the renderer on loopback", () =>
+      Effect.gen(function* () {
+        const env = yield* createDevRunnerEnv({
+          mode: "dev:desktop",
+          baseEnv: {},
+          serverOffset: 0,
+          webOffset: 0,
+          aicodevHome: undefined,
+          browser: undefined,
+          autoBootstrapProjectFromCwd: undefined,
+          logWebSocketEvents: undefined,
+          host: undefined,
+          port: undefined,
+          devUrl: undefined,
+          lan: true,
+          lanAddresses: ["192.168.1.3"],
+        });
+
+        assert.equal(env.AICODEV_DEV_WEB_HOST, "0.0.0.0");
+        assert.equal(env.AICODEV_HOST, "0.0.0.0");
+        assert.equal(env.HOST, "127.0.0.1");
+        assert.equal(env.VITE_DEV_SERVER_URL, "http://127.0.0.1:5733");
+        assert.equal(env.VITE_HTTP_URL, "http://127.0.0.1:13773");
+        assert.equal(env.VITE_WS_URL, "ws://127.0.0.1:13773");
+        assert.equal(env.AICODEV_DESKTOP_LAN_HOST, "192.168.1.3");
+        assert.equal(env.AICODEV_DEV_ALLOWED_HOSTS, "192.168.1.3");
+        assert.equal(env.AICODEV_DEV_ALLOWED_ORIGINS, "http://192.168.1.3:5733");
+      }),
+    );
   });
 
   describe("resolveModePortOffsets", () => {
@@ -188,6 +284,23 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
   });
 
   describe("runDevRunnerWithInput", () => {
+    it.effect("rejects combining --lan with --share", () =>
+      Effect.gen(function* () {
+        const error = yield* Effect.flip(
+          runDevRunnerWithInput({
+            ...devServerInput,
+            mode: "dev",
+            port: undefined,
+            share: true,
+            lan: true,
+          }).pipe(
+            Effect.provide(Layer.mergeAll(emptyConfigLayer, netServiceLayer, mockSpawnerLayer)),
+          ),
+        );
+        assert.equal(error._tag, "DevRunnerConflictingExposureError");
+      }),
+    );
+
     it.effect("expands a home-relative AICodev home the way the server does", () =>
       Effect.gen(function* () {
         const path = yield* Path.Path;

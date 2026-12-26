@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 
 import * as NodeOS from "node:os";
+import * as NodeNet from "node:net";
 
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import {
+  isBenchmarkingAddressHost,
+  isPrivateNetworkHost,
+  isSharedAddressSpaceHost,
+} from "@aicodev/shared/hostClassification";
 import * as NetService from "@aicodev/shared/Net";
 import { resolveGitWorktreePath, resolveWorktreeAICodevHome } from "@aicodev/shared/devHome";
 import * as HostProcess from "@aicodev/shared/HostProcess";
@@ -32,6 +38,10 @@ const BASE_WEB_PORT = 5733;
 const MAX_HASH_OFFSET = 3000;
 const MAX_PORT = 65535;
 const DESKTOP_DEV_LOOPBACK_HOST = "127.0.0.1";
+const DEV_LAN_BIND_HOST = "0.0.0.0";
+const DEV_LAN_VIRTUAL_INTERFACE =
+  /^(docker|br-[0-9a-f]{12}$|veth|virbr|vmnet|vboxnet|vEthernet|podman|cni|flannel|cali|tunl|kube-ipvs|lxcbr|lxdbr|bridge[1-9]\d\d|tailscale)/i;
+const DEV_LAN_WINDOWS_HOST_ADAPTER_MAC = /^(0a:00:27|00:50:56:c0:00):/i;
 // Vite binds this numeric loopback (apps/web/vite.config.ts). Announcing `localhost` could send
 // the browser, and its pairing token, to another account's listener on the other family.
 const DEV_WEB_LOOPBACK_HOST = "127.0.0.1";
@@ -48,6 +58,55 @@ const FETCH_BAD_PORTS = new Set([
 const DEV_PORT_PROBE_HOSTS = ["127.0.0.1", "::1"] as const;
 // Migration prunes after copying, so large sources also need an automatic-seeding limit.
 const LARGE_DEV_DATABASE_BYTES = 500 * 1024 * 1024;
+
+type NetworkInterfaces = ReturnType<typeof NodeOS.networkInterfaces>;
+
+/**
+ * Private IPv4 addresses a phone on the same network can reach. Container, VM and Tailscale
+ * adapters are skipped: they do not share a route with the LAN (Tailscale uses `--share`).
+ */
+export function resolveDevLanAddresses(input: {
+  readonly platform: NodeJS.Platform;
+  readonly networkInterfaces?: NetworkInterfaces;
+}): ReadonlyArray<string> {
+  const { platform } = input;
+  const networkInterfaces = input.networkInterfaces ?? NodeOS.networkInterfaces();
+  const addresses = Object.entries(networkInterfaces).flatMap(([name, entries]) => {
+    if (DEV_LAN_VIRTUAL_INTERFACE.test(name)) return [];
+    return (entries ?? [])
+      .filter(
+        (entry) =>
+          !entry.internal &&
+          NodeNet.isIPv4(entry.address) &&
+          !(platform === "win32" && DEV_LAN_WINDOWS_HOST_ADAPTER_MAC.test(entry.mac)),
+      )
+      .map((entry) => entry.address)
+      .filter(
+        (address) =>
+          !address.startsWith("127.") &&
+          !address.startsWith("169.254.") &&
+          isPrivateNetworkHost(address) &&
+          !isBenchmarkingAddressHost(address) &&
+          !isSharedAddressSpaceHost(address),
+      );
+  });
+  return [...new Set(addresses)];
+}
+
+function mergeCommaSeparated(
+  existing: string | undefined,
+  additions: ReadonlyArray<string>,
+): string {
+  return [
+    ...new Set([
+      ...(existing ?? "")
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0),
+      ...additions,
+    ]),
+  ].join(",");
+}
 
 /** Only loopback and wildcard binds keep the loopback proxy target reachable. */
 export function isProxiableBindHost(host: string): boolean {
@@ -210,6 +269,24 @@ export class DevRunnerBuiltNeedsShareError extends Schema.TaggedError<DevRunnerB
   }
 }
 
+export class DevRunnerConflictingExposureError extends Schema.TaggedError<DevRunnerConflictingExposureError>()(
+  "DevRunnerConflictingExposureError",
+  {},
+) {
+  override get message() {
+    return "`--lan` and `--share` cannot be combined: use `--lan` on a trusted local network, or `--share` over Tailscale.";
+  }
+}
+
+export class DevRunnerLanUnavailableError extends Schema.TaggedError<DevRunnerLanUnavailableError>()(
+  "DevRunnerLanUnavailableError",
+  {},
+) {
+  override get message() {
+    return "`--lan` needs a private IPv4 LAN address on this machine. Connect Wi-Fi or Ethernet, or use `--share` for Tailscale.";
+  }
+}
+
 const optionalStringConfig = (name: string): Config.Config<string | undefined> =>
   Config.String(name).pipe(
     Config.option,
@@ -307,6 +384,8 @@ interface CreateDevRunnerEnvInput {
   readonly host: string | undefined;
   readonly port: number | undefined;
   readonly devUrl: URL | undefined;
+  readonly lan?: boolean | undefined;
+  readonly lanAddresses?: ReadonlyArray<string> | undefined;
 }
 
 export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(function* ({
@@ -321,20 +400,40 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   host,
   port,
   devUrl,
+  lan,
+  lanAddresses: configuredLanAddresses,
 }: CreateDevRunnerEnvInput): Effect.fn.Return<NodeJS.ProcessEnv, never, Path.Path> {
   const serverPort = port ?? BASE_SERVER_PORT + serverOffset;
   const webPort = BASE_WEB_PORT + webOffset;
   const configuredBaseDir = aicodevHome?.trim() || undefined;
   const resolvedBaseDir = yield* resolveBaseDir(configuredBaseDir);
   const isDesktopMode = mode === "dev:desktop";
+  const lanEnabled = lan === true;
+  const lanAddresses = lanEnabled
+    ? (configuredLanAddresses ??
+      resolveDevLanAddresses({
+        platform: yield* HostProcess.Platform,
+        networkInterfaces: NodeOS.networkInterfaces(),
+      }))
+    : [];
+  const lanWebUrls = lanAddresses.map((address) => `http://${address}:${webPort}`);
+  const boundHost = lanEnabled ? (host ?? DEV_LAN_BIND_HOST) : host;
+  // Tailnet sharing and desktop dev keep the announced origin on loopback. LAN browser dev
+  // announces the LAN origin so startup/pairing URLs work away from this machine.
+  const announcedDevUrl = lanEnabled
+    ? (devUrl?.toString() ??
+      (isDesktopMode || lanAddresses[0] === undefined
+        ? undefined
+        : `http://${lanAddresses[0]}:${webPort}`))
+    : devUrl?.toString();
 
   const output: NodeJS.ProcessEnv = {
     ...baseEnv,
     PORT: String(webPort),
     // Vite's loadRepoEnv can restore HOST, or this, from .env; set in every mode, it keeps
     // Vite's bind on the announced URL.
-    AICODEV_DEV_WEB_HOST: DEV_WEB_LOOPBACK_HOST,
-    VITE_DEV_SERVER_URL: devUrl?.toString() ?? `http://${DEV_WEB_LOOPBACK_HOST}:${webPort}`,
+    AICODEV_DEV_WEB_HOST: lanEnabled ? DEV_LAN_BIND_HOST : DEV_WEB_LOOPBACK_HOST,
+    VITE_DEV_SERVER_URL: announcedDevUrl ?? `http://${DEV_WEB_LOOPBACK_HOST}:${webPort}`,
   };
 
   const path = yield* Path.Path;
@@ -373,8 +472,8 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
       // single-origin mode.
       output.AICODEV_SINGLE_ORIGIN_DEV = "1";
     } else {
-      output.VITE_HTTP_URL = `http://${backendLoopbackHost(host)}:${serverPort}`;
-      output.VITE_WS_URL = `ws://${backendLoopbackHost(host)}:${serverPort}`;
+      output.VITE_HTTP_URL = `http://${backendLoopbackHost(boundHost)}:${serverPort}`;
+      output.VITE_WS_URL = `ws://${backendLoopbackHost(boundHost)}:${serverPort}`;
       delete output.AICODEV_SINGLE_ORIGIN_DEV;
     }
   } else {
@@ -391,7 +490,22 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
 
   // Agent shells inherit the parent AICodev server's bind settings; only --host widens the dev server.
   delete output.AICODEV_LAN;
-  if (!isDesktopMode && host !== undefined) {
+  if (lanEnabled) {
+    output.AICODEV_HOST = boundHost;
+    output.AICODEV_DEV_ALLOWED_HOSTS = mergeCommaSeparated(
+      baseEnv.AICODEV_DEV_ALLOWED_HOSTS,
+      lanAddresses,
+    );
+    output.AICODEV_DEV_ALLOWED_ORIGINS = mergeCommaSeparated(
+      baseEnv.AICODEV_DEV_ALLOWED_ORIGINS,
+      lanWebUrls,
+    );
+    // Desktop dev advertises its primary LAN address for pairing links while keeping the
+    // Electron renderer on loopback below.
+    if (isDesktopMode && lanAddresses[0] !== undefined) {
+      output.AICODEV_DESKTOP_LAN_HOST = lanAddresses[0];
+    }
+  } else if (!isDesktopMode && host !== undefined) {
     output.AICODEV_HOST = host;
   } else {
     delete output.AICODEV_HOST;
@@ -485,11 +599,17 @@ const probePortSkippingReserved = (
   );
 
 const makeDefaultCheckPortAvailability =
-  (configuredHost: string | undefined): PortAvailabilityCheck<NetService.NetService> =>
+  (
+    configuredHost: string | undefined,
+    webExposedOnLan = false,
+  ): PortAvailabilityCheck<NetService.NetService> =>
   (port, role) =>
     Effect.gen(function* () {
       const net = yield* NetService.NetService;
-      const hosts = role === "web" ? DEV_PORT_PROBE_HOSTS : devPortProbeHosts(configuredHost);
+      const hosts =
+        role === "web" && !webExposedOnLan
+          ? DEV_PORT_PROBE_HOSTS
+          : devPortProbeHosts(configuredHost ?? (webExposedOnLan ? DEV_LAN_BIND_HOST : undefined));
       return yield* checkPortAvailabilityOnHosts(port, hosts, (candidatePort, host) =>
         probePortSkippingReserved(net, candidatePort, host),
       );
@@ -766,6 +886,7 @@ interface DevRunnerCliInput {
   readonly devUrl: URL | undefined;
   readonly dryRun: boolean;
   readonly share: boolean;
+  readonly lan?: boolean | undefined;
   readonly seed?: boolean | undefined;
   readonly built: boolean;
   readonly memoryLimitGb?: number | undefined;
@@ -796,6 +917,20 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
   if (input.built && (input.mode !== "dev" || !input.share)) {
     return yield* new DevRunnerBuiltNeedsShareError({ mode: input.mode });
   }
+  if (input.lan === true && input.share) {
+    return yield* new DevRunnerConflictingExposureError();
+  }
+  const lanEnabled = input.lan === true;
+  const lanAddresses = lanEnabled
+    ? resolveDevLanAddresses({
+        platform: yield* HostProcess.Platform,
+        networkInterfaces: NodeOS.networkInterfaces(),
+      })
+    : [];
+  if (lanEnabled && lanAddresses.length === 0) {
+    return yield* new DevRunnerLanUnavailableError();
+  }
+  const effectiveHost = lanEnabled ? (input.host ?? DEV_LAN_BIND_HOST) : input.host;
 
   const worktreePath = yield* resolveGitWorktreePath(yield* HostProcess.WorkingDirectory);
 
@@ -810,7 +945,7 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
     startOffset: offset,
     explicitServerPort: input.port,
     hasExplicitDevUrl: input.devUrl !== undefined,
-    checkPortAvailability: makeDefaultCheckPortAvailability(input.host),
+    checkPortAvailability: makeDefaultCheckPortAvailability(effectiveHost, lanEnabled),
   });
 
   const hostEnvironment = yield* HostProcess.Environment;
@@ -837,6 +972,8 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
     host: input.host,
     port: input.port,
     devUrl: input.devUrl,
+    lan: lanEnabled,
+    lanAddresses,
   });
 
   const selectionSuffix =
@@ -848,6 +985,21 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
   yield* Effect.logInfo(
     `[dev-runner] mode=${input.mode} source=${source}${selectionSuffix} serverPort=${String(env.AICODEV_PORT)} webPort=${String(env.PORT)} baseDir=${baseDir}`,
   );
+  if (lanEnabled) {
+    const lanServerUrls = lanAddresses.map(
+      (address) => `http://${address}:${String(env.AICODEV_PORT)}`,
+    );
+    const lanWebUrls = lanAddresses.map((address) => `http://${address}:${String(env.PORT)}`);
+    if (input.mode !== "dev:web") {
+      yield* Effect.logInfo(`[dev-runner] LAN backend: ${lanServerUrls.join(", ")}`);
+    }
+    if (input.mode !== "dev:server") {
+      yield* Effect.logInfo(`[dev-runner] LAN web: ${lanWebUrls.join(", ")}`);
+    }
+    yield* Effect.logInfo(
+      "[dev-runner] LAN is plain HTTP on private IPv4 interfaces; use only a trusted network. Desktop renderer stays on loopback: enable Settings → Sharing & access → Network access for a Local network pairing link, and allow Node/Electron inbound on the private firewall profile if another device cannot connect. Metro is not changed (use `vp run dev:client`).",
+    );
+  }
 
   // Before the share block: --dry-run only resolves and prints. Sharing would
   // replace, then tear down, whatever mapping the port already had — a
@@ -1070,6 +1222,12 @@ const devRunnerCli = Command.make("dev-runner", {
   share: Flag.Boolean("share").pipe(
     Flag.withDescription(
       "Publish the web dev server on this machine's tailnet over HTTPS (via `tailscale serve`) and print the pairing URL for it. Removed again on exit.",
+    ),
+    Flag.withDefault(false),
+  ),
+  lan: Flag.Boolean("lan").pipe(
+    Flag.withDescription(
+      "Expose the web dev server and backend on this machine's private IPv4 LAN interfaces, allow those LAN origins, and print the LAN URLs. Plain HTTP for trusted LANs; desktop renderer stays on loopback. Cannot be combined with --share.",
     ),
     Flag.withDefault(false),
   ),
